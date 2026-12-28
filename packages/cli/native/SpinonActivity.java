@@ -35,10 +35,13 @@ import android.view.ViewConfiguration;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class SpinonActivity extends Activity implements SurfaceHolder.Callback {
     static { System.loadLibrary("counter"); }
-    private static native long create(String directory);
+    private native long create(String directory);
+    private static native void pauseTimers(long ptr, boolean paused);
+    private static native int refreshDocument(long ptr);
     private static native boolean attach(long ptr, Surface surface, int width, int height, float scale, boolean dark);
     private static native void detach(long ptr);
     private static native boolean tap(long ptr, float x, float y);
@@ -168,6 +171,25 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private long backSequence;
     private Object backCallback;
     private boolean resumed;
+    private final Handler main = new Handler(android.os.Looper.getMainLooper());
+    private final AtomicBoolean pendingDocument = new AtomicBoolean();
+
+    // JS 스레드는 예약만 한다. 렌더 시작 이후의 변경은 다음 예약이 처리한다.
+    private void requestDocument() {
+        if (!pendingDocument.compareAndSet(false, true)) return;
+        main.post(() -> {
+            if (!resumed || isDestroyed() || !holder.getSurface().isValid()) {
+                pendingDocument.set(false);
+                return;
+            }
+            long token = epoch;
+            render.post(() -> {
+                pendingDocument.set(false);
+                int state = refreshDocument(host);
+                if (state != 0) complete(token, state > 0);
+            });
+        });
+    }
 
     // API 30~32에서는 새 콜백 형식을 로드하지 않는다.
     private static final class BackApi33 {
@@ -505,12 +527,15 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        render.post(() -> pauseTimers(host, false));
+        requestDocument();
         updateBackCallback();
         if (preview()) frame.post(checkStyle);
     }
 
     @Override protected void onPause() {
         resumed = false;
+        render.post(() -> pauseTimers(host, true));
         updateBackCallback();
         frame.removeCallbacks(checkStyle);
         stopCoast();

@@ -4,6 +4,8 @@
 #include "renderer.inc"
 #include "momentum.h"
 #include <string>
+#include <functional>
+#include <utility>
 #ifdef SPINON_CLI_PREVIEW
 #include "document_preview.h"
 #include <chrono>
@@ -15,6 +17,27 @@ struct AppHost {
   char report[16384] = {};
   SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
+  std::function<void()> documentWake;
+
+  bool watch(std::function<void()> schedule) {
+    if (!host || documentWake) return false;
+    documentWake = std::move(schedule);
+    // host_free가 JS 스레드의 종료를 기다린 뒤 멤버를 파괴한다.
+    return !spinon_runtime_gpu_host_watch_document(host, [](void *data) {
+      (*static_cast<std::function<void()> *>(data))();
+    }, &documentWake);
+  }
+
+  void pauseTimers(bool paused) {
+    if (host) spinon_runtime_gpu_host_pause_timers(host, paused);
+  }
+
+  int refreshDocument() {
+    if (!mounted) return 0;
+    int state = spinon_runtime_gpu_host_refresh_document(host, timeout, report, sizeof(report));
+    if (state == 0) return 0;
+    return state == 1 && draw() ? 1 : -1;
+  }
 #ifdef SPINON_CLI_PREVIEW
   std::string source;
   bool submitted = false;

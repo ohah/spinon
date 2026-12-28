@@ -9,6 +9,7 @@ use std::str;
 mod tests;
 
 mod controls;
+mod document_wakeup;
 #[cfg(feature = "c04-runtime-gpu-fixture-test")]
 mod fixtures;
 #[cfg(feature = "cli-document-inspect")]

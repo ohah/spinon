@@ -2,6 +2,7 @@
 #import <QuartzCore/CADisplayLink.h>
 #import <UIKit/UIKit.h>
 #include <memory>
+#include <atomic>
 #include <algorithm>
 #include "app.h"
 #include <vector>
@@ -28,6 +29,8 @@
   dispatch_queue_t _render;
   std::unique_ptr<AppHost> _app;
   BOOL _attached;
+  BOOL _observing;
+  std::shared_ptr<std::atomic<bool>> _pendingDocument;
   BOOL _ready;
   NSUInteger _epoch;
   NSUInteger _down;
@@ -75,6 +78,9 @@
   [self addGestureRecognizer:pan];
   [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(resign:)
        name:UIApplicationWillResignActiveNotification object:nil];
+  [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(resume:)
+       name:UIApplicationDidBecomeActiveNotification object:nil];
+  _pendingDocument = std::make_shared<std::atomic<bool>>(false);
   return self;
 }
 
@@ -83,7 +89,32 @@
   _coast = nil;
 }
 
+- (void)requestDocument {
+  if (!self.window || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+    _pendingDocument->store(false);
+    return;
+  }
+  NSUInteger epoch = _epoch;
+  dispatch_async(_render, ^{
+    self->_pendingDocument->store(false);
+    if (!self->_attached || !self->_app) return;
+    int state = self->_app->refreshDocument();
+    if (state) [self finish:epoch success:state > 0];
+  });
+}
+
+- (void)resume:(NSNotification *)notification {
+  if (!self.window) return;
+  dispatch_async(_render, ^{
+    if (self->_app) self->_app->pauseTimers(false);
+  });
+  if (!_pendingDocument->exchange(true)) [self requestDocument];
+}
+
 - (void)resign:(NSNotification *)notification {
+  dispatch_async(_render, ^{
+    if (self->_app) self->_app->pauseTimers(true);
+  });
   _dragging = NO;
   _backStart = 0;
   [self stopCoast];
@@ -127,6 +158,11 @@
 
 - (void)willMoveToWindow:(UIWindow *)window {
   if (!window) {
+    ++_epoch;
+    _size = CGSizeZero;
+    dispatch_async(_render, ^{
+      if (self->_app) self->_app->pauseTimers(true);
+    });
     _backStart = 0;
     [self stopCoast];
   }
@@ -420,13 +456,21 @@
   self.contentScaleFactor = scale;
   NSUInteger epoch = ++_epoch;
   int w = lround(size.width * scale), h = lround(size.height * scale);
+  BOOL paused = UIApplication.sharedApplication.applicationState != UIApplicationStateActive;
+  __weak SpinonView *weak = self;
+  auto pending = _pendingDocument;
   dispatch_async(_render, ^{
     if (!self->_app) {
       NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
       self->_app = std::make_unique<AppHost>(dir.fileSystemRepresentation);
+      self->_observing = self->_app->watch([weak, pending] {
+        if (pending->exchange(true)) return;
+        dispatch_async(dispatch_get_main_queue(), ^{ [weak requestDocument]; });
+      });
     }
     auto *a = self->_app.get();
-    __block BOOL ok = a->host != nullptr;
+    a->pauseTimers(paused);
+    __block BOOL ok = a->host != nullptr && self->_observing;
     if (ok && !self->_attached) {
       dispatch_sync(dispatch_get_main_queue(), ^{
         ok = !spinon_runtime_gpu_host_prepare_uikit_surface(a->host, (__bridge void *)self,

@@ -73,6 +73,7 @@ const ERR_WORKER: i32 = -7;
 const ERR_CANCELLED: i32 = -8;
 
 struct RuntimeControl {
+    document_wakeup: Option<Arc<dyn Fn() + Send + Sync>>,
     button_route: Option<button::ButtonRoute>,
     runtime: Option<usize>,
     active: bool,
@@ -83,6 +84,7 @@ struct RuntimeControl {
 impl RuntimeControl {
     fn new() -> Self {
         Self {
+            document_wakeup: None,
             button_route: None,
             runtime: None,
             active: false,
@@ -841,6 +843,20 @@ impl RuntimeSession {
             spinon_v8_runtime_notify_memory_pressure(runtime as *mut SpinonV8Runtime, level as i32)
         };
         if status == 0 { OK } else { ERR_ARGUMENT }
+    }
+
+    /// 비동기 작업이 새 문서를 제출하면 V8 소유 스레드에서 알립니다.
+    /// 콜백은 대기나 세션 재진입 없이 표시 큐에 작업만 예약해야 합니다.
+    pub fn register_document_wakeup(&self, wake: Arc<dyn Fn() + Send + Sync>) -> i32 {
+        let mut control = lock(&self.control);
+        if control.closing || control.runtime.is_none() {
+            return ERR_CLOSED;
+        }
+        if control.document_wakeup.is_some() {
+            return ERR_ARGUMENT;
+        }
+        control.document_wakeup = Some(wake);
+        OK
     }
 
     /// 호스트가 새 타이머 작업의 선택만 보류하거나 재개한다.

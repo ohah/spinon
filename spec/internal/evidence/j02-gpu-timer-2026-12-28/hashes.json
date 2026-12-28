@@ -1,0 +1,38 @@
+{
+  "before/web": {
+    "app.js": "cb6d437086da7196b843ed175e5b8095604a76768b6705c206206bcf61ed9eb0",
+    "index.html": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+  },
+  "before/android": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.apk": "b1c5acaf32f087482f82888371c221994315c96a6dcfbb4924485863e22c65a4"
+  },
+  "before/ios": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.app/Spinon": "facd493ea0acd7ca9f385715309526b56be2b290eb8a71f889839c1259a56308"
+  },
+  "after/web": {
+    "app.js": "cb6d437086da7196b843ed175e5b8095604a76768b6705c206206bcf61ed9eb0",
+    "index.html": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+  },
+  "after/android": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.apk": "e54a14c4b9828c17747bd9b4495c3333c44c3fb34eeaa8892b320174c4c79729"
+  },
+  "after/ios": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.app/Spinon": "d05c37c861cdef86ac0ce2d0b419ffa53fa383e5227ea12b898a427d1325c9c9"
+  },
+  "early/web": {
+    "app.js": "cb6d437086da7196b843ed175e5b8095604a76768b6705c206206bcf61ed9eb0",
+    "index.html": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+  },
+  "early/android": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.apk": "b36fb6a095257c1018a366af93b4905faab04402986913d548c84a57188e42f7"
+  },
+  "early/ios": {
+    "app.js": "69b918443131641e359fceee0e5c5e973c3e970c6422685bb73e979a0a540c4d",
+    "Spinon.app/Spinon": "ca6510ebaed783d07cc80ef83d991898038fb053c701fc7302b599e8a0590cc4"
+  }
+}

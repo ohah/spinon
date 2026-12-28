@@ -443,6 +443,7 @@ mod tests {
             scheduler: Arc::clone(&scheduler),
             worker: Mutex::new(Some(worker)),
             control: Arc::new(Mutex::new(RuntimeControl {
+                document_wakeup: None,
                 button_route: None,
                 runtime: Some(1),
                 active: false,
@@ -457,7 +458,11 @@ mod tests {
             root_html_environment: None,
         };
 
+        let register = || session.register_document_wakeup(Arc::new(|| {}));
+        assert_eq!(register(), super::super::OK);
+        assert_eq!(register(), super::super::ERR_ARGUMENT);
         assert!(session.shutdown().is_err());
+        assert_eq!(register(), super::super::ERR_CLOSED);
         for (response, trace_cookie, operation, caller_thread_id) in [
             (response, 1001, "eval", 101),
             (dispatch_response, 1002, "dispatch", 202),

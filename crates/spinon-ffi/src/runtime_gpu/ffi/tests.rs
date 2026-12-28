@@ -34,3 +34,24 @@ fn root_html_constructor_rejects_oversize_and_malformed_utf8_sources() {
     let malformed = [0xff];
     assert!(rejected_root_html(malformed.as_ptr(), malformed.len()).contains("UTF-8이 잘못"));
 }
+
+#[test]
+fn document_wakeup_rejects_missing_host() {
+    use super::document_wakeup::*;
+    use std::ptr::null_mut;
+
+    unsafe {
+        assert_eq!(
+            spinon_runtime_gpu_host_watch_document(null_mut(), None, null_mut()),
+            super::ERR_ARGUMENT
+        );
+        assert_eq!(
+            spinon_runtime_gpu_host_pause_timers(null_mut(), 1),
+            super::ERR_ARGUMENT
+        );
+        assert_eq!(
+            spinon_runtime_gpu_host_refresh_document(null_mut(), 10, null_mut(), 0),
+            super::ERR_ARGUMENT
+        );
+    }
+}

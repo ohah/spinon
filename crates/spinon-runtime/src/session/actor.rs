@@ -213,9 +213,20 @@ pub(super) fn actor_loop(
                         &mut failures,
                     )
                 };
-                publish_document_change(&callbacks, &ua_cascade, revision);
+                let changed = publish_document_change(&callbacks, &ua_cascade, revision)
+                    .is_some_and(|(_, _, submitted)| submitted);
                 let terminated = unsafe { spinon_v8_runtime_was_terminated(runtime) != 0 };
                 let cancelled = finish_execution(&control, runtime, generation);
+                if changed {
+                    // 종료나 취소와 경합해도 호스트 함수 호출 중에는 세션 잠금을 잡지 않는다.
+                    let wake = {
+                        let state = lock(&control);
+                        state.document_wakeup.clone().filter(|_| !state.closing)
+                    };
+                    if let Some(wake) = wake {
+                        wake();
+                    }
+                }
                 if result < 0 {
                     let status = if cancelled && terminated {
                         ERR_CANCELLED

@@ -1,0 +1,6 @@
+- main
+  - paragraph
+    - StaticText "출석 기록"
+  - paragraph
+    - StaticText "갱신 완료"
+  - button "저장" [ref=e1]

@@ -6,6 +6,8 @@
 struct AndroidHost : AppHost {
   using AppHost::AppHost;
   ANativeWindow *window = nullptr;
+  jweak activity = nullptr;
+  bool observing = false;
   void detach() {
     if (!window) return;
 #ifdef SPINON_CLI_PREVIEW
@@ -28,11 +30,29 @@ struct AndroidHost : AppHost {
 static AndroidHost *app(jlong ptr) { return reinterpret_cast<AndroidHost *>(ptr); }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jclass, jstring directory) {
+Java_dev_spinon_counter_SpinonActivity_create(JNIEnv *env, jobject owner, jstring directory) {
   const char *path = env->GetStringUTFChars(directory, nullptr);
   if (!path) return 0;
   auto *host = new AndroidHost(path);
   env->ReleaseStringUTFChars(directory, path);
+  JavaVM *vm = nullptr;
+  auto method = env->GetMethodID(env->GetObjectClass(owner), "requestDocument", "()V");
+  if (method && env->GetJavaVM(&vm) == JNI_OK) {
+    jweak activity = host->activity = env->NewWeakGlobalRef(owner);
+    if (activity) host->observing = host->watch([vm, activity, method] {
+      JNIEnv *thread = nullptr;
+      jint status = vm->GetEnv(reinterpret_cast<void **>(&thread), JNI_VERSION_1_6);
+      if (status == JNI_EDETACHED) {
+        if (vm->AttachCurrentThread(&thread, nullptr) != JNI_OK) return;
+      } else if (status != JNI_OK) return;
+      if (auto target = thread->NewLocalRef(activity)) {
+        thread->CallVoidMethod(target, method);
+        thread->DeleteLocalRef(target);
+      }
+      if (thread->ExceptionCheck()) thread->ExceptionClear();
+      if (status == JNI_EDETACHED) vm->DetachCurrentThread();
+    });
+  }
   return reinterpret_cast<jlong>(host);
 }
 
@@ -41,7 +61,7 @@ Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jo
                                              jint width, jint height, jfloat scale, jboolean dark) {
   auto *a = app(ptr);
   a->detach();
-  if (!a->host) return a->result(false);
+  if (!a->host || !a->observing) return a->result(false);
   a->window = ANativeWindow_fromSurface(env, surface);
   if (!a->window) return false;
   if (!spinon_runtime_gpu_host_create_android(a->host, a->window, width, height, 0,
@@ -63,8 +83,25 @@ Java_dev_spinon_counter_SpinonActivity_detach(JNIEnv *, jclass, jlong ptr) {
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_spinon_counter_SpinonActivity_destroy(JNIEnv *, jclass, jlong ptr) {
+Java_dev_spinon_counter_SpinonActivity_destroy(JNIEnv *env, jclass, jlong ptr) {
+  if (!ptr) return;
+  auto activity = app(ptr)->activity;
   delete app(ptr);
+  if (activity) env->DeleteWeakGlobalRef(activity);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_dev_spinon_counter_SpinonActivity_pauseTimers(JNIEnv *, jclass, jlong ptr, jboolean paused) {
+  if (ptr) app(ptr)->pauseTimers(paused);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_dev_spinon_counter_SpinonActivity_refreshDocument(JNIEnv *, jclass, jlong ptr) {
+  auto *a = app(ptr);
+  if (!a || !a->window) return 0;
+  int state = a->refreshDocument();
+  if (state) a->result(state > 0);
+  return state;
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL

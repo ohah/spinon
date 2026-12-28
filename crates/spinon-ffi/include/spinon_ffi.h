@@ -351,6 +351,13 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new(char *output,
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_app(
     const uint8_t *source, size_t source_length, char *output,
     size_t output_capacity);
+/* 콜백은 V8 소유 스레드에서 표시 예약만 한다. context는 host_free가 반환할 때까지 유효해야 한다. */
+int32_t spinon_runtime_gpu_host_watch_document(SpinonRuntimeGpuHost *host,
+    void (*wake)(void *), void *context);
+int32_t spinon_runtime_gpu_host_pause_timers(SpinonRuntimeGpuHost *host, int32_t paused);
+/* 렌더 큐에서만 호출한다. 새 장면은 1, 변경 없음은 0, 실패는 음수다. */
+int32_t spinon_runtime_gpu_host_refresh_document(SpinonRuntimeGpuHost *host,
+    uint64_t timeout_ms, char *output, size_t output_capacity);
 /* 문서 앱에서 draw 전에 뷰포트를 동기화한다. 갱신된 장면만 draw한다. */
 int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
     uint64_t timeout_ms, char *output, size_t output_capacity);
