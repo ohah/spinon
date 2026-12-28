@@ -1,0 +1,404 @@
+[
+  {
+    "bundler": "vite",
+    "platform": "web",
+    "boxes": 258,
+    "geometry": 0,
+    "axError": 0,
+    "pixels": 54,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800088,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 438,
+        "total": 800048,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 0
+      },
+      {
+        "scroll": 438,
+        "total": 800096,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 9
+      },
+      {
+        "scroll": 438,
+        "total": 800048,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  },
+  {
+    "bundler": "vite",
+    "platform": "android",
+    "boxes": 315,
+    "geometry": 0.000013078962069812405,
+    "axError": 0.2500000000002274,
+    "pixels": 70,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800088,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1099,
+        "total": 800072,
+        "first": 4,
+        "last": 18,
+        "buttons": 11,
+        "selected": 0
+      },
+      {
+        "scroll": 1099,
+        "total": 800120,
+        "first": 4,
+        "last": 17,
+        "buttons": 10,
+        "selected": 8
+      },
+      {
+        "scroll": 1099,
+        "total": 800072,
+        "first": 4,
+        "last": 18,
+        "buttons": 11,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800072,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  },
+  {
+    "bundler": "vite",
+    "platform": "ios",
+    "boxes": 297,
+    "geometry": 1.1368683772161603e-13,
+    "axError": 2.2737367544323206e-13,
+    "pixels": 62,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800096,
+        "first": 1,
+        "last": 11,
+        "buttons": 9,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1144,
+        "total": 800064,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1144,
+        "total": 800112,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 7
+      },
+      {
+        "scroll": 1144,
+        "total": 800064,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800064,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "web",
+    "boxes": 258,
+    "geometry": 0,
+    "axError": 0,
+    "pixels": 54,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800088,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 438,
+        "total": 800048,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 0
+      },
+      {
+        "scroll": 438,
+        "total": 800096,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 9
+      },
+      {
+        "scroll": 438,
+        "total": 800048,
+        "first": 4,
+        "last": 15,
+        "buttons": 12,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 10,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "android",
+    "boxes": 315,
+    "geometry": 0.000013078962069812405,
+    "axError": 0.2500000000002274,
+    "pixels": 70,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800088,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800040,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1099,
+        "total": 800072,
+        "first": 4,
+        "last": 18,
+        "buttons": 11,
+        "selected": 0
+      },
+      {
+        "scroll": 1099,
+        "total": 800120,
+        "first": 4,
+        "last": 17,
+        "buttons": 10,
+        "selected": 8
+      },
+      {
+        "scroll": 1099,
+        "total": 800072,
+        "first": 4,
+        "last": 18,
+        "buttons": 11,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800072,
+        "first": 1,
+        "last": 13,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  },
+  {
+    "bundler": "rspack",
+    "platform": "ios",
+    "boxes": 297,
+    "geometry": 1.1368683772161603e-13,
+    "axError": 2.2737367544323206e-13,
+    "pixels": 62,
+    "colorError": 0,
+    "steps": [
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800096,
+        "first": 1,
+        "last": 11,
+        "buttons": 9,
+        "selected": 3
+      },
+      {
+        "scroll": 0,
+        "total": 800048,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1142,
+        "total": 800064,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 1142,
+        "total": 800112,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 7
+      },
+      {
+        "scroll": 1142,
+        "total": 800064,
+        "first": 3,
+        "last": 16,
+        "buttons": 10,
+        "selected": 0
+      },
+      {
+        "scroll": 0,
+        "total": 800064,
+        "first": 1,
+        "last": 12,
+        "buttons": 10,
+        "selected": 0
+      }
+    ]
+  }
+]

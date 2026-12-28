@@ -285,3 +285,76 @@ test('사용자 속성을 통한 추가 선언과 잘못된 값은 전체 커밋
   assert.equal(batches.length,1);
   assert.equal(root.inspect().failed,true);
 });
+
+test('측정 중 앞뒤 빈 공간은 제외하고 키 교체와 해제 뒤의 콜백을 차단한다', async t => {
+  const {VirtualList}=await import('../src/virtual-list.mjs');
+  const registrations=[];
+  let children;
+  const wrappers=n=>Array.from({length:n+2},()=>({}));
+  globalThis.document={getElementById(id) {
+    assert.match(id,/^spinon-list-/);
+    return {children};
+  }};
+  let reject=false;
+  globalThis.ResizeObserver=class {
+    nodes=[];
+    closed=false;
+    constructor(callback){this.callback=callback;registrations.push(this);}
+    observe(node,options){
+      assert.equal(options.box,'border-box');
+      if(reject&&this.nodes.length)throw Error('등록 거부');
+      this.nodes.push(node);
+    }
+    disconnect(){this.closed=true;}
+    send(node,height){
+      this.callback([{target:node,borderBoxSize:[{inlineSize:320,blockSize:height}]}]);
+    }
+  };
+  t.after(()=>{delete globalThis.document;delete globalThis.ResizeObserver;});
+  const {root,event,batches}=fixture();
+  const heights=Array(100).fill(80);
+  const list=(key,sizes=heights,measure=true)=>h(VirtualList,{heights:sizes,measure,
+    itemKey:i=>key+i,overscan:0,renderRow:i=>h('button',{onClick(){}},String(i))});
+  root.render(list('a'));
+  children=wrappers(3);
+  event(0,0,240);
+  const first=registrations[0];
+  assert.deepEqual(first.nodes,children.slice(1,-1));
+  assert.ok(first.nodes.every((node,i)=>node===children[i+1]));
+  first.send(children[0],500);
+  first.send(children.at(-1),500);
+  first.send(children[1],160);
+  children=wrappers(2);
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(root.inspect().targets.length,2);
+  assert.ok(first.closed);
+  const second=registrations.at(-1);
+  children=wrappers(3);
+  root.render(list('b',heights.slice()));
+  assert.equal(root.inspect().targets.length,3);
+  assert.ok(second.closed);
+  const third=registrations.at(-1);
+  children=wrappers(3);
+  const replaced=heights.slice();
+  root.render(list('c',replaced));
+  const fourth=registrations.at(-1);
+  root.render(list('d',replaced));
+  assert.ok(third.closed&&fourth.closed);
+  const count=batches.length;
+  for(const old of [first,second,third,fourth])old.send(old.nodes[0],240);
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert.equal(batches.length,count);
+  root.render(list('d',replaced,false));
+  assert.ok(registrations.every(r=>r.closed));
+  root.unmount();
+  const stopped=batches.length;
+  registrations.at(-1).send(children[1],500);
+  await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(batches.length,stopped);
+  const other=fixture();
+  reject=true;
+  assert.throws(()=>other.root.render(h(VirtualList,{
+    heights,measure:true,overscan:3,renderRow:()=>null
+  })),/등록 거부/);
+  assert.ok(registrations.at(-1).closed);
+});

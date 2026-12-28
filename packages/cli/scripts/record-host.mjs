@@ -128,11 +128,20 @@ export function mobileInput(platform,appId,id,socket) {
   }
   return {
     device,android,
+    swipe(up) {
+      if (ios) {
+        const [start,end] = up ? ['620','300'] : ['230','720'];
+        apple('ui','swipe','292',start,'292',end,'--duration','0.68','--delta','20');
+      } else {
+        const [start,end] = up ? ['1700','850'] : ['620','1990'];
+        android('input','swipe','800',start,'800',end,'680');
+      }
+    },
     observe(title='출석 기록') {
       if (ios) {
         const rows = JSON.parse(apple('ui','describe-all'));
         if (!rows.some(x=>x.role==='AXApplication' && x.AXLabel==='스피논') ||
-            !rows.some(x=>x.AXLabel===title)) return [];
+            !rows.some(x=>title instanceof RegExp?title.test(x.AXLabel):x.AXLabel===title)) return [];
         const summary = ({AXLabel:label,AXValue:value,enabled,role,frame})=>({label,value,enabled,role,frame});
         return rows.filter(x=>['AXApplication','AXImage','AXStaticText','AXButton','AXLink','AXTextField','AXGroup'].includes(x.role))
           .map(row=>{

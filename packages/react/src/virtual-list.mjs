@@ -1,4 +1,4 @@
-import { createElement as h, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createElement as h, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 // 행 경계의 단위는 CSS 픽셀이다. 레이아웃의 단정도 부동소수점에서도 정수 위치를 보존한다.
 export function rowOffsets(heights) {
@@ -37,8 +37,63 @@ export function visibleRows(offsets, top, height, overscan) {
 const indexKey = index => index;
 const web = typeof window !== 'undefined' && typeof window.addEventListener === 'function';
 
-export function VirtualList({heights, itemKey = indexKey, renderRow, overscan = 2}) {
-  const offsets = useMemo(() => rowOffsets(heights), [heights]);
+// 관찰한 폭이 바뀌면 화면을 벗어난 행도 새 폭에서 다시 측정해야 한다.
+export function measuredRows(initial, previous, width, samples) {
+  if (!Number.isFinite(width) || width <= 0) throw new RangeError('행 너비가 잘못됐습니다');
+  const current = previous?.initial === initial && previous.width === width ? previous : initial;
+  let heights = current.heights;
+  for (const [index, height] of samples) {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= heights.length) {
+      throw new RangeError('행 번호가 잘못됐습니다');
+    }
+    if (heights[index] === height) continue;
+    if (heights === current.heights) heights = heights.slice();
+    heights[index] = height;
+  }
+  if (current === previous && heights === current.heights) return previous;
+  const offsets = heights === initial.heights ? initial.offsets : rowOffsets(heights);
+  return {initial, width, heights, offsets};
+}
+
+function observeRows(id, start, end, apply) {
+  const children = document.getElementById(id)?.children;
+  if (children?.length !== end - start + 2) throw new Error('측정할 행을 찾을 수 없습니다');
+  const indices = new Map();
+  const observer = new ResizeObserver(entries => {
+    const samples = [];
+    let width;
+    for (const {target, borderBoxSize} of entries) {
+      if (!indices.has(target)) continue;
+      const {inlineSize, blockSize} = borderBoxSize[0];
+      if (width !== undefined && width !== inlineSize) throw new RangeError('행 너비가 다릅니다');
+      width = inlineSize;
+      samples.push([indices.get(target), blockSize]);
+    }
+    if (samples.length) apply(width, samples);
+  });
+  const stop = () => {
+    indices.clear();
+    observer.disconnect();
+  };
+  try {
+    for (let i = start; i < end; i++) {
+      const node = children[i - start + 1];
+      indices.set(node, i);
+      observer.observe(node, {box: 'border-box'});
+    }
+  } catch (error) {
+    stop();
+    throw error;
+  }
+  return stop;
+}
+
+export function VirtualList({heights, itemKey = indexKey, renderRow, overscan = 2, measure = false}) {
+  if (typeof measure !== 'boolean') throw new TypeError('measure는 불리언이어야 합니다');
+  const id = 'spinon-list-' + useId();
+  const initial = useMemo(() => ({heights, offsets: rowOffsets(heights)}), [heights, measure]);
+  const [measured, setMeasured] = useState(null);
+  const {offsets} = measured?.initial === initial ? measured : initial;
   const view = useRef({top: 0, height: 0});
   const [, refresh] = useState(0);
   const {top, height} = view.current;
@@ -66,8 +121,20 @@ export function VirtualList({heights, itemKey = indexKey, renderRow, overscan = 
     const key = String(itemKey(i));
     if (keys.has(key)) throw new TypeError('중복된 행 키입니다');
     keys.add(key);
-    rows.push(h('div', {key, style: {height: heights[i]}}, renderRow(i)));
+    rows.push(h('div', measure ? {key} : {key, style: {height: heights[i]}}, renderRow(i)));
   }
-  return h('div', web ? null : {onViewportChange: update},
+  const rowKeys = measure && JSON.stringify([...keys]);
+  useLayoutEffect(() => {
+    if (!measure || start === end) {
+      setMeasured(null);
+      return;
+    }
+    return observeRows(id, start, end, (width, samples) => {
+      setMeasured(previous => measuredRows(initial, previous, width, samples));
+    });
+  }, [measure, initial, id, start, end, rowKeys]);
+  const props = web ? {} : {onViewportChange: update};
+  if (measure) props.id = id;
+  return h('div', props,
     h('div', {style: {height: before}}), rows, h('div', {style: {height: after}}));
 }

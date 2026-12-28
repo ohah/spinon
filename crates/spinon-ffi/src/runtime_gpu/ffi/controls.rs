@@ -155,7 +155,7 @@ impl RuntimeGpuHost {
             )
         };
         // V8을 호출하기 전에 화면 잠금을 놓는다. 스크롤 직후 아직 표시하지 않은 장면도 대상이다.
-        let (key, top, height) = {
+        let read_viewport = || {
             let (seq, scene) = self.presentation.lock_current();
             let snapshot = &scene
                 .as_ref()
@@ -165,13 +165,27 @@ impl RuntimeGpuHost {
             let scale = snapshot
                 .page_scale_transform()
                 .map_or(1., |m| f64::from(m.physical_scale()));
-            (
+            Ok((
                 snapshot.key(),
                 f64::from(snapshot.page_scroll_px()[1].max(0)) / scale,
                 f64::from(snapshot.viewport_css_px().height()),
-            )
+            ))
         };
-        let doc = self.session.document_for_scene(key).ok_or_else(stale)?;
+        let (mut key, mut top, mut height) = read_viewport()?;
+        let mut remaining = timeout;
+        let doc = if let Some(doc) = self.session.document_for_scene(key) {
+            doc
+        } else {
+            // 스크롤 입력보다 먼저 V8이 문서를 바꾸고 렌더 큐의 갱신 알림은 뒤에
+            // 도착할 수 있다. 이전 장면의 이동을 보존하고 새 문서의 끝에서 자른다.
+            // 유효한 장면 하나에 한해 콜백 호출 전에만 한 번 다시 준비한다.
+            let start = std::time::Instant::now();
+            let sequence = self.presentation.invalidate().map_err(|e| (ERR_STALE, e))?;
+            self.wait_and_publish(sequence, timeout, WaitAndPublishOptions::default())?;
+            (key, top, height) = read_viewport()?;
+            remaining = timeout.saturating_sub(start.elapsed().as_millis() as u64);
+            self.session.document_for_scene(key).ok_or_else(stale)?
+        };
         if !observes_viewport(&doc) {
             return Ok(String::new());
         }
@@ -183,7 +197,7 @@ impl RuntimeGpuHost {
             return Ok(String::new());
         }
         let sequence = self.presentation.invalidate().map_err(|e| (ERR_STALE, e))?;
-        self.wait_and_publish(sequence, timeout, WaitAndPublishOptions::default())
+        self.wait_and_publish(sequence, remaining, WaitAndPublishOptions::default())
     }
 
     fn controls_json(&self) -> Option<CString> {

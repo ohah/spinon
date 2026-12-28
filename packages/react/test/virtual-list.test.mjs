@@ -37,3 +37,31 @@ test('부정확한 행·전체 높이와 음수 여유 행은 거절한다', () 
   }
   assert.throws(()=>visibleRows([0,5],0,5,-1),RangeError);
 });
+
+test('관찰 결과를 한 묶음으로 반영하고 폭이나 데이터 교체 시 추정값으로 돌아간다', async () => {
+  const {measuredRows} = await import('../src/virtual-list.mjs');
+  const heights = Object.freeze(Array(10000).fill(80));
+  const initial = {heights, offsets:rowOffsets(heights)};
+  const changed = measuredRows(initial,null,320,[[2,120],[1,96],[0,72]]);
+  assert.deepEqual(changed.offsets.slice(0,5),[0,72,168,288,368]);
+  assert.equal(changed.offsets.at(-1),800048);
+  assert.equal(measuredRows(initial,changed,320,[[0,72]]),changed);
+  const moved = measuredRows(initial,changed,320,[[9998,72],[9999,96]]);
+  assert.deepEqual(visibleRows(moved.offsets,800000,168,0),
+    {start:9998,end:10000,before:799888,after:0});
+  assert.deepEqual(visibleRows(moved.offsets,0,288,0),
+    {start:0,end:3,before:0,after:799768});
+  for(const updated of [measuredRows(initial,moved,321,[[0,77]]),
+    measuredRows({...initial},moved,320,[[0,77]])]) {
+    assert.equal(updated.offsets.at(-1),799997);
+    assert.deepEqual(updated.heights,heights.with(0,77));
+  }
+  for(const sample of [[-1,2],[10000,1],[1,0],[1,NaN],[2,12.5],[3,Infinity],[1,16_777_215]]){
+    assert.throws(()=>measuredRows(initial,changed,320,[[0,120],sample]),RangeError);
+  }
+  for(const width of [0,NaN,-1,Infinity]){
+    assert.throws(()=>measuredRows(initial,moved,width,[]),RangeError);
+  }
+  assert.equal(changed.offsets.at(-1),800048);
+  assert.equal(initial.offsets.at(-1),800000);
+});

@@ -121,6 +121,15 @@ bun run spinon build --project studio --platform ios --out studio-ios --bundler 
 
 [예제](../../packages/cli/examples/list/App.jsx)는 `@spinon/react/virtual-list`의 VirtualList에 각 행의 높이 배열과 renderRow를 넘긴다. 행을 누르면 해당 항목의 상세 설명이 추가된다. [동적 높이와 키, 플랫폼 차이 및 제한](../internal/0112-document-list.md)을 참고한다.
 
+0.1.0-draft에서 React 문서 앱의 [자동 측정 예제](../../packages/cli/examples/measured/App.jsx)를 추가했다. `<VirtualList measure heights={estimates} renderRow={renderRow} />`는 화면 주변의 실제 행 높이를 잰다. 기본값은 false다. estimates는 동일 너비의 행마다 하나씩 넣은 양의 정수 CSS 픽셀 추정치 배열이다. 삽입·삭제·재정렬 때는 새 배열로 바꾼다. 실제 높이에도 [같은 정수 제한과 오류](../internal/0112-document-list.md#화면에서-높이-재기)가 적용된다.
+
+| 환경 | 측정 시점과 확인 범위 |
+| --- | --- |
+| Chrome 159 | 브라우저의 ResizeObserver. 펼침과 스크롤 뒤 DOM과 버튼을 확인했다. |
+| Android AVD·iOS Simulator | GPU 제출 뒤의 관찰자. [42단계 비교](../internal/evidence/u07-measured-2026-12-28/README.md)에서 배치와 잘린 버튼의 접근성 영역을 확인했다. |
+
+문서 맨 위의 세로 목록 한 개에 한정한다. 실기기와 공개 지원 버전은 미정이다.
+
 ```sh
 node packages/cli/src/main.mjs dev --project packages/cli/examples/list --platform web
 node packages/cli/src/main.mjs build --project packages/cli/examples/list --platform android --out /tmp/list-android

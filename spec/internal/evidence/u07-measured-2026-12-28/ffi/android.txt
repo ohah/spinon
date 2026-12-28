@@ -1,0 +1,16 @@
+600 environment 0
+600 watch 0
+600 start 0
+600 scroll 400 1520
+600 sync 0
+600 scroll 120 120
+600 refresh 0
+600 once 0
+2400 environment 0
+2400 watch 0
+2400 start 0
+2400 scroll 400 1520
+2400 sync 0
+2400 scroll 400 1920
+2400 refresh 0
+2400 once 0

@@ -392,7 +392,8 @@ int32_t spinon_runtime_gpu_host_submit_frame(SpinonRuntimeGpuHost *host,
 /* 렌더 큐에서만 호출한다. 새 장면은 1, 변경 없음은 0, 실패는 음수다. */
 int32_t spinon_runtime_gpu_host_refresh_document(SpinonRuntimeGpuHost *host,
     uint64_t timeout_ms, char *output, size_t output_capacity);
-/* 문서 앱에서 draw 전에 뷰포트를 동기화한다. 갱신된 장면만 draw한다. */
+/* 문서 앱에서 draw 전에 뷰포트를 동기화한다. 현재 장면과 문서가 다르면 콜백 전에
+   한 번 새 배치를 기다린다. 이동량을 재적용하지 않는다. 갱신된 장면만 draw한다. */
 int32_t spinon_runtime_gpu_host_sync_viewport(SpinonRuntimeGpuHost *host,
     uint64_t timeout_ms, char *output, size_t output_capacity);
 /* 렌더 큐에서 직전 draw의 컨트롤 JSON을 읽습니다. 화면 제목 문단을 한 개만
