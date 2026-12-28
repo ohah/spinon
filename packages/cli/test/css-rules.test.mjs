@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ruleTable, explainRules } from '../src/css-rules.mjs';
+import { ruleTable, explainRules, inheritedRules } from '../src/css-rules.mjs';
 import { parseWebTree } from '../src/tree.mjs';
 import { publish, query } from '../src/session.mjs';
 
@@ -78,5 +78,43 @@ test('어느 항목이 일치했는지 모르는 목록과 문법 범위·깊이
     'a:where()', 'a:where(,p)', ':where(:not(:is(:where(:is(p)))))', '.a'.repeat(129),
     '.a\u00a0.b','.a/**/.b','|p','a:b(1)', 'p#',':is(*,.a#)','.a > + p']) {
     assert.equal(resolve(selector+'{font-size:24px}',1,1),undefined,selector);
+  }
+});
+
+test('상속 출처는 같은 계산값을 가진 조상 경로에서 가장 가까운 직접 선언으로 제한한다',()=>{
+  const sheet='main{color:#ffffff!important;font-size:24px} div{font-size:24px} .other{color:#777777}';
+  const row=(id,tag,mask)=>({node:id,parent:id-1,tag,computed:node.computed,ruleMatch:[3,mask]});
+  const data=[row(1,'main',1),row(2,'div',2),row(3,'p',0),row(4,'span',0)];
+  const trace=(change,source=sheet)=>{
+    const tree=structuredClone(data);
+    change?.(tree);
+    return inheritedRules(ruleTable(source),tree.at(-1),tree)?.map(x=>[x.property,x.from,x.depth]);
+  };
+  assert.deepEqual(trace(),[['font-size',2,2],['color',1,3]]);
+  assert.deepEqual(trace(t=>t[1].ruleMatch[1]|=4),[['font-size',2,2]]);
+  assert.deepEqual(trace(t=>t[3].ruleMatch[1]|=2),[['color',1,3]]);
+  assert.deepEqual(trace(t=>t[2].computed={...node.computed,fontSize:12}),[['color',1,3]]);
+  assert.deepEqual(trace(null,sheet.replace('24px','var(--size)')),[['color',1,3]]);
+  for (const change of [
+    t=>delete t[2].ruleMatch,t=>delete t[2].computed,t=>t[2].ruleMatch[0]=4,
+    t=>t[2].parent=44,t=>t[2].tag='button',t=>t[2].tag='a',t=>t[3].ruleMatch[1]=1,
+  ]) assert.equal(trace(change),undefined);
+});
+
+test('선택한 요소에만 상속 위치를 표시하고 조상과 이웃의 규칙 비트는 폐기한다',t=>{
+  const detail=[null,24,[1,1,1,1],'block','border-box','static',1,null,null,null,null,null];
+  const row=(id,parent,tag,mask)=>[id,parent,tag,false,null,null,[...detail,[2,mask]]];
+  const packet=[1,[400,800],[0,0],[row(1,0,'main',0),row(2,1,'div',1),row(3,2,'p',2),row(4,2,'p',0)],4];
+  for (const pick of [false,true]) {
+    let session;
+    const dev=publish({platform:'web',id:'local'},'web',e=>{session=e.session;},process.cwd(),pick);
+    t.after(()=>dev.close());
+    dev.build({files:[{}]},null,'#private{color:#ffffff} .other{font-size:24px}');
+    dev.document(parseWebTree(packet));
+    const data=query('inspect',{session});
+    assert.deepEqual(data.nodes.filter(n=>n.inherited).map(n=>n.node),pick?[4]:[]);
+    if (pick) assert.deepEqual(data.nodes[3].inherited,[{file:'App.css',property:'color',line:1,
+      column:10,important:false,from:2,depth:1}]);
+    assert.doesNotMatch(JSON.stringify(data),/private|other|ruleMatch|#ffffff/);
   }
 });

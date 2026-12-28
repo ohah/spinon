@@ -2,10 +2,30 @@ mod style;
 
 use super::{RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host};
 use serde_json::json;
-use spinon_core::HostNodeKind;
-use std::collections::BTreeMap;
+use spinon_core::{HostDocumentSnapshot, HostNodeKind, HostParent, NodeId};
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{CString, c_char};
 use std::ptr;
+
+// 같은 제출 문서의 선택 경로만 추적한다. 다른 가지에는 규칙 비트를 싣지 않는다.
+fn selection_path(doc: &HostDocumentSnapshot, hit: Option<NodeId>) -> Option<BTreeSet<NodeId>> {
+    let mut path = BTreeSet::new();
+    if let Some(node) = hit {
+        let mut handle = doc.connected_handle(node)?;
+        // 조사 대상인 main 아래의 노드는 최대 256개다. 셸의 html·body는 세지 않는다.
+        for _ in 0..256 {
+            path.insert(handle.id());
+            let HostParent::Node(parent) = doc.parent(handle)? else {
+                break;
+            };
+            handle = parent;
+        }
+    }
+    Some(path)
+}
+
+#[cfg(test)]
+mod tests;
 
 // 앱 본문은 제외하고 개발 번들에서 부여한 숫자 표식만 선택한다.
 fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
@@ -48,6 +68,7 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
         let [x, y] = super::super::presentation::css_point(snapshot, p);
         snapshot.hit_test_element(x, y)
     });
+    let path = selection_path(&doc, hit)?;
     let mut selected = 0;
     let mut nodes = Vec::new();
     while let Some((handle, parent)) = pending.pop() {
@@ -120,7 +141,7 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
                 let size = boxes.get(&handle.id()).map(|item| item.frame_css_px());
                 let mut values =
                     style::details(style, size, layout.used_box_edges.get(&handle.id()));
-                if selected == id
+                if path.contains(&handle.id())
                     && let Some(rules) = style.matched_rules
                     && let HostNodeKind::Element(el) = kind
                     && !el

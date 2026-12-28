@@ -1,0 +1,392 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "generation": 2,
+  "node": {
+    "node": 6,
+    "parent": 3,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      28,
+      76,
+      1224,
+      48
+    ],
+    "computed": {
+      "fontSize": 26,
+      "color": [
+        0,
+        0.5333333333333333,
+        0.6666666666666666,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1224,
+        48
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentSize": [
+        1224,
+        48
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 2,
+        "column": 37,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 25,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 25,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 10,
+        "property": "font-size",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 6,
+        "column": 10,
+        "important": false,
+        "from": 3,
+        "depth": 1
+      }
+    ]
+  },
+  "parent": {
+    "node": 3,
+    "parent": 2,
+    "tag": "div",
+    "role": "generic",
+    "disabled": false,
+    "bounds": [
+      0,
+      0,
+      1280,
+      152
+    ],
+    "computed": {
+      "fontSize": 30,
+      "color": [
+        0,
+        0.5333333333333333,
+        0.6666666666666666,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1280,
+        152
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "contentSize": [
+        1224,
+        96
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 2,
+      "column": 26
+    }
+  },
+  "outer": {
+    "node": 2,
+    "parent": 1,
+    "tag": "div",
+    "role": "generic",
+    "disabled": false,
+    "bounds": [
+      0,
+      0,
+      1280,
+      152
+    ],
+    "computed": {
+      "fontSize": 20,
+      "color": [
+        0,
+        0.4,
+        0.6,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1280,
+        152
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentSize": [
+        1280,
+        152
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 2,
+      "column": 10
+    }
+  },
+  "mcp": {
+    "node": 6,
+    "parent": 3,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      28,
+      76,
+      1224,
+      48
+    ],
+    "computed": {
+      "fontSize": 26,
+      "color": [
+        0,
+        0.5333333333333333,
+        0.6666666666666666,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1224,
+        48
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentSize": [
+        1224,
+        48
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 2,
+        "column": 37,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 25,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 25,
+        "property": "font-size",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 10,
+        "property": "font-size",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 6,
+        "column": 10,
+        "important": false,
+        "from": 3,
+        "depth": 1
+      }
+    ]
+  },
+  "oracle": {
+    "color": "rgb(0, 136, 170)",
+    "fontSize": "26px",
+    "matched": [
+      4,
+      7
+    ]
+  },
+  "stale": true
+}

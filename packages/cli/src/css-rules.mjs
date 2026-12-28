@@ -109,27 +109,58 @@ export function ruleTable(css) {
   }
 }
 
-export function explainRules(table, match, node) {
-  if (!table || !match || !node.computed || match[0]!==table.count) return;
-  const applies = entry => (match[1] & (1<<entry.index)) !== 0;
+const applies=(match,entry)=>(match[1] & (1<<entry.index)) !== 0;
+
+function winningEntries(table,match) {
   const winners = new Map();
   for (const entry of table.entries) {
-    if (!applies(entry)) continue;
+    if (!applies(match,entry)) continue;
     const old = winners.get(entry.property);
     if (!old || (old.important===entry.important ? entry.weight>=old.weight : entry.important)) {
       winners.set(entry.property,entry);
     }
   }
+  return winners;
+}
+
+export function explainRules(table, match, node) {
+  if (!table || !match || !node.computed || match[0]!==table.count) return;
+  const winners=winningEntries(table,match);
   const result = [];
   for (const entry of table.entries) {
     const {property,line,column,important} = entry;
     const winner = winners.get(property);
     if (!winner || !properties.get(property)[1](node.computed,winner.value)) continue;
-    const status = !applies(entry) ? 'unmatched' : entry===winner ? 'winner' : 'overridden';
+    const status = !applies(match,entry) ? 'unmatched' : entry===winner ? 'winner' : 'overridden';
     const record = {file:'App.css',line,column,property,important,status};
     if (status==='overridden') record.reason = winner.important!==important ? 'importance'
       : winner.weight!==entry.weight ? 'specificity' : 'order';
     result.push(record);
   }
   if (result.length) return result;
+}
+
+// 이 경로에는 UA가 독립적인 글꼴이나 색을 지정할 수 있는 폼·링크를 포함하지 않는다.
+const textContainers=new Set(['div','span','p','ul','li','main']);
+export function inheritedRules(table,selected,nodes) {
+  if (!table || !selected?.ruleMatch) return;
+  const byId=new Map(nodes.map(n=>[n.node,n]));
+  const pending=new Set(['color','font-size']);
+  const path=[];
+  const inherited=[];
+  for (let node=selected;node && pending.size && path.length<nodes.length;node=byId.get(node.parent)) {
+    if (!textContainers.has(node.tag) || !node.computed || node.ruleMatch?.[0]!==table.count) break;
+    path.push(node);
+    const winners=winningEntries(table,node.ruleMatch);
+    for (const property of pending) {
+      const entry=winners.get(property);
+      if (!entry) continue;
+      // 첫 지정값이 불확실해도 그 위 조상의 같은 값을 출처로 추정하지 않는다.
+      pending.delete(property);
+      if (node===selected || !path.every(n=>properties.get(property)[1](n.computed,entry.value))) continue;
+      const {line,column,important}=entry;
+      inherited.push({file:'App.css',property,line,column,important,from:node.node,depth:path.length-1});
+    }
+  }
+  if (inherited.length) return inherited;
 }

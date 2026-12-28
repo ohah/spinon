@@ -132,7 +132,7 @@ export async function observeDocument(endpoint, identity) {
       if (style) {
         if (row.length === 5) row.push(null);
         const data = details(style,layout);
-        const rules = el === picked && matched(el);
+        const rules = picked && el.contains(picked) && matched(el);
         if (rules) data.push(rules);
         row.push(data);
       }

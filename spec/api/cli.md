@@ -160,6 +160,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 [여러 조건을 조합한 선택자](../internal/0117-source-locations.md#복합-선택자의-명시도)에서도 적용 결과를 볼 수 있다. [선택·교체 예제](../internal/evidence/x19-complex-2026-12-28/README.md)는 중요도를 제거한 뒤 같은 문단을 다시 선택한다.
 
+[상속한 글자색과 글자 크기](../internal/0117-source-locations.md#텍스트-상속)의 출처는 inherited로 읽는다. 예를 들어 depth가 2인 항목의 from을 같은 revision에서 inspect node로 조회하면 두 단계 위의 출처 노드가 나온다.
+
 실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
 
 ```sh

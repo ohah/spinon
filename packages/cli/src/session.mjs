@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdirSync, readdirSync, renameSync, rmSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
-import { ruleTable, explainRules } from './css-rules.mjs';
+import { ruleTable, explainRules, inheritedRules } from './css-rules.mjs';
 import { resolveLocations } from './source-locations.mjs';
 import { demand } from './common.mjs';
 
@@ -57,13 +57,14 @@ export function publish(target, id, emit, directory=process.cwd(), pick=false) {
       }
       state.revision++;
       const resolved = resolveLocations(data.nodes,locations);
-      for (const node of resolved) {
-        const match = node.ruleMatch;
-        delete node.ruleMatch;
-        if (node.node !== data.selected) continue;
-        const declarations = explainRules(rules,match,node);
-        if (declarations) node.declarations = declarations;
+      const selected=resolved.find(node=>node.node===data.selected);
+      if (selected) {
+        const declarations=explainRules(rules,selected.ruleMatch,selected);
+        if (declarations) selected.declarations=declarations;
+        const inherited=inheritedRules(rules,selected,resolved);
+        if (inherited) selected.inherited=inherited;
       }
+      for (const node of resolved) delete node.ruleMatch;
       state.tree = {...data,nodes:resolved,revision:state.revision,generation:state.generation};
       // 노드 배열은 최신본 하나만 보관하고 로그에는 제출 요약만 남긴다.
       const {source,frame,submitUs,nodes} = data;

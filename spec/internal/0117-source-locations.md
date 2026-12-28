@@ -34,7 +34,7 @@
 [우선순위 대조](evidence/x19-rules-2026-12-28/README.md) · [개발 서버](../../packages/cli/src/css-rules.mjs) · [Stylo 규칙 연결](../../crates/spinon-style/src/stylo_dom/cascade/incremental/inspect.rs)
 
 - dev --pick에서 선택한 요소의 declarations에는 App.css의 속성 이름(property), 선언 시작 위치(file, line, column), important와 status가 있다. 일치하는 규칙에서 우선한 선언은 winner, 우선순위에서 밀린 선언은 overridden, 선택자가 맞지 않은 선언은 unmatched다. overridden의 reason은 중요도(importance), 명시도(specificity), 작성 순서(order) 중 승자와 처음 갈리는 기준이다. 최종 계산값을 확인한 속성에 한해 그 속성의 다른 후보도 보여 준다.
-- 개발용 모바일 스타일 계산에서 Stylo 규칙 트리가 참조한 작성자 선언 블록을 해당 시트의 순서에 연결한다. 웹에서는 한 장의 활성 시트에서 Element.matches로 대조한다. 선택한 요소에 인라인 스타일이 없을 때 상세 배열의 열세 번째에 규칙 수와 일치 비트 집합을 보낼 수 있다. 첫 규칙은 최하위 비트에 해당한다. 비트 집합·선택자·지정값·클래스 문자열은 조회 응답에 담지 않는다.
+- 개발용 모바일 스타일 계산에서 Stylo 규칙 트리가 참조한 작성자 선언 블록을 해당 시트의 순서에 연결한다. 웹에서는 한 장의 활성 시트에서 Element.matches로 대조한다. 선택한 요소와 조상 중 인라인 스타일이 없는 요소에 한해 상세 배열의 열세 번째에 규칙 수와 일치 비트 집합을 보낼 수 있다. 첫 규칙은 최하위 비트에 해당한다. 비트 집합·선택자·지정값·클래스 문자열은 조회 응답에 담지 않는다.
 - 개발 서버가 PostCSS 8.5.35로 읽는 범위는 빌드 시점 App.css의 UTF-16 65,536단위 이내, 최상위 스타일 규칙 32개 이내, 조사 속성 선언 128개 이내다. [복합 선택자 검사](evidence/x19-complex-2026-12-28/README.md)부터 태그·전체·클래스·ID를 조합하고 자손, 자식, 인접 형제, 일반 형제 결합자를 쓸 수 있다. 최상위 쉼표 목록은 명시도가 같은 항목만 다룬다. 이스케이프, 중첩, at-rule, all, 애니메이션과 전환이 있으면 생략한다. 앱이 CSSOM을 직접 바꾸거나 표식을 조작한 경우는 다루지 않는다.
 - color는 6자리 16진수, font-size는 음수가 아닌 px, opacity는 0~1의 십진수, display·box-sizing·position·pointer-events는 허용한 키워드만 받는다. font 약식이 있으면 font-size를 생략한다. 지원하지 않는 값이나 승자와 실제 계산값의 불일치가 있으면 해당 속성을 생략한다. 작성자 규칙 수가 다르거나 선택이 해제되면 목록을 연결하지 않는다. 전체 상속 경로·사용자 에이전트 규칙·파싱 오류의 추적은 남아 있다.
 
@@ -43,3 +43,11 @@
 [Selectors 4](https://www.w3.org/TR/selectors-4/#specificity-rules)를 기준으로 ID, 클래스·속성·일반 의사 클래스, 태그의 개수를 차례로 비교한다. :is()와 :not()은 인수 중 최대 명시도를 더한다. :where()와 전체 선택자는 명시도를 더하지 않는다. 일치 여부는 브라우저와 Stylo가 결정한다. 최상위 목록에서는 일치 비트 하나로 어느 항목이 맞았는지 구분할 수 없다. 따라서 명시도가 다른 목록은 설명을 생략한다.
 
 [개발 서버](../../packages/cli/src/css-rules.mjs)는 ASCII 영문 또는 밑줄로 시작하는 제한된 이름과 태그, 속성 존재와 단순 등호 조건, first-child·last-child·only-child·양의 정수 nth-child, disabled·enabled·empty·root를 읽는다. 함수형 선택자 중첩은 4단계, 선택자 목록은 4,096문자와 128개 구성 요소까지다. 선택자 안의 주석이나 이스케이프, 다른 연산자, 네임스페이스, :has(), 가상 요소와 지원하지 않는 문법이 있으면 해당 시트에서 선언 설명을 생략한다. 스타일 계산과 화면에는 영향을 주지 않는다.
+
+### 텍스트 상속
+
+[비교 결과](evidence/x19-inherited-2026-12-28/README.md) · [문서 조사](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect.rs) · [개발 서버](../../packages/cli/src/css-rules.mjs)
+
+선택한 노드의 inherited에는 직접 선언이 없는 color와 font-size의 출처가 들어갈 수 있다. 각 항목은 승자의 file, line, column, property, important와 출처 노드 번호 from, 선택 노드에서 올라간 단계 수 depth를 담는다. 부모는 1이다. 직접 적용된 규칙과 그 우선순위는 기존 declarations에서 읽는다.
+
+같은 제출에서 main·div·span·p·ul·li만 따라가고 가장 가까운 작성자 선언까지만 확인한다. 부모가 지정한 값은 그 위 요소의 중요 선언보다 먼저 확인한다. 출처 선언의 값과 경로에 있는 모든 요소의 계산값을 대조한다. 일치 결과나 중간 계산값 누락, 인라인 스타일, 속성 값 불일치, 링크·입력·버튼 경계에서는 해당 출처를 표시하지 않는다. 상속 근거가 없는 경우 필드를 생략한다. 각 조상의 전체 규칙, 클래스와 텍스트는 내보내지 않는다.
