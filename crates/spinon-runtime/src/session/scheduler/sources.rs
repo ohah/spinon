@@ -124,10 +124,19 @@ impl Pressure {
 
 impl TaskScheduler {
     pub(in crate::session) fn try_report(&self) -> Option<String> {
+        self.try_sample().map(|(_, counts)| counts.to_string())
+    }
+
+    fn try_sample(&self) -> Option<(bool, serde_json::Value)> {
         // 스케줄러를 쥔 동안에는 고정 크기 계수만 복사한다. 보고서 생성은 잠금 밖에서 한다.
-        let (pressure, depth, stopped) = {
+        let (pressure, depth, stopped, weighted) = {
             let state = self.state.try_lock().ok()?;
-            (state.pressure, state.queue.depths(), state.stopped)
+            (
+                state.pressure,
+                state.queue.depths(),
+                state.stopped,
+                state.cycle.is_some(),
+            )
         };
         let mut commands = serde_json::Map::new();
         for (source, name) in SOURCES {
@@ -140,7 +149,8 @@ impl TaskScheduler {
                 }),
             );
         }
-        Some(
+        Some((
+            weighted,
             json!({
                 "version":"0.1.0-draft",
                 "capacity":QUEUE_CAPACITY, "peak":pressure.peak, "depth":depth,
@@ -149,13 +159,18 @@ impl TaskScheduler {
                     "timer":pressure.timers, "frame":pressure.frames,
                     "network":pressure.network, "settings":pressure.settings,
                 },
-            })
-            .to_string(),
-        )
+            }),
+        ))
     }
 }
 
 impl RuntimeSession {
+    /// 개발 조사에서 가중 순환 여부와 출처별 통계를 같은 잠금 구간에서 얻습니다.
+    #[cfg(feature = "cli-document-inspect")]
+    pub fn try_scheduler_sample(&self) -> Option<(bool, serde_json::Value)> {
+        self.scheduler.try_sample()
+    }
+
     /// 명령 출처별 대기열 통계를 반환합니다. 경합 중에는 기다리지 않고 None을 반환합니다.
     pub fn try_scheduler_report(&self) -> Option<String> {
         self.scheduler.try_report()

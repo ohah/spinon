@@ -145,3 +145,41 @@ test('모바일 컨트롤을 검증한 보고에서만 접근성 정보를 꺼�
   assert.equal(scene.selected,2);
   assert.equal(scene.nodes[1].accessibility.hasName,true);
 });
+
+test('명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계를 확인한다',t=>{
+  const commands={};
+  for(const key of ['script','modules','button','external','presented','style','viewport','snapshot','text']){
+    commands[key]={accepted:0,removed:0,failed:0,full:0};
+  }
+  commands.presented={accepted:3,removed:1,failed:1,full:0};
+  commands.style.accepted=1;
+  const sample={version:'0.1.0-draft',depth:[1,1,0],capacity:64,peak:3,stopped:false,
+    selected:{frame:5,network:3,settings:2,timer:9},commands};
+  const receive=(stats,weighted=false,controls=[[2,9]])=>parseDocumentTree(JSON.stringify(
+    [42,1,12,[1,1,1,[400,810],[0,0],[app,row(2)],2,[1,0,0,0,0,5],controls,[weighted,stats]]]),'42');
+  for(const weighted of [false,true]){
+    const result=receive(sample,weighted);
+    assert.equal(result.nodes[1].accessibility.hasName,true);
+    assert.deepEqual(result.scheduler,{...sample,policy:weighted?'weighted-8-4-1-fifo':'strict-priority-fifo'});
+  }
+  assert.equal(receive(sample,1),null);
+  assert.equal(receive(sample,false,[[2,9],[2,8]]),null);
+  for(const change of [
+    s=>delete s.commands.text,s=>s.extra='원문',s=>s.commands.body={},s=>s.commands.style.css='원문',
+    s=>s.commands.presented.accepted=1,s=>s.commands.script.full=1,s=>s.commands.style.removed=2,
+    s=>s.selected.timer=2**53,s=>s.selected.frame=-1,s=>s.selected.settings=0.5,s=>s.selected.network='0',
+    s=>s.version='0.1.0',s=>s.peak=0,s=>s.peak=1,s=>s.peak=5,s=>s.peak=65,s=>s.stopped=1,
+    s=>s.capacity=63,s=>s.depth=[0,1,1],s=>s.depth=[1,0,1],s=>s.depth=[1,1,1],
+    s=>s.depth=[0,2],s=>s.depth=[1,null,0],s=>s.commands.text=null,
+  ]){
+    const bad=structuredClone(sample);
+    change(bad);
+    assert.equal(receive(bad),null,String(change));
+  }
+  let session;
+  const dev=publish({platform:'android',id:'test'},'preview',event=>{session=event.session;});
+  t.after(()=>dev.close());
+  dev.document(receive(sample));
+  assert.deepEqual(query('inspect',{session}).scheduler.commands,commands);
+  assert.equal(Object.hasOwn(query('logs',{session}).events.at(-1),'scheduler'),false);
+});

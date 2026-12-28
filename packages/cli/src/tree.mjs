@@ -1,3 +1,4 @@
+import {decodeScheduler} from './inspect-scheduler.mjs';
 import {applyControls} from './inspect-controls.mjs';
 
 const roles = new Map([
@@ -17,7 +18,7 @@ export function parseDocumentTree(raw, pid) {
   if (!tuple(packet,4)) return null;
   const [owner,frame,submitUs,tree] = packet;
   if (!natural(owner) || !owner || String(owner)!==pid || !natural(frame) || !frame ||
-      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7) && !tuple(tree,8) && !tuple(tree,9))) return null;
+      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7) && !tuple(tree,8) && !tuple(tree,9) && !tuple(tree,10))) return null;
   const [document,render,scale,viewport,scroll,rows] = tree;
   if (!natural(document) || !natural(render) || !Number.isFinite(scale) || scale <= 0 ||
       !vector(viewport,2) || viewport.some(n=>n<=0) || !vector(scroll,2) ||
@@ -31,7 +32,11 @@ export function parseDocumentTree(raw, pid) {
     const [generation,style,environment,intrinsicSize,scrollRevision,sequence] = revisions;
     result.sceneKey = {generation,document,render,style,environment,intrinsicSize,scroll:scrollRevision,sequence};
   }
-  if (tree.length===9&&!applyControls(nodes,tree[8])) return null;
+  if (tree.length>=9&&!applyControls(nodes,tree[8])) return null;
+  if (tree.length===10) {
+    result.scheduler=decodeScheduler(tree[9]);
+    if (!result.scheduler) return null;
+  }
   return scene(result,tree[6]);
 }
 

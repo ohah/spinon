@@ -66,7 +66,17 @@ fn keep_the_old_tree_when_adding_controls_would_exceed_the_packet_limit() {
         assert!(bytes.as_bytes().len() <= 65_456);
         serde_json::from_slice::<serde_json::Value>(bytes.as_bytes()).unwrap()
     };
+    let mut extra = data.clone();
+    extra
+        .as_array_mut()
+        .unwrap()
+        .push(json!([true,{"capacity":64}]));
+    assert_eq!(check(extra.clone()), extra);
     data[5][0][6] = json!("x".repeat(padding));
+    extra[5][0][6] = data[5][0][6].clone();
+    assert_eq!(check(extra.clone()), data);
+    extra[5][0][6] = json!("x".repeat(padding + 1));
+    assert_eq!(check(extra).as_array().unwrap().len(), 8);
     assert_eq!(check(data.clone()), data);
     data[5][0][6] = json!("x".repeat(padding + 1));
     let legacy = check(data.clone());

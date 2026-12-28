@@ -41,6 +41,16 @@ role은 button, textbox, staticText, link, image, list, listitem 중 하나다. 
 
 내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 이 칸을 먼저 생략하고 필요하면 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
 
+## 모바일 JS 대기열
+
+2026-12-29 · 0.1.0-draft · [사전 기준](../../plan/x13-queue.md) · [실행 결과](evidence/x13-queue-2026-12-29/README.md)
+
+모바일 개발 세션에서 `spinon inspect tree --json`과 같은 보고 번호의 `inspect node`, MCP의 inspect_tree와 inspect_node는 scheduler가 있으면 [출처별 명령 통계](0006-js-task-scheduler.md#명령-출처와-포화-조회)에 policy를 더해 돌려준다. 예를 들어 scheduler.commands.presented.removed는 화면에 표시된 대상을 활성화하려고 큐에서 꺼낸 횟수다. JS 오류나 오래된 대상의 거절도 가능하다. 성공한 클릭 수로 해석하지 않는다.
+
+내부 열째 칸은 가중 순환 여부와 통계 객체의 쌍이다. policy는 strict-priority-fifo 또는 weighted-8-4-1-fifo다. [수신기](../../packages/cli/src/inspect-scheduler.mjs)는 필드와 등급, 안전한 정수, 수락 수에서 꺼냄과 실패 회수를 뺀 값과 현재 대기 수의 합을 검사한다. 값이 모순되거나 알 수 없는 필드가 있으면 보고를 폐기한다. 로그 요약에는 이 통계를 복사하지 않는다.
+
+통계는 조사 시작 때 별도 잠금으로 읽는다. 제출 장면의 생성 시각과 다를 수 있고 관찰 사이의 모든 작업을 추적하지 않는다. 큐 경합, 이전 앱, 크기 초과, 웹이면 필드가 없을 수 있다. 내부 자료가 65,456바이트를 넘으면 통계, 접근성 정보, 상세 스타일 순으로 생략한다. 기본 구조도 넘으면 보고하지 않는다.
+
 ## 웹
 
 - [브라우저 관찰기](../../packages/cli/src/web-tree.mjs)는 main#app에 WeakMap ID를 붙여 변경·입력·스크롤·크기 변경을 프레임 단위로 모은다. source는 dom이다. viewport와 bounds, scroll은 CSS 픽셀이다. 단색 배경은 지원하는 rgb·rgba 값에서 읽는다. GPU 순서와 제출 시간은 제공하지 않는다.

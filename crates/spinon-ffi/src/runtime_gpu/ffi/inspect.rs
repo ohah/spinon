@@ -30,6 +30,8 @@ mod tests;
 
 // 앱 본문은 제외하고 개발 번들에서 부여한 숫자 표식만 선택한다.
 fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
+    // JS 대기열은 조사 시각의 별도 표본이다. 제출 잠금을 잡기 전에 한 번만 시도한다.
+    let scheduler = host.session.try_scheduler_sample();
     let (sequence, current) = host.presentation.lock_current();
     let scene = current
         .as_ref()
@@ -179,7 +181,7 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     let controls = super::controls::controls(&doc, snapshot, sequence);
     let semantics = semantics::collect(&nodes, &controls);
     let v = snapshot.viewport_css_px();
-    let data = json!([
+    let mut data = json!([
         key.document_revision().get(),
         key.render_tree_revision().get(),
         scale,
@@ -197,13 +199,16 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
         ],
         semantics
     ]);
+    if let Some((weighted, counts)) = scheduler {
+        data.as_array_mut()?.push(json!([weighted, counts]));
+    }
     encode(data)
 }
 
 fn encode(mut data: serde_json::Value) -> Option<CString> {
     let mut encoded = serde_json::to_vec(&data).ok()?;
-    // 추가 정보로 기존 크기 한도를 넘을 때는 이전 형식의 보고를 보낸다.
-    if encoded.len() > 65_456 {
+    // 대기열, 컨트롤 순으로 덜어 내고 기존 8칸까지 유지한다.
+    while encoded.len() > 65_456 && data.as_array()?.len() > 8 {
         data.as_array_mut()?.pop();
         encoded = serde_json::to_vec(&data).ok()?;
     }

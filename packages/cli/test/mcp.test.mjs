@@ -175,6 +175,10 @@ if (process.env.SPINON_DOCUMENT_PROJECT) test('실행 중인 문서 앱의 CLI�
     assert.equal(event.frame,tree.data.frame);
     assert.deepEqual(event.sceneKey,tree.data.sceneKey);
     assert.deepEqual(single.data.sceneKey,tree.data.sceneKey);
+    if (tree.data.scheduler) {
+      assert.deepEqual(single.data.scheduler,tree.data.scheduler);
+      assert.equal(Object.hasOwn(event,'scheduler'),false);
+    }
   }
   for (const bad of [{revision:String(current.revision+1)},{node:'999999999999'}]) {
     const result = await client.callTool({name:'inspect_node',arguments:{...args,node,...bad}});
