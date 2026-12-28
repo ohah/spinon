@@ -1,0 +1,94 @@
+{
+  "scenario": "SC-HTML-001",
+  "version": "0.1.0-draft",
+  "platform": "web",
+  "bundler": "vite",
+  "mode": "production",
+  "renderer": "document",
+  "framework": "vue",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 174163,
+      "sha256": "d5adb1633ffa3ab4b4ccfa177a6480195b516cbb0ddadca1ce8f9c360fec4489"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 579128,
+      "sha256": "f571a7597f0bee29cbabac9ed3164bc0c081c0cc9675456d4771c72d77f6e7cd"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "frames": [
+    {
+      "stage": "initial",
+      "status": "기록 없음",
+      "code": "",
+      "enabled": false,
+      "saved": false,
+      "screen": "839e4d0f903d778f634f6a6589aaf8d787ee984641b202a764fe2d08f81eeca3",
+      "tree": "69ac985a37a5ba47650f80c325cb95d15dcd51162636a369f3c6e30b4dafad5f"
+    },
+    {
+      "stage": "typed",
+      "status": "입력 73",
+      "code": "73",
+      "enabled": true,
+      "saved": false,
+      "screen": "08bf9473eff0b274bfb5288d04e3d58c5f6490e1151b9e58f76bae52e7adca23",
+      "tree": "ab59752a6b2efd4d9e0b3d22d96896f2c1e6a2a7af084314167d92569008c1a9"
+    },
+    {
+      "stage": "saved",
+      "status": "저장 1회",
+      "code": "73",
+      "enabled": false,
+      "saved": true,
+      "screen": "f9ff96c7e9b7071bc7bbe7cf9930a2ab8287684629b56056a481ee4447d25ab0",
+      "tree": "13ab5ea808fe538e4fa312ddfddbfdd5037e056c528ee62b855efe04b5fa0b5d"
+    },
+    {
+      "stage": "repeated",
+      "status": "저장 1회",
+      "code": "73",
+      "enabled": false,
+      "saved": true,
+      "screen": "f9ff96c7e9b7071bc7bbe7cf9930a2ab8287684629b56056a481ee4447d25ab0",
+      "tree": "13ab5ea808fe538e4fa312ddfddbfdd5037e056c528ee62b855efe04b5fa0b5d"
+    },
+    {
+      "stage": "reset",
+      "status": "기록 없음",
+      "code": "",
+      "enabled": false,
+      "saved": false,
+      "screen": "839e4d0f903d778f634f6a6589aaf8d787ee984641b202a764fe2d08f81eeca3",
+      "tree": "69ac985a37a5ba47650f80c325cb95d15dcd51162636a369f3c6e30b4dafad5f"
+    }
+  ],
+  "hashes": {
+    "App.vue": "f51a53f7e2e6ddbfcfe01b28ac3c22037ae2346c0d1135392185c26f76d1af78",
+    "App.css": "fc0e22586b259c2d89ff2e084d8d2c6048123d82c2d6762d35a0b9c07cede076",
+    "../../../../assets/spinon-icon-192.png": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "../../scripts/check-record.mjs": "d865b17c3a8c9f248a1a15c2e356230162e53192f28ddec1ceb5fb05b69c70c9",
+    "../../scripts/record-host.mjs": "c66ce2879f5ef50d1a9a0f8fe70f3dec190e90d18f031a3b9e9703af402ef777",
+    "../../src/frameworks.mjs": "882affa00ca5042d309b6a49a479b6e10d1ad4db241bc5550e879cfcf7e9a776",
+    "../../../renderer/src/document.mjs": "8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b",
+    "../../../vue/src/document.mjs": "3fb7461551bb4eb68ffc7cb06c0b710f4dc092037f09f0cd22926f109c7d6051"
+  },
+  "native": null
+}

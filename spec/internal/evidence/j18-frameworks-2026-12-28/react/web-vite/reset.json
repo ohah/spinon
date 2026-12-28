@@ -1,0 +1,125 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 338,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "출석 기록저장기록 없음다시 쓰기",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 44,
+      "width": 1224,
+      "x": 28,
+      "y": 28
+    },
+    "label": "출석 기록",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 44,
+      "width": 44,
+      "x": 28,
+      "y": 28
+    },
+    "image": 192,
+    "label": "스피논",
+    "parent": "div",
+    "tag": "img"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 96.8125,
+      "x": 84,
+      "y": 34
+    },
+    "label": "출석 기록",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 96
+    },
+    "label": "번호",
+    "parent": "div",
+    "tag": "input",
+    "value": ""
+  },
+  {
+    "enabled": false,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 160
+    },
+    "label": "저장",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 20,
+      "width": 31.140625,
+      "x": 144.421875,
+      "y": 175.5
+    },
+    "label": "저장",
+    "parent": "button",
+    "tag": "span"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1224,
+      "x": 28,
+      "y": 224
+    },
+    "label": "기록 없음",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 1224,
+      "x": 28,
+      "y": 256
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "ul"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 42,
+      "width": 1224,
+      "x": 28,
+      "y": 268
+    },
+    "label": "다시 쓰기",
+    "parent": "div",
+    "tag": "a"
+  }
+]

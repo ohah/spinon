@@ -173,7 +173,7 @@ R05 Android 수집 supervisor와 direct-touch join 분석기를 추가했다. �
 - [ ] **J15 사용자 정의 네이티브 모듈** — JS 타입 선언, 바인딩 생성, Android/iOS 구현 등록, 웹 대체 구현 또는 미지원 진단, 동기·비동기 호출 규칙, 오류·취소·권한·스레드 호출 제약·자원 해제, 호스트 API 버전과 OTA 호환 거부를 정의한다. 필요성이 입증된 고용량 데이터 경로는 별도의 소유권 계약으로 검토한다. 상위: S03, X08, D02, X16.
 - [ ] **J16 미검토 브라우저 API 판정** — `XMLHttpRequest`, `requestIdleCallback`, `navigator.geolocation`, `navigator.mediaDevices`, `clipboard`, `share` 등을 라이브러리 요구와 플랫폼 권한 기준으로 조사해 포함·제외·추후 검토를 정한다. 현재 미검토 항목을 지원 또는 영구 제외로 오인하게 두지 않는다. 상위: R12, X08, X10, X16.
 - [x] **J17 브라우저·Node 전용 경계 진단** — `window`/탭 탐색, Service Worker, Worker 계열, Canvas 계열, `process`/`fs`/`Buffer`/`setImmediate`와 실행 위치 표시의 지원 여부 및 빌드·런타임 진단을 정의한다. 백그라운드 기본 실행은 Worker API를 뜻하지 않으며 Worker와 향후 제한적 UI 실행은 별도 지원 표에 기록한다. 내부 GPU 렌더링과 앱 공개 Canvas/WebGPU를 구분한다. 상위: R01, R12, X06, X10, X16. [실행 환경 진단 0.1.0-draft](api/host-diagnostics.md) · [Chrome·가상 기기 비교](internal/evidence/j17-host-boundary-2026-12-28/README.md) · CLI 앱 소스의 직접 참조와 런타임 예외 후보를 진단한다. 해당 API의 구현을 뜻하지 않는다.
-- [ ] **J18 프레임워크·번들러 적합성** — React 첫 호스트 경로를 확정한 뒤 Vue·Svelte 어댑터, React/Vue/Svelte의 사용 라이브러리·전이 의존성, Vite·Rspack의 웹/모바일 산출물을 별도 매트릭스와 실행 사례로 검증한다. 상위: R07, S05, X02, X03, X04, X05, X16.
+- [x] **J18 프레임워크·번들러 적합성** — 첫 React 문서 호스트와 Vue·Svelte의 [실행 의존성 판정](../plan/j18-frameworks.md)을 [Vite·Rspack의 18개 프로덕션 조합과 90단계](internal/evidence/j18-frameworks-2026-12-28/README.md)로 대조했다. SC-HTML-001의 조사이며 별도 공개 API는 없다. 상위: R07, S05, X02, X03, X04, X05, X16.
 
 ## CSS 구현 체크리스트
 

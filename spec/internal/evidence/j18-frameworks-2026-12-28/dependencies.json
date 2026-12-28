@@ -1,0 +1,2584 @@
+{
+  "version": "0.1.0-draft",
+  "scenario": "SC-HTML-001",
+  "rows": [
+    {
+      "framework": "react",
+      "platform": "web",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 507726,
+          "sha256": "191a3d6177050270dca17ae9c433482daef32c406b77ebb8f3fbc507a10b2266"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 861619,
+          "sha256": "cda6d6566451a6352d5d4e2a58d0d8db416739d148ff7aa74760bbfa0f5b02cf"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-dom",
+          "version": "19.2.8",
+          "manifestSha256": "7c82f0967114d4b5d38b1f07e543af87c9919e8d3243f9604004819319cb2200",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "7992ddc660a10e968dec52bfd457d8597e339ec0c85acb6e0e89b68ef6f9da7c"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "rolldown/runtime.js",
+        "spinon/entry.jsx",
+        "vendor/react-dom/cjs/react-dom-client.production.js",
+        "vendor/react-dom/cjs/react-dom.production.js",
+        "vendor/react-dom/client.js",
+        "vendor/react-dom/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "vendor/react-dom/cjs/react-dom-client.production.js",
+        "vendor/react-dom/cjs/react-dom.production.js",
+        "vendor/react-dom/client.js",
+        "vendor/react-dom/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "observationSha256": "d561f930b84dd9a2d736486e37f8cfc09522be89e7981d1cb6063bc5fafc72b9"
+    },
+    {
+      "framework": "react",
+      "platform": "web",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 587680,
+          "sha256": "831235685889e9894557d47d9530d2bd2dd06f93d7a72dc5a4dbad7499c5a401"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 690571,
+          "sha256": "92afdd619e31867cab3ca46217760f48c81414c404440a956d1072a46df3198e"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-dom",
+          "version": "19.2.8",
+          "manifestSha256": "7c82f0967114d4b5d38b1f07e543af87c9919e8d3243f9604004819319cb2200",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "7992ddc660a10e968dec52bfd457d8597e339ec0c85acb6e0e89b68ef6f9da7c"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "spinon/entry.jsx",
+        "vendor/react-dom/cjs/react-dom-client.production.js",
+        "vendor/react-dom/cjs/react-dom.production.js",
+        "vendor/react-dom/client.js",
+        "vendor/react-dom/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "spinon/entry.jsx",
+        "vendor/react-dom/cjs/react-dom-client.production.js",
+        "vendor/react-dom/cjs/react-dom.production.js",
+        "vendor/react-dom/client.js",
+        "vendor/react-dom/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "b232a9ff2828f6422d9298b1143a7022bb77bb99d7cd1afd556aecd15ea2425a"
+    },
+    {
+      "framework": "react",
+      "platform": "android",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 389858,
+          "sha256": "582d8643d4eafa2ae911a3edb1f71ee16b6de6efdd32d57e0cd564c509d3c28b"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 658458,
+          "sha256": "73d336170b17dc7d5dac907a6cc1dffa7b1ac6e82ff8c5d405fa8a156799718a"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-reconciler",
+          "version": "0.33.0",
+          "manifestSha256": "4f57862d1f6dae600dc10ee731fe76838076c9e1c6ba92c9b55a18c8803465db",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "276a3a83041d19a4778b73b3cffedf078fa27f2b49d0ee9e25002cfb64c68309"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "rolldown/runtime.js",
+        "spinon/entry.jsx",
+        "spinon/host",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "observationSha256": "7f9b2326bde71258dd9ccf67fe53b641515be1defbbdacd1c41a9d44003bae1d"
+    },
+    {
+      "framework": "react",
+      "platform": "android",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 467234,
+          "sha256": "3a93fee4a7d59af535320cbbcbf83136e4e3330db9d464edb4a831025a0270c3"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 543348,
+          "sha256": "010bb8911fd91b675202da2ee898dc96827d73da59c4a53c100d2e1d466ea1ea"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-reconciler",
+          "version": "0.33.0",
+          "manifestSha256": "4f57862d1f6dae600dc10ee731fe76838076c9e1c6ba92c9b55a18c8803465db",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "276a3a83041d19a4778b73b3cffedf078fa27f2b49d0ee9e25002cfb64c68309"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "spinon/document.mjs",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "spinon/document.mjs",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "7d491fa6907f7a2650fd33a960f01c640f46c2b8dc48061037c2ffd920252345"
+    },
+    {
+      "framework": "react",
+      "platform": "ios",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 389858,
+          "sha256": "582d8643d4eafa2ae911a3edb1f71ee16b6de6efdd32d57e0cd564c509d3c28b"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 658458,
+          "sha256": "73d336170b17dc7d5dac907a6cc1dffa7b1ac6e82ff8c5d405fa8a156799718a"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-reconciler",
+          "version": "0.33.0",
+          "manifestSha256": "4f57862d1f6dae600dc10ee731fe76838076c9e1c6ba92c9b55a18c8803465db",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "276a3a83041d19a4778b73b3cffedf078fa27f2b49d0ee9e25002cfb64c68309"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "rolldown/runtime.js",
+        "spinon/entry.jsx",
+        "spinon/host",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "observationSha256": "16d9bae921707535d4ccef98870071f2726bf7ac01398a0dbbba59c983843281"
+    },
+    {
+      "framework": "react",
+      "platform": "ios",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 467234,
+          "sha256": "3a93fee4a7d59af535320cbbcbf83136e4e3330db9d464edb4a831025a0270c3"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 543348,
+          "sha256": "010bb8911fd91b675202da2ee898dc96827d73da59c4a53c100d2e1d466ea1ea"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "react",
+          "version": "19.2.8",
+          "manifestSha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+          "uses": [],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "a4313e89448e87225b75ce8b93281334d259a8ccdf72288f0a98f1f4aafba4b1"
+        },
+        {
+          "name": "react-reconciler",
+          "version": "0.33.0",
+          "manifestSha256": "4f57862d1f6dae600dc10ee731fe76838076c9e1c6ba92c9b55a18c8803465db",
+          "uses": [
+            "react",
+            "scheduler"
+          ],
+          "reported": 4,
+          "mapped": 4,
+          "filesSha256": "276a3a83041d19a4778b73b3cffedf078fa27f2b49d0ee9e25002cfb64c68309"
+        },
+        {
+          "name": "scheduler",
+          "version": "0.27.0",
+          "manifestSha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+          "uses": [],
+          "reported": 2,
+          "mapped": 2,
+          "filesSha256": "6752e9edab50ab198879c4781bc447de0fad4d0e486d6f8dd2231036d746a400"
+        }
+      ],
+      "modules": [
+        "App.jsx",
+        "assets/spinon-icon-192.png",
+        "spinon/document.mjs",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js"
+      ],
+      "mapped": [
+        "App.jsx",
+        "spinon/document.mjs",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+        "vendor/react-reconciler/cjs/react-reconciler.production.js",
+        "vendor/react-reconciler/constants.js",
+        "vendor/react-reconciler/index.js",
+        "vendor/react/cjs/react-jsx-runtime.production.js",
+        "vendor/react/cjs/react.production.js",
+        "vendor/react/index.js",
+        "vendor/react/jsx-runtime.js",
+        "vendor/scheduler/cjs/scheduler.production.js",
+        "vendor/scheduler/index.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "c137cb3a8d007576eac4cd20da4c8cf078092a175dfe167d9ee9a8057552f596"
+    },
+    {
+      "framework": "vue",
+      "platform": "web",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 174163,
+          "sha256": "d5adb1633ffa3ab4b4ccfa177a6480195b516cbb0ddadca1ce8f9c360fec4489"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 579128,
+          "sha256": "f571a7597f0bee29cbabac9ed3164bc0c081c0cc9675456d4771c72d77f6e7cd"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/runtime-dom",
+          "version": "3.5.48",
+          "manifestSha256": "51aae7188b597e426f0af0dcd9c3c5fe64a3ad80c698a0b075256721db55f6ba",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/runtime-core",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "f06b30754ba333ef56b591b8a27acfad7c1eb3cfad41809522e918cc5748367b"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "icon.png",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "observationSha256": "478cbcad970da0aa171e34878d8a871666c0f7bb0f8168304cf1bb6e82e5a06e"
+    },
+    {
+      "framework": "vue",
+      "platform": "android",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 172568,
+          "sha256": "dcabf25f3da5404afad6f10bf65833d02d31438a1799d7d1b318a957089974e8"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 519187,
+          "sha256": "d3727fd8eb64f3c7492fe85e9f96cba8793854b05e75d7786a3b74d055edffc7"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.mjs",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "icon.png",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "observationSha256": "ea196c7bab433027a3ca2505b3b6ab5aa130dbd6a8ef30fc8190d820eedf0f3a"
+    },
+    {
+      "framework": "vue",
+      "platform": "ios",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 172568,
+          "sha256": "dcabf25f3da5404afad6f10bf65833d02d31438a1799d7d1b318a957089974e8"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 519187,
+          "sha256": "d3727fd8eb64f3c7492fe85e9f96cba8793854b05e75d7786a3b74d055edffc7"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.mjs",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "icon.png",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "observationSha256": "159ec30ddd6e7995bd2a4a25345c6610f8651162453b06c69bff6185b0281ca7"
+    },
+    {
+      "framework": "vue",
+      "platform": "web",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 420696,
+          "sha256": "17a7c5d5191a1243bc38de705bd9b6403d943f175dbd06a74d9b9c1c7d1a25e6"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 548701,
+          "sha256": "bb407e1f51faebeafac7636b38d1002fa06a0d9c4ed0fb9fc16452619a00a659"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/runtime-dom",
+          "version": "3.5.48",
+          "manifestSha256": "51aae7188b597e426f0af0dcd9c3c5fe64a3ad80c698a0b075256721db55f6ba",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/runtime-core",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "f06b30754ba333ef56b591b8a27acfad7c1eb3cfad41809522e918cc5748367b"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.jsx",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "spinon/entry.jsx",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/global",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "8bf5834c3bbc89d7343c343b3d5fe0f94f86d496a5eb6ea219ccb9cf6a2590ef"
+    },
+    {
+      "framework": "vue",
+      "platform": "android",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 368813,
+          "sha256": "8b2a9c70feb8e5ddd3a8c59d1e3ccf01f49dc635849c6db3a0ce8746a49d034e"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 485773,
+          "sha256": "a2b839355ab6ea9d7d30c1527f74186c230db66ad5a6f2b7ce99976972249e68"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/global",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "72842f298fa948439f314c6ebed373645a67dc775ffdb756f509cac39792a8c9"
+    },
+    {
+      "framework": "vue",
+      "platform": "ios",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 368813,
+          "sha256": "8b2a9c70feb8e5ddd3a8c59d1e3ccf01f49dc635849c6db3a0ce8746a49d034e"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 485773,
+          "sha256": "a2b839355ab6ea9d7d30c1527f74186c230db66ad5a6f2b7ce99976972249e68"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "@vue/compiler-sfc",
+          "version": "3.5.48",
+          "manifestSha256": "bae269519057a5500814e7afd26ace70033458f432a215eb6363552c6792387b"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "@vue/runtime-core",
+          "version": "3.5.48",
+          "manifestSha256": "561e48eba55471e53213114525a8038cf003ab9a76350df7e390c37c8e3658a4",
+          "uses": [
+            "@vue/reactivity",
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "98d921daa7d4c7c472f75f40fb507e5abbbb8b98160f2275209d6c970cb71090"
+        },
+        {
+          "name": "@vue/reactivity",
+          "version": "3.5.48",
+          "manifestSha256": "e653db8edd9d4d81de39b63280ef52dd8a4b8924f8b1a31271fe68b7fd96bb87",
+          "uses": [
+            "@vue/shared"
+          ],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "afc3a4c5ca530770ddf6dbb757efcf14e2e043c164ab780b7e94c8c5bb70a211"
+        },
+        {
+          "name": "@vue/shared",
+          "version": "3.5.48",
+          "manifestSha256": "cf50cac5f11b062a2a061f77b42c4f7f4364bd20e481df8042d811381d0bd55c",
+          "uses": [],
+          "reported": 1,
+          "mapped": 1,
+          "filesSha256": "ccf3838f16dbebee9cb7619d0de5e1a8efb65b850da8a5fa8db727f04b6f03dc"
+        }
+      ],
+      "modules": [
+        "App.vue",
+        "icon.png",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js"
+      ],
+      "mapped": [
+        "App.vue",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/vue/document.mjs",
+        "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+        "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+        "vendor/@vue/shared/dist/shared.esm-bundler.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/global",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "6d6691f87100d0d42c3be56d0571e2d873cc813a111f0ceb18623325b469cfd8"
+    },
+    {
+      "framework": "svelte",
+      "platform": "web",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 202442,
+          "sha256": "70636cd2b097bd8104703c16d3bd52c75ea5992ff015282879c332a2a6a99ec4"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 601401,
+          "sha256": "c5984769625369810fc8858853ff97c432819797d071f112c665ea16394c49f5"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [],
+          "reported": 99,
+          "mapped": 43,
+          "filesSha256": "b1f29079c50647d631824fcbf2fe5bd513a4ebe7c374043103c229e8620b6ce4"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.mjs",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/init-operations.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "icon.png",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/init-operations.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "observationSha256": "db78618041af7c46eaa8dfd3740f058503c0aa20ea08ffa0c2f56cb1105cef91"
+    },
+    {
+      "framework": "svelte",
+      "platform": "android",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 208089,
+          "sha256": "0b3623392c827184aa6b4e472564ac1cf96e47c0b82476d72c188b620bf45bf7"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 629189,
+          "sha256": "f0930a1f58f5c8434bfb872575a26fbf13b72bd540de14b76012936d16d52a23"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [],
+          "reported": 101,
+          "mapped": 45,
+          "filesSha256": "0e79d7dda242d59ee4b9afe89791eddbd2f2217de6e199b49c30569bf6deef22"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.mjs",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "icon.png",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "observationSha256": "d1def88ff79db0e453e99c415d67227854f5e149a433d41ef1701b302d64c9a7"
+    },
+    {
+      "framework": "svelte",
+      "platform": "ios",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 208089,
+          "sha256": "0b3623392c827184aa6b4e472564ac1cf96e47c0b82476d72c188b620bf45bf7"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 629189,
+          "sha256": "f0930a1f58f5c8434bfb872575a26fbf13b72bd540de14b76012936d16d52a23"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "vite",
+          "version": "8.3.1",
+          "manifestSha256": "fd3af4eaf4eecb2069f3e2715d6aaa2137d084a8a95097389523f52213c08094"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [],
+          "reported": 101,
+          "mapped": 45,
+          "filesSha256": "0e79d7dda242d59ee4b9afe89791eddbd2f2217de6e199b49c30569bf6deef22"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.mjs",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "icon.png",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/utils.js"
+      ],
+      "observationSha256": "b964dacc39370ef05c0df146cb22fb3d75e7ebefcca3080939fd16094ba8729e"
+    },
+    {
+      "framework": "svelte",
+      "platform": "web",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 771449,
+          "sha256": "314006d1a58f81c5fc03de3b5bd92863b9a516c8874963b431e7e8ba12a4b309"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 903638,
+          "sha256": "867afe03d8a41a4b09830c82f5bd98e6ebd4b7c944c1132acbf0c5056e7ac4ab"
+        },
+        {
+          "name": "index.html",
+          "bytes": 1015,
+          "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [
+            "esm-env"
+          ],
+          "reported": 103,
+          "mapped": 99,
+          "filesSha256": "61d4d4d101cc952123b565c2bf704abb74bb477c6046dacb3f440632cfa59d43"
+        },
+        {
+          "name": "esm-env",
+          "version": "1.2.2",
+          "manifestSha256": "2b0bce63e9a106a1a3fea24b5cef4950cc63dab6c4d6245728c83b21cf00e669",
+          "uses": [],
+          "reported": 3,
+          "mapped": 0,
+          "filesSha256": "447ee26e41121b3a4ca1ce261b31ebb3103f96fa8c286d4c75ed57b3a06d18dd"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.jsx",
+        "vendor/esm-env/false.js",
+        "vendor/esm-env/index.js",
+        "vendor/esm-env/true.js",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/escaping.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/init-operations.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/context.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/internal/shared/warnings.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "vendor/svelte/src/version.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "spinon/entry.jsx",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/init-operations.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "5e3daa42ab13c1500da7f909f38e7c32aafef555286148e0de6b7c3999ee93f1"
+    },
+    {
+      "framework": "svelte",
+      "platform": "android",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 795605,
+          "sha256": "cd9d6cabdebd7b19fed65921ebf4c6c23b2f4ba003ef66861aa231a64ea4dfa1"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 933050,
+          "sha256": "74cdcbd741dd9f5c5e5c704d8844db36b8c1d021887591ab3c0034cce8865d71"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [
+            "esm-env"
+          ],
+          "reported": 105,
+          "mapped": 101,
+          "filesSha256": "fea8367e7174878395d3431847dea01b903de9dbb28261276e878aa5785c5542"
+        },
+        {
+          "name": "esm-env",
+          "version": "1.2.2",
+          "manifestSha256": "2b0bce63e9a106a1a3fea24b5cef4950cc63dab6c4d6245728c83b21cf00e669",
+          "uses": [],
+          "reported": 3,
+          "mapped": 0,
+          "filesSha256": "447ee26e41121b3a4ca1ce261b31ebb3103f96fa8c286d4c75ed57b3a06d18dd"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/esm-env/false.js",
+        "vendor/esm-env/index.js",
+        "vendor/esm-env/true.js",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/escaping.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/context.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/internal/shared/warnings.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "vendor/svelte/src/version.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "ecacefcaede5623c98223d044d11cf8641b8935ca1ed9daf919dc66ad9740806"
+    },
+    {
+      "framework": "svelte",
+      "platform": "ios",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 795605,
+          "sha256": "cd9d6cabdebd7b19fed65921ebf4c6c23b2f4ba003ef66861aa231a64ea4dfa1"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 933050,
+          "sha256": "74cdcbd741dd9f5c5e5c704d8844db36b8c1d021887591ab3c0034cce8865d71"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "tools": [
+        {
+          "name": "@rspack/core",
+          "version": "2.2.7",
+          "manifestSha256": "1a44a33d8d2d03cf618d508aca95ba5826a84f12b998e55bf605ffdca8b8900b"
+        },
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31"
+        }
+      ],
+      "libraries": [
+        {
+          "name": "svelte",
+          "version": "5.63.0",
+          "manifestSha256": "7d113440428bbedda7fe558b8e038eaafe5c8a91469f0d3b14486d8175a63e31",
+          "uses": [
+            "esm-env"
+          ],
+          "reported": 105,
+          "mapped": 101,
+          "filesSha256": "fea8367e7174878395d3431847dea01b903de9dbb28261276e878aa5785c5542"
+        },
+        {
+          "name": "esm-env",
+          "version": "1.2.2",
+          "manifestSha256": "2b0bce63e9a106a1a3fea24b5cef4950cc63dab6c4d6245728c83b21cf00e669",
+          "uses": [],
+          "reported": 3,
+          "mapped": 0,
+          "filesSha256": "447ee26e41121b3a4ca1ce261b31ebb3103f96fa8c286d4c75ed57b3a06d18dd"
+        }
+      ],
+      "modules": [
+        "App.svelte",
+        "icon.png",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/esm-env/false.js",
+        "vendor/esm-env/index.js",
+        "vendor/esm-env/true.js",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/escaping.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/context.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/internal/shared/warnings.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "vendor/svelte/src/version.js"
+      ],
+      "mapped": [
+        "App.svelte",
+        "spinon/entry.jsx",
+        "spinon/renderer.mjs",
+        "spinon/svelte/document.mjs",
+        "spinon/svelte/renderer.mjs",
+        "vendor/svelte/src/attachments/index.js",
+        "vendor/svelte/src/constants.js",
+        "vendor/svelte/src/index-client.js",
+        "vendor/svelte/src/internal/client/constants.js",
+        "vendor/svelte/src/internal/client/context.js",
+        "vendor/svelte/src/internal/client/custom-renderer/containers.js",
+        "vendor/svelte/src/internal/client/custom-renderer/cross.js",
+        "vendor/svelte/src/internal/client/custom-renderer/index.js",
+        "vendor/svelte/src/internal/client/custom-renderer/state.js",
+        "vendor/svelte/src/internal/client/dev/assign.js",
+        "vendor/svelte/src/internal/client/dev/console-log.js",
+        "vendor/svelte/src/internal/client/dev/css.js",
+        "vendor/svelte/src/internal/client/dev/debug.js",
+        "vendor/svelte/src/internal/client/dev/elements.js",
+        "vendor/svelte/src/internal/client/dev/equality.js",
+        "vendor/svelte/src/internal/client/dev/hmr.js",
+        "vendor/svelte/src/internal/client/dev/inspect.js",
+        "vendor/svelte/src/internal/client/dev/legacy.js",
+        "vendor/svelte/src/internal/client/dev/ownership.js",
+        "vendor/svelte/src/internal/client/dev/tracing.js",
+        "vendor/svelte/src/internal/client/dev/validation.js",
+        "vendor/svelte/src/internal/client/dom/blocks/async.js",
+        "vendor/svelte/src/internal/client/dom/blocks/await.js",
+        "vendor/svelte/src/internal/client/dom/blocks/boundary.js",
+        "vendor/svelte/src/internal/client/dom/blocks/branches.js",
+        "vendor/svelte/src/internal/client/dom/blocks/css-props.js",
+        "vendor/svelte/src/internal/client/dom/blocks/each.js",
+        "vendor/svelte/src/internal/client/dom/blocks/html.js",
+        "vendor/svelte/src/internal/client/dom/blocks/if.js",
+        "vendor/svelte/src/internal/client/dom/blocks/key.js",
+        "vendor/svelte/src/internal/client/dom/blocks/slot.js",
+        "vendor/svelte/src/internal/client/dom/blocks/snippet.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-component.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-element.js",
+        "vendor/svelte/src/internal/client/dom/blocks/svelte-head.js",
+        "vendor/svelte/src/internal/client/dom/css.js",
+        "vendor/svelte/src/internal/client/dom/elements/actions.js",
+        "vendor/svelte/src/internal/client/dom/elements/attachments.js",
+        "vendor/svelte/src/internal/client/dom/elements/attributes.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/document.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/input.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/media.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/navigator.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/props.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/select.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/shared.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/size.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/this.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/universal.js",
+        "vendor/svelte/src/internal/client/dom/elements/bindings/window.js",
+        "vendor/svelte/src/internal/client/dom/elements/class.js",
+        "vendor/svelte/src/internal/client/dom/elements/custom-element.js",
+        "vendor/svelte/src/internal/client/dom/elements/customizable-select.js",
+        "vendor/svelte/src/internal/client/dom/elements/events.js",
+        "vendor/svelte/src/internal/client/dom/elements/misc.js",
+        "vendor/svelte/src/internal/client/dom/elements/style.js",
+        "vendor/svelte/src/internal/client/dom/elements/transitions.js",
+        "vendor/svelte/src/internal/client/dom/hydration.js",
+        "vendor/svelte/src/internal/client/dom/legacy/event-modifiers.js",
+        "vendor/svelte/src/internal/client/dom/legacy/lifecycle.js",
+        "vendor/svelte/src/internal/client/dom/legacy/misc.js",
+        "vendor/svelte/src/internal/client/dom/operations.js",
+        "vendor/svelte/src/internal/client/dom/reconciler.js",
+        "vendor/svelte/src/internal/client/dom/task.js",
+        "vendor/svelte/src/internal/client/dom/template.js",
+        "vendor/svelte/src/internal/client/error-handling.js",
+        "vendor/svelte/src/internal/client/errors.js",
+        "vendor/svelte/src/internal/client/hydratable.js",
+        "vendor/svelte/src/internal/client/index.js",
+        "vendor/svelte/src/internal/client/legacy.js",
+        "vendor/svelte/src/internal/client/loop.js",
+        "vendor/svelte/src/internal/client/proxy.js",
+        "vendor/svelte/src/internal/client/reactivity/async.js",
+        "vendor/svelte/src/internal/client/reactivity/batch.js",
+        "vendor/svelte/src/internal/client/reactivity/deriveds.js",
+        "vendor/svelte/src/internal/client/reactivity/effects.js",
+        "vendor/svelte/src/internal/client/reactivity/equality.js",
+        "vendor/svelte/src/internal/client/reactivity/props.js",
+        "vendor/svelte/src/internal/client/reactivity/sources.js",
+        "vendor/svelte/src/internal/client/reactivity/status.js",
+        "vendor/svelte/src/internal/client/reactivity/store.js",
+        "vendor/svelte/src/internal/client/render.js",
+        "vendor/svelte/src/internal/client/runtime.js",
+        "vendor/svelte/src/internal/client/timing.js",
+        "vendor/svelte/src/internal/client/validate.js",
+        "vendor/svelte/src/internal/client/warnings.js",
+        "vendor/svelte/src/internal/disclose-version.js",
+        "vendor/svelte/src/internal/flags/custom-renderer.js",
+        "vendor/svelte/src/internal/flags/index.js",
+        "vendor/svelte/src/internal/shared/attributes.js",
+        "vendor/svelte/src/internal/shared/clone.js",
+        "vendor/svelte/src/internal/shared/dev.js",
+        "vendor/svelte/src/internal/shared/errors.js",
+        "vendor/svelte/src/internal/shared/utils.js",
+        "vendor/svelte/src/internal/shared/validate.js",
+        "vendor/svelte/src/legacy/legacy-client.js",
+        "vendor/svelte/src/reactivity/create-subscriber.js",
+        "vendor/svelte/src/renderer/index.js",
+        "vendor/svelte/src/store/shared/index.js",
+        "vendor/svelte/src/store/utils.js",
+        "vendor/svelte/src/utils.js",
+        "webpack/runtime/define_property_getters",
+        "webpack/runtime/has_own_property"
+      ],
+      "observationSha256": "936fb9586e0588c0f9ea793aaf8d9cf8806edb6481c459891b8e3b8560606a08"
+    }
+  ]
+}
