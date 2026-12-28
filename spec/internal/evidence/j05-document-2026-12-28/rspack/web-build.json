@@ -1,0 +1,29 @@
+{
+  "platform": "web",
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 504343,
+      "sha256": "3a5f7a112d319634b5c7374478d48f6654cf53ea9a71319952b27f3b10877044"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 623554,
+      "sha256": "ae9d79e61301cc71a9e389123002bc4ea84bbe62bcb3ec76bb900d50bcd81cc0"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "source": "4bff9449aac1b592b5623f091398553120f9be623d872d002ede9ae4f95d35be",
+  "compare": "a889e6bc14860462d981bfab9de6a08a74ff1c53889df6ca5fa6590826f7c368",
+  "counts": [
+    131,
+    58,
+    26
+  ],
+  "secondary": []
+}

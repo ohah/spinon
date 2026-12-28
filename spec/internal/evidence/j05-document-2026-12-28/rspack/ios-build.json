@@ -1,0 +1,35 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 451915,
+      "sha256": "815024d4bd087438df22d15da20217d72c338ec0cb35fb81512ccb3676e2892e"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 560274,
+      "sha256": "1fb8735c6614038ac7cdd10f1d3808ea09c4bafa761be2872e0d0126f54d33d0"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "source": "4bff9449aac1b592b5623f091398553120f9be623d872d002ede9ae4f95d35be",
+  "compare": "1f03301b91c82d87b5107d2fba88aa3d3f952bba3fcd72d911cd3f813554a1f3",
+  "counts": [
+    131,
+    58,
+    26
+  ],
+  "secondary": [
+    16,
+    36,
+    37,
+    39,
+    40
+  ]
+}

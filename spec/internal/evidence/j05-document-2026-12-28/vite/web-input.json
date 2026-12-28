@@ -1,0 +1,93 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 344,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록입력 73준비검사잘못된 주소",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 60
+      },
+      "label": "번호",
+      "parent": "div",
+      "tag": "input",
+      "value": "73"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 124
+      },
+      "label": "입력 73",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 156
+      },
+      "label": "준비",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 188
+      },
+      "label": "검사",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 252
+      },
+      "label": "잘못된 주소",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ]
+}

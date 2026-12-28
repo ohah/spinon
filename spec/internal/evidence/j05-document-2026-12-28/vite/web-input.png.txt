@@ -1,0 +1,11 @@
+- main
+  - paragraph
+    - StaticText "출석 기록"
+  - textbox "번호" [ref=e1]: 73
+    - StaticText "73"
+  - paragraph
+    - StaticText "입력 73"
+  - paragraph
+    - StaticText "준비"
+  - button "검사" [ref=e2]
+  - button "잘못된 주소" [ref=e3]

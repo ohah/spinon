@@ -1,0 +1,29 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 213887,
+      "sha256": "2b8dec0dee280737c79f1c7f7cc8d5f280e972498e0854a1b669f9361967b5c0"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 633185,
+      "sha256": "95d3c8c16c876239100ab6ff04bf9404b0f9228ac7b7e51530701869b2706ca6"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "source": "4bff9449aac1b592b5623f091398553120f9be623d872d002ede9ae4f95d35be",
+  "compare": "a889e6bc14860462d981bfab9de6a08a74ff1c53889df6ca5fa6590826f7c368",
+  "counts": [
+    131,
+    58,
+    26
+  ],
+  "secondary": []
+}

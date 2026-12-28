@@ -1,0 +1,35 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 211975,
+      "sha256": "3984eb5ece68bee6045a1b2859011896f585bd460e2a8639a4b1d9da42c8eb7d"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 572917,
+      "sha256": "3f5e1ae83403071f59f9cb377b17f7aa7993f7b105db878ae2850b9199b6a637"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "source": "4bff9449aac1b592b5623f091398553120f9be623d872d002ede9ae4f95d35be",
+  "compare": "1f03301b91c82d87b5107d2fba88aa3d3f952bba3fcd72d911cd3f813554a1f3",
+  "counts": [
+    131,
+    58,
+    26
+  ],
+  "secondary": [
+    16,
+    36,
+    37,
+    39,
+    40
+  ]
+}
