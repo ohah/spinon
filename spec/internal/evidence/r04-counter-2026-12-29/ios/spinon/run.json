@@ -1,0 +1,587 @@
+{
+  "platform": "ios",
+  "variant": "spinon",
+  "app": "dev.spinon.preview.pfdb554a9bd1f393b",
+  "steps": [
+    {
+      "input": "start",
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "94c13fae5d7528f02b219a74a834945738c6f24fd0716daed76cb8330bbd93d1"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          180,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "94c13fae5d7528f02b219a74a834945738c6f24fd0716daed76cb8330bbd93d1"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          60,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "5438a3df00e4ff0fc24e52fd22bda09bb63c6c799aadb1ce330b6a7a6f7fa888"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          60,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "989d90109902f63a59de14104e689783619cafd8a420cdc5219ee43c43278dd9"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          60,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 3",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 254,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "5cbccfa480cb603f8981177211f0c997307392737756e29bb9d91be14035f229"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          60,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 3",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 3",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 254,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "5cbccfa480cb603f8981177211f0c997307392737756e29bb9d91be14035f229"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          180,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 2",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 206,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "989d90109902f63a59de14104e689783619cafd8a420cdc5219ee43c43278dd9"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          180,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Item 1",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 158,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "5438a3df00e4ff0fc24e52fd22bda09bb63c6c799aadb1ce330b6a7a6f7fa888"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          180,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "94c13fae5d7528f02b219a74a834945738c6f24fd0716daed76cb8330bbd93d1"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          180,
+          134
+        ]
+      },
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "AXStaticText",
+          "frame": {
+            "y": 62,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Add",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 0,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        },
+        {
+          "label": "Remove",
+          "role": "AXButton",
+          "frame": {
+            "y": 110,
+            "x": 120,
+            "width": 120,
+            "height": 48
+          },
+          "enabled": true
+        }
+      ],
+      "png": "94c13fae5d7528f02b219a74a834945738c6f24fd0716daed76cb8330bbd93d1"
+    }
+  ],
+  "binary": "a010ba36f9ced607d586a81be4112d35131e9c97de13b735efd76361f1747531",
+  "scale": 3,
+  "pid": "61422",
+  "complete": true
+}

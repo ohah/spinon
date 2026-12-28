@@ -1,0 +1,27 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+.row {
+  display: flex;
+  flex-direction: row;
+  width: 240px;
+}
+.button, .line {
+  width: 120px;
+  height: 48px;
+}
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dbeafe;
+}
+.line, .title {
+  color: #000000;
+  font-size: 16px;
+}
+.line {
+  line-height: 48px;
+}

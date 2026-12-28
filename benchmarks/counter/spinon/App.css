@@ -1,0 +1,7 @@
+body { margin: 0; background: #ffffff; color: #000000; }
+p { margin: 0; width: 120px; height: 48px; font-size: 16px; line-height: 48px; }
+.row { display: flex; width: 240px; }
+button {
+  width: 120px; height: 48px; background: #dbeafe; color: #000000;
+  padding: 0; border: none; font-size: 16px; border-radius: 0;
+}

@@ -1,0 +1,37 @@
+require_relative '../node_modules/react-native/scripts/react_native_pods'
+source 'https://cdn.cocoapods.org/'
+source 'https://github.com/lynx-family/Specs.git'
+platform :ios, '16.0'
+prepare_react_native_project!
+# React Native가 정한 설치 옵션을 유지하면서 Lynx에서 이름이 겹치는 내부 헤더를 보존한다.
+install! 'cocoapods', installation_method.last.merge(:clean => false)
+
+target 'FabricCounter' do
+  use_react_native!(
+    :path => '../node_modules/react-native',
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+end
+
+target 'LynxCounter' do
+  pod 'Lynx', '4.3.0', :subspecs => ['Framework']
+  pod 'PrimJS', '4.3.0', :subspecs => ['quickjs', 'napi']
+end
+
+post_install do |installer|
+  react_native_post_install(installer, '../node_modules/react-native', :mac_catalyst_enabled => false)
+  # LynxViewGroup.mm은 typeof를 쓴다. React Native가 지정한 표준에 GNU 확장을 추가한다.
+  installer.pods_project.targets.select { |t| t.name == 'Lynx' }.each do |target|
+    # 이 구현 파일의 이전 TextKit 메서드에도 같은 방식을 적용한다.
+    target.source_build_phase.files.each do |file|
+      next unless file.file_ref.path.end_with?('LynxTextLayoutManager.m')
+      file.settings ||= {}
+      file.settings['COMPILER_FLAGS'] = [file.settings['COMPILER_FLAGS'], '-Wno-error=deprecated-implementations'].compact.join(' ')
+    end
+    target.build_configurations.each do |config|
+      config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'gnu++20'
+      # Xcode 26.2에서 LynxUI.m의 keyWindow 경고는 출력하되 빌드 오류로 승격하지 않는다.
+      config.build_settings['WARNING_CFLAGS'] = '$(inherited) -Wno-error=deprecated-declarations'
+    end
+  end
+end

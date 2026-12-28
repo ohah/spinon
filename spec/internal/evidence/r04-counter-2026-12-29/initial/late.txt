@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: screen={"exploration":true,"nodes":[{"label":"Count 0","role":"android.view.ViewGroup","enabled":true,"click":false,"frame":{"x":0,"y":128,"width":315,"height":126}},{"label":"Add","role":"android.view.ViewGroup","enabled":true,"click":false,"frame":{"x":0,"y":254,"width":315,"height":126}},{"label":"Remove","role":"android.view.ViewGroup","enabled":true,"click":false,"frame":{"x":315,"y":254,"width":315,"height":126}}],"applied":false}
+INSTRUMENTATION_CODE: 0

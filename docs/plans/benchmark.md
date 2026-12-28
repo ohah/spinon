@@ -29,6 +29,8 @@
 
 첫 네 구현 비교는 현재 스피논 PoC가 검증한 작은 화면과 트리 갱신을 새 Rust 코어·Taffy 경로로 옮긴 뒤 시작한다. 긴 목록·이미지·복잡한 텍스트 측정은 스피논에 해당 기능이 생긴 뒤 네 구현 모두에 추가한다. 목록은 각 프레임워크의 권장 재사용 컴포넌트를 사용한 **실사용 비교**와 재사용 조건을 맞춘 **렌더러 진단**을 별도 결과로 기록한다.
 
+[R04 작은 화면 비교 앱](../../benchmarks/counter/README.md)과 [가상 기기에서의 동작 대조](../../spec/internal/evidence/r04-counter-2026-12-29/README.md)를 확인한다. 시작 직후 빈 화면과 접근성 탐색을 켜는 시점도 구분한다.
+
 ## 계측 계약
 
 Android 진단 앱 자체의 지연을 조사할 때는 프레임워크 간 성능 비교와 별도로 [R05 Android 프레임 지연 귀속·계측 계약](../../spec/internal/0022-r05-benchmark-attribution.md)을 따른다. 같은 Android View 계층의 입력·상태·로그 대조와, 같은 MainActivity에서 runtime dispatch만 생략한 UI-only 대조를 나눠 측정한다. queue·V8·actor 응답 전 wall time과 caller/owner OS thread 상태를 연결해 기록한다. 에뮬레이터와 Perfetto trace 결과는 원인 분석용이며 제품 성능 결과로 합치지 않는다.

@@ -1,0 +1,14 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+apply from: "../base.gradle"
+
+react { autolinkLibrariesWithApp() }
+android {
+    namespace "dev.spinon.bench.fabric"
+    defaultConfig { applicationId "dev.spinon.bench.fabric" }
+}
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+}

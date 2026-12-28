@@ -1,0 +1,850 @@
+{
+  "platform": "android",
+  "variant": "spinon",
+  "app": "dev.spinon.preview.p70f2abc83a92d4c9",
+  "steps": [
+    {
+      "input": "start",
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "38e92863466e834363fbfb542667531d4ce2e38ef7c38f2bf7ac442e25d58687"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          473,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "38e92863466e834363fbfb542667531d4ce2e38ef7c38f2bf7ac442e25d58687"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          158,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "dcd8cd874ee6c9120bc5c83ed56a4d97f983d85be24a46f8c7c940d5b3377acb"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          158,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "2c9c769e5917b80d10b633f63808104032ce8fed86cf0fbf8cc7044907f83d70"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          158,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 3",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 3",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 632,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "a5612c7baba141f4fe7ee77f84d346006017bff3324524f55861d869e21c0f0c"
+    },
+    {
+      "input": {
+        "name": "Add",
+        "tap": [
+          158,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 3",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 3",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 632,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "a5612c7baba141f4fe7ee77f84d346006017bff3324524f55861d869e21c0f0c"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          473,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 2",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 506,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "f68f2035aba1df189f13677d22c041dcd4ff60688c5d025548939430701bb0f8"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          473,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "644a5b0a016b5ee96b2b856f1ba72a5304354dc14fb9cef9d92661c1e21f0cee"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          473,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "41594f519087c0d4fd766de22b9782374c9d791f1530fabb2bf9936623976477"
+    },
+    {
+      "input": {
+        "name": "Remove",
+        "tap": [
+          473,
+          317
+        ]
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "41594f519087c0d4fd766de22b9782374c9d791f1530fabb2bf9936623976477"
+    },
+    {
+      "input": {
+        "action": "Add",
+        "before": {
+          "exploration": true,
+          "nodes": [
+            {
+              "label": "Count 0",
+              "role": "android.widget.TextView",
+              "enabled": true,
+              "click": false,
+              "frame": {
+                "x": 0,
+                "y": 128,
+                "width": 315,
+                "height": 126
+              }
+            },
+            {
+              "label": "Add",
+              "role": "android.widget.Button",
+              "enabled": true,
+              "click": true,
+              "frame": {
+                "x": 0,
+                "y": 254,
+                "width": 315,
+                "height": 126
+              }
+            },
+            {
+              "label": "Remove",
+              "role": "android.widget.Button",
+              "enabled": true,
+              "click": true,
+              "frame": {
+                "x": 315,
+                "y": 254,
+                "width": 315,
+                "height": 126
+              }
+            }
+          ],
+          "applied": true
+        }
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Item 1",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 380,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "644a5b0a016b5ee96b2b856f1ba72a5304354dc14fb9cef9d92661c1e21f0cee"
+    },
+    {
+      "input": {
+        "action": "Remove",
+        "before": {
+          "exploration": true,
+          "nodes": [
+            {
+              "label": "Count 1",
+              "role": "android.widget.TextView",
+              "enabled": true,
+              "click": false,
+              "frame": {
+                "x": 0,
+                "y": 128,
+                "width": 315,
+                "height": 126
+              }
+            },
+            {
+              "label": "Add",
+              "role": "android.widget.Button",
+              "enabled": true,
+              "click": true,
+              "frame": {
+                "x": 0,
+                "y": 254,
+                "width": 315,
+                "height": 126
+              }
+            },
+            {
+              "label": "Remove",
+              "role": "android.widget.Button",
+              "enabled": true,
+              "click": true,
+              "frame": {
+                "x": 315,
+                "y": 254,
+                "width": 315,
+                "height": 126
+              }
+            },
+            {
+              "label": "Item 1",
+              "role": "android.widget.TextView",
+              "enabled": true,
+              "click": false,
+              "frame": {
+                "x": 0,
+                "y": 380,
+                "width": 315,
+                "height": 126
+              }
+            }
+          ],
+          "applied": true
+        }
+      },
+      "exploration": true,
+      "nodes": [
+        {
+          "label": "Count 0",
+          "role": "android.widget.TextView",
+          "enabled": true,
+          "click": false,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Add",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 0,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        },
+        {
+          "label": "Remove",
+          "role": "android.widget.Button",
+          "enabled": true,
+          "click": true,
+          "frame": {
+            "x": 315,
+            "y": 254,
+            "width": 315,
+            "height": 126
+          }
+        }
+      ],
+      "applied": false,
+      "png": "41594f519087c0d4fd766de22b9782374c9d791f1530fabb2bf9936623976477"
+    }
+  ],
+  "binary": "2b8e87b93bf3a004cbe55ac714aecc9e908064fb1de852bdeff8375885ce7da1",
+  "observer": "6eae985f9103b0474ba1779ba1390bd45f321c629d064df6f849583cb8dd4b49",
+  "scale": 2.625,
+  "pid": "7975",
+  "complete": true
+}

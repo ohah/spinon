@@ -1,0 +1,14 @@
+apply plugin: "com.android.application"
+apply from: "../base.gradle"
+
+android {
+    namespace "dev.spinon.bench.lynx"
+    defaultConfig { applicationId "dev.spinon.bench.lynx" }
+    sourceSets.main.assets.srcDirs = ["../../dist"]
+}
+dependencies {
+    implementation("org.lynxsdk.lynx:lynx:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-jssdk:4.3.0")
+    implementation("org.lynxsdk.lynx:lynx-trace:4.3.0")
+    implementation("org.lynxsdk.lynx:primjs:4.3.0")
+}

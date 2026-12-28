@@ -1,0 +1,10 @@
+apply plugin: "com.android.application"
+apply from: "../base.gradle"
+
+android {
+    namespace "dev.spinon.bench.observer"
+    defaultConfig {
+        applicationId "dev.spinon.bench.observer"
+        minSdk 33
+    }
+}

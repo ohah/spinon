@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: screen={"exploration":true,"nodes":[{"label":"Count 0","role":"android.view.View","enabled":true,"click":false,"frame":{"x":0,"y":128,"width":315,"height":126}},{"label":"Add","role":"android.widget.Button","enabled":true,"click":true,"frame":{"x":0,"y":254,"width":315,"height":126}},{"label":"Remove","role":"android.widget.Button","enabled":true,"click":true,"frame":{"x":315,"y":254,"width":315,"height":126}}],"applied":false}
+INSTRUMENTATION_CODE: 0

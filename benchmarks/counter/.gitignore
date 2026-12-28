@@ -1,0 +1,11 @@
+/dist/
+/ios/build/
+/ios/Pods/
+/ios/*.xcodeproj/
+/ios/*.xcworkspace/
+/ios/.xcode.env*
+/ios/*-Info.plist
+/android/.gradle/
+/android/**/.cxx/
+/android/**/build/
+/android/local.properties

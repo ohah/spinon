@@ -1,0 +1,7 @@
+apply plugin: "com.android.application"
+apply from: "../base.gradle"
+
+android {
+    namespace "dev.spinon.bench.views"
+    defaultConfig { applicationId "dev.spinon.bench.views" }
+}

@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="카운터 검사" android:allowBackup="false"/>
+    <instrumentation android:name=".Observe" android:targetPackage="dev.spinon.bench.observer"/>
+</manifest>

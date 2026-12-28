@@ -1,0 +1,58 @@
+[
+  {
+    "platform": "android",
+    "variant": "views",
+    "steps": 12,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "android",
+    "variant": "fabric",
+    "steps": 12,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "android",
+    "variant": "lynx",
+    "steps": 12,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "android",
+    "variant": "spinon",
+    "steps": 12,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "ios",
+    "variant": "views",
+    "steps": 10,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "ios",
+    "variant": "fabric",
+    "steps": 10,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "ios",
+    "variant": "lynx",
+    "steps": 10,
+    "maxError": 0,
+    "shapes": 9
+  },
+  {
+    "platform": "ios",
+    "variant": "spinon",
+    "steps": 10,
+    "maxError": 0,
+    "shapes": 9
+  }
+]

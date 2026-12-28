@@ -1,0 +1,28 @@
+{
+  "name": "spinon-counter-baselines",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lynx": "rspeedy build",
+    "bundle": "react-native bundle --entry-file index.js --dev false"
+  },
+  "dependencies": {
+    "@lynx-js/react": "0.130.2",
+    "react": "19.3.0",
+    "react-native": "0.89.1"
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/runtime": "7.28.4",
+    "@lynx-js/config-rsbuild-plugin": "0.3.1",
+    "@lynx-js/react-rsbuild-plugin": "0.22.10",
+    "@lynx-js/rspeedy": "0.19.6",
+    "@lynx-js/types": "4.3.0",
+    "@react-native-community/cli": "21.1.2",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@rsbuild/core": "2.3.3",
+    "typescript": "6.0.3"
+  }
+}
