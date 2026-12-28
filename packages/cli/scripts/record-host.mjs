@@ -28,6 +28,7 @@ export async function browser(load) {
   const agent = (...args)=>run(bin,['--session',name,...args]);
   const evaluate = js => JSON.parse(agent('eval',js));
   return {
+    evaluate,
     async start() {
       server.listen(0,'127.0.0.1');
       await once(server,'listening');

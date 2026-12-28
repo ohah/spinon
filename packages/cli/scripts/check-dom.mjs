@@ -13,7 +13,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','inputs'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -46,7 +46,21 @@ function collect(scale) {
     return reference;
   } finally {agent('close');}
 }
-const base=collect(1);
+// 묶음 포인터 조회는 보안 컨텍스트에서만 보인다. 앱을 싣지 않은 루프백 페이지에서 수집한다.
+async function collectInputs(){
+  const page=await browser(file=>file==='index.html'?'<!doctype html><main id="app"></main>':'');
+  try {
+    const device=await page.start();
+    const reference=page.evaluate('(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,secure:isSecureContext,mode:document.compatMode,checks:result.checks};})()');
+    assert.equal(reference.browser,device.version);
+    assert.equal(reference.secure,true);
+    assert.equal(reference.mode,'CSS1Compat');
+    assert.ok(reference.checks.length);
+    save('chrome',reference);
+    return reference;
+  } finally {page.close();}
+}
+const base=kind==='inputs'?await collectInputs():collect(1);
 const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);

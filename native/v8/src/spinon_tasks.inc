@@ -90,7 +90,9 @@ bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
 #include "spinon_abort_facade.inc"
       ")(schedule,"
 #include "spinon_error_events.inc"
-      ",isPromise,installNodes);})";
+      ",isPromise,installNodes,"
+#include "spinon_input_events.inc"
+      ");})";
   v8::TryCatch caught(iso);
   v8::Local<v8::Script> script;
   v8::Local<v8::Value> setup;

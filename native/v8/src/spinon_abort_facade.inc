@@ -1,4 +1,4 @@
-R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
+R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installInputs) {
   'use strict';
   const listeners = new WeakMap(), signals = new WeakMap(), controllers = new WeakMap();
   const events = new WeakMap(), token = {};
@@ -294,6 +294,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes) {
   const nodes = installNodes?.(EventTarget, listeners);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
+  installInputs(Event, eventOf, listOf, text, fail);
   // 일반 숫자 ID 전송과 JS dispatchEvent에서는 접근할 수 없는 네이티브 전용 진입점이다.
   function activate(id, handler) {
     const deliver = () => apply(handler, globalThis, [id]);

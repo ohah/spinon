@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,inputs:37};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const source=fixture(kind+'.js');
@@ -17,6 +17,10 @@ for(const bundler of ['vite','rspack']){
     const scale=kind==='layout'?scales[platform]:1;
     const reference=json(scale===1?'chrome':'chrome-'+scale);
     assert.match(reference.browser,/HeadlessChrome\/159\./);
+    if(kind==='inputs'){
+      assert.equal(reference.secure,true);
+      assert.equal(reference.mode,'CSS1Compat');
+    }
     assert.equal(reference.checks.length,counts[kind]);
     assert.equal(new Set(reference.checks.map(row=>row[0])).size,counts[kind]);
     if(baseline[scale]) assert.deepEqual(reference,baseline[scale]);
