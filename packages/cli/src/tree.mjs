@@ -1,3 +1,5 @@
+import {applyControls} from './inspect-controls.mjs';
+
 const roles = new Map([
   ['main','main'], ['div','generic'], ['span','generic'], ['p','paragraph'], ['#text','text'],
   ['input','textbox'], ['button','button'], ['a','link'], ['img','img'], ['ul','list'], ['li','listitem'],
@@ -15,7 +17,7 @@ export function parseDocumentTree(raw, pid) {
   if (!tuple(packet,4)) return null;
   const [owner,frame,submitUs,tree] = packet;
   if (!natural(owner) || !owner || String(owner)!==pid || !natural(frame) || !frame ||
-      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7) && !tuple(tree,8))) return null;
+      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7) && !tuple(tree,8) && !tuple(tree,9))) return null;
   const [document,render,scale,viewport,scroll,rows] = tree;
   if (!natural(document) || !natural(render) || !Number.isFinite(scale) || scale <= 0 ||
       !vector(viewport,2) || viewport.some(n=>n<=0) || !vector(scroll,2) ||
@@ -23,12 +25,13 @@ export function parseDocumentTree(raw, pid) {
   const nodes = decodeNodes(rows,false);
   const result = {pid,source:'gpu-submit',frame,submitUs,document,render,scale,viewport,scroll,nodes};
   // 이전 미리보기에는 이 값이 없다. CLI 빌드 세대나 보고 번호로 대체하지 않는다.
-  if (tree.length === 8) {
+  if (tree.length >= 8) {
     const revisions = tree[7];
     if (!tuple(revisions,6) || !revisions.every(natural)) return null;
     const [generation,style,environment,intrinsicSize,scrollRevision,sequence] = revisions;
     result.sceneKey = {generation,document,render,style,environment,intrinsicSize,scroll:scrollRevision,sequence};
   }
+  if (tree.length===9&&!applyControls(nodes,tree[8])) return null;
   return scene(result,tree[6]);
 }
 

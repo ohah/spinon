@@ -43,3 +43,44 @@ fn only_the_picked_branch_in_the_submitted_document_is_used() {
         BTreeSet::from([picked.id(), group.id(), main.id()])
     );
 }
+
+#[test]
+fn keep_the_old_tree_when_adding_controls_would_exceed_the_packet_limit() {
+    let mut data = json!([
+        1,
+        1,
+        1,
+        [10, 10],
+        [0, 0],
+        [
+            [1, 0, "main", false, null, null, ""],
+            [2, 1, "button", false, null, 4, []]
+        ],
+        2,
+        [1, 0, 0, 0, 0, 1],
+        [[2, 9]]
+    ]);
+    let padding = 65_456 - serde_json::to_vec(&data).unwrap().len();
+    let check = |v| {
+        let bytes = encode(v).unwrap();
+        assert!(bytes.as_bytes().len() <= 65_456);
+        serde_json::from_slice::<serde_json::Value>(bytes.as_bytes()).unwrap()
+    };
+    data[5][0][6] = json!("x".repeat(padding));
+    assert_eq!(check(data.clone()), data);
+    data[5][0][6] = json!("x".repeat(padding + 1));
+    let legacy = check(data.clone());
+    assert_eq!(legacy.as_array().unwrap().len(), 8);
+    assert_eq!(legacy[5], data[5]);
+    data[5][0][6] = json!("x".repeat(65_456));
+    let reduced = check(data.clone());
+    assert_eq!(
+        reduced[5],
+        json!([
+            [1, 0, "main", false, null],
+            [2, 1, "button", false, null, 4]
+        ])
+    );
+    data[5][0][4] = json!("x".repeat(65_456));
+    assert!(encode(data).is_none());
+}

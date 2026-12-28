@@ -44,7 +44,7 @@ fn clipped_frame(
     [x, y, w, h]
 }
 
-fn controls(
+pub(super) fn controls(
     doc: &HostDocumentSnapshot,
     scene: &RuntimeRenderSnapshot,
     sequence: u64,

@@ -125,3 +125,23 @@ test('제출 장면의 변경 번호는 선택 여부와 무관하고 세션의 
   assert.equal(event.nodes,undefined);
   assert.equal(event.selected,undefined);
 });
+
+test('모바일 컨트롤을 검증한 보고에서만 접근성 정보를 꺼낸다',async()=>{
+  const {parseWebTree}=await import('../src/tree.mjs');
+  const rows=[app,row(2)];
+  const key=[1,0,0,0,0,5];
+  const receive=(...suffix)=>parseDocumentTree(JSON.stringify(
+    [42,1,12,[1,1,1,[400,810],[0,0],rows,...suffix]]),'42');
+  for(const scene of [receive(),receive(2),receive(0,key),parseWebTree([1,[400,810],[0,0],[app,[2,1,'button',false,null]],0])]){
+    assert.ok(scene.nodes.every(n=>!Object.hasOwn(n,'accessibility')));
+  }
+  for(const controls of [[['입력 원문',8]],[[2,'이름']],[[2,9],[2,9]],[[3,8]],[[2,16]],null]){
+    assert.equal(receive(0,key,controls),null);
+  }
+  assert.equal(receive(0,key,[],[]),null);
+  assert.equal(receive(0,null,[]),null);
+  assert.equal(receive(0,key,[]).nodes[1].accessibility,null);
+  const scene=receive(2,key,[[2,9]]);
+  assert.equal(scene.selected,2);
+  assert.equal(scene.nodes[1].accessibility.hasName,true);
+});

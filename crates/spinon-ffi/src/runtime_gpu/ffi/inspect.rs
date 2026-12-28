@@ -1,3 +1,4 @@
+mod semantics;
 mod style;
 
 use super::{RuntimeGpuHost, SpinonRuntimeGpuHost, raw_host};
@@ -175,8 +176,10 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
     if nodes.is_empty() || host.presentation_sequence() != sequence {
         return None;
     }
+    let controls = super::controls::controls(&doc, snapshot, sequence);
+    let semantics = semantics::collect(&nodes, &controls);
     let v = snapshot.viewport_css_px();
-    let mut data = json!([
+    let data = json!([
         key.document_revision().get(),
         key.render_tree_revision().get(),
         scale,
@@ -191,9 +194,19 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
             key.intrinsic_size_revision().get(),
             key.scroll_state_revision().get(),
             sequence
-        ]
+        ],
+        semantics
     ]);
+    encode(data)
+}
+
+fn encode(mut data: serde_json::Value) -> Option<CString> {
     let mut encoded = serde_json::to_vec(&data).ok()?;
+    // 추가 정보로 기존 크기 한도를 넘을 때는 이전 형식의 보고를 보낸다.
+    if encoded.len() > 65_456 {
+        data.as_array_mut()?.pop();
+        encoded = serde_json::to_vec(&data).ok()?;
+    }
     // 외부 봉투의 PID와 보고 번호 공간을 남긴다. 상세 값 때문에 기본 트리를 잃지 않는다.
     if encoded.len() > 65_456 {
         for row in data[5].as_array_mut()? {
@@ -203,6 +216,9 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
             }
         }
         encoded = serde_json::to_vec(&data).ok()?;
+    }
+    if encoded.len() > 65_456 {
+        return None;
     }
     CString::new(encoded).ok()
 }

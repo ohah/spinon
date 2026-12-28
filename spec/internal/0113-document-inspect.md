@@ -29,6 +29,18 @@ generation은 Rust 문서 세대다. document와 render는 문서와 렌더 트�
 
 내부 전송 배열의 첫 두 칸은 기존 document와 render다. 일곱째 칸은 선택 번호 또는 0이고 여덟째 칸은 generation, style, environment, intrinsicSize, scroll, sequence 순이다. 변경 번호는 모두 0 이상의 JS 안전 정수다. 형식이나 개수가 잘못되면 보고를 폐기한다. 예전 6·7칸 보고와 웹에는 sceneKey가 없다.
 
+## 모바일 접근성 정보
+
+2026-12-29 · `0.1.0-draft`. 모바일 개발 앱에서는 같은 장면의 [컨트롤 생성 코드](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)를 사용한다. 예를 들어 [이름 없는 비활성 버튼](evidence/x13-semantics-2026-12-29/vite/android/0.json)의 노드에는 다음 정보가 있다.
+
+```json
+{"accessibility":{"role":"button","order":4,"hasName":false,"enabled":false,"screenTitle":false,"backTarget":false}}
+```
+
+role은 button, textbox, staticText, link, image, list, listitem 중 하나다. order는 앱의 목록 행까지 펼친 컨트롤 순서로 0부터 센다. hasName은 공백을 제외한 레이블 유무, enabled는 호스트에 요청한 활성 상태다. screenTitle과 backTarget은 한 개로 결정된 제목과 뒤로 가기 대상이다. 별도 컨트롤이 없는 노드는 null이다. [OS 대조 결과](evidence/x13-semantics-2026-12-29/README.md)의 목록 행에 속한 문단이 한 예다. bounds는 기존 배치 영역이므로 클리핑 뒤의 OS 영역과 다를 수 있다. 화면 낭독기의 발화와 탐색 순서는 제공하지 않는다.
+
+내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 이 칸을 먼저 생략하고 필요하면 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
+
 ## 웹
 
 - [브라우저 관찰기](../../packages/cli/src/web-tree.mjs)는 main#app에 WeakMap ID를 붙여 변경·입력·스크롤·크기 변경을 프레임 단위로 모은다. source는 dom이다. viewport와 bounds, scroll은 CSS 픽셀이다. 단색 배경은 지원하는 rgb·rgba 값에서 읽는다. GPU 순서와 제출 시간은 제공하지 않는다.
