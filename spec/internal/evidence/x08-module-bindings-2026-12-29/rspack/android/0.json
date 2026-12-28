@@ -1,0 +1,101 @@
+{
+  "rows": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 2209
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "모듈 비교",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 202,
+        "width": 932,
+        "height": 110
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "대기",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 364,
+        "width": 932,
+        "height": 111
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "확인",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 527,
+        "width": 693,
+        "height": 137
+      }
+    }
+  ],
+  "png": "3a4d1f5847371bddf4942e96abeda41d1d245dc7afaf44e016d1f807d5e670f4"
+}

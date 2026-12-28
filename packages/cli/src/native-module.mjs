@@ -28,9 +28,9 @@ export function nativeModuleInfo(directory,spec) {
   return {name,api,methods,id,sources};
 }
 
-export function generateBindings(out,mod) {
+export function nativeBindings(mod) {
   demand(mod,'PROJECT','nativeModule을 설정한 문서 앱에서만 바인딩을 만듭니다.');
-  const {name,api,methods,id}=mod;
+  const {methods,id}=mod;
   const js=[
     "import {invokeNative} from '@spinon/platform/native';",
     'const methods='+JSON.stringify(methods)+';',
@@ -45,13 +45,23 @@ export function generateBindings(out,mod) {
     'export declare function call(method: Method, input: string, options?: {signal?: AbortSignal}): Promise<string>;',
     '',
   ].join('\n');
-  const files=['native.mjs','native.d.mts'];
+  return {'native.mjs':js,'native.d.mts':types};
+}
+
+export function writeBindings(out,contents) {
+  const files=Object.keys(contents);
   try {
     mkdirSync(out,{mode:0o700});
-    for (const [index,file] of files.entries()) {
-      writeFileSync(join(out,file),[js,types][index],{flag:'wx'});
+    for (const file of files) {
+      writeFileSync(join(out,file),contents[file],{flag:'wx'});
     }
   } catch {throw new Diagnostic('PROJECT','바인딩에 사용할 새 출력 폴더를 확인하세요.');}
+  return files;
+}
+
+export function generateBindings(out,mod) {
+  const files=writeBindings(out,nativeBindings(mod));
+  const {name,api,methods,id}=mod;
   return {name,api,methods,id,files};
 }
 

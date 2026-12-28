@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 248,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "모듈 비교대기확인",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 42,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "모듈 비교",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 42,
+        "width": 1224,
+        "x": 28,
+        "y": 90
+      },
+      "label": "대기",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 152
+      },
+      "label": "확인",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "7ef683e0d84301ca61f80c6ca62d49c3f07fe8a5057b1f4fb6efb0bfdc35fb3a"
+}

@@ -1,0 +1,59 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "platform": "web",
+  "bundler": "rspack",
+  "bindings": {
+    "api": "0.1.0",
+    "registrationId": "2293e6b69e4043bfc9ce8cb6ce4b5e77ab1aac3e6919f35576fa5965cba86307",
+    "modules": [
+      "storage",
+      "network",
+      "state",
+      "camera",
+      "extension"
+    ],
+    "files": [
+      "modules.mjs",
+      "modules.d.mts",
+      "native.mjs",
+      "native.d.mts"
+    ]
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 595597,
+      "sha256": "2c52860ffb77389bdb5a73c88a9d2f47350c966486ca45f3cb0efe612178067b"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 716753,
+      "sha256": "81f93f355de37ea8867aa26163a5641c87ebc8d515518ec8e5485671b78f40c4"
+    },
+    {
+      "name": "index.html",
+      "bytes": 5350,
+      "sha256": "36af00dbb43cb50d92185d7447d77087bd727394bec96b6f1a39f21d31d15089"
+    }
+  ],
+  "inputs": {
+    "App.jsx": "58d0d5b202a5f4c2e2741d5623d02201970e3b97fa0cca92da10df623b5eeeb9",
+    "types.mts": "0223e0566bdf70a46345658a3f586bb481d1b98f2776fb223fc9c7237adbd8bf",
+    "App.css": "5210a3dd85fd83f9b8b8d7b6190df46528d9870b6741abe8550a145dc0faf5ee",
+    "notes.cpp": "363f3224085ba3821627fe0992c3241df396fe7b19954d8751833274db423dc7",
+    "spinon.json": "d266d8987dd1fe438e1e96c62efc015524c33ad4ea19c8589ceaa9e8407469c5",
+    "generated/modules.mjs": "c3c29e428cb1f53d22dff3dbe5017b450dd878478c23bfac31be4311f7039153",
+    "generated/modules.d.mts": "3657a495468bbc86646df421139f2bce51a2bd82525212efaaf1d3dfad052ba2",
+    "generated/native.mjs": "eeb2dc51de6d62aefc068c2964bc1240377f1211379670da19eccacd01808d53",
+    "generated/native.d.mts": "9a50f8ef3df1c38eb43d48343675081487a013bfcc7737985e60d933c46d0b52"
+  }
+}

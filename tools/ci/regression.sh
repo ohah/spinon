@@ -22,9 +22,10 @@ printf '\n코어 문서 수명, 스타일, 그래프와 로컬 OTA 설치·복�
 cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota \
     --features spinon-ota/local-publisher
 
-printf '\n문서, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
+printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
+    packages/cli/test/module-contract.test.mjs \
     packages/cli/test/touch.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
 
 printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'

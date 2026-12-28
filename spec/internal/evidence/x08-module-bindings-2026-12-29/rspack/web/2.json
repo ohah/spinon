@@ -1,0 +1,54 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 248,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "모듈 비교web 74확인",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 42,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "모듈 비교",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 42,
+        "width": 1224,
+        "x": 28,
+        "y": 90
+      },
+      "label": "web 74",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 152
+      },
+      "label": "확인",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "8f197b1830e9f822af387c14c9b6f24de35cbe0d916cfde3560703972e53a3e0"
+}

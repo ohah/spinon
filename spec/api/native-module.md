@@ -1,4 +1,52 @@
-# C++ 확장 모듈
+# 문서 앱의 모듈 등록과 C++ 확장
+
+## 기본 모듈과 확장 등록
+
+2026-12-29 추가 · `0.1.0-draft` · 첫 공식 지원 버전 미정 · [비교 계획](../../plan/x08-module-bindings.md) · [구현](../../packages/cli/src/module-contract.mjs) · [실행 기록](../internal/evidence/x08-module-bindings-2026-12-29/README.md)
+
+문서 앱의 spinon.json에서 사용하도록 설정한 기능을 한 번에 확인한다. 등록 표를 읽어도 OS에 권한을 요청하거나 작업 스레드를 시작하지 않는다. 호출에는 각 모듈의 기존 API를 쓴다.
+
+```sh
+node packages/cli/src/main.mjs create ./notes --renderer document
+node packages/cli/src/main.mjs bindings --modules --project ./notes --out ./notes/generated
+node packages/cli/src/main.mjs build --project ./notes --bindings ./notes/generated --platform web --out ./notes-web
+```
+
+설정하지 않은 앱은 빈 등록 표를 만든다. [여러 기능이 있는 예제](../../packages/cli/scripts/modules/spinon.json)처럼 설정을 추가하면 새 폴더에 다시 생성한다. JavaScript에서 기존 설정을 읽는 예제다.
+
+```js
+import {apiVersion, getModule, modules} from './generated/modules.mjs';
+
+export async function readTab(user) {
+  if (!modules.storage) return null;
+  const storage = getModule('storage', apiVersion);
+  if (!storage.methods.includes('get')) return null;
+  return await globalThis.spinonStorage.get(user, 'tab');
+}
+```
+
+- modules.d.mts의 ModuleKind는 등록 키의 합집합 타입이다. modules.mjs와 대응하는 타입 선언은 읽기 전용 modules, apiVersion 문자열, registrationId 문자열, 동기 함수 getModule(kind, api)를 제공한다. 각 항목의 api는 `0.1.0`이다. 버전이 다르면 code가 VERSION인 Error, 키가 미등록이거나 문자열이 아니면 UNAVAILABLE인 Error를 던진다. 성공하면 해당 modules 항목과 같은 객체가 돌아온다.
+- methods는 연결한 JS 함수 또는 속성 이름 목록이다. invocation은 호출 방식, permission은 권한이나 사용자 선택 요건, failure와 cancel은 실패와 취소 방법이다. thread는 주요 작업 위치이며 JS 결과 처리는 세션의 JS 스레드에서 일어난다. lifetime은 세션 또는 화면 기준이다. web·android·ios는 각각 사용할 구현 또는 대체 경로다. 같은 이름의 사용자 모듈은 항상 extension 항목에서 name과 id로 구별한다. 구현에 접근할 수 있는지, 권한을 받았는지와 등록 여부는 별개다.
+- [생성기](../../packages/cli/src/native-module.mjs)는 확장 설정이 있으면 아래의 native.mjs와 native.d.mts도 함께 만든다. 기존 bindings 명령은 --modules 없이 두 파일만 만든다. 기존 프로젝트는 그대로 사용할 수 있다.
+
+| 등록 키와 설정 | 실행과 오류 | 수명과 플랫폼 차이 |
+| --- | --- | --- |
+| [storage](settings.md) · storageId | 세션별 비동기 읽기·쓰기, 예외, 개별 취소 없음 | 모바일 저장 작업 스레드, 웹 IndexedDB. 값은 세션 뒤에도 남을 수 있다. |
+| [network](network.md) · networkOrigin | fetch와 AbortSignal, 실패 시 예외 | 모바일 전송 작업과 웹 브라우저 fetch. 모바일은 지정한 출처 하나를 허용한다. |
+| [state](platform.md) · platformEvents | 동기 읽기와 구독, 호스트 오류 | JS에서 구독을 해제한다. 웹은 문서 표시 여부를 읽는다. |
+| [selection·camera](platform.md#선택-촉각과-카메라-권한) · platformActions | 사용자 버튼과 상태 콜백, 웹은 unavailable | 모바일 화면의 UI 스레드에서 요청한다. 구독 해제 후에도 OS 요청이 진행될 수 있다. |
+| [file](platform.md#사용자가-선택한-파일) · platformActions.file | 파일 선택 결과와 취소 상태 | 웹 파일 입력과 모바일 선택창. 구독은 화면에서 해제한다. |
+| [incoming](router.md#앱-링크-받기) · linkScheme | 라우터 수신과 소유권 오류 | 웹 주소와 OS 수신을 라우터가 처리한다. close로 해제한다. |
+| [external](router.md#외부-링크) · externalLinks | 링크 선택과 확인 취소, 실패 시 이동하지 않음 | 브라우저 링크 또는 모바일 OS에 넘긴다. |
+| [extension](#등록과-사용) · nativeModule | 생성한 call과 AbortSignal, 오류 코드 | 세션의 C++ 작업 스레드, 웹은 UNAVAILABLE. 추가 권한은 받을 수 없다. |
+
+### 빌드와 변경
+
+- build의 선택 인자 --bindings는 [현재 설정](../../packages/cli/src/common.mjs)으로 계산한 파일 이름, 개수와 전체 바이트를 지정한 폴더와 비교한다. 기존 출력 폴더에 생성하려는 경우와 잘못된 설정은 PROJECT로 거부한다. 검사할 폴더나 파일이 없거나 심볼릭 링크인 경우, 추가 파일이 있거나 바이트가 다른 경우에도 같은 오류를 반환한다. 바인딩에 포함한 기능의 API·메서드·권한 설명·출처·저장소 구분·구현이 바뀌면 다시 생성한다. CLI 출력에는 api, registrationId, modules 키 목록과 생성한 files를 담는다.
+- registrationId는 버전과 등록 설정의 SHA-256 지문이다. 메서드 이름이나 C++ 파일을 변경하면 확장 id도 바뀐다. 헤더, 도구, 실제 앱에서 어떤 폴더를 가져왔는지까지 검사하지 않는다. --bindings는 직접 지정한 폴더만 읽는다. 설치한 바이너리, 신뢰할 수 있는 출처나 OTA의 호환성을 보장하지 않는다.
+- [호출 예제](../../packages/cli/scripts/modules/App.jsx)는 React의 Vite와 Rspack 프로덕션 앱에서 비교한다. Vue와 Svelte의 조합, 실기기, 공개 배포 계약과 Swift·Kotlin 등록은 판정하지 않았다.
+
+## C++ 확장 모듈
 
 2026-12-28 · 0.1.0-draft · [설계와 판정 기준](../../plan/j15-native-module.md) · [예제 프로젝트](../../packages/cli/examples/native/App.jsx) · [세 플랫폼 결과](../internal/evidence/j15-native-2026-12-28/README.md)
 

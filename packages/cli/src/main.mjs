@@ -7,9 +7,9 @@ import { query } from './session.mjs';
 
 const args = process.argv.slice(2);
 const commands = {
-  bindings:['project','out'],
+  bindings:['project','out','modules'],
   'check-css':['platform','profile','file'],
-  create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks'],
+  create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks','bindings'],
   graph:['project','platform','out','app-id','runtime-id','bundler','embed','ota-preview'],
   'preview-host':['platform','out'], 'preview-serve':['platform','project','bundler'],
   preview:['platform','host','url','device'],
@@ -24,7 +24,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] [--inspector | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> [--modules] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] [--bindings <모듈 폴더>] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정>]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> --out <새 파일> | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] | analyze --out <새 경로> | dev [--pick] [--inspector | --chunks] | sessions | logs | inspect tree | inspect node <ID> | inspect selected | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -38,7 +38,7 @@ async function main() {
   let parsed;
   try {
     const options = {json:{type:'boolean'}};
-    for (const key of commands[command]) options[key] = {type:['pick','apply','embed','chunks','inspector'].includes(key) ? 'boolean' : 'string'};
+    for (const key of commands[command]) options[key] = {type:['pick','apply','embed','chunks','inspector','modules'].includes(key) ? 'boolean' : 'string'};
     parsed = parseArgs({args:args.slice(1),options,allowPositionals:true,tokens:true});
     const names = parsed.tokens.filter(t=>t.kind === 'option').map(t=>t.name);
     demand(new Set(names).size === names.length && Object.values(parsed.values).every(Boolean),'USAGE',help);
@@ -126,9 +126,18 @@ export default function App() {
   }
   if (command === 'build' || analyze || graph) demand(o.out,'USAGE','--out으로 새 디렉터리를 지정하세요.');
   if (o.port) demand(platform === 'web' && /^\d+$/.test(o.port) && Number(o.port)<=65535,'USAGE','웹 포트 범위는 0~65535입니다.');
-  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external,platformEvents,nativeModule,platformActions} = projectInfo(o.project);
+  const info=projectInfo(o.project);
+  const {directory:dir,renderer,framework,origin,storageId,linkScheme,external,platformEvents,nativeModule,platformActions} = info;
+  if (o.bindings) {
+    const {verifyModuleBindings}=await import('./module-contract.mjs');
+    verifyModuleBindings(resolve(o.bindings),info);
+  }
   if (command==='bindings') {
     demand(o.out,'USAGE','바인딩을 생성할 새 폴더를 지정하세요.');
+    if (o.modules) {
+      const {generateModuleBindings}=await import('./module-contract.mjs');
+      return emit(generateModuleBindings(resolve(o.out),info));
+    }
     const {generateBindings}=await import('./native-module.mjs');
     return emit(generateBindings(resolve(o.out),nativeModule));
   }

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "renderer": "document",
+  "entry": "App.jsx",
+  "platformEvents": true,
+  "storageId": "module_check",
+  "networkOrigin": "https://example.invalid",
+  "platformActions": {
+    "cameraReason": "권한 등록 확인"
+  },
+  "nativeModule": {
+    "name": "camera",
+    "api": "0.1.0",
+    "methods": [
+      "format"
+    ],
+    "permissions": [],
+    "android": "notes.cpp",
+    "ios": "notes.cpp"
+  }
+}

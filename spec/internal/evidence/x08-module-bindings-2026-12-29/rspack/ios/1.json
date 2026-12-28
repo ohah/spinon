@@ -1,0 +1,53 @@
+{
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "모듈 비교",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 42
+      }
+    },
+    {
+      "label": "ios 73",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 152,
+        "x": 28,
+        "width": 346,
+        "height": 42
+      }
+    },
+    {
+      "label": "확인",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 214,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "49d14569cfb8dd69ca5cf0c7293bd61fb8eaf184dbd86f4300baacc5ba69e66b"
+}

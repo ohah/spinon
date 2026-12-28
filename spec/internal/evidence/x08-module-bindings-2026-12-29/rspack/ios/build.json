@@ -1,0 +1,61 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pfd52c0a57f7ccd38"
+  },
+  "platform": "ios",
+  "bundler": "rspack",
+  "bindings": {
+    "api": "0.1.0",
+    "registrationId": "2293e6b69e4043bfc9ce8cb6ce4b5e77ab1aac3e6919f35576fa5965cba86307",
+    "modules": [
+      "storage",
+      "network",
+      "state",
+      "camera",
+      "extension"
+    ],
+    "files": [
+      "modules.mjs",
+      "modules.d.mts",
+      "native.mjs",
+      "native.d.mts"
+    ]
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 478330,
+      "sha256": "fd4de197060983e3537352cae3770f5bcb61ffa582b2828b39f761fa963e50b9"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 574131,
+      "sha256": "03019cf89cecc19dca8e7afb85417a02be7cd20db3fc2036b87c015535ace8a0"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 671,
+      "sha256": "913ec6a05579e59134f991a53c45091b64fa01041058dbc8064f9437e1d2f87a"
+    }
+  ],
+  "inputs": {
+    "App.jsx": "58d0d5b202a5f4c2e2741d5623d02201970e3b97fa0cca92da10df623b5eeeb9",
+    "types.mts": "0223e0566bdf70a46345658a3f586bb481d1b98f2776fb223fc9c7237adbd8bf",
+    "App.css": "5210a3dd85fd83f9b8b8d7b6190df46528d9870b6741abe8550a145dc0faf5ee",
+    "notes.cpp": "363f3224085ba3821627fe0992c3241df396fe7b19954d8751833274db423dc7",
+    "spinon.json": "d266d8987dd1fe438e1e96c62efc015524c33ad4ea19c8589ceaa9e8407469c5",
+    "generated/modules.mjs": "c3c29e428cb1f53d22dff3dbe5017b450dd878478c23bfac31be4311f7039153",
+    "generated/modules.d.mts": "3657a495468bbc86646df421139f2bce51a2bd82525212efaaf1d3dfad052ba2",
+    "generated/native.mjs": "eeb2dc51de6d62aefc068c2964bc1240377f1211379670da19eccacd01808d53",
+    "generated/native.d.mts": "9a50f8ef3df1c38eb43d48343675081487a013bfcc7737985e60d933c46d0b52"
+  }
+}
