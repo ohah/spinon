@@ -1,0 +1,147 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 328,
+      "width": 304,
+      "x": 0,
+      "y": 0
+    },
+    "label": "문서 확인일치 18 · 1회검사",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 176,
+      "width": 256,
+      "x": 24,
+      "y": 16
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 120,
+      "width": 192,
+      "x": 44,
+      "y": 24
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 20,
+      "width": 152,
+      "x": 64,
+      "y": 44
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 20,
+      "width": 76,
+      "x": 64,
+      "y": 64
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 8,
+      "width": 16,
+      "x": 64,
+      "y": 84
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 12,
+      "width": 72,
+      "x": 64,
+      "y": 92
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 272,
+      "x": 16,
+      "y": 192
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 272,
+      "x": 16,
+      "y": 192
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 272,
+      "x": 16,
+      "y": 192
+    },
+    "label": "문서 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 272,
+      "x": 16,
+      "y": 224
+    },
+    "label": "일치 18 · 1회",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 16,
+      "y": 256
+    },
+    "label": "검사",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

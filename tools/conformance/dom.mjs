@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cases, originalCases, styleCases } from './dom-inputs.mjs';
+import { cases, containerCases, originalCases, styleCases } from './dom-inputs.mjs';
 import { fingerprint } from './catalog.mjs';
 
 const root = fileURLToPath(new URL('../../',import.meta.url));
@@ -15,10 +15,10 @@ const run = (file,...args)=>execFileSync(process.execPath,[join(scripts,file),..
 export function parse(args) {
   const [mode,dir,android,ios,socket] = args;
   assert.ok(dir && dir.trim() && !dir.startsWith('-'),'새 결과 또는 재검사할 디렉터리가 필요합니다');
-  if (mode==='--verify'||mode==='--verify-original'||mode==='--verify-style') {
+  if (mode==='--verify'||mode==='--verify-original'||mode==='--verify-style'||mode==='--verify-containers') {
     assert.equal(args.length,2);
   } else {
-    assert.ok(mode==='--run' && args.length===5,'--run, --verify, --verify-original, --verify-style 중 하나를 지정하세요');
+    assert.ok(mode==='--run' && args.length===5,'--run, --verify, --verify-original, --verify-style, --verify-containers 중 하나를 지정하세요');
     assert.match(android,/^emulator-\d+$/);
     assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
     assert.ok(socket && socket.trim());
@@ -28,7 +28,7 @@ export function parse(args) {
 
 function files(name) {
   const list = ['chrome.json'];
-  if (['layout','inline','computed','containers'].includes(name)) list.push('chrome-2.625.json','chrome-3.json');
+  if (['layout','inline','computed','containers','containerbox','containerflow','indices','margins','pixels'].includes(name)) list.push('chrome-2.625.json','chrome-3.json');
   for (const p of ['web','android','ios']) {
     list.push(p+'-build.json');
     for (const step of ['initial','run1','run2']) list.push(p+'-'+step+'.json',p+'-'+step+'.png');
@@ -83,7 +83,9 @@ function main(options) {
     assert.ok(lstatSync(join(dir,'records')).isDirectory());
   }
   const rows = [];
-  const selected=mode==='--verify-original' ? originalCases : mode==='--verify-style' ? styleCases : cases;
+  const selected=mode==='--verify-original' ? originalCases :
+    mode==='--verify-style' ? styleCases :
+    mode==='--verify-containers' ? containerCases : cases;
   for (const item of selected) {
     console.log(item.id+' '+item.name);
     if (live) collect(options,item.name);

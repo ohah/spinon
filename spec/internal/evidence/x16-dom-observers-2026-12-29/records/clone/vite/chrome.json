@@ -1,0 +1,229 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "기본",
+      false,
+      false,
+      false,
+      1,
+      "DIV"
+    ],
+    [
+      "분리",
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "속성",
+      "copy",
+      "a b",
+      "",
+      "한글🚉",
+      "color: red",
+      null
+    ],
+    [
+      "얕은 복제",
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      "불리언",
+      [
+        3,
+        3,
+        3,
+        3
+      ]
+    ],
+    [
+      "깊은 복제",
+      true,
+      true,
+      true,
+      false,
+      "첫내용끝"
+    ],
+    [
+      "자식",
+      [
+        "#text",
+        "P",
+        "#text"
+      ],
+      [
+        "SPAN",
+        "#text"
+      ],
+      [
+        "#text"
+      ],
+      0,
+      "글"
+    ],
+    [
+      "새 객체",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "목록",
+      true,
+      true,
+      true,
+      true,
+      "red"
+    ],
+    [
+      "문자열",
+      true,
+      "첫",
+      true,
+      true
+    ],
+    [
+      "UTF-16",
+      true,
+      3,
+      [
+        55296,
+        0,
+        57343
+      ]
+    ],
+    [
+      "속성 단위",
+      55296,
+      true
+    ],
+    [
+      "외부 값",
+      true,
+      0,
+      true
+    ],
+    [
+      "원본 구독",
+      1,
+      true
+    ],
+    [
+      "사본 수정",
+      "a",
+      "blue",
+      "첫수정끝",
+      "a b",
+      "red",
+      "첫내용끝",
+      false
+    ],
+    [
+      "원본 수정",
+      "첫끝",
+      "한글🚉",
+      "첫수정끝",
+      "첫내용끝"
+    ],
+    [
+      "속성 순서",
+      true,
+      false,
+      false
+    ],
+    [
+      "속성 값",
+      false
+    ],
+    [
+      "속성 이름",
+      false
+    ],
+    [
+      "이름과 종류",
+      false,
+      false,
+      false
+    ],
+    [
+      "텍스트 경계",
+      true,
+      false
+    ],
+    [
+      "병합",
+      true
+    ],
+    [
+      "빈 텍스트",
+      false,
+      false
+    ],
+    [
+      "형제 순서",
+      false,
+      [
+        "P",
+        "#text",
+        "#text"
+      ],
+      "내용끝첫"
+    ],
+    [
+      "부모 제외",
+      true,
+      true
+    ],
+    [
+      "하위 속성",
+      false
+    ],
+    [
+      "문서",
+      true,
+      false,
+      false
+    ],
+    [
+      "비어 있음",
+      false,
+      false,
+      true
+    ],
+    [
+      "타입",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "덮어쓴 속성",
+      true,
+      "숨김",
+      "span"
+    ],
+    [
+      "다음 작업",
+      true,
+      1,
+      "첫수정끝",
+      "첫내용끝",
+      true,
+      true
+    ]
+  ]
+}

@@ -110,5 +110,25 @@
   "spec/internal/evidence/c21-size-2026-12-29": {
     "files": 48,
     "sha256": "8372f062061e70ac07d37ee40ed2c6a200721d6f7b6b3d6b1a74ee76b4ff23eb"
+  },
+  "spec/internal/evidence/c21-content-box-2026-12-29": {
+    "files": 48,
+    "sha256": "24107c5e13dbb8ac237953ab446b8fc6551864bb2cf63a1be8c49508b0e7b51f"
+  },
+  "spec/internal/evidence/c21-block-ancestors-2026-12-29": {
+    "files": 48,
+    "sha256": "503167d2f3013911046cbdbae926ab54e386ff3611663f86d60c2a5da3d2e85d"
+  },
+  "spec/internal/evidence/c29-computed-indices-2026-12-29": {
+    "files": 50,
+    "sha256": "7ef83d27c052959ab8d43b27a8036c347b7dd6f674ed788c81062c9b3d2e5419"
+  },
+  "spec/internal/evidence/j12-viewport-margin-2026-12-29": {
+    "files": 208,
+    "sha256": "6921b2c1d4f3ac104d2483f0f358a3910b955f8d098fd2ada2e926fc9ec41d86"
+  },
+  "spec/internal/evidence/j12-device-pixels-2026-12-29": {
+    "files": 57,
+    "sha256": "f97985acba01d9dc286a4ae165f240084f9b0640f9d6e0c147a08386d5993168"
   }
 }

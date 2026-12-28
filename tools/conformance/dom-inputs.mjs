@@ -17,10 +17,17 @@ export const groups = [
     ['events',18,'j12-dom-events-2026-12-28'],
     ['inputs',37,'j12-input-events-2026-12-29'],
   ]},
-  {id:'SC-CSSOM-001', scope:'인라인 선언의 변경 및 소유권, 배율별 계산값과 기준 상자 변경', cases:[
+  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 테두리·비율에 따른 기준 상자 변경', cases:[
     ['inline',27,'c29-inline-style-2026-12-29'],
     ['computed',27,'c29-resolved-box-2026-12-29'],
     ['containers',18,'c21-size-2026-12-29'],
+    ['containerbox',18,'c21-content-box-2026-12-29'],
+    ['containerflow',18,'c21-block-ancestors-2026-12-29'],
+    ['indices',27,'c29-computed-indices-2026-12-29'],
+  ]},
+  {id:'SC-OBSERVE-001',scope:'교차 관찰 여백과 기기 픽셀 기준의 크기 알림',cases:[
+    ['margins',42,'j12-viewport-margin-2026-12-29'],
+    ['pixels',21,'j12-device-pixels-2026-12-29'],
   ]},
 ];
 export const cases = groups.flatMap(({id,cases})=>cases.map(([name,count,record])=>({id,name,count,record})));
@@ -30,3 +37,5 @@ const original = ['order','text','editing','collections','tokens','selectors','l
 export const originalCases = original.map(name=>cases.find(item=>item.name===name));
 const style = ['order','text','editing','clone','collections','tokens','selectors','layout','events','inputs','inline','computed'];
 export const styleCases = style.map(name=>cases.find(item=>item.name===name));
+const containers = ['order','text','editing','clone','children','collections','tokens','selectors','layout','events','inputs','inline','computed','containers'];
+export const containerCases = containers.map(name=>cases.find(item=>item.name===name));

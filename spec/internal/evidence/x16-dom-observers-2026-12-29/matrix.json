@@ -1,0 +1,138 @@
+{
+  "version": "0.1.0-draft",
+  "rows": [
+    {
+      "id": "SC-DOM-001",
+      "name": "order",
+      "count": 25,
+      "files": 44,
+      "sha256": "4cc9cc3ffea90733a9ab93393b55e847cf6ed81b4080bb9b8c367f9b1118a963"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "text",
+      "count": 23,
+      "files": 44,
+      "sha256": "59b5b98640f72f811eb096fddab6ce3aa1f57dfb7d1ce82d810842865b27bb62"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "editing",
+      "count": 38,
+      "files": 44,
+      "sha256": "76f37a1e87a46898503841620d142cc3887400cbf61ad677131c048fdad7b18f"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "clone",
+      "count": 31,
+      "files": 44,
+      "sha256": "ee65beca2d8038cf9b8137101bb178f7a0c27ef2af37e3e10c7e239aacabac6d"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "children",
+      "count": 34,
+      "files": 44,
+      "sha256": "4032acbff1cfa8dc45993d645ea29c345cd34dfc1618362d884c9ef076ad5c19"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "collections",
+      "count": 28,
+      "files": 44,
+      "sha256": "94f682efad1f6f341d7a5af40f9e779fb1b8cdf9b878b5942ff863425df2419f"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "tokens",
+      "count": 27,
+      "files": 44,
+      "sha256": "1897bc16da57d105efe50b80af9dca47178147433c893170cb84b3267059130f"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "selectors",
+      "count": 21,
+      "files": 44,
+      "sha256": "78435146ff1e21d2d3a2ac8b3d87abce9cb5bfe39723010dabcdbaddfcca79f6"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "layout",
+      "count": 17,
+      "files": 48,
+      "sha256": "b1a2687b5381d761264ecf460b6c330b4031387ab2c68fe109b04bf015bcc307"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "events",
+      "count": 18,
+      "files": 44,
+      "sha256": "fb8e6d894fa3130fdfbd69f4c4c1edb75dd0078e20cec70cb54456013d4b8801"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "inputs",
+      "count": 37,
+      "files": 44,
+      "sha256": "52fd3bd9aa3dc2f86a3ecf1fc0478e0a2d89e70efe31528384b6724667d19f4f"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "inline",
+      "count": 27,
+      "files": 48,
+      "sha256": "7779c8624c71c7b8cf60566e97e017a9dc7a50f0bcdb178b43181ff0e42ecfc8"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "computed",
+      "count": 27,
+      "files": 48,
+      "sha256": "360fbd02f9be9e08cfee1aab8c431e95d754768df94548f3511621a83b32de60"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containers",
+      "count": 18,
+      "files": 48,
+      "sha256": "468e4514c5a319c3e8a5069a2a8beb3c78d70418d461862b4d3bc3355944f5f7"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerbox",
+      "count": 18,
+      "files": 48,
+      "sha256": "f53903e124ad756bbc38031260951deac8decf9ecf3b296db99ee70015a8a4d0"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerflow",
+      "count": 18,
+      "files": 48,
+      "sha256": "f31a7934f5f34591416185313592fded3c1f69e01ee1b289b709fc94ea42a271"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "indices",
+      "count": 27,
+      "files": 48,
+      "sha256": "9903c6077c588107a1a5ee51eb41972c95f74fcb7808d6720a0ac6c65dcc23d9"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "margins",
+      "count": 42,
+      "files": 48,
+      "sha256": "08ff0bda04efdf394f746a452e53f544b6719e665a09188df3d45cf34a8f6211"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "pixels",
+      "count": 21,
+      "files": 48,
+      "sha256": "4c7f53120a2f1031c745ace6dceefd82a7a66f5ff396494b5741faa427aaf147"
+    }
+  ]
+}
