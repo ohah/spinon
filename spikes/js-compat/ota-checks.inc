@@ -57,6 +57,17 @@ int CheckOta(const std::string &dir, const std::string &stage, int port, bool st
       }
     };
     expect(id);
+    if (id=="F") {
+      auto evaluate = [&](const std::string &script) {
+        return spinon_runtime_session_eval(session,script.c_str(),report,sizeof(report));
+      };
+      Check(evaluate("if (order.join() !== 'shared,main' || globalThis.done) throw Error('초기 순서')")==0,
+            "서명 그래프에서 동적 모듈 평가 보류");
+      Check(evaluate(Read((dir+"/verify.js").c_str()))==0,"서명 그래프 동적 모듈 요청");
+      Check(evaluate("if (!globalThis.done) throw Error(globalThis.problem || 'pending')")==0,
+            "서명 그래프의 순환, 지연 평가와 출처 검사");
+      std::puts("signed-cycle=ok meta=ok cache=ok errors=ok origin=ok");
+    }
     if (id=="B") {
       Check(spinon_runtime_session_dispatch(session,1,report,sizeof(report))==0,"복구된 React 입력");
       expect("B+");

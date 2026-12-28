@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { cycleObjects,sample,verification } from './module-cycle.mjs';
 import { signLocalUpdate } from '../../packages/cli/src/ota-release.mjs';
 import { digest,writeLocalGraph } from '../../packages/cli/src/graph-files.mjs';
 
@@ -68,7 +69,17 @@ export default function App(){
       chunks:[{id:'main',kind:'entry',moduleFormat:'esm',javascriptResourceId:'app.js',dependencies:[],resourceIds:[]}],
       resources:[{id:'app.js',kind:'javascript',mediaType:'text/javascript',objectId}],
       objects:[{id:objectId,sizeBytes:data.length}]};
-    if (id!=='B') await writeLocalGraph(directory,{manifest,files:new Map([[objectId,data]])});
+    if (id==='F') {
+      await sample(root,{applicationId:manifest.applicationId,platform,architecture,runtimeId:manifest.runtimeId},id,data.toString());
+      // 검사 스크립트는 서명된 모듈과 분리해 일반 스크립트의 출처 제한도 확인한다.
+      await writeFile(join(root,'verify.js'),verification([true,'한글',true,42,'shared,main,lazy']));
+      const signed=JSON.parse(await readFile(join(directory,'manifest.json'),'utf8'));
+      assert.equal(signed.chunks.length,6);
+      const {['boot.js']:boot,...objects}=Object.fromEntries(signed.resources.map(r=>[r.id,r.objectId]));
+      assert.deepEqual(objects,cycleObjects);
+      assert.match(boot,/^sha256:[a-f0-9]{64}$/);
+      console.log('cycle='+JSON.stringify(objects));
+    } else if (id!=='B') await writeLocalGraph(directory,{manifest,files:new Map([[objectId,data]])});
     if (id==='A') continue;
     const base=join(root,id==='B'||id==='F'?'A':'B');
     await signLocalUpdate({directory,base,privateKey,keyId:'dev',channel:'stable',dataVersion:'db-1',
@@ -144,6 +155,10 @@ try {
           else await rm(join(local,id),{recursive:true});
         }
       }
+      if (!streamed && stage==='online') {
+        if (android) await adb('shell','rm','-r',deviceData+'/F');
+        else await rm(join(local,'F'),{recursive:true});
+      }
       const output=android
         ? await adb('shell',remote+'/runner',command,deviceData,stage,reverse)
         : await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),command,local,stage,port);
@@ -153,6 +168,7 @@ try {
         assert.equal(output.match(/reclaimed graphs=1 /g)?.length,2);
       }
       if(stage==='restart') assert.match(output,/reclaimed graphs=2 /);
+      if (stage!=='prepare') assert.match(output,/signed-cycle=ok meta=ok cache=ok errors=ok origin=ok/);
       if(stage!=='online') {
         assert.equal(events.length,0);
         assert.match(output,/react=B->B[+] lazy=ok/);
