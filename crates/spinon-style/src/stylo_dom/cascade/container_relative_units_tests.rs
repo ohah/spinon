@@ -248,11 +248,11 @@ fn container_failed_or_hidden_ancestor_does_not_leave_stale_data() {
     let (view, id) = nested();
     let ok = format!("{NESTED} #target {{width:50cqw}}");
     for bad in [
-        "#inner {width:auto}",
-        "#inner {width:50%}",
-        "#inner {max-width:100px}",
+        "#outer {width:auto}",
+        "#outer {width:50%}",
+        "#outer {max-width:75%}",
         "#outer {height:auto}",
-        "#inner {box-sizing:border-box}",
+        "#outer {box-sizing:border-box;padding-left:2%}",
         "#outer {display:flex}",
         "@container style(--active: true) { #target {width:40px} }",
     ] {
@@ -300,5 +300,67 @@ fn container_only_applies_active_nested_rules_and_rejects_an_unsupported_result(
             "{NESTED} @container card (min-width:{width}px) {{#target{{filter:blur(1px)}}}}"
         );
         assert_eq!(layout(&view, id, &css).is_err(), expected);
+    }
+}
+
+#[test]
+fn query_box_applies_limits_before_border_and_padding() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    for (extra, width, height) in [
+        ("min-width:180px;max-width:140px;max-height:72px", 160., 52.),
+        ("width:50%;height:50%;padding:5%;border:0", 96., 56.),
+        (
+            "width:240px;max-width:75%;min-height:60%;height:20px",
+            160.,
+            76.,
+        ),
+        ("width:10px;height:10px", 0., 0.),
+        (
+            "box-sizing:content-box;max-width:99px;min-height:95px",
+            99.,
+            95.,
+        ),
+        ("border-style:none", 104., 64.),
+    ] {
+        let css = format!(
+            "{NESTED} #inner{{container-type:size;box-sizing:border-box;padding:8px;border:2px solid red;{extra}}} #target{{width:100cqw;height:100cqh}}"
+        );
+        let actual = layout(&view, id, &css).unwrap();
+        assert_eq!(actual.width, LengthPx(width), "{extra}");
+        assert_eq!(actual.height, LengthPx(height), "{extra}");
+    }
+}
+
+#[test]
+fn query_box_auto_width_uses_only_the_direct_registered_parent() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    for (extra, expected) in [
+        ("box-sizing:content-box", 196.),
+        ("box-sizing:border-box", 196.),
+        ("box-sizing:content-box;max-width:180px", 180.),
+        ("box-sizing:border-box;max-width:180px", 160.),
+        ("margin:auto", 220.),
+    ] {
+        let css = format!(
+            "{NESTED} #inner {{width:auto;margin:0 5%;padding:8px;border:2px solid red;{extra}}} #target{{width:100cqw}}"
+        );
+        let actual = layout(&view, id, &css).unwrap();
+        assert_eq!(actual.width, LengthPx(expected), "{extra}");
+    }
+    for extra in [
+        "#outer{container-type:normal} #inner{width:50%}",
+        "#outer{container-type:inline-size} #inner{container-type:size;height:50%}",
+        "#inner{position:absolute;width:auto}",
+        "#inner{position:absolute;width:50%}",
+        "#inner{position:fixed;max-width:50%}",
+        "#inner{position:absolute;box-sizing:border-box;padding:5%}",
+        "#inner{aspect-ratio:2;width:auto}",
+    ] {
+        assert!(
+            layout(&view, id, &format!("{NESTED} {extra}")).is_err(),
+            "{extra}"
+        );
     }
 }

@@ -621,9 +621,6 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         &stylesheet_border_sources,
                         profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
                     );
-                if profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1 && !ancestor_hidden {
-                    containers.enter(element, node_id, &computed, parent_style.as_deref())?;
-                }
                 subtree_word_break_is_break_word = word_break_is_break_word;
                 if profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
                     let (writing_mode, text_orientation) =
@@ -658,6 +655,11 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             .properties
                             .get("display")
                             .is_some_and(|value| value == "none");
+                    if !subtree_hidden
+                        && profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
+                    {
+                        containers.enter(element, &output, &computed, parent_style.as_deref())?;
+                    }
                     elements.push(output);
                     reuse_stats.reused_style_elements += 1;
                     reuse_stats.context_style_elements += 1;
@@ -699,6 +701,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                             .is_some_and(|value| value == "none");
                     if !subtree_hidden && let Some(initial_only) = &initial_only {
                         initial_only.check(&computed, node_id)?;
+                        containers.enter(element, &output, &computed, parent_style.as_deref())?;
                         generated::check_own_content(&computed, node_id)?;
                         // 이미지와 줄바꿈에는 덧붙일 내용이 없다.
                         let has_content = !element.is_html_image() && !element.is_html_line_break();

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {containerTemplate,containerMarkup} from './dom/container-input.mjs';
+import {isContainerInput,containerTemplate,containerMarkup} from './dom/container-input.mjs';
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -14,19 +14,19 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','clone','inputs','inline','computed','containers','containerbox'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
 const {PATH,USER,HOME,TMPDIR}=process.env;
 const opts={env:{PATH,USER,HOME,TMPDIR},timeout:30000,encoding:'utf8',stdio:'pipe'};
-const source=readFileSync(new URL('./dom/'+kind+'.js',import.meta.url),'utf8');
+const containers=isContainerInput(kind);
+const source=readFileSync(new URL('./dom/'+(containers?'containers':kind)+'.js',import.meta.url),'utf8');
 const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(data,null,2)+'\n');
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const inline=kind==='inline';
-const containers=kind==='containers';
 const layout=containers||kind==='layout'||inline||kind==='computed';
-const css=readFileSync(new URL(containers?'./dom/containers.css':kind==='computed'?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
+const css=readFileSync(new URL(containers?'./dom/'+kind+'.css':kind==='computed'?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function collect(scale) {
   // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
   const session='dom-'+randomUUID();

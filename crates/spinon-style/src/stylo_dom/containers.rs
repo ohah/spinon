@@ -2,14 +2,20 @@
 
 use app_units::Au;
 use euclid::default::Size2D;
-use spinon_core::NodeId;
 use style::{
+    dom::TElement,
     properties::{ComputedValues, longhands::box_sizing::computed_value::T as BoxSizing},
     servo_arc::Arc,
-    values::computed::{ContainerType, Display, MaxSize, Size},
+    values::computed::{ContainerType, Display},
 };
 
-use super::{StyloElement, cascade::CssCascadeError};
+use super::{
+    StyloElement,
+    cascade::{
+        ComputedCssDimension as Dimension, ComputedCssMaxSize as MaxSize, ComputedCssPosition,
+        ComputedCssSpacingValue as Space, ComputedElementStyle, CssCascadeError,
+    },
+};
 
 pub(super) type QuerySize = Size2D<Option<Au>>;
 
@@ -18,14 +24,106 @@ pub(super) struct Containers<'a> {
     active: Vec<StyloElement<'a>>,
 }
 
-fn definite(size: Size, min: Size, max: MaxSize) -> Option<Au> {
-    if !matches!(min, Size::Auto) || !matches!(max, MaxSize::None) {
-        return None;
+fn percentage(fraction: f32, basis: Option<f32>) -> Option<f32> {
+    if fraction == 0. {
+        Some(0.)
+    } else {
+        Some(fraction * basis?)
     }
-    let Size::LengthPercentage(length) = size else {
-        return None;
+}
+
+fn space(value: Space, width: Option<f32>) -> Option<f32> {
+    match value {
+        Space::LengthPx(px) => Some(px),
+        Space::Percentage(fraction) => percentage(fraction, width),
+        Space::Auto => Some(0.),
+        _ => None,
+    }
+}
+
+fn length(value: Dimension, basis: Option<f32>) -> Option<f32> {
+    match value {
+        Dimension::LengthPx(px) => Some(px),
+        Dimension::Percentage(fraction) => percentage(fraction, basis),
+        _ => None,
+    }
+}
+
+fn content_size(
+    output: &ComputedElementStyle,
+    parent: QuerySize,
+    border_box: bool,
+    horizontal: bool,
+) -> Option<Au> {
+    let sizes = output.layout_dimensions;
+    let padding = output.layout_spacing.padding;
+    let border = output.layout_border;
+    let width = parent.width.map(Au::to_f32_px);
+    let (size, min, max, basis, start, end, lines) = if horizontal {
+        (
+            sizes.width,
+            sizes.min_width,
+            sizes.max_width,
+            width,
+            padding.left,
+            padding.right,
+            border.left + border.right,
+        )
+    } else {
+        (
+            sizes.height,
+            sizes.min_height,
+            sizes.max_height,
+            parent.height.map(Au::to_f32_px),
+            padding.top,
+            padding.bottom,
+            border.top + border.bottom,
+        )
     };
-    let px = length.0.to_length()?.px();
+    // 위아래 패딩의 비율도 가로 내용 길이에 상대적이다.
+    let edges = if border_box || size == Dimension::Auto {
+        space(start, width)? + space(end, width)? + lines
+    } else {
+        0.
+    };
+    let preferred = if size == Dimension::Auto {
+        if !horizontal
+            || output.layout_aspect_ratio.is_some()
+            || !matches!(
+                output.layout_position,
+                ComputedCssPosition::Static | ComputedCssPosition::Relative
+            )
+        {
+            return None;
+        }
+        let margin = output.layout_spacing.margin;
+        let available = width? - space(margin.left, width)? - space(margin.right, width)?;
+        if border_box {
+            available
+        } else {
+            available - edges
+        }
+    } else {
+        length(size, basis)?
+    };
+    let lower = if min == Dimension::Auto {
+        0.
+    } else {
+        length(min, basis)?
+    };
+    let upper = match max {
+        MaxSize::None => f32::INFINITY,
+        MaxSize::LengthPx(px) => px,
+        MaxSize::Percentage(fraction) => percentage(fraction, basis)?,
+        _ => return None,
+    };
+    // 최대를 먼저 적용한다. 충돌할 때 최소 크기가 우선한다.
+    let limited = preferred.min(upper).max(lower);
+    let px = if border_box {
+        (limited - edges).max(0.)
+    } else {
+        limited
+    };
     (px.is_finite() && (0.0..=1_000_000.).contains(&px)).then(|| Au::from_f32_px(px))
 }
 
@@ -33,7 +131,7 @@ impl<'a> Containers<'a> {
     pub(super) fn enter(
         &mut self,
         element: StyloElement<'a>,
-        node: NodeId,
+        output: &ComputedElementStyle,
         style: &Arc<ComputedValues>,
         parent: Option<&ComputedValues>,
     ) -> Result<(), CssCascadeError> {
@@ -42,7 +140,7 @@ impl<'a> Containers<'a> {
             return Ok(());
         }
         let invalid = || CssCascadeError::UnsupportedComputedProperty {
-            node,
+            node: output.node_id,
             property: "container-type",
             value: "기준 상자는 가로 쓰기의 일반 블록이며 조회 축의 내용 크기가 확정되어야 합니다"
                 .into(),
@@ -51,26 +149,22 @@ impl<'a> Containers<'a> {
             || style.writing_mode.is_vertical()
             || style.clone_display() != Display::Block
             || parent.is_some_and(|p| p.clone_display() != Display::Block)
-            || style.clone_box_sizing() != BoxSizing::ContentBox
             || element.is_html_image()
         {
             return Err(invalid());
         }
-        let width = definite(
-            style.clone_width(),
-            style.clone_min_width(),
-            style.clone_max_width(),
-        )
-        .ok_or_else(invalid)?;
+        // 절대·고정 위치의 포함 블록은 DOM 부모의 내용 영역과 다를 수 있다.
+        let parent_size = match output.layout_position {
+            ComputedCssPosition::Absolute | ComputedCssPosition::Fixed => QuerySize::default(),
+            _ => element
+                .traversal_parent()
+                .map(|p| p.data().query_size.get())
+                .unwrap_or_default(),
+        };
+        let border_box = style.clone_box_sizing() == BoxSizing::BorderBox;
+        let width = content_size(output, parent_size, border_box, true).ok_or_else(invalid)?;
         let height = if kind == ContainerType::SIZE {
-            Some(
-                definite(
-                    style.clone_height(),
-                    style.clone_min_height(),
-                    style.clone_max_height(),
-                )
-                .ok_or_else(invalid)?,
-            )
+            Some(content_size(output, parent_size, border_box, false).ok_or_else(invalid)?)
         } else {
             None
         };
