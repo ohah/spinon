@@ -33,6 +33,8 @@ S11 [iOS의 지연된 접근성 동작](../plan/s11-accessibility-lifetime.md)�
 
 X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입력의 새 실행과 이전 판정의 재현 범위를 구분한다.
 
+J10 [문자열과 노드의 일괄 편집](../plan/j10-child-methods.md)은 기준 형제와 중복 이동, 인수 변환, 한도와 실패 뒤 원자성을 대조한다.
+
 J10 [노드 복제와 동등성](../plan/j10-clone.md)은 속성과 자손 구조, 원본과 사본의 독립성, 실패 시 문서 수명을 대조한다.
 
 X13 [모바일 조사와 JS 대기열](../plan/x13-queue.md)은 두 앱 설정의 버튼 입력과 실제 큐 계수, CLI·MCP 조회 결과를 비교한다.

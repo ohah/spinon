@@ -603,6 +603,7 @@ R"SPINONJS(
 )SPINONJS"
 #include "spinon_dom_order.inc"
 #include "spinon_dom_editing.inc"
+#include "spinon_dom_children.inc"
 #include "spinon_dom_clone.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
@@ -612,7 +613,17 @@ R"SPINONJS(
 #include "spinon_dom_events.inc"
 #include "spinon_dom_observers.inc"
 R"SPINONJS(
-  const document = new Document(constructionKey);
+  class HTMLDocument extends Document {}
+  Object.defineProperty(HTMLDocument.prototype, Symbol.toStringTag, {
+    value: "HTMLDocument",
+    configurable: true,
+  });
+  const document = new HTMLDocument(constructionKey);
+  Object.defineProperty(globalThis, "HTMLDocument", {
+    configurable: true,
+    value: HTMLDocument,
+    writable: true,
+  });
   Object.defineProperty(globalThis, "DOMException", {
     configurable: true,
     value: DOMException,
@@ -627,6 +638,11 @@ R"SPINONJS(
   Object.defineProperty(globalThis, "Node", {
     configurable: true,
     value: Node,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "Document", {
+    configurable: true,
+    value: Document,
     writable: true,
   });
   Object.defineProperty(globalThis, "Element", {

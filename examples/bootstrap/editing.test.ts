@@ -169,3 +169,64 @@ test("전체 문서, 등록 충돌과 거부된 사본은 이전 등록을 유�
   expect(f.wrappers.get(1)).toBe(f.root);
   expect(f.reserved()).toBe(0);
 });
+
+test("문자열마다 연속 번호 하나를 쓰고 이동 대상과 겹치는 기준 형제를 건너뛴다", () => {
+  const f = fixture(["A", "B", "C", "D"]);
+  const [a, b, c] = Array.from(f.root.childNodes);
+  a.after("첫", c, b, "", c);
+  expect(f.batches).toEqual([[
+    { type: "createText", id: 200000, data: "첫" },
+    { type: "insertBefore", node: 200000, parent: 1, before: 5 },
+    { type: "insertBefore", node: 3, parent: 1, before: 5 },
+    { type: "createText", id: 200001, data: "" },
+    { type: "insertBefore", node: 200001, parent: 1, before: 5 },
+    { type: "insertBefore", node: 4, parent: 1, before: 5 },
+  ]]);
+  expect(f.reserved()).toBe(0);
+  expect(f.wrappers.size).toBe(5);
+});
+
+test("재사용하는 자식은 교체 시 먼저 제거하지 않고 변환 오류와 순환은 제출하지 않는다", () => {
+  const f = fixture(["A", "B"]);
+  const a = f.root.firstChild!, b = f.root.lastChild!;
+  expect(() => f.root.replaceChildren(a, f.root)).toThrow();
+  expect(() => b.replaceWith(a, Symbol() as never)).toThrow();
+  f.root.prepend();
+  expect(f.batches).toHaveLength(0);
+  f.reject();
+  expect(() => f.root.replaceChildren(b, "!", b)).toThrow("묶음 거부");
+  expect(f.batches).toEqual([[
+    { type: "remove", parent: 1, node: 2 },
+    { type: "createText", id: 200000, data: "!" },
+    { type: "append", parent: 1, node: 200000 },
+    { type: "append", parent: 1, node: 3 },
+  ]]);
+  expect(f.reserved()).toBe(0);
+  expect(f.wrappers.size).toBe(3);
+});
+
+test("교체에서 제거 연산과 생성·연결의 합계를 제한하고 실패 후에도 번호를 예약하지 않는다", () => {
+  const f = fixture(Array(254).fill("a"));
+  expect(() => f.root.replaceChildren("a", "b")).toThrow();
+  expect(() => f.root.prepend("a".repeat(1048576), "b")).toThrow();
+  expect(() => f.root.append(...Array(129).fill(""))).toThrow();
+  expect(f.batches).toHaveLength(0);
+  f.root.replaceChildren("교체");
+  f.root.append(...Array(128).fill(""));
+  expect(f.batches.map(b => b.length)).toEqual([256, 256]);
+  expect(f.reserved()).toBe(0);
+  expect(f.wrappers.size).toBe(1);
+});
+
+test("단일 루트 문서의 삽입과 자기 교체, 빈 호출 처리 방식을 구별한다", () => {
+  const f = fixture(["A"]);
+  const root = f.root;
+  expect(() => f.document.append(root)).toThrow();
+  expect(() => f.document.prepend(f.root.firstChild!)).toThrow();
+  expect(() => f.document.replaceChildren(root)).toThrow();
+  expect(() => root.before(root)).toThrow();
+  expect(() => root.after(root)).toThrow();
+  expect(f.batches).toHaveLength(0);
+  f.document.replaceChildren();
+  expect(f.batches).toEqual([[{ type: "remove", parent: 0, node: 1 }]]);
+});
