@@ -1,0 +1,41 @@
+{
+  "rev": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "versions": {
+    "react": "19.2.8",
+    "vite": "8.3.1",
+    "@rspack/core": "2.2.7"
+  },
+  "node": "v24.20.0",
+  "entry": "149ff56d13c1da46f67f887b10d43a8090736ce5e20bf4092b8cba31432537bc",
+  "expected": "19.2.8/256/5660452",
+  "inputs": [
+    {
+      "bundler": "vite",
+      "minify": false,
+      "sha": "bdbf7c456d37548f3f508ed39c295cb7b146dcadaa1fa8bf0141c664b61c791e",
+      "bytes": 36285,
+      "buildUs": 15577
+    },
+    {
+      "bundler": "vite",
+      "minify": true,
+      "sha": "cf915139e034901fda92d16c14803206012d362778f004c8c25f3b212cda3aa3",
+      "bytes": 23601,
+      "buildUs": 6319
+    },
+    {
+      "bundler": "rspack",
+      "minify": false,
+      "sha": "fa980e045b9fe6d2e203e4184b190c08e5a1e6b899b0e282baf625adcd94da47",
+      "bytes": 46920,
+      "buildUs": 10836
+    },
+    {
+      "bundler": "rspack",
+      "minify": true,
+      "sha": "30e522bee79924ed7eed6e26619c98071c018ccd0b454695fb6999b9b5b6ef6c",
+      "bytes": 23533,
+      "buildUs": 7991
+    }
+  ]
+}
