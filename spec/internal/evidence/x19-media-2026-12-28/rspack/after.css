@@ -1,0 +1,14 @@
+body { margin: 0; }
+.panel { padding: 28px; }
+p { margin: 0; line-height: 48px; color: #335577; font-size: 20px; }
+@media (min-width: 100px) {
+  .title { color: #006699; }
+  .lead { color: #111111; }
+  @media (min-height: 120px) { .title { font-size: 30px; } }
+}
+@media (max-width: 99px) {
+  .title { color: #0088aa; }
+  .lead { color: #222222; }
+  @media (max-height: 4096px) { .title { font-size: 26px; } }
+}
+@media (max-height: 10px) { #target { color: #ff0000 !important; } }

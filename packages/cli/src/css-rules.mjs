@@ -81,8 +81,26 @@ const properties = new Map([
 export function ruleTable(css) {
   if (!css || css.length>65536 || css.includes('\\')) return null;
   try {
-    const rules = postcss.parse(css).nodes.filter(n=>n.type!=='comment');
-    if (!rules.length || rules.length>32) return null;
+    const rules=[];
+    let groups=0,conditional=0;
+    function flatten(nodes,depth) {
+      if (!nodes || depth>4) return false;
+      const before=rules.length;
+      for (const item of nodes) {
+        if (item.type==='comment') continue;
+        if (item.type==='atrule') {
+          if (item.name.toLowerCase()!=='media' || ++groups>32 ||
+              !/^\(\s*(?:min|max)-(?:width|height)\s*:\s*[0-9]{1,6}px\s*\)$/i.test(item.params) ||
+              !flatten(item.nodes,depth+1)) return false;
+        } else {
+          if (rules.length>=32 || item.type!=='rule') return false;
+          if (depth) conditional|=1<<rules.length;
+          rules.push(item);
+        }
+      }
+      return rules.length>before;
+    }
+    if (!flatten(postcss.parse(css).nodes,0)) return null;
     const entries = [];
     const blocked = new Set();
     for (const [index,rule] of rules.entries()) {
@@ -102,11 +120,16 @@ export function ruleTable(css) {
         if (entries.length>128) return null;
       }
     }
-    return {count:rules.length,entries:entries.filter(e=>!blocked.has(e.property))};
+    return {count:rules.length,conditional:conditional>>>0,entries:entries.filter(e=>!blocked.has(e.property))};
   } catch {
     // CSS 진단이 실패해도 앱의 원래 스타일 처리와 빌드를 계속한다.
     return null;
   }
+}
+
+function sameRules(table,match) {
+  return table && match && table.count===match[0] && match.length===(table.conditional?3:2) &&
+    !(match[2] & ~table.conditional) && !(match[2] & match[1]);
 }
 
 const applies=(match,entry)=>(match[1] & (1<<entry.index)) !== 0;
@@ -124,14 +147,14 @@ function winningEntries(table,match) {
 }
 
 export function explainRules(table, match, node) {
-  if (!table || !match || !node.computed || match[0]!==table.count) return;
+  if (!sameRules(table,match) || !node.computed) return;
   const winners=winningEntries(table,match);
   const result = [];
   for (const entry of table.entries) {
     const {property,line,column,important} = entry;
     const winner = winners.get(property);
     if (!winner || !properties.get(property)[1](node.computed,winner.value)) continue;
-    const status = !applies(match,entry) ? 'unmatched' : entry===winner ? 'winner' : 'overridden';
+    const status = match[2] & (1<<entry.index) ? 'inactive' : !applies(match,entry) ? 'unmatched' : entry===winner ? 'winner' : 'overridden';
     const record = {file:'App.css',line,column,property,important,status};
     if (status==='overridden') record.reason = winner.important!==important ? 'importance'
       : winner.weight!==entry.weight ? 'specificity' : 'order';
@@ -149,7 +172,8 @@ export function inheritedRules(table,selected,nodes) {
   const path=[];
   const inherited=[];
   for (let node=selected;node && pending.size && path.length<nodes.length;node=byId.get(node.parent)) {
-    if (!textContainers.has(node.tag) || !node.computed || node.ruleMatch?.[0]!==table.count) break;
+    if (!textContainers.has(node.tag) || !node.computed || !sameRules(table,node.ruleMatch) ||
+        node.ruleMatch[2]!==selected.ruleMatch[2]) break;
     path.push(node);
     const winners=winningEntries(table,node.ruleMatch);
     for (const property of pending) {

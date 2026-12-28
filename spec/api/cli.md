@@ -162,6 +162,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 [상속한 글자색과 글자 크기](../internal/0117-source-locations.md#텍스트-상속)의 출처는 inherited로 읽는다. 예를 들어 depth가 2인 항목의 from을 같은 revision에서 inspect node로 조회하면 두 단계 위의 출처 노드가 나온다.
 
+[화면 조건](../internal/0117-source-locations.md#화면-조건)이 거짓인 선언은 status가 inactive다. 조건이 맞고 선택자가 다르면 unmatched다. [두 너비 기준 비교](../internal/evidence/x19-media-2026-12-28/README.md)를 참조한다.
+
 실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
 
 ```sh

@@ -118,3 +118,41 @@ test('선택한 요소에만 상속 위치를 표시하고 조상과 이웃의 �
     assert.doesNotMatch(JSON.stringify(data),/private|other|ruleMatch|#ffffff/);
   }
 });
+
+test('꺼진 조건과 선택자 불일치를 구분하고 잘못된 미디어 비트를 차단한다',()=>{
+  const source='p{font-size:24px}\n@media (min-width: 400px) { p{font-size:22px!important} @media (max-height:2px){.a{font-size:20px}} }';
+  const table=ruleTable(source);
+  const describe=bits=>explainRules(table,bits,node)?.map(e=>e.status);
+  assert.deepEqual(describe([3,1,6]),['winner','inactive','inactive']);
+  assert.deepEqual(describe([3,1,4]),['winner','unmatched','inactive']);
+  assert.deepEqual(describe([3,1,0]),['winner','unmatched','unmatched']);
+  for(const match of [[3,1],[3,1,3],[3,1,8],[3,1,1],[3,3,6]]) assert.equal(describe(match),undefined);
+  assert.equal(explainRules(ruleTable('p{font-size:24px}'),[1,1,0],node),undefined);
+  const css='p{font-size:24px}'.repeat(31)+'@media(max-width: 10px){p{font-size:14px}}';
+  const last=explainRules(ruleTable(css),[32,1,2**31],node);
+  assert.equal(last.at(-1).status,'inactive');
+  const details=[null,24,null,'block','border-box','static',1,null,null,null,null,null];
+  const tree=bits=>parseWebTree([1,[400,800],[0,0],[[1,0,'main',false,null,null,[...details,bits]]],1]);
+  assert.deepEqual(tree([32,1,2**31]).nodes[0].ruleMatch,[32,1,2**31]);
+  for(const invalid of [[3,1,1],[3,1,8],[1,0,-1],[32,2**31,2**31],[1,1,null],[1,0,.5]]) {
+    assert.equal(tree(invalid),null);
+  }
+});
+
+test('다른 조건의 조상과 과도한 중첩·해석하지 않는 조건은 생략한다',()=>{
+  const sheet='div{font-size:24px}@media (max-width:1px){p{font-size:18px}}';
+  const table=ruleTable(sheet);
+  const source={node:1,parent:0,tag:'div',ruleMatch:[2,1,2],computed:node.computed};
+  const selected={node:2,parent:1,tag:'p',ruleMatch:[2,0,2],computed:node.computed};
+  const read=()=>inheritedRules(table,selected,[source,selected]);
+  assert.equal(read()[0].line,1);
+  source.ruleMatch=[2,1,0];
+  assert.equal(read(),undefined);
+  for (const query of ['all','(width > 40px)','(max-height:3em)','print','(min-width: -1px)']) {
+    assert.equal(ruleTable('@media '+query+' {p{font-size:24px}}'),null);
+  }
+  const nest=n=>'@media (min-height:1px){'.repeat(n)+'p{font-size:24px}'+'}'.repeat(n);
+  assert.equal(ruleTable(nest(4)).count,1);
+  assert.equal(ruleTable(nest(5)),null);
+  assert.equal(ruleTable(nest(1).repeat(33)),null);
+});

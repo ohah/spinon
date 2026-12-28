@@ -1,0 +1,310 @@
+{
+  "platform": "web",
+  "bundler": "rspack",
+  "generation": 2,
+  "width": 1280,
+  "node": {
+    "node": 5,
+    "parent": 2,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      28,
+      76,
+      1224,
+      48
+    ],
+    "computed": {
+      "fontSize": 30,
+      "color": [
+        0,
+        0.4,
+        0.6,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1224,
+        48
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentSize": [
+        1224,
+        48
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 35,
+        "property": "color",
+        "important": false,
+        "status": "overridden",
+        "reason": "specificity"
+      },
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 51,
+        "property": "font-size",
+        "important": false,
+        "status": "overridden",
+        "reason": "specificity"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 12,
+        "property": "color",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 6,
+        "column": 11,
+        "property": "color",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 41,
+        "property": "font-size",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 10,
+        "column": 12,
+        "property": "color",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 11,
+        "column": 11,
+        "property": "color",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 12,
+        "column": 42,
+        "property": "font-size",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 14,
+        "column": 39,
+        "property": "color",
+        "important": true,
+        "status": "inactive"
+      }
+    ]
+  },
+  "mcp": {
+    "node": 5,
+    "parent": 2,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      28,
+      76,
+      1224,
+      48
+    ],
+    "computed": {
+      "fontSize": 30,
+      "color": [
+        0,
+        0.4,
+        0.6,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "static",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "zIndex": "auto",
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        1224,
+        48
+      ],
+      "margin": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentSize": [
+        1224,
+        48
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 35,
+        "property": "color",
+        "important": false,
+        "status": "overridden",
+        "reason": "specificity"
+      },
+      {
+        "file": "App.css",
+        "line": 3,
+        "column": 51,
+        "property": "font-size",
+        "important": false,
+        "status": "overridden",
+        "reason": "specificity"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 12,
+        "property": "color",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 6,
+        "column": 11,
+        "property": "color",
+        "important": false,
+        "status": "unmatched"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 41,
+        "property": "font-size",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 10,
+        "column": 12,
+        "property": "color",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 11,
+        "column": 11,
+        "property": "color",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 12,
+        "column": 42,
+        "property": "font-size",
+        "important": false,
+        "status": "inactive"
+      },
+      {
+        "file": "App.css",
+        "line": 14,
+        "column": 39,
+        "property": "color",
+        "important": true,
+        "status": "inactive"
+      }
+    ]
+  },
+  "oracle": {
+    "color": "rgb(0, 102, 153)",
+    "fontSize": "30px",
+    "narrow": false,
+    "wide": true,
+    "width": 1280
+  },
+  "stale": true
+}

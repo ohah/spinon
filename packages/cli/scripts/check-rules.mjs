@@ -13,7 +13,8 @@ import { mobileInput } from './record-host.mjs';
 
 const [output,android,ios,socket,bundler='vite',option]=process.argv.slice(2);
 const inherited=option==='--inherited';
-assert.ok(inherited || !option);
+const media=option==='--media';
+assert.ok(inherited || media || !option);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 assert.ok(output && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
@@ -32,7 +33,22 @@ writeFileSync(join(app,'App.jsx'),[
   inherited?'  </div></div>':'  </div>',
   '}',
 ].join('\n'));
-const before=inherited ? [
+const before=media ? [
+  'body { margin: 0; }',
+  '.panel { padding: 28px; }',
+  'p { margin: 0; line-height: 48px; color: #335577; font-size: 20px; }',
+  '@media (min-width: 700px) {',
+  '  .title { color: #006699; }',
+  '  .lead { color: #111111; }',
+  '  @media (min-height: 120px) { .title { font-size: 30px; } }',
+  '}',
+  '@media (max-width: 699px) {',
+  '  .title { color: #0088aa; }',
+  '  .lead { color: #222222; }',
+  '  @media (max-height: 4096px) { .title { font-size: 26px; } }',
+  '}',
+  '@media (max-height: 10px) { #target { color: #ff0000 !important; } }',
+].join('\n')+'\n' : inherited ? [
   'body { margin: 0; }',
   '#frame { color: #006699 !important; font-size: 20px; }',
   '.panel { padding: 28px; font-size: 30px; }',
@@ -55,7 +71,8 @@ const before=inherited ? [
   '.lead ~ .title { font-size: 25px; }',
   'div.panel .title { font-size: 30px; }',
 ].join('\n')+'\n';
-const after=inherited ? before+'.panel { color: #0088aa; }\n.title { font-size: 26px; }\n' : before.replace(' !important','');
+const after=media ? before.replace('700px','100px').replace('699px','99px') :
+  inherited ? before+'.panel { color: #0088aa; }\n.title { font-size: 26px; }\n' : before.replace(' !important','');
 writeFileSync(join(root,'before.css'),before);
 writeFileSync(join(root,'after.css'),after);
 const {PATH,HOME,USER,TMPDIR}=process.env;
@@ -132,8 +149,11 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       const [node]=data.nodes;
       const oracle=web?JSON.parse(agent('eval',`(()=>{
         const e=document.querySelector('#target'),style=getComputedStyle(e);
-        return {matched:Array.from(document.styleSheets[0].cssRules,(r,i)=>e.matches(r.selectorText)?i+1:0).filter(Boolean),
-          color:style.color,fontSize:style.fontSize};
+        const css=Array.from(document.styleSheets[0].cssRules);
+        const check=css.some(r=>r instanceof CSSMediaRule)?
+          {wide:matchMedia(css[3].conditionText).matches,narrow:matchMedia(css[4].conditionText).matches,width:innerWidth}:
+          {matched:css.map((r,i)=>e.matches(r.selectorText)?i+1:0).filter(Boolean)};
+        return {...check,color:style.color,fontSize:style.fontSize};
       })()`)):null;
       save(name,{platform,bundler,generation,node,mcp:mcp.data?.nodes[0],oracle,stale:!!previous});
       if (web) agent('screenshot',join(root,name+'.png'));
@@ -143,6 +163,24 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       assert.deepEqual(node.location,{file:'App.jsx',line:4,column:5});
       assert.doesNotMatch(JSON.stringify(node),/target|missing|\.title|#0088aa|ruleMatch/);
       const first=generation===1;
+      if (media) {
+        const width=data.viewport[0];
+        assert.equal(width>=700,web);
+        assert.ok(width>=100);
+        const wide=width>=(first?700:100);
+        const color=wide?[0,102,153,255]:[0,136,170,255];
+        const font=wide?30:26;
+        assert.equal(node.computed.fontSize,font);
+        assert.deepEqual(node.computed.color.map(x=>Math.round(x*255)),color);
+        if (web) assert.deepEqual(oracle,{wide,narrow:!wide,width,color:'rgb('+color.slice(0,3).join(', ')+')',fontSize:font+'px'});
+        const branch=active=>active?['winner','unmatched','winner']:['inactive','inactive','inactive'];
+        assert.deepEqual(node.declarations?.map(r=>r.status),['overridden','overridden',...branch(wide),...branch(!wide),'inactive']);
+        assert.deepEqual(node.declarations.map(r=>r.line),[3,3,5,6,7,10,11,12,14]);
+        save(name,{platform,bundler,generation,width,node,mcp:mcp.data.nodes[0],oracle,stale:!!previous});
+        previous=data.revision;
+        console.log(platform,generation,width,font);
+        continue;
+      }
       if (inherited) {
         const tree=inspect('tree','--revision',String(data.revision)).data.nodes;
         assert.doesNotMatch(JSON.stringify(tree),/ruleMatch|#006699|\.panel/);

@@ -99,15 +99,24 @@ export async function observeDocument(endpoint, identity) {
     if (el.hasAttribute('style') || document.styleSheets.length !== 1) return;
     try {
       const sheet = document.styleSheets[0];
-      const rules = sheet.cssRules;
-      if (sheet.disabled || sheet.ownerNode !== document.querySelector('head > style') ||
-          !rules.length || rules.length>32) return;
-      let bits = 0;
-      for (let i=0;i<rules.length;i++) {
-        if (!(rules[i] instanceof CSSStyleRule)) return;
-        if (el.matches(rules[i].selectorText)) bits |= 1<<i;
+      if (sheet.disabled || sheet.ownerNode !== document.querySelector('head > style')) return;
+      let count=0,groups=0,bits=0,inactive=0;
+      function collect(rules,depth,enabled) {
+        if (!rules.length || depth>4) return false;
+        for (const rule of rules) {
+          if (rule instanceof CSSMediaRule) {
+            if (++groups>32 || !collect(rule.cssRules,depth+1,enabled && matchMedia(rule.conditionText).matches)) return false;
+          } else {
+            if (!(rule instanceof CSSStyleRule) || rule.cssRules?.length || count>=32) return false;
+            if (!enabled) inactive|=1<<count;
+            else if (el.matches(rule.selectorText)) bits|=1<<count;
+            count++;
+          }
+        }
+        return true;
       }
-      return [rules.length,bits>>>0];
+      if (!collect(sheet.cssRules,0,true)) return;
+      return groups?[count,bits>>>0,inactive>>>0]:[count,bits>>>0];
     } catch { return; }
   }
   function capture() {

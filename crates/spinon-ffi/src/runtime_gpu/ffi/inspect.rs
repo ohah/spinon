@@ -150,7 +150,11 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
                         .any(|a| a.namespace().is_none() && a.local_name() == "style")
                     && let Some(array) = values.as_array_mut()
                 {
-                    array.push(json!(rules));
+                    let (count, matched, inactive) = rules;
+                    array.push(match inactive {
+                        Some(bits) => json!([count, matched, bits]),
+                        None => json!([count, matched]),
+                    });
                 }
                 values
             });

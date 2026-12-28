@@ -152,8 +152,6 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
             }
         }
     }
-    #[cfg(feature = "cli-document-inspect")]
-    let inspector = super::inspect::Rules::read(&registry);
     let stylesheet_border_sources = registry.raw_style_declaration_sources();
     if is_runtime_layout_profile(profile) {
         for source in author_stylesheets {
@@ -477,6 +475,8 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
     let device = make_device(view.quirks_mode(), viewport);
     let mut stylist = Stylist::new(device, view.quirks_mode());
     super::webkit_box::register_properties(&mut stylist);
+    #[cfg(feature = "cli-document-inspect")]
+    let inspector = super::inspect::Rules::read(&registry, stylist.device(), view.quirks_mode());
     let mut elements = Vec::new();
     let mut writing_styles = Vec::new();
     let mut diagnostics = Vec::new();

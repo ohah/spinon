@@ -76,8 +76,9 @@ function decodeNodes(rows, web) {
       Object.assign(entry,details);
       if (row[6].length === 13) {
         const match = row[6][12];
-        if (!tuple(match,2) || !natural(match[0]) || !match[0] || match[0]>32 ||
-            !natural(match[1]) || match[1]>=2**match[0]) return null;
+        if ((!tuple(match,2) && !tuple(match,3)) || !natural(match[0]) || !match[0] || match[0]>32 ||
+            !natural(match[1]) || match[1]>=2**match[0] || (match.length===3 &&
+              (!natural(match[2]) || match[2]>=2**match[0] || (match[1]&match[2])!==0))) return null;
         entry.ruleMatch = match;
       }
     }
