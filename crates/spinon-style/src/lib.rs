@@ -30,6 +30,7 @@ mod container_relative_units;
 mod control_parts_css;
 mod css_declarations;
 mod font_relative_units;
+mod inline_style;
 mod media_css;
 mod opaque_css_srgb;
 mod prefixed_css;
@@ -54,6 +55,7 @@ pub use computed_list_item::{ComputedListItem, ComputedListMarker};
 pub use computed_object_position::ComputedObjectPosition;
 pub use computed_outline::ComputedOutline;
 pub use computed_transform::{ComputedTransform, CssPlaneTransform};
+pub use inline_style::{InlineDeclaration, InlineOperation, InlineStyleError, inline_declaration};
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{
     CssOrigin, CssParseDiagnostic, RegisteredStylesheet, StylesheetRegistry,

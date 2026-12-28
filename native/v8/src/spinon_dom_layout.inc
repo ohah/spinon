@@ -80,29 +80,50 @@ R"SPINONJS(
     fail("NoModificationAllowedError", "계산 스타일은 변경할 수 없습니다");
   }
   class CSSStyleDeclaration {
-    constructor() { throw new TypeError("계산 스타일은 getComputedStyle로 읽습니다"); }
-    getPropertyValue(name) {
+    constructor() { throw new TypeError("요소의 style 또는 getComputedStyle로 읽습니다"); }
+    get length() { return propertyNamesOf(this).length; }
+    get parentRule() { ownerOfStyle(this); return null; }
+    get cssText() {
       const element = ownerOfStyle(this);
-      requireArguments(arguments.length, 1, "getPropertyValue");
-      return computedValue(element, toDOMString(name).replace(/[A-Z]/g, c => c.toLowerCase()));
+      return inlineStyles.get(element) === this ? inlineData(element).cssText : "";
     }
-    setProperty(name, value) {
+    set cssText(value) {
+      writeStyle(editableStyle(this), 4, value == null ? "" : toDOMString(value));
+    }
+    item(index) {
+      requireArguments(arguments.length, 1, "item");
+      const slot = index >>> 0;
+      return propertyNamesOf(this)[slot] ?? "";
+    }
+    getPropertyValue(name) {
+      requireArguments(arguments.length, 1, "getPropertyValue");
+      return styleProperty(this, toDOMString(name));
+    }
+    getPropertyPriority(name) {
+      const element = ownerOfStyle(this);
+      requireArguments(arguments.length, 1, "getPropertyPriority");
+      const key = toDOMString(name);
+      return inlineStyles.get(element) === this && inlineData(element, 0, key).important ? "important" : "";
+    }
+    setProperty(name, value, priority = "") {
       requireArguments(arguments.length, 2, "setProperty");
-      readOnlyStyle.call(this);
+      setInlineValue(this, toDOMString(name), value === null ? "" : toDOMString(value),
+        priority === null ? "" : toDOMString(priority));
     }
     removeProperty(name) {
       requireArguments(arguments.length, 1, "removeProperty");
-      readOnlyStyle.call(this);
+      return writeStyle(editableStyle(this), 3, toDOMString(name));
     }
   }
+  function defineDeclarationProperty(property, name) {
+    Object.defineProperty(CSSStyleDeclaration.prototype, property, {
+      configurable: true, enumerable: true,
+      get() { return styleProperty(this, name); },
+      set(value) { setInlineValue(this, name, value === null ? "" : toDOMString(value), ""); },
+    });
+  }
   for (const [key, name] of propertyNames) {
-    for (const property of new Set([key, name])) {
-      Object.defineProperty(CSSStyleDeclaration.prototype, property, {
-        configurable: true, enumerable: true,
-        get() { return computedValue(ownerOfStyle(this), name); },
-        set: readOnlyStyle,
-      });
-    }
+    for (const property of new Set([key, name])) defineDeclarationProperty(property, name);
   }
   function getComputedStyle(element, pseudo = null) {
     requireNodeType(element, 1, "Element");

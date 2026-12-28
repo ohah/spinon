@@ -13,7 +13,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','inputs'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','inputs','inline'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -22,7 +22,8 @@ const opts={env:{PATH,USER,HOME,TMPDIR},timeout:30000,encoding:'utf8',stdio:'pip
 const source=readFileSync(new URL('./dom/'+kind+'.js',import.meta.url),'utf8');
 const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(data,null,2)+'\n');
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
-const layout=kind==='layout';
+const inline=kind==='inline';
+const layout=kind==='layout'||inline;
 const css=readFileSync(new URL(layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function collect(scale) {
   // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
@@ -33,10 +34,11 @@ function collect(scale) {
     agent(...flags,'open','about:blank');
     const html=layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
     // about:blank의 기본 호환 모드에서는 클래스와 ID가 대소문자를 무시한다.
-    const markup=JSON.stringify('<!doctype html>'+html);
+    const markup=JSON.stringify('<!doctype html>'+(inline?html.replace('id="box"','id="box" style="height:44px"'):html));
     const mode=agent('eval','document.open();document.write('+markup+');document.close();document.compatMode');
     assert.equal(JSON.parse(mode),'CSS1Compat');
-    const code=layout?'(async()=>{'+source+'\nconst result=await compareDom(next=>document.getElementById("box").className=next?"next":"start");return {browser:navigator.userAgent,checks:result.checks};})()':'(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
+    const change=inline?'next=>document.getElementById("box").style.height=next?"68px":"44px"':'next=>document.getElementById("box").className=next?"next":"start"';
+    const code=layout?'(async()=>{'+source+'\nconst result=await compareDom('+change+');return {browser:navigator.userAgent,checks:result.checks};})()':'(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
     const reference=JSON.parse(agent('eval',code));
     assert.ok(reference.checks.length);
     if(layout) {
@@ -65,7 +67,7 @@ const base=kind==='inputs'?await collectInputs():collect(1);
 const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);
-const template=readFileSync(new URL(layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
+const template=readFileSync(new URL(inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
 for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   const reference=references?.[platform]??base;
   const input=template.replace('// CHECKS',()=>source).replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));

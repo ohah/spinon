@@ -604,7 +604,14 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
   std::vector<uint16_t> name;
   if (args.Length() > 3) {
     v8::Local<v8::String> input = args[3].As<v8::String>();
-    if (input->Length() > 1024) {
+    // 인라인 선언에는 단일 속성값 또는 cssText 본문이 들어간다.
+    constexpr int32_t kInlineStyleQuery = 11;
+    if (args[0].As<v8::Int32>()->Value() == kInlineStyleQuery) {
+      if (input->Length() > kMaximumValueUnits) {
+        ThrowDocumentError(isolate, "QuotaExceededError: 인라인 선언 요청이 너무 깁니다", true);
+        return;
+      }
+    } else if (input->Length() > kMaximumNameUnits) {
       ThrowDocumentError(isolate, "조회 이름이 허용 길이를 초과했습니다", true);
       return;
     }

@@ -11,6 +11,7 @@ R"SPINONJS(
     nextId: 8,
     selector: 9,
     layout: 10,
+    inlineStyle: 11,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -142,21 +143,25 @@ R"SPINONJS(
 
   function setAttributeValue(node, name, value) {
     requireNodeType(node, 1, "Element");
+    const key = attributeName(name);
     commit([{
       type: "setAttribute",
       node: nodeId(node),
-      name: attributeName(name),
+      name: key,
       value: toDOMString(value),
     }], "InvalidCharacterError");
+    if (key === "style") serializedStyle.delete(node);
   }
 
   function removeAttributeValue(node, name) {
     requireNodeType(node, 1, "Element");
+    const key = attributeName(name);
     commit([{
       type: "removeAttribute",
       node: nodeId(node),
-      name: attributeName(name),
+      name: key,
     }], "InvalidCharacterError");
+    if (key === "style") serializedStyle.delete(node);
   }
 
   // C++에서 거절될 입력은 nextId를 예약하기 전에 검사한다.
@@ -584,6 +589,7 @@ R"SPINONJS(
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_selectors.inc"
 #include "spinon_dom_layout.inc"
+#include "spinon_dom_inline_style.inc"
 #include "spinon_dom_events.inc"
 #include "spinon_dom_observers.inc"
 R"SPINONJS(

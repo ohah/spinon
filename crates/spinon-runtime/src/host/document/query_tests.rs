@@ -311,3 +311,83 @@ fn dom_layout_distinguishes_detached_from_pending_without_mutation() {
     assert_eq!(lookup(&mut bridge, 10), (CALLBACK_OK, 0, 1, 0));
     assert_eq!(before, bridge.snapshot());
 }
+
+#[test]
+fn inline_style_candidates_are_read_only_through_buffer_growth_and_rejection() {
+    use DocumentBatchOperation as Op;
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    bridge
+        .commit(&[
+            Op::CreateElement {
+                id: 1,
+                namespace: HTML_NAMESPACE.to_owned(),
+                name: "div".to_owned(),
+            },
+            Op::CreateText {
+                id: 2,
+                data: vec![65],
+            },
+            Op::Append { parent: 0, node: 1 },
+            Op::SetAttribute {
+                node: 1,
+                name: "style".to_owned(),
+                value: "width: 3px;".encode_utf16().collect(),
+            },
+        ])
+        .unwrap();
+    let state = |b: &HostDocumentBridge| {
+        (
+            b.document_revision(),
+            b.render_tree_revision(),
+            b.string_units(),
+        )
+    };
+    let start = state(&bridge);
+    let mut output = [0xeeee; 256];
+    let input: Vec<_> = r#"["width","8px"]"#.encode_utf16().collect();
+    let (status, short) = query(
+        &mut bridge,
+        QUERY_INLINE_STYLE,
+        1,
+        2,
+        &input,
+        &mut output[..2],
+    );
+    assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+    assert!(short.output_length > 2);
+    assert_eq!(output, [0xeeee; 256]);
+    let (status, ready) = query(&mut bridge, QUERY_INLINE_STYLE, 1, 2, &input, &mut output);
+    assert_eq!(status, CALLBACK_OK);
+    assert_eq!(short.output_length, ready.output_length);
+    let raw = String::from_utf16(&output[..ready.output_length]).unwrap();
+    let result: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(
+        result,
+        serde_json::json!({
+            "cssText":"width: 8px !important;","names":["width"],"value":"3px",
+            "important":false,"write":true
+        })
+    );
+    for (id, mode) in [(0, 0), (2, 0), (3, 0), (1, 5), (1, -1), (1, 2)] {
+        assert_eq!(
+            query(&mut bridge, QUERY_INLINE_STYLE, id, mode, &[], &mut output).0,
+            CALLBACK_REJECTED
+        );
+    }
+    let limit = vec![65; super::super::MAX_VALUE_UNITS + 1];
+    assert_eq!(
+        query(&mut bridge, QUERY_INLINE_STYLE, 1, 4, &limit, &mut output).0,
+        CALLBACK_REJECTED
+    );
+    assert_eq!(state(&bridge), start);
+    let value = result["cssText"].as_str().unwrap().encode_utf16().collect();
+    bridge
+        .commit(&[Op::SetAttribute {
+            node: 1,
+            name: "style".to_owned(),
+            value,
+        }])
+        .unwrap();
+    let after = state(&bridge);
+    assert_eq!(after, (start.0 + 1, start.1 + 1, start.2 + 11));
+}

@@ -4,17 +4,18 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,inputs:37};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,inputs:37,inline:27};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const source=fixture(kind+'.js');
+const layout=kind==='layout'||kind==='inline';
 const scales={web:1,android:2.625,ios:3};
 const baseline={};
 for(const bundler of ['vite','rspack']){
   const load=file=>readFileSync(join(dir,bundler,file));
   const json=file=>JSON.parse(load(file+'.json'));
   for(const platform of ['web','android','ios']){
-    const scale=kind==='layout'?scales[platform]:1;
+    const scale=layout?scales[platform]:1;
     const reference=json(scale===1?'chrome':'chrome-'+scale);
     assert.match(reference.browser,/HeadlessChrome\/159\./);
     if(kind==='inputs'){
@@ -25,17 +26,17 @@ for(const bundler of ['vite','rspack']){
     assert.equal(new Set(reference.checks.map(row=>row[0])).size,counts[kind]);
     if(baseline[scale]) assert.deepEqual(reference,baseline[scale]);
     baseline[scale]=reference;
-    const input=fixture(kind==='layout'?'layout.jsx':'compare.jsx').replace('// CHECKS',()=>source)
+    const input=fixture(kind==='inline'?'inline.jsx':layout?'layout.jsx':'compare.jsx').replace('// CHECKS',()=>source)
       .replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));
     const build=json(platform+'-build');
-    if(kind==='layout') {
+    if(layout) {
       assert.equal(reference.scale,scale);
       assert.equal(build.device.scale,scale);
     }
     assert.equal(build.bundler,bundler);
     assert.equal(build.source,digest(source));
     assert.equal(build.input,digest(input));
-    if(kind==='layout') assert.equal(build.css,digest(fixture('layout.css')));
+    if(layout) assert.equal(build.css,digest(fixture('layout.css')));
     assert.equal(build.device.version,{web:reference.browser,android:'17',ios:'iOS 26.2'}[platform]);
     assert.deepEqual(build.files.map(f=>f.name).sort(),['app.js','app.js.map',platform==='web'?'index.html':'shell.html']);
     for(const file of build.files){
