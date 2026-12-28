@@ -39,6 +39,8 @@ X16 [상자 계산과 관찰자의 앱 비교](../plan/x16-dom-observers.md)는 
 
 X16 [일괄 편집과 상자 크기 조건 비교](../plan/x16-dom-containers.md)는 Chrome 입력 14종을 두 번들러의 앱 84개에서 비교한다.
 
+J12 [특정 요소에 대한 교차 관찰](../plan/j12-observer-root.md)은 지정 루트, 중간 잘림과 화면 바깥, 경계 접촉 및 임계값을 대조한다.
+
 J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS 크기와 모서리별 반올림, 관찰 기준별 변경 횟수를 Chrome과 비교한다.
 
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.

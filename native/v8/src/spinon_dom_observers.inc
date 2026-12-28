@@ -108,7 +108,7 @@ R"SPINONJS(
       return values.map(({value, percent}) =>
         percent ? Number(value.toPrecision(6)) + "%" : value + "px").join(" ");
     }
-    function rootRect(margins, viewport, scale = 1) {
+    function rootRect(margins, viewport, scale = 1, x = 0, y = 0) {
       if (!viewport) return new DOMRectReadOnly();
       const [width, height] = viewport;
       // Chrome의 기본 루트는 축마다 물리 픽셀로 비율을 계산하고 소수부를 버린다.
@@ -117,14 +117,16 @@ R"SPINONJS(
         const basis = Math.round((index % 2 ? width : height) * scale);
         return Math.trunc(basis * value / 100) / scale;
       });
-      return new DOMRectReadOnly(-left, -top, Math.max(0,width + left + right),
+      return new DOMRectReadOnly(x-left, y-top, Math.max(0,width + left + right),
         Math.max(0,height + top + bottom));
     }
 
     class IntersectionObserver {
       constructor(callback, options = {}) {
-        if (options?.root != null || options?.trackVisibility || options?.delay)
-          fail("NotSupportedError", "기본 뷰포트 관찰만 지원합니다");
+        const root = options?.root ?? null;
+        if (root !== null && root !== document) requireNodeType(root, 1, "Element");
+        if (options?.trackVisibility || options?.delay)
+          fail("NotSupportedError", "가시성 추적과 지연은 지원하지 않습니다");
         const margins = parseMargin(options?.rootMargin);
         if (parseMargin(options?.scrollMargin).some(m => m.value !== 0))
           fail("NotSupportedError", "스크롤 여백은 0만 지원합니다");
@@ -140,9 +142,11 @@ R"SPINONJS(
         if (values.some(v => v < 0 || v > 1)) throw new RangeError("교차 임계값은 0 이상 1 이하여야 합니다");
         if (!values.length) values.push(0);
         create(this, callback, false, Object.freeze(values.sort((a,b) => a-b)));
-        state(this, false).margins = margins;
+        const data = state(this, false);
+        data.margins = margins;
+        data.root = root;
       }
-      get root() { state(this, false); return null; }
+      get root() { return state(this, false).root; }
       get rootMargin() { return marginText(state(this, false).margins); }
       get thresholds() { return state(this, false).thresholds; }
       observe(target) { watch(state(this, false), target); }
@@ -175,30 +179,89 @@ R"SPINONJS(
 
     // 하나라도 아직 제출 전이거나 읽는 도중 장면이 바뀌면 이전 관찰값을 그대로 둔다.
     function snapshot(list) {
-      const boxes = new Map();
-      let stamp;
-      for (const data of list) for (const target of data.targets.keys()) {
-        if (boxes.has(target)) continue;
-        let value;
-        try { value = layoutFor(target); }
+      const boxes = new Map(), parents = new Map();
+      let stamp, stale = false;
+      function sample(element) {
+        if (boxes.has(element)) return boxes.get(element);
+        let value = null;
+        try { value = layoutFor(element); }
         catch (error) {
-          if (error.name === "InvalidStateError") return null;
-          if (error.name !== "NotSupportedError") throw error;
-          boxes.set(target, null);
-          continue;
+          if (error.name === "InvalidStateError") stale = true;
+          else if (error.name !== "NotSupportedError") throw error;
         }
-        if (value.stamp) {
-          if (stamp && stamp !== value.stamp) return null;
+        if (value?.stamp) {
+          if (stamp && stamp !== value.stamp) stale = true;
           stamp = value.stamp;
         }
-        boxes.set(target, value);
+        boxes.set(element, value);
+        return value;
       }
-      return boxes;
+      function parent(element) {
+        if (!parents.has(element)) parents.set(element, readParent(element));
+        return parents.get(element);
+      }
+      const scopes = new Map();
+      for (const data of list) {
+        const local = data.root && data.root !== document;
+        const bounds = local && new Map();
+        if (local) scopes.set(data, bounds);
+        for (const target of data.targets.keys()) {
+          sample(target);
+          if (local) bounds.set(target, elementScope(data, target, sample, parent));
+          if (stale) return null;
+        }
+      }
+      return {boxes, scopes};
     }
-    function collect(data, target, record, value, time) {
-      if (!value?.rect) return;
-      const hidden = !value.stamp || value.display === "none" || value.display === "contents";
-      const border = new DOMRectReadOnly(...value.rect);
+
+    // 제출 장면의 합쳐진 clip에는 루트 바깥 창까지 들어 있다.
+    // 지정 루트와 대상 사이의 일반 블록만 다시 겹쳐 각 관찰자의 잘림을 구한다.
+    function clipBox(value) {
+      const [x,y,w,h] = value.rect;
+      const [t,r,b,l] = value["border-width"] ?? [0,0,0,0];
+      const clips = axis => ["hidden","clip","auto","scroll"].includes(value["overflow-"+axis]);
+      const horizontal = clips("x"), vertical = clips("y");
+      return {horizontal,vertical, x:x+l, y:y+t, width:Math.max(0,w-l-r), height:Math.max(0,h-t-b)};
+    }
+    function elementScope(data, target, sample, parent) {
+      const root = data.root;
+      if (root === target) return {outside:true};
+      const path = [];
+      for (let node = parent(target); node !== root; node = parent(node)) {
+        if (!node || node === document) return {outside:true};
+        path.push(node);
+      }
+      const value = sample(root);
+      if (!value || value.clipped) return null;
+      if (!value.stamp || value.display === "none" || value.display === "contents") return {outside:true};
+      if (!value.rect) return null;
+      const padding = clipBox(value);
+      const [x,y,width,height] = padding.horizontal || padding.vertical ?
+        [padding.x,padding.y,padding.width,padding.height] : value.rect;
+      const viewport = rootRect(data.margins, [width,height], value.scale, x,y);
+      const clip = [null,null,null,null];
+      for (const node of path) {
+        const mid = sample(node);
+        if (!mid || mid.clipped || mid.position === "fixed" || mid.position === "absolute") return null;
+        if (!mid.stamp || mid.display === "none") return {outside:true};
+        if (mid.display === "contents") continue;
+        if (!mid.rect) return null;
+        const box = clipBox(mid);
+        if (box.horizontal) {
+          clip[0] = Math.max(clip[0] ?? box.x, box.x);
+          clip[2] = Math.min(clip[2] ?? Infinity, box.x + box.width);
+        }
+        if (box.vertical) {
+          clip[1] = Math.max(clip[1] ?? box.y, box.y);
+          clip[3] = Math.min(clip[3] ?? Infinity, box.y + box.height);
+        }
+      }
+      return {viewport, clip};
+    }
+    function collect(data, target, record, value, time, scope) {
+      if (scope === null || (!scope?.outside && !value?.rect)) return;
+      const hidden = scope?.outside || !value.stamp || value.display === "none" || value.display === "contents";
+      const border = hidden ? new DOMRectReadOnly() : new DOMRectReadOnly(...value.rect);
       if (data.resize) {
         if (!hidden && !value.content) return;
         const content = hidden ? new DOMRectReadOnly() : new DOMRectReadOnly(...value.content);
@@ -210,9 +273,11 @@ R"SPINONJS(
         record.height = box.height;
         return new ResizeObserverEntry(constructionKey, target, content, border, device);
       }
-      if (value.clipped) return;
-      const viewport = rootRect(data.margins, value.viewport, value.scale);
-      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden, value.clip);
+      if (!hidden && (value.clipped || (scope && ["fixed","absolute"].includes(value.position)))) return;
+      const viewport = hidden ? new DOMRectReadOnly() :
+        scope?.viewport ?? rootRect(data.margins, value.viewport, value.scale);
+      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden,
+        scope ? scope.clip : value.clip);
       const index = data.thresholds.findIndex(v => v > entry.intersectionRatio);
       if (record.index === index && record.crossing === entry.isIntersecting) return;
       record.index = index;
@@ -241,15 +306,16 @@ R"SPINONJS(
     }
     return function frame(time) {
       const list = Array.from(active).sort((a,b) => a.order - b.order);
-      const boxes = snapshot(list);
-      if (!boxes) return retry();
+      const result = snapshot(list);
+      if (!result) return retry();
+      const {boxes, scopes} = result;
       const batches = [], changes = [];
       let size = 0;
       for (const data of list) {
         const entries = [];
         for (const [target, record] of data.targets) {
           const next = {...record};
-          const entry = collect(data, target, next, boxes.get(target), time);
+          const entry = collect(data, target, next, boxes.get(target), time, scopes.get(data)?.get(target));
           if (entry) {
             entries.push(entry);
             changes.push([data, target, next]);

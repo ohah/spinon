@@ -631,6 +631,7 @@ function observerSession(rejectFirst = false) {
       readDocument(kind: number, id: number, index: number) {
         if (kind === 4 && id < 2 && index === 0) return { exists: true, value: id+1 };
         if (kind === 1 && (id === 1 || id === 2)) return { value: 1, text: "DIV" };
+        if (kind === 2 && (id === 1 || id === 2)) return { exists:true, value:id-1 };
         if (kind === 10) {
           const value = values[id-1];
           if (value.stamp === "대기") return { exists: false, value: 1 };
@@ -695,7 +696,9 @@ test("경계를 맞댄 상자, 임계값, 대기열 소비와 콜백 중 해제�
   const create = (options: IntersectionObserverInit) => new context.IntersectionObserver(() => {}, options);
   expect(() => create({threshold:-1})).toThrow();
   expect(() => create({threshold:Number.NaN})).toThrow();
-  expect(() => create({root:first})).toThrow();
+  expect(create({root:first}).root).toBe(first);
+  expect(create({root:context.document}).root).toBe(context.document);
+  expect(() => create({root:{} as Element})).toThrow();
   expect(() => create({rootMargin:"1em"})).toThrow();
   expect(create({rootMargin:"1px"}).rootMargin).toBe("1px 1px 1px 1px");
   const watch = new context.IntersectionObserver((entries, self) => {
@@ -898,4 +901,44 @@ test("내용 기기 픽셀 알림은 테두리 원점을 맞추고 선택한 크
   expect(css).toEqual([26,0,30]);
   expect(border).toEqual([26,0,30]);
   expect(physical).toEqual([26,27,30,30,0,30]);
+});
+
+test("지정 루트의 안쪽 경계와 여백은 바깥 창을 무시하고 같은 제출 장면만 읽는다", () => {
+  const {context, first, second, values, frame} = observerSession();
+  Object.assign(values[0], {rect:[-80,0,100,60], "border-width":[2,4,2,4], "overflow-x":"hidden","overflow-y":"hidden"});
+  Object.assign(values[1], {rect:[-90,4,40,20], clip:[0,0,20,40], stamp:"2"});
+  const watch = (root: Element | Document | null, rootMargin = "0px") => {
+    const observer = new context.IntersectionObserver(() => {}, {root,rootMargin,threshold:[0,0.5,1]});
+    observer.observe(second);
+    return observer;
+  };
+  const visible = watch(null), doc = watch(context.document);
+  const local = watch(first), expanded = watch(first, "0px 0px 0px 20%");
+  const self = watch(second);
+  frame(1);
+  for(const observer of [visible,doc,local,expanded,self]) expect(observer.takeRecords()).toEqual([]);
+  values[0].stamp = "2";
+  frame(2);
+  expect(visible.takeRecords()[0].isIntersecting).toBe(false);
+  expect(doc.takeRecords()[0].isIntersecting).toBe(false);
+  const [entry] = local.takeRecords();
+  expect(entry.rootBounds!.x).toBe(-76);
+  expect(entry.rootBounds!.width).toBe(92);
+  expect(entry.intersectionRatio).toBeCloseTo(26/40);
+  expect(expanded.takeRecords()[0].intersectionRatio).toBe(1);
+  const [empty] = self.takeRecords();
+  expect(empty.boundingClientRect.width).toBe(0);
+  expect(empty.rootBounds!.width).toBe(0);
+  expect(empty.isIntersecting).toBe(false);
+  frame(3);
+  expect(local.takeRecords()).toEqual([]);
+  values[0].stamp = "대기";
+  frame(4);
+  expect(local.takeRecords()).toEqual([]);
+  values[0].stamp = "분리";
+  frame(5);
+  expect(local.takeRecords()[0].isIntersecting).toBe(false);
+  values[0].stamp = "2";
+  frame(6);
+  expect(local.takeRecords()[0].isIntersecting).toBe(true);
 });

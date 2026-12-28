@@ -30,8 +30,8 @@ function stop() {
 ## 값과 범위
 
 - 가로쓰기의 단일 블록에 대해 content-box가 기본이고 border-box와 device-pixel-content-box도 선택할 수 있다. 선택한 크기가 바뀔 때 contentRect, contentBoxSize, borderBoxSize, devicePixelContentBoxSize를 함께 제공한다. contentRect의 원점은 왼쪽·위 패딩이다. 테두리의 기기 픽셀 정렬과 내부 정밀도에 따라 브라우저와 소수부가 다를 수 있다.
-- 교차 영역은 여백을 적용한 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
-- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 지정 루트, 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
+- 기본 루트의 교차 영역은 여백을 적용한 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
+- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
 - 변환·다단·여러 조각, 둥근 잘림, 세로쓰기와 가시 픽셀은 범위 밖이다. 지원하는 사각형이 없거나 둥근 잘림이 감지된 교차 대상에는 알림을 생략할 수 있다. 실기기와 장시간 작업량은 확인하지 않았다.
 
 ## 중첩 창의 교차
@@ -84,3 +84,21 @@ observer.observe(document.getElementById('sample'), {box: 'device-pixel-content-
 - 가로쓰기 단일 상자에서 inlineSize는 기기 픽셀 너비, blockSize는 기기 픽셀 높이다. devicePixelContentBoxSize는 변경할 수 없는 목록이며 한 항목을 담는다. contentRect와 contentBoxSize, borderBoxSize는 여전히 CSS px다.
 - Chrome 159에서 관찰한 규칙을 쓴다. 각 축에서 상자의 테두리 시작 좌표에 내용 길이를 더한 점과 시작 좌표를 각각 배율에 맞춰 가장 가까운 픽셀로 반올림하고 둘의 차이를 구한다. 같은 내용 길이여도 배율이나 상자의 위치가 달라지면 한 픽셀 차이가 날 수 있다. 변환을 적용한 여러 조각과 반올림 경계의 모든 브라우저 조합은 미검증이다.
 - 관찰자마다 대상에 지정한 상자의 크기를 기준으로 변경을 판단한다. 이미 보고한 값이 같으면 알림을 생략한다. 관찰 종류를 바꾸면 다음 장면에서 새 기준으로 알린다. 인식하지 못하는 이름은 TypeError로 거부하고 이미 등록한 관찰 종류는 유지한다.
+
+## 관찰 루트
+
+2026-12-29 · 0.1.0-draft · [비교 기준](../../plan/j12-observer-root.md) · [실행 자료](evidence/j12-observer-root-2026-12-29/README.md)
+
+```js
+const list = document.getElementById('list')
+const observer = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    console.log(entry.target.id, entry.intersectionRatio)
+  }
+}, {root: list, rootMargin: '0px 0px 24px', threshold: [0, 0.5, 1]})
+observer.observe(document.getElementById('last'))
+```
+
+- root를 생략하거나 null을 넣으면 뷰포트를 기준으로 한다. 앱의 document도 같은 영역을 쓰며 root를 읽으면 지정한 객체가 돌아온다. 다른 객체나 텍스트 노드는 TypeError로 거부한다. HTML 요소를 지정하면 그 자손과의 교차를 관찰한다. 루트 자신, 다른 가지의 요소, 연결이 끊긴 대상은 교차하지 않으며 세 사각형이 모두 0이다.
+- 가로쓰기의 단일 일반 블록에서 overflow로 잘리는 루트는 테두리를 제외한 패딩 상자, 그 외에는 테두리 상자를 사용한다. 그 영역에 rootMargin을 적용한 다음 루트와 대상 사이의 사각형 창을 축별로 겹친다. 루트 바깥의 스크롤 창과 화면은 교차율에 넣지 않는다. 따라서 실제 화면 밖의 요소도 지정한 목록 안에서는 교차할 수 있다.
+- 한 번의 검사에서 같은 요소의 좌표와 부모를 재사용한다. 다른 제출 장면의 결과가 섞이면 알림과 임계값 변경을 보류한다. 이전 알림 소비와 재시도는 [기존 순서](#시점)를 따른다. 대상과 중간 상자가 절대 또는 고정 위치인 경우, 지원하지 않는 상자나 둥근 잘림은 교차 관찰을 보류한다. 변환, 다른 문서, 한 축만 잘리는 루트와 실제 합성 후 가시성은 검증하지 않았다.
