@@ -78,6 +78,9 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
     plugins,infrastructureLogging:{level:'error'},
     resolve:{alias,extensions:['.js','.jsx','.ts','.tsx','.mjs','.json']},
     module:{rules:[
+      ...(component?.framework==='vue' && component.mobile ? [
+        {test:/\/vue-router\/dist\/devtools-[\w-]+\.mjs$/,enforce:'pre',loader},
+      ] : []),
       ...(component ? [{test:component.framework==='vue' ? /\.vue$/ : /\.svelte$/,
         type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-component.cjs',import.meta.url))}] : []),
       ...(png ? [{test:/\.png$/i,type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-png.cjs',import.meta.url))}]

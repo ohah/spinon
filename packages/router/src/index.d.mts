@@ -68,3 +68,36 @@ export function connectReactRouter(router: ReactRouterPort, options: {
   links?: {notFound: string};
   onError(error: unknown): void;
 }): ReactRouterConnection;
+
+type VueValue = Readonly<Location & { canBack: boolean }>;
+type VueTarget = {
+  path: string;
+  query: Record<string, string | null | (string | null)[]>;
+  hash: string;
+  state: { __spinon_vue_v1: { key: string; depth: number; href: string } };
+};
+export interface VueRouterPort {
+  options: {history: {readonly location: string; readonly state: unknown; listen(fn: () => void): () => void}};
+  resolve(to: string): {fullPath: string; matched: readonly unknown[]} & Omit<VueTarget, 'state'>;
+  afterEach(fn: (to: {fullPath: string}, from: unknown, failure?: unknown) => void): () => void;
+  onError(fn: (error: unknown) => void): () => void;
+  push(to: VueTarget): Promise<unknown>;
+  replace(to: VueTarget): Promise<unknown>;
+  back(): void;
+}
+export interface VueRouterConnection {
+  readonly ready: Promise<VueValue>;
+  current(): VueValue;
+  canBack(): boolean;
+  push(to: string): Promise<boolean>;
+  replace(to: string): Promise<boolean>;
+  back(): boolean;
+  link(to: string): Readonly<{href: string; onClick(event?: MouseEvent): void}>;
+  subscribe(run: (route: VueValue) => void): () => void;
+  close(): void;
+}
+export function connectVueRouter(router: VueRouterPort, options: {
+  routes: readonly string[];
+  links?: {notFound: string};
+  onError(error: unknown): void;
+}): VueRouterConnection;

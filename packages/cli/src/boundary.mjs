@@ -1,4 +1,5 @@
 import { isBuiltin } from 'node:module';
+import { adaptRouter } from './vue-memory.mjs';
 import { isAbsolute, relative, sep } from 'node:path';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
@@ -105,7 +106,7 @@ function findReferences(code,file,mobile,syntax,graph,elements) {
 }
 
 // 실행 여부를 알 수 없는 전역 접근은 경고한다. 내장 모듈 해석 실패는 빌드 오류로 돌려준다.
-export function hostBoundary(root,platform,graph=false,locations) {
+export function hostBoundary(root,platform,graph=false,locations,framework) {
   const diagnostics = [];
   const syntax = new Map();
   let failure;
@@ -127,6 +128,9 @@ export function hostBoundary(root,platform,graph=false,locations) {
       name:'spinon-host-boundary',enforce:'pre',
       transform(code,id) {
         if (!isAbsolute(id) || !/\.[cm]?[jt]sx?$/.test(id)) return;
+        if (framework==='vue' && platform!=='web' && id.endsWith('.mjs') && id.includes('/vue-router/dist/')) {
+          return adaptRouter(code,id);
+        }
         const file = relative(root,id).split(sep).join('/');
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
         const elements = locations && /\.[jt]sx?$/.test(file) ? [] : null;

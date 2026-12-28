@@ -1,3 +1,4 @@
+import { vueRouter } from './vue-router.mjs';
 import { dataRouter } from './receiver.mjs';
 // 브라우저와 모바일에서 같은 경로 해석 규칙을 쓴다. 합성 origin으로 요청을 보내지 않는다.
 const origin = 'https://spinon.invalid';
@@ -209,4 +210,10 @@ export function connectReactRouter(router,{routes,links,onError}) {
   const resolve=locations(routes);
   const connect=receive=>links===undefined ? undefined : connectLinks(resolve,links,receive);
   return dataRouter(router,resolve,connect,ensure,onError);
+}
+
+export function connectVueRouter(router,{routes,links,onError}) {
+  const resolve=locations(routes);
+  const connect=receive=>links===undefined ? undefined : connectLinks(resolve,links,receive);
+  return vueRouter(router,resolve,connect,ensure,onError,key);
 }

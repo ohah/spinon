@@ -168,6 +168,46 @@ export default function App() { return <RouterProvider router={data}/>; }
 - 등록되지 않은 이동은 UNREGISTERED, 다른 state와 중복 소유는 OWNER다. 호스트 이동의 비동기 실패를 onError로 전달한다. 로더에서 발생한 오류는 React Router의 오류 경계로 처리한다. close()는 수신·구독과 대기 주소를 해제한다. 이후 연결 호출은 CLOSED다. 외부 데이터 라우터는 소유자가 별도로 dispose한다.
 - 두 번들러의 Chrome과 Android AVD, iOS 시뮬레이터에서 로컬 GET 로더의 경로 매개변수, 중복 검색 조건, 이동을 확인했다. 사용자 state, 어댑터를 통하지 않은 탐색, 임의의 하위 경로, 리다이렉트, 차단기, 네트워크 로더, 폼 제출, 스크롤 복원과 실기기는 이 범위에 없다.
 
+## Vue Router 연결
+
+2026-12-28 · 0.1.0-draft · Vue 3.5.48 · Vue Router 4.6.5 · [실행 예제](../../packages/cli/examples/incoming-vue-router/App.vue) · [시나리오 결과](../internal/evidence/x17-vue-router-2026-12-28/README.md)
+
+Vue 문서 프로젝트에 vue 3.5.48과 vue-router 4.6.5를 설치한다. 앱마다 history와 router를 새로 한 번 만든다. 앱 루트에서 첫 이동을 연결에 맡기고 subscribe로 화면을 갱신한다.
+
+```vue
+<script setup>
+import { onUnmounted, shallowRef } from 'vue'
+import { createMemoryHistory, createWebHistory, createRouter } from 'vue-router'
+import { connectVueRouter } from '@spinon/router'
+
+const paths = ['/', '/feed']
+const mobile = typeof window === 'undefined'
+const history = mobile ? createMemoryHistory() : createWebHistory()
+const routes = paths.map(path=>({path, component:{render:()=>null}}))
+const router = createRouter({history,routes})
+const route = shallowRef(null)
+const failed = () => { route.value = null }
+const bridge = connectVueRouter(router,{routes:paths,onError:failed})
+const off = bridge.subscribe(next=>{route.value=next})
+const link = bridge.link('/feed')
+bridge.ready.catch(failed)
+onUnmounted(()=>{off(); bridge.close(); history.destroy()})
+</script>
+<template>
+  <div v-if="route">
+    <p>{{route.href}}</p>
+    <a :href="link.href" @click="link.onClick">목록</a>
+    <button v-if="route.canBack" data-spinon-back="true" @click="bridge.back()">이전 화면</button>
+  </div>
+</template>
+```
+
+- [어댑터](../../packages/router/src/vue-router.mjs)는 Vue Router가 제공한 [메모리 또는 브라우저 기록](https://router.vuejs.org/guide/essentials/history-mode.html)을 사용한다. __spinon_vue_v1에 방문 키·내부 주소와 앱 기록 깊이만 보존한다. routes는 최종 허용 경로다. 모바일에서 links를 사용하려면 [앱 링크 설정](#앱-링크-받기)을 추가한다. 기록을 중복 소유하면 OWNER다.
+- ready는 메모리의 루트 또는 기존 웹 주소로 첫 replace가 성공하면 해당 위치로 이행한다. 첫 위치가 정해지기 전 current()는 BUSY다. 구독자는 첫 확정부터 위치와 canBack을 받는다. 위치가 이미 있으면 구독과 동시에 전달한다. subscribe의 반환 함수를 호출하면 해제된다. close()는 연결에 속한 콜백과 보류한 링크만 정리한다. 이후 연결을 사용하면 CLOSED다. 앱이 소유하는 기록은 별도로 해제한다.
+- push와 replace는 Promise를 반환한다. 이동하면 true, 동일 경로 중복이나 [가드의 이동 거부](https://router.vuejs.org/guide/advanced/navigation-failures.html)는 false다. 가드 예외가 발생하면 onError로 전달하고 호출의 Promise도 거절한다. 시작 거절은 연결을 정리한다. 대기 중 추가 명령은 BUSY이고 OS에서 수신한 마지막 주소를 보류한다. back은 요청 여부를 반환하며 이전 항목의 원래 키와 주소를 복원한다. link는 href와 onClick을 제공하고, 일반 링크 클릭에서만 앱 이동을 요청한다.
+- 두 모바일 번들러는 [고정 ESM 검사](../../packages/cli/src/vue-memory.mjs)를 거쳐 Vue Router의 document 유무 판정을 false로 바꾼다. 스피논 문서와 window, history 전역은 변경하지 않는다. 해당 모듈의 SHA-256이 다르면 BUILD다. 다른 배포 파일과 버전에는 적용을 보장하지 않는다. 웹에는 이 변환을 적용하지 않는다.
+- Vue Router의 [판정 결과와 타입](../../packages/router/src/index.d.mts)을 이용해 앱이 화면을 직접 그린다. RouterView 설치, 다른 라이브러리와의 state 공유, 리다이렉트, 동적 라우트 추가, SSR, 스크롤 복원과 실기기는 이 판정에 포함하지 않는다.
+
 ## 복원과 제한
 
 방문 항목 복원 대상은 주소와 키다. 같은 창에서 보존된 History 상태는 새로고침 뒤 재사용한다. 정적 배포 호스트에서는 내부 경로를 앱 진입점에 연결해야 한다. 모바일의 기록은 앱 세션과 함께 사라진다. 스크롤·폼·인증·접근성 포커스는 앱이 별도로 관리한다. 기본 라우터의 경로 목록에는 동적 경로 패턴을 넣지 않는다. 타사 라우터는 위의 별도 연결 규칙을 따른다. CLI 개발 서버의 /version, /app.js, /app.js.map은 개발 파일 경로다.

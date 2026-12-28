@@ -18,12 +18,12 @@ assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 const root=resolve(dir), app=join(root,'app');
 mkdirSync(root,{mode:0o700});
-assert.ok(['react','svelte','react-router'].includes(framework));
+assert.ok(['react','svelte','react-router','vue-router'].includes(framework));
 const adapter=framework!=='react';
 cpSync(new URL('../examples/incoming'+(adapter?'-'+framework:'')+'/',import.meta.url),app,{recursive:true});
-if (framework==='react-router') {
+if (framework.endsWith('-router')) {
   mkdirSync(join(app,'node_modules'));
-  symlinkSync(fileURLToPath(new URL('../node_modules/react-router',import.meta.url)),join(app,'node_modules','react-router'),'dir');
+  symlinkSync(fileURLToPath(new URL('../node_modules/'+framework,import.meta.url)),join(app,'node_modules',framework),'dir');
 }
 const scheme='spinon-test-'+randomUUID().slice(0,12);
 const config=join(app,'spinon.json');
@@ -41,10 +41,10 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     '--platform',platform,'--bundler',bundler,'--json'],{encoding:'utf8',stdio:['ignore','pipe','inherit']})).data;
   const load=name=>readFileSync(join(out,name));
   for(const f of build.files) assert.equal(digest(load(f.name)),f.sha256);
-  if (framework==='react-router') {
+  if (framework.endsWith('-router')) {
     const sources=JSON.parse(load('app.js.map')).sources;
-    assert.ok(sources.some(path=>path.includes('react-router/')));
-    assert.equal(sources.some(path=>path.includes('react-dom/')),platform==='web');
+    assert.ok(sources.some(path=>path.includes(framework+'/')));
+    assert.equal(sources.some(path=>path.includes(framework==='react-router'?'react-dom/':'@vue/runtime-dom/')),platform==='web');
   }
   const save=(stage,value)=>writeFileSync(join(root,platform+'-'+stage+'.json'),JSON.stringify(value,null,2)+'\n');
   const picture=stage=>join(root,platform+'-'+stage+'.png');
@@ -81,7 +81,11 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
           await agent('screenshot',picture(stage));
           assert.equal(state.path,path);
           assert.deepEqual(state.labels,['링크 기록',title,path,visit]);
-          if (path===first) assert.deepEqual(state.state,previous.state);
+          if (path===first) {
+            // Vue Router는 직전 항목에 앞으로 갈 주소와 이동 직전 스크롤을 기록한다.
+            const want=framework==='vue-router'?{...previous.state,forward:list,scroll:{left:0,top:0}}:previous.state;
+            assert.deepEqual(state.state,want);
+          }
           console.log(platform,stage,state.path);
         }
       }
@@ -98,7 +102,7 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     else assert.match(host.android('am','start','-W','-a','android.intent.action.VIEW','-d',"'"+url+"'",'-p',pkg.id),/Status: ok/);
   };
   // 이 전용 시뮬레이터의 방금 설치한 앱에 대한 OS 열기 대화상자만 선택한다.
-  function confirmLaunch(stage) {
+  function launchPrompt() {
     const rows=JSON.parse(ui('describe-all'));
     const text=rows.filter(r=>r.role==='AXStaticText').map(r=>r.AXLabel);
     const buttons=rows.filter(r=>r.role==='AXButton');
@@ -106,18 +110,29 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     if (!buttons.some(r=>r.AXLabel==='취소')) return false;
     const action=buttons.find(r=>r.AXLabel==='열기' && r.enabled);
     if (!action) return false;
-    save(stage+'-prompt',{text,buttons:buttons.map(r=>r.AXLabel)});
-    const {x,y,width,height}=action.frame;
+    return {text,buttons:buttons.map(r=>r.AXLabel),frame:action.frame};
+  }
+  async function confirmLaunch(stage,attempt) {
+    const first=launchPrompt();
+    if (!first) return false;
+    await sleep(360);
+    const stable=launchPrompt();
+    if (!stable || JSON.stringify(stable)!==JSON.stringify(first)) return false;
+    save(stage+'-prompt'+(attempt?'-retry':''),stable);
+    const {x,y,width,height}=stable.frame;
     host.tap(String(Math.round(x+width/2)),String(Math.round(y+height/2)));
     return true;
   }
   async function frame(stage,title,path,back){
-    let rows,confirmed=false;
+    let rows,attempts=0,after=0;
     for(let i=0;i<14;i++){
       await sleep(i?300:680);
       rows=host.observe('링크 기록');
-      if(apple && !rows.length && !confirmed && ['cold','warm','repeat','unknown','invalid'].includes(stage))
-        confirmed=confirmLaunch(stage);
+      if(apple && !rows.length && attempts<2 && Date.now()>=after &&
+          ['cold','warm','repeat','unknown','invalid'].includes(stage) && await confirmLaunch(stage,attempts)) {
+        attempts++;
+        after=Date.now()+1500;
+      }
       if(rows.some(r=>r.label===title) && rows.some(r=>r.label===path)) break;
     }
     save(stage,rows);

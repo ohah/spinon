@@ -1,0 +1,25 @@
+{
+  "labels": [
+    "링크 기록",
+    "상세 42",
+    "/feed/42?tab=comments",
+    "방문 1"
+  ],
+  "path": "/feed/42?tab=comments",
+  "state": {
+    "__spinon_vue_v1": {
+      "depth": 0,
+      "href": "/feed/42?tab=comments",
+      "key": "my6xpox2-1-ke5y412fx9j"
+    },
+    "back": null,
+    "current": "/feed/42?tab=comments",
+    "forward": "/feed?q=1&q=2#list",
+    "position": 1,
+    "replaced": true,
+    "scroll": {
+      "left": 0,
+      "top": 0
+    }
+  }
+}

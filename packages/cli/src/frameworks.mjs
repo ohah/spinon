@@ -50,7 +50,7 @@ export async function compileFramework(directory,platform,mode,framework,bundler
   demand(['vue','svelte'].includes(framework),'USAGE','프레임워크 이름을 확인하세요.');
   const mobile = platform !== 'web';
   const {shell,css} = appShell(directory);
-  const boundary = hostBoundary(directory,platform);
+  const boundary = hostBoundary(directory,platform,false,undefined,framework);
   const entry = join(directory,'.spinon-entry.mjs');
   const file = 'App.'+framework;
   const start = performance.now();

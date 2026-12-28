@@ -1,0 +1,1 @@
+error=TypeError: document.querySelector is not a function
