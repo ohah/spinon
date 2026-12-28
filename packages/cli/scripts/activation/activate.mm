@@ -60,7 +60,7 @@
     // 접수 이후 렌더 큐에 도착한 오래된 요청과 같은 불일치를 주입한다.
     _beforeQueue = button;
     CGRect box = button.accessibilityFrameInContainerSpace;
-    [_view press:CGPointMake(CGRectGetMidX(box),CGRectGetMidY(box)) revision:UINT64_MAX];
+    [_view press:CGPointMake(CGRectGetMidX(box),CGRectGetMidY(box)) revision:UINT64_MAX touch:NO];
     _next = CACurrentMediaTime() + .45;
     return;
   }

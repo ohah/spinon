@@ -1,0 +1,3 @@
+packages/cli/scripts/activation/activate.mm:63:12: error: no visible @interface for 'SpinonView' declares the selector 'press:revision:'
+   63 |     [_view press:CGPointMake(CGRectGetMidX(box),CGRectGetMidY(box)) revision:UINT64_MAX];
+      |      ~~~~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
