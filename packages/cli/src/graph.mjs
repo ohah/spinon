@@ -40,7 +40,7 @@ function dependencies(file, code, names, images, assets) {
   return Array.from(edges.values());
 }
 
-export function snapshot(files,platform,applicationId,runtimeId,images) {
+export function snapshot(files,platform,applicationId,runtimeId,images,css) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
@@ -84,7 +84,17 @@ export function snapshot(files,platform,applicationId,runtimeId,images) {
     }
   }
   demand(seen.size===names.size,'BUILD','진입점에 연결되지 않은 JS 파일이 있습니다.');
-  byId.get('app.js').kind='entry';
+  const entry=byId.get('app.js');
+  entry.kind='entry';
+  if (css!==undefined && css!=='') {
+    demand(typeof css==='string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
+      !/<\/style|\0/i.test(css),'BUILD','내장 그래프의 스타일 크기 또는 내용이 잘못됐습니다.');
+    const data=Buffer.from(css);
+    const objectId='sha256:'+digest(data);
+    objects.set(objectId,data);
+    resources.push({id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId});
+    entry.resourceIds.unshift('app.css');
+  }
   const manifest = {
     graphSchemaVersion:1,applicationId,target:{platform,architecture:platform==='ios' ? 'arm64' : 'arm64-v8a'},
     runtimeId,snapshotId:'local:'+randomUUID(),features:[{id:'main',entryChunkId:'app.js'}],
@@ -104,7 +114,7 @@ export function embeddedSource(graph) {
     demand('sha256:'+digest(bytes)===id,'BUILD','내장 객체의 해시가 다릅니다.');
     if (binary.has(id)) return [id.slice(7),[bytes.toString('base64')]];
     const source = bytes.toString('utf8');
-    demand(Buffer.from(source).equals(bytes),'BUILD','내장 JS 파일이 올바르지 않습니다.');
+    demand(Buffer.from(source).equals(bytes),'BUILD','내장 텍스트 파일이 올바르지 않습니다.');
     return [id.slice(7),source];
   });
   const payload = JSON.stringify([manifest,objects]);
@@ -114,8 +124,8 @@ export function embeddedSource(graph) {
 
 export async function buildGraph(directory,out,platform,bundler,applicationId,runtimeId,embedded) {
   const start = performance.now();
-  const {files,shell,images,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
-  const graph = snapshot(files,platform,applicationId,runtimeId,images);
+  const {files,shell,images,css,...report} = await compile(directory,platform,'production',bundler,true,embedded ? 'document' : undefined);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images,css);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);

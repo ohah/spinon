@@ -1,0 +1,82 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "padding": 44,
+  "css": {
+    "sha256": "e9304491a81471221a97f1fc95fd50a14a5c5388b6459895ba89c2d3a4918385",
+    "bytes": 793
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "cf50aec24dd56e1bd3d3c5b4dcc0580cc6ed600de8df4e538f0d614fb3c1c0d2",
+  "payload": "d69bdecca9edb160afad1f1bf974db40085d5415376876d9699283fb724419b9",
+  "binary": "e6caa861b3a23f741e3400816cfb60fda920edca8a0947c51a40b5a329858e83",
+  "chunks": 2,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 106,
+        "x": 44,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 112,
+        "x": 100,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "기록 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 174,
+        "x": 44,
+        "width": 314,
+        "height": 32
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 206,
+        "x": 44,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ]
+}

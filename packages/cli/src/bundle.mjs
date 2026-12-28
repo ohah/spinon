@@ -18,7 +18,7 @@ const adapters = new Map([
 ]);
 const packages = /^(react|react-dom|react-reconciler|scheduler)(\/[^.]+)?$/;
 const html = '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>스피논</title><main id="app"></main><script src="./app.js"></script></html>\n';
-export function appShell(directory) {
+export function appShell(directory, separateStyle=false) {
   const file = join(directory,'App.css');
   const stat = lstatSync(file,{throwIfNoEntry:false});
   let css = '';
@@ -29,7 +29,7 @@ export function appShell(directory) {
     demand(!/<\/style|\0/i.test(css),'PROJECT','App.css에 스타일 종료 태그나 NUL을 사용할 수 없습니다.');
   }
   const shell = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
-    css + '</style></head><body><main id="app"></main></body></html>';
+    (separateStyle ? '' : css) + '</style></head><body><main id="app"></main></body></html>';
   demand(Buffer.byteLength(shell)<=1048576,'PROJECT','앱 문서의 전체 크기는 1 MiB 이하여야 합니다.');
   return {shell,css};
 }
@@ -89,7 +89,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
   try { directory = realpathSync(directory); }
   catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
-  const {shell,css} = renderer ? appShell(directory) : {};
+  const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
@@ -168,7 +168,7 @@ export async function compile(directory, platform, mode, bundler='vite', graph=f
   demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
     modules.some(id => id.includes('react-dom/')) !== mobile &&
     modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files}:{}),...(renderer ? {shell} : {}),...boundary.result()};
+  if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
   if (part?.host) return {code:chunk.code, modules};
   if (part?.key && checked.size !== part.sources.size) return { refresh: null };
   let code = chunk.code;

@@ -9,7 +9,7 @@ impl HostDocumentBridge {
             || css.contains('\0')
             || css.to_ascii_lowercase().contains("</style")
         {
-            return Err("개발 스타일의 크기나 내용이 잘못됐습니다".into());
+            return Err("앱 스타일의 크기나 내용이 잘못됐습니다".into());
         }
         let doc = self.snapshot();
         let mut level: Vec<_> = doc.root_children().collect();
@@ -19,7 +19,7 @@ impl HostDocumentBridge {
                 matches!(doc.node(*h).map(|n|n.kind()),Some(HostNodeKind::Element(e)) if e.local_name()==name)
             });
             let Some(node) = found.next().filter(|_| found.next().is_none()) else {
-                return Err("개발 문서에 단일 스타일 요소가 필요합니다".into());
+                return Err("앱 문서에 단일 스타일 요소가 필요합니다".into());
             };
             style = self.external_id(node);
             level = doc.children(node).into_iter().flatten().collect();

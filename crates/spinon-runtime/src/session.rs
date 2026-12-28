@@ -717,7 +717,7 @@ impl RuntimeSession {
         )
     }
 
-    /// 개발용 문서 셸의 스타일만 교체합니다.
+    /// 앱 문서 셸의 스타일만 교체합니다.
     #[cfg(feature = "cli-document-style")]
     pub fn replace_app_style(&self, css: String) -> OperationResponse {
         self.dispatch_target(DispatchTarget::AppStyle(css), TaskPriority::UserVisible)

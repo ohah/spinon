@@ -252,6 +252,8 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 모바일에서 `import icon from './icon.png'`로 가져와 `<img src={icon} />`에 쓰면 [프로젝트 내 PNG](../internal/0125-graph-png.md)는 별도 객체가 된다. 파일마다 1 MiB까지 받는다. 크기 초과, 잘못된 PNG 서명과 외부 파일 링크, 쿼리와 조각이 붙은 요청은 BUILD(6)다. 웹에서는 계속 인라인으로 묶는다.
 
+모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. 파일이 없거나 비어 있으면 생략한다. 웹은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
+
 모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 
 ## 로컬 OTA 발행과 수신

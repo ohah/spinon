@@ -74,3 +74,40 @@ test('PNG 경로 이탈·외부 링크·크기·형식 오류와 실행 중 변�
   writeFileSync(file,png(1024));
   assert.throws(()=>load(file),{code:'BUILD'});
 });
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 문서 그래프에서 앱 CSS만 교체하고 셸·청크·PNG를 보존한다',async t=>{
+    const root=project(t);
+    writeFileSync(join(root,'App.jsx'),"import src from './image.png';export default function App(){return <img src={src} />}");
+    writeFileSync(join(root,'image.png'),png(192));
+    const ids=[];
+    for (const source of ['','p {padding:28px} /* 한글 */\r\n','p {padding:44px} /* 한글 */\r\n']) {
+      writeFileSync(join(root,'App.css'),source);
+      const {files,shell,css,images}=await compile(root,'ios','production',bundler,true,'document');
+      assert.equal(css,source);
+      assert.ok(shell.includes('<style></style>'));
+      const graph=snapshot(files,'ios','dev.test','runtime:1',images,css);
+      const {resources,chunks}=graph.manifest;
+      const styles=resources.filter(r=>r.kind==='stylesheet');
+      assert.equal(styles.length,source?1:0);
+      assert.equal(chunks.find(c=>c.kind==='entry').resourceIds.includes('app.css'),!!source);
+      if (source) {
+        assert.deepEqual(styles[0],{id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(source)});
+        assert.deepEqual(graph.files.get(styles[0].objectId),Buffer.from(source));
+        const [,objects]=JSON.parse(embeddedSource(graph).payload);
+        assert.equal(objects.find(([id])=>id===digest(source))[1],source);
+        ids.push({chunks,resources:resources.filter(r=>r.kind!=='stylesheet'),shell});
+        graph.files.get(styles[0].objectId)[0]^=1;
+        assert.throws(()=>embeddedSource(graph),{code:'BUILD'});
+      } else {
+        for(const invalid of ['</Style','\0','\ud800','가'.repeat(349526)]) {
+          assert.throws(()=>snapshot(files,'ios','dev.test','runtime:1',images,invalid),{code:'BUILD'});
+        }
+      }
+    }
+    assert.deepEqual(ids[0],ids[1]);
+    const web=await compile(root,'web','production',bundler,true,'document');
+    assert.ok(web.shell.includes('padding:44px'));
+    assert.ok(!('css' in web));
+  });
+}

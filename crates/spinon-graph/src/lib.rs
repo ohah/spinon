@@ -135,6 +135,17 @@ impl Snapshot {
         self.resource(&self.manifest.chunks[*self.chunks.get(chunk)?].javascript_resource_id)
     }
 
+    /// 청크가 직접 참조하는 JS 이외의 자원을 선언 순서로 조회한다.
+    pub fn chunk_resources(&self, chunk: &str) -> Option<&[String]> {
+        Some(&self.manifest.chunks[*self.chunks.get(chunk)?].resource_ids)
+    }
+
+    /// 자원에서 다른 자원으로 나가는 참조가 있는지 확인한다.
+    pub fn has_references(&self, id: &str) -> Option<bool> {
+        let resource = &self.manifest.resources[*self.resources.get(id)?];
+        Some(!resource.references.is_empty())
+    }
+
     pub fn resource(&self, id: &str) -> Option<&[u8]> {
         let res = &self.manifest.resources[*self.resources.get(id)?];
         self.bytes.get(&res.object_id).map(Vec::as_slice)

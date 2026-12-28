@@ -11,7 +11,9 @@ import { root,simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { embeddedSource } from '../src/graph.mjs';
 
-const [dir,android,ios,socket,bundler='vite']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',inset='28']=process.argv.slice(2);
+assert.ok(['28','44'].includes(inset));
+const padding=Number(inset);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
 assert.ok(dir && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
@@ -22,7 +24,8 @@ const project=join(output,'project');
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
 run('create',project,'--renderer','document');
-copyFileSync(join(root,'packages/cli/examples/record/App.css'),join(project,'App.css'));
+const css=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8').replace('padding: 28px','padding: '+padding+'px');
+writeFileSync(join(project,'App.css'),css);
 copyFileSync(join(root,'assets/spinon-icon-192.png'),join(project,'icon.png'));
 writeFileSync(join(project,'record.js'),`globalThis.recordLoads = (globalThis.recordLoads || 0) + 1
 export const name = '기록'
@@ -48,7 +51,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const build=run(...(web?['build','--chunks']:['graph','--embed','--app-id','dev.spinon.notes','--runtime-id','runtime:0.1.0']),
     '--bundler',bundler,'--platform',platform,'--project',project,'--out',out);
   const load=name=>readFileSync(join(out,name));
-  let check={bundler,platform};
+  let check={bundler,platform,padding,css:{sha256:digest(css),bytes:Buffer.byteLength(css)}};
+  if (web) assert.ok(load('index.html').includes('<style>'+css+'</style>'));
   if (!web) {
     const manifest=JSON.parse(load('manifest.json'));
     const files=new Map(manifest.objects.map(({id})=>[id,load('objects/'+id.slice(7))]));
@@ -59,18 +63,26 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     assert.deepEqual(images,[{id:url,kind:'image',mediaType:'image/png',objectId:'sha256:'+digest(png)}]);
     assert.deepEqual(files.get(images[0].objectId),png);
     assert.deepEqual(JSON.parse(load('analysis.json')).totals.image,{count:1,bytes:png.length});
+    assert.deepEqual(manifest.resources.filter(r=>r.kind==='stylesheet'),
+      [{id:'app.css',kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(css)}]);
+    assert.deepEqual(files.get('sha256:'+digest(css)),Buffer.from(css));
+    assert.deepEqual(JSON.parse(load('analysis.json')).totals.stylesheet,{count:1,bytes:Buffer.byteLength(css)});
     let refs=0;
     for (const chunk of manifest.chunks) {
       const code=files.get(manifest.resources.find(r=>r.id===chunk.javascriptResourceId).objectId).toString();
       assert.ok(!code.includes(png.toString('base64')));
-      assert.deepEqual(chunk.resourceIds,code.includes(url)?[url]:[]);
-      refs+=chunk.resourceIds.length;
+      const assets=code.includes(url)?[url]:[];
+      refs+=assets.length;
+      if (chunk.kind==='entry') assets.unshift('app.css');
+      assert.deepEqual(chunk.resourceIds,assets);
     }
     assert.ok(refs);
     check.image={url,sha256:digest(png),bytes:png.length,refs};
     const binary=platform==='ios'?load('Spinon.app/Spinon'):execFileSync('unzip',
       ['-p',join(out,'Spinon.apk'),'lib/arm64-v8a/libcounter.so'],{maxBuffer:192*1024*1024});
     assert.ok(binary.includes(Buffer.from(payload)) && binary.includes(Buffer.from(target)));
+    assert.ok(binary.includes('<style></style></head><body><main id="app"></main>'));
+    assert.ok(!binary.includes(css));
     assert.ok(build.embedded && manifest.chunks.length>1 && manifest.chunks.some(c=>c.dependencies.some(d=>d.kind==='dynamic')));
     check={...check,manifest:digest(load('manifest.json')),payload:digest(payload),binary:digest(binary),chunks:manifest.chunks.length};
     writeFileSync(join(output,platform+'-manifest.json'),load('manifest.json'));
@@ -94,9 +106,11 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     load(name)) : mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
   try {
     const device=await host.start();
+    const scale=platform==='android' ? Number([...host.android('wm','density').matchAll(/density: (\d+)/g)].at(-1)[1])/160 : 1;
+    check.scale=scale;
     async function capture(stage,expected) {
       let rows,button;
-      for (let i=0;i<10;i++) {
+      for (let i=0;i<24;i++) {
         await sleep(250);
         rows=host.observe();
         button=rows.find(r=>r.label==='열기' && (r.tag==='button'||r.role?.endsWith('Button')));
@@ -105,7 +119,11 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       writeFileSync(join(output,platform+'-'+stage+'.json'),JSON.stringify({...check,rows},null,2)+'\n');
       host.capture(join(output,platform+'-'+stage+'.png'));
       assert.ok(button?.enabled && rows.some(r=>r.label===expected),platform+' '+stage);
-      console.log(platform,stage,expected,check.chunks || 1);
+      const {x,width,height}=button.frame;
+      for (const [value,want] of [[x,padding],[width,264],[height,52]]) {
+        assert.ok(Math.abs(value/scale-want)<=1,platform+' '+stage+' '+value+'/'+scale+' expected '+want);
+      }
+      console.log(platform,stage,expected,check.chunks || 1,'x',x,'scale',scale);
       return button;
     }
     const first=await capture('initial','초기 0');

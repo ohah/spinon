@@ -11,10 +11,10 @@ use std::slice;
 const MAX_PAYLOAD: usize = 8 * 1024 * 1024;
 const MAX_TARGET: usize = 32 * 1024;
 
-fn hex_digest(text: &str) -> String {
+fn hex_digest(text: impl AsRef<[u8]>) -> String {
     use std::fmt::Write;
     let mut hex = String::with_capacity(64);
-    for byte in Sha256::digest(text.as_bytes()) {
+    for byte in Sha256::digest(text) {
         write!(hex, "{byte:02x}").expect("문자열에 16진수 두 자리를 쓸 수 있습니다");
     }
     hex
@@ -76,6 +76,39 @@ fn decode(target: &[u8], payload: &[u8], platform: &str) -> Result<Snapshot, &'s
     Ok(snapshot)
 }
 
+// 내장 문서의 전역 스타일은 main 진입점에서 직접 한 번만 참조한다.
+// 그래프의 다른 종류나 지연 청크에서 같은 이름을 사용해도 적용하지 않는다.
+fn app_style(snapshot: &Snapshot) -> Result<Option<&str>, &'static str> {
+    const ID: &str = "app.css";
+    let mut styles = snapshot
+        .resources()
+        .filter(|(id, kind, ..)| *id == ID || *kind == "stylesheet");
+    match styles.next() {
+        None => return Ok(None),
+        Some((ID, "stylesheet", "text/css", _)) => {}
+        Some(_) => return Err("내장 스타일의 이름 또는 형식 오류"),
+    }
+    if styles.next().is_some() || snapshot.has_references(ID) != Some(false) {
+        return Err("내장 스타일의 중복 또는 미지원 참조");
+    }
+    let main = snapshot.entry("main").ok_or("main 기능이 없습니다")?;
+    for chunk in snapshot.chunk_ids() {
+        let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
+        if ids.iter().filter(|id| *id == ID).count() != usize::from(chunk == main) {
+            return Err("내장 스타일의 진입 청크 연결 오류");
+        }
+    }
+    let bytes = snapshot.resource(ID).ok_or("내장 스타일 누락")?;
+    if !(1..=1_048_576).contains(&bytes.len()) {
+        return Err("내장 스타일의 크기 오류");
+    }
+    let css = std::str::from_utf8(bytes).map_err(|_| "내장 스타일의 UTF-8 오류")?;
+    if css.contains('\0') || css.to_ascii_lowercase().contains("</style") {
+        return Err("내장 스타일의 내용 오류");
+    }
+    Ok(Some(css))
+}
+
 #[unsafe(no_mangle)]
 /// 검증된 내장 그래프로 문서 앱의 첫 장면을 생성합니다.
 ///
@@ -111,7 +144,16 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_embedded(
     let result = decode(target, payload, std::env::consts::OS)
         .map_err(|message| (ERR_ARGUMENT, message.to_owned()))
         .and_then(|snapshot| {
+            let style = app_style(&snapshot)
+                .map_err(|message| (ERR_ARGUMENT, message.to_owned()))?
+                .map(str::to_owned);
             host.evaluate_and_publish(timeout, host.include_node_frame_report, || {
+                if let Some(css) = style {
+                    let result = host.session.replace_app_style(css);
+                    if result.status != 0 {
+                        return result;
+                    }
+                }
                 host.session
                     .eval_graph(snapshot, "main", TaskPriority::UserVisible)
             })
@@ -139,6 +181,73 @@ mod tests {
         (manifest.to_string(), hex, text)
     }
 
+    fn styled(css: &[u8], change: impl FnOnce(&mut serde_json::Value)) -> Snapshot {
+        let (manifest, hex, text) = sample();
+        let mut model: serde_json::Value = serde_json::from_str(&manifest).unwrap();
+        let hash = hex_digest(css);
+        let id = format!("sha256:{hash}");
+        model["resources"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":"app.css","kind":"stylesheet","mediaType":"text/css","objectId":id}));
+        model["objects"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id":id,"sizeBytes":css.len()}));
+        model["chunks"][0]["resourceIds"] = json!(["app.css"]);
+        change(&mut model);
+        let manifest = model.to_string();
+        let target = json!(["example", "dev", hex_digest(&manifest)]).to_string();
+        let payload = json!([manifest, [[hex, text], [hash, [STANDARD.encode(css)]]]]).to_string();
+        decode(target.as_bytes(), payload.as_bytes(), "ios").unwrap()
+    }
+
+    #[test]
+    fn style_needs_one_direct_entry_reference_and_a_supported_type() {
+        const CSS: &[u8] = b"p { color: blue }";
+        assert_eq!(
+            app_style(&styled(CSS, |_| {})),
+            Ok(Some("p { color: blue }"))
+        );
+        for change in [
+            |model: &mut serde_json::Value| model["resources"][1]["mediaType"] = json!("text/html"),
+            |model: &mut serde_json::Value| model["resources"][1]["kind"] = json!("font"),
+            |model: &mut serde_json::Value| {
+                model["chunks"][0]["resourceIds"] = json!(["theme"]);
+                model["resources"][1]["id"] = json!("theme");
+            },
+            |model: &mut serde_json::Value| {
+                model["chunks"][0]["resourceIds"] = json!(["app.css", "app.css"])
+            },
+            |model: &mut serde_json::Value| {
+                model["chunks"].as_array_mut().unwrap().push(json!({"id":"late","kind":"dynamic","moduleFormat":"esm","javascriptResourceId":"app.js","dependencies":[],"resourceIds":["app.css"]}));
+                model["chunks"][0]["resourceIds"] = json!([]);
+                model["chunks"][0]["dependencies"] =
+                    json!([{"specifier":"./late","kind":"dynamic","chunkId":"late"}]);
+            },
+            |model: &mut serde_json::Value| {
+                model["resources"][1]["references"] =
+                    json!([{"kind":"stylesheet-import","resourceId":"app.css"}])
+            },
+        ] {
+            assert!(app_style(&styled(CSS, change)).is_err());
+        }
+    }
+
+    #[test]
+    fn style_text_is_bounded_before_it_reaches_the_document() {
+        for css in [
+            b"\xff".as_slice(),
+            b"",
+            b"x\0y",
+            b"</Style ",
+            &vec![b' '; 1_048_577],
+        ] {
+            assert!(app_style(&styled(css, |_| {})).is_err());
+        }
+        assert!(app_style(&styled(&vec![b' '; 1_048_576], |_| {})).is_ok());
+    }
+
     #[test]
     fn embedded_boot_checks_target_manifest_and_all_objects_before_evaluation() {
         let (manifest, hex, text) = sample();
@@ -150,6 +259,7 @@ mod tests {
             |expected: &str, payload: &str, os| decode(expected.as_bytes(), payload.as_bytes(), os);
         let graph = load(&expected, &payload, "ios").unwrap();
         assert_eq!(graph.javascript("app.js"), Some(text.as_bytes()));
+        assert_eq!(app_style(&graph), Ok(None));
         assert!(load(&expected, &payload, "android").is_err());
         assert!(load(&target("other", "dev"), &payload, "ios").is_err());
         assert!(load(&target("example", "old"), &payload, "ios").is_err());
