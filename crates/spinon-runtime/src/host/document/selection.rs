@@ -123,19 +123,29 @@ impl HostDocumentBridge {
         node: spinon_core::NodeId,
         value: &[u16],
         positions: [u32; 2],
-    ) -> bool {
-        let Some(id) = self.presented_input_target(key, node, true) else {
-            return false;
-        };
+    ) -> Option<(i32, bool)> {
+        let id = self.presented_input_target(key, node, true)?;
         if positions.iter().any(|&i| i as usize > value.len())
             || self.current_value(id) != Some(value)
         {
-            return false;
+            return None;
         }
+        let range = Range::measured(positions);
+        let changed = self.selections.current(id) != range;
+        self.selections.fields.insert(id, range);
+        Some((id, changed))
+    }
+
+    // 값 편집을 전파하기 직전에만 읽는다. 편집 중인 범위와 직전 커밋을 비교한다.
+    pub(super) fn editor_moved(&self, id: i32) -> bool {
         self.selections
-            .fields
-            .insert(id, Range::measured(positions));
-        true
+            .incoming
+            .as_ref()
+            .filter(|e| e.id == id)
+            .and_then(|e| e.range)
+            .is_some_and(|range| {
+                self.selections.fields.get(&id).copied().unwrap_or_default() != range
+            })
     }
 
     pub(crate) fn begin_editor_input(

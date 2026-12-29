@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 1,
+    "caret": 1,
+    "ready": true,
+    "original": true,
+    "revision": 5,
+    "type": 0,
+    "value": "Qc",
+    "action": 0,
+    "app": "Qc",
+    "step": "replace",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 1,
+    "caret": 1,
+    "ready": true,
+    "original": true,
+    "revision": 5,
+    "type": 0,
+    "value": "Qc",
+    "action": 0,
+    "app": "Qc",
+    "step": "replace",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Selection",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "Qc",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State Qc",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Seen CSCCSIC 1-1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    }
+  ],
+  "png": "378b59d54af4554a7b32b2e84389d4b7106ddec7736b37a110bbf58ad0a71984"
+}

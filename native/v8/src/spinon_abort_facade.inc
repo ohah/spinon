@@ -337,18 +337,41 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   for (const [value, name] of ['NONE','CAPTURING_PHASE','AT_TARGET','BUBBLING_PHASE'].entries()) {
     for (const obj of [Event, Event.prototype]) Object.defineProperty(obj, name, {value, enumerable:true});
   }
-  const nodes = installNodes?.(EventTarget, listeners);
+  // 대상별로 아직 전달하지 않은 selectionchange만 합친다. select는 각 요청마다 별도 작업이다.
+  const pendingSelection = new WeakSet();
+  function selection(target, selected) {
+    try {
+      if (!pendingSelection.has(target)) {
+        schedule(() => {
+          pendingSelection.delete(target);
+          dispatch(target, new Event('selectionchange', {bubbles:true}), true);
+        }, 0);
+        pendingSelection.add(target);
+      }
+      if (selected) schedule(() => dispatch(target, new Event('select', {bubbles:true}), true), 0);
+    } catch (error) {
+      // 이미 반영된 선택을 실패로 되돌리지 않는다. 내부 타이머 한도에 걸린 알림은 보고한다.
+      report(error);
+    }
+  }
+  const nodes = installNodes?.(EventTarget, listeners, selection);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
   const EditorInput = installInputs(Event, eventOf, listOf, text, fail);
   // 일반 숫자 ID 전송과 JS dispatchEvent에서는 접근할 수 없는 네이티브 전용 진입점이다.
   function activate(id, handler, value) {
+    if (typeof value === 'boolean') {
+      const field = nodes.editor(id);
+      if (field) selection(field.target, value);
+      return;
+    }
     if (typeof value === 'string') {
       const field = nodes.editor(id);
       if (!field) return;
       const input = new EditorInput('input', {
         bubbles:true, composed:true, isComposing:field.composing, view:globalThis
       });
+      if (field.moved) selection(field.target, false);
       dispatch(field.target, input, true, () => apply(handler, globalThis, [id, value, undefined, input]));
       return;
     }

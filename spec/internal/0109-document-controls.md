@@ -113,7 +113,17 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [문서 소유 스레드](../../crates/spinon-runtime/src/host/document/selection.rs)는 문서 세대·번호, 연결 상태, 소유자, 입력 종류와 disabled, 값의 UTF-16 원문을 검사한다. 읽기 전용일 때도 선택을 관찰한다. 다른 노드나 이전 값에서 넘어온 범위는 쓰지 않는다. 입력 중인 위치는 해당 이벤트에서만 우선하고, 앱이 그 값을 받아들이면 커서를 유지한다. 앱이 다른 값으로 바꾸면 끝으로 옮긴다. 노드가 회수되면 저장한 범위를 버린다.
 - [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 직후에는 앱이 지정한 방향을 읽고 UI에서 새 범위를 받으면 그 결과를 읽는다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
 - [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. OS가 방향 정보를 주지 않으면 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.
-- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 value 속성이 달라지면 위치를 0으로 초기화한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지, 포커스에 따른 방향 변경과 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 선택 이벤트의 순서와 실기기별 보정은 남아 있다.
+- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 value 속성이 달라지면 위치를 0으로 초기화한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지, 포커스에 따른 방향 변경과 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 두 선택 이벤트의 상대 순서 일치와 실기기별 보정은 남아 있다.
+
+## 선택 변경 알림
+
+2026-12-30 추가 · 0.1.0-draft · [구현 전 기준](../../plan/u06-selection-events.md) · [사용 예제](../api/html-observations.md#선택-변경-알림) · [관찰 결과](evidence/u06-selection-events-2026-12-30/README.md)
+
+- [입력 요소](../../native/v8/src/spinon_dom_facade.inc)는 select()를 전체 범위와 방향 none의 요청으로 처리한다. 지원하는 한 줄 입력의 양 끝과 방향을 변경 전과 반영 직후에 읽고 실제로 달라질 때만 알린다. 범위를 문자열 길이로 줄이면 원래 위치와 같아질 수 있다. 적용 번호를 다시 발급하는 동작과 알림 횟수를 분리한다.
+- [편집기 응답](../../crates/spinon-runtime/src/host/document/selection.rs)은 대상·문서·값과 위치를 확인한다. 승인된 변경 중 커서 이동에는 selectionchange를, 비어 있지 않은 범위로 바뀌면 select도 예약한다. 같은 범위, 거부한 응답에는 예약하지 않는다. [입력 처리 중 조회](../../crates/spinon-runtime/src/host/document/query.rs)에서 17번 질의의 인덱스 1은 비트 0으로 조합 여부, 비트 1로 직전 확정 위치와의 차이를 전달한다. 입력으로 위치가 바뀌면 동기 input이 끝난 뒤 selectionchange를 전달한다.
+- [모바일 전파](../../native/v8/src/spinon_abort_facade.inc)는 입력별로 대기 중인 selectionchange를 한 건으로 합친다. 보내기 전에 대기 표시를 해제하므로 리스너에서 바꾼 범위는 다시 알릴 수 있다. 앱의 각 변경 요청으로 예약한 select는 합치지 않는다. 두 이벤트는 Event이며 isTrusted와 bubbles는 참이고 cancelable과 composed는 거짓이다. 문서에 연결되면 캡처, 대상, 버블 단계를 거친다.
+- 앱의 clearTimeout으로는 내부 작업을 취소할 수 없다. 작업 대기열이 가득 차면 오류를 보고한다. 이미 적용한 선택을 되돌리거나 누락된 알림을 재전송하지 않는다. 앱이 직접 만든 이벤트를 보내는 경우에는 신뢰 플래그를 부여하지 않는다.
+- 전체 선택 시 포커스 획득과 두 이벤트 사이의 상대 순서는 Chrome과 같다고 보장하지 않는다. 값 속성 변경만으로 생기는 선택, 문서 전체 Selection, 여러 줄 입력과 실기기는 이 범위에 포함하지 않는다.
 
 ## 앱에서 선택 범위 지정
 
@@ -123,7 +133,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [V8 변경 경계](../../native/v8/include/spinon_v8.h)에서 kind 9는 DOM이 한 건으로 보낸 경우만 허용한다. node_id는 외부 노드 키, parent_id와 before_id는 음수가 아닌 UTF-16 시작·끝 위치다. 방향은 name에 forward, backward 또는 none으로 보낸다. JS는 32비트 부호 있는 정수의 상한으로 먼저 줄인다. 문서가 허용하는 입력 길이는 이보다 작다.
 - [편집 요청 처리](../../crates/spinon-runtime/src/host/document/callback.rs)는 현재 노드 소유자의 선택 명령 하나만 만든다. 렌더러가 소유한 입력에도 적용할 수 있다. 다른 변경과 섞거나 알 수 없는 키, 잘못된 방향 또는 다른 요소를 지정하면 거부한다. [코어](../../crates/spinon-core/src/document/mutation.rs)는 문자열 길이에 맞춰 범위를 줄이고, 요청 전 문서 번호를 함께 저장한다. 같은 위치를 다시 요청해도 번호가 달라진다. 일반 DOM 속성과 복제 목록에는 선택이 나타나지 않는다.
 - [편집기 정보](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)의 selection에는 revision의 10진 문자열과 start, end, backward를 넣는다. [Android](../../packages/cli/native/SpinonActivity.java)와 [iOS](../../packages/cli/native/ios.mm)는 같은 편집기에 적용한 번호를 기억한다. 사용자가 선택을 옮긴 뒤 다른 문단이 바뀌어도 같은 번호를 다시 적용하지 않는다. 새 편집기에서는 현재 노드의 요청을 읽는다. 다른 노드의 요청을 복사하지 않는다.
-- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. UI 스레드에 대한 동기 조회와 select·selectionchange 이벤트, 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
+- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. UI 스레드에 대한 동기 조회와 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
 
 ## 선택과 화면 이동
 

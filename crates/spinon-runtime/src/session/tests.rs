@@ -241,6 +241,15 @@ extern "C" fn spinon_v8_runtime_dispatch_text(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_selection(
+    _runtime: *mut super::SpinonV8Runtime,
+    _node_id: i32,
+    _expanded: i32,
+) -> i32 {
+    -1
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_activate(
     runtime: *mut super::SpinonV8Runtime,
     node_id: i32,

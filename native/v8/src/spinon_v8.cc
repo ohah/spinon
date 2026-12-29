@@ -1144,7 +1144,7 @@ extern "C" int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime,
 
 static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
                              const uint16_t *text, int32_t length, double top, double height,
-                             bool presented = false) {
+                             bool presented = false, int32_t selection = -1) {
   if (length < 0 || length > 1048576 || (length && !text)) return -1;
   if (!runtime) return -1;
   runtime->error.clear();
@@ -1179,6 +1179,10 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
       arguments[1] = handler;
       handler = runtime->activate_control.Get(runtime->isolate);
       argument_count = 2;
+      if (selection >= 0) {
+        arguments[2] = v8::Boolean::New(runtime->isolate, selection != 0);
+        argument_count = 3;
+      }
     } else if (height > 0) {
       argument_count = 3;
       arguments[1] = v8::Number::New(runtime->isolate, top);
@@ -1221,6 +1225,12 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
     CollectDocumentAtSafePoint(runtime);
   }
   return result;
+}
+
+extern "C" int32_t spinon_v8_runtime_selection(SpinonV8Runtime *runtime, int32_t node_id,
+                                                int32_t expanded) {
+  if (node_id <= 0 || (expanded != 0 && expanded != 1)) return -1;
+  return DispatchEvent(runtime, node_id, nullptr, 0, 0, 0, true, expanded);
 }
 
 extern "C" int32_t spinon_v8_runtime_activate(SpinonV8Runtime *runtime, int32_t node_id) {

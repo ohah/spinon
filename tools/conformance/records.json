@@ -338,5 +338,9 @@
   "spec/internal/evidence/j10-attribute-names-2026-12-30": {
     "files": 280,
     "sha256": "c8ad968f856c6c08aaa6e67bc02707b2d6ec2f537f1aba0511e597d4dd125b6a"
+  },
+  "spec/internal/evidence/u06-selection-events-2026-12-30": {
+    "files": 227,
+    "sha256": "33c24a9cadfe76de7173e652b2df5004db147ef29b96c32048f5aa8dc1e7c6a9"
   }
 }

@@ -1,0 +1,91 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 300,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "NoticesGroups CS.-.CSS.CS.CS.SC.CSOther CS.-.CSLive CIC 5-5State a💙b1c",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Notices",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": "a💙b1c"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Groups CS.-.CSS.CS.CS.SC.CS",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 164
+      },
+      "label": "Other CS.-.CS",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 200
+      },
+      "label": "Live CIC 5-5",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 236
+      },
+      "label": "State a💙b1c",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "png": "617287c6aeedfd534462d468056e3dcebe2e1750763a4087cf3ab318077fe211",
+  "snapshot": "ac22a21e6b72691fe05412e0a9aa93708102d90adc5b628f8a82ed6452ee0496"
+}

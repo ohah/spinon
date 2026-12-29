@@ -47,12 +47,25 @@ fn moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target() {
     let node = b.handle(14).unwrap().id();
     let first = key(&b);
     assert_eq!(read(&b, 14), [5, 5, 0]);
-    assert!(b.observe_selection(first, node, &text("a💙bc"), [3, 1]));
+    assert_eq!(
+        b.observe_selection(first, node, &text("a💙bc"), [3, 1]),
+        Some((14, true))
+    );
+    assert_eq!(
+        b.observe_selection(first, node, &text("a💙bc"), [3, 1]),
+        Some((14, false))
+    );
     assert_eq!(key(&b), first);
     assert_eq!(read(&b, 14), [1, 3, -1]);
     assert_eq!(read(&b, 41), [5, 5, 0]);
-    assert!(!b.observe_selection(first, node, &text("a💚bc"), [4, 4]));
-    assert!(!b.observe_selection(first, node, &text("a💙bc"), [6, 0]));
+    assert!(
+        b.observe_selection(first, node, &text("a💚bc"), [4, 4])
+            .is_none()
+    );
+    assert!(
+        b.observe_selection(first, node, &text("a💙bc"), [6, 0])
+            .is_none()
+    );
     assert!(
         b.commit_renderer(&[attr(14, "value", "x"), attr(57, "value", "y")])
             .is_err()
@@ -61,15 +74,59 @@ fn moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target() {
     b.commit_renderer(&[attr(14, "value", "a💙bc"), attr(14, "readonly", "")])
         .unwrap();
     assert_eq!(read(&b, 14), [1, 3, -1]);
-    assert!(!b.observe_selection(first, node, &text("a💙bc"), [0, 0]));
-    assert!(b.observe_selection(key(&b), node, &text("a💙bc"), [2, 2]));
+    assert!(
+        b.observe_selection(first, node, &text("a💙bc"), [0, 0])
+            .is_none()
+    );
+    assert_eq!(
+        b.observe_selection(key(&b), node, &text("a💙bc"), [2, 2]),
+        Some((14, true))
+    );
     assert_eq!(read(&b, 14), [2, 2, 0]);
     b.commit_renderer(&[attr(14, "disabled", "")]).unwrap();
-    assert!(!b.observe_selection(key(&b), node, &text("a💙bc"), [0, 0]));
+    assert!(
+        b.observe_selection(key(&b), node, &text("a💙bc"), [0, 0])
+            .is_none()
+    );
     b.commit_renderer(&[attr(14, "type", "checkbox")]).unwrap();
     assert_eq!(b.selection_component(14, 0), Ok(None));
     assert!(b.selection_component(99, 0).is_err());
     assert!(b.selection_component(41, 3).is_err());
+}
+
+#[test]
+fn notice_compares_editor_positions_with_the_committed_field_only() {
+    let mut b = fields();
+    let id = 14;
+    let node = b.handle(id).unwrap().id();
+    let scene = key(&b);
+    let value = text("a💙bc");
+    for (positions, changed) in [
+        ([5, 5], false),
+        ([1, 3], true),
+        ([3, 1], true),
+        ([3, 1], false),
+        ([1, 1], true),
+        ([1, 1], false),
+    ] {
+        assert_eq!(
+            b.observe_selection(scene, node, &value, positions),
+            Some((id, changed))
+        );
+        assert_eq!(key(&b), scene);
+    }
+    b.begin_editor_input(id, &text("x💙bc"), Some([1, 1]), false);
+    assert!(!b.editor_moved(id));
+    b.finish_text_selection();
+    b.begin_editor_input(id, &text("xx💙bc"), Some([2, 2]), true);
+    assert!(b.editor_moved(id));
+    assert!(!b.editor_moved(41));
+    b.finish_text_selection();
+    assert!(!b.editor_moved(id));
+    assert_eq!(read(&b, id), [1, 1, 0]);
+    b.begin_editor_input(id, &value, None, false);
+    assert!(!b.editor_moved(id));
+    b.finish_text_selection();
 }
 
 #[test]

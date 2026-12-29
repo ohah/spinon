@@ -1,0 +1,91 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 300,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "NoticesGroups CS.-.CSS.CS.CS.SC.CSOther SC.-.SCLive - -State a💙bc",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Notices",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": "a💙bc"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Groups CS.-.CSS.CS.CS.SC.CS",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 164
+      },
+      "label": "Other SC.-.SC",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 200
+      },
+      "label": "Live - -",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 236
+      },
+      "label": "State a💙bc",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "png": "f325b93cc9dfe3e4356f88d1e159c3b4102cf0b85868af70831343b5a65637e5",
+  "snapshot": "0ed2b0211e27e1ea56ec61ba4db1fad3758abaca3c03821cfd07bbfd80b44930"
+}

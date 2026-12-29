@@ -1,6 +1,7 @@
 R"SPINONJS(
   // 앱에는 설치 함수를 노출하지 않는다. 작업 세션에서 EventTarget을 만든 뒤 한 번만 연결한다.
-  function installNodeEvents(EventTarget, listeners) {
+  function installNodeEvents(EventTarget, listeners, onSelection) {
+    notifySelection = onSelection;
     Object.setPrototypeOf(Node.prototype, EventTarget.prototype);
     Object.setPrototypeOf(Node, EventTarget);
 
@@ -77,7 +78,8 @@ R"SPINONJS(
       // 입력 키는 Rust가 현재 제출 장면과 렌더러 소유권을 검증한 뒤에만 전달한다.
       editor(id) {
         if (read(query.nodeInfo, id).text !== "INPUT") return null;
-        return {target:wrap(id), composing:!!read(query.inputValue, id).value};
+        const flags = read(query.inputValue, id, 1).value;
+        return {target:wrap(id), composing:!!(flags & 1), moved:!!(flags & 2)};
       },
       activationTarget(id) {
         const name = read(query.nodeInfo, id).text;

@@ -584,6 +584,11 @@ R"SPINONJS(
     return result.value < 0 ? "backward" : result.value > 0 ? "forward" : "none";
   }
 
+  let notifySelection;
+  function positions(id) {
+    return [readSelection(id, 0), readSelection(id, 1), readSelection(id, 2)];
+  }
+
   function writeSelection(element, id, first, last, requested) {
     const kind = exactAttributeValue(element, "type");
     if (kind !== null && asciiLower(kind) !== "text") {
@@ -591,8 +596,11 @@ R"SPINONJS(
     }
     // ABI의 양수 범위는 한 입력에 허용하는 최대 문자열 길이보다 크다.
     const direction = requested === "backward" || requested === "forward" ? requested : "none";
+    const old = notifySelection && positions(id);
     commit([{type: "setSelectionRange", node: id, start: Math.min(first, 0x7fffffff),
       end: Math.min(last, 0x7fffffff), direction}]);
+    // 실제 길이에 맞게 줄인 결과로 비교한다. 같은 요청을 다시 보내도 알림은 늘리지 않는다.
+    if (old && old.some((part, i) => part !== readSelection(id, i))) notifySelection(element, true);
   }
 
   class HTMLInputElement extends Element {
@@ -600,6 +608,11 @@ R"SPINONJS(
     set value(value) {
       inputId(this);
       setAttributeValue(this, "value", value === null ? "" : value);
+    }
+
+    select() {
+      const id = inputId(this);
+      if (readSelection(id, 0) !== null) writeSelection(this, id, 0, 0x7fffffff, "none");
     }
 
     get selectionStart() { return readSelection(inputId(this), 0); }
@@ -630,7 +643,7 @@ R"SPINONJS(
       writeSelection(this, id, start >>> 0, end >>> 0, toDOMString(direction));
     }
   }
-  for (const key of ["value", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
+  for (const key of ["value", "select", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
     Object.defineProperty(HTMLInputElement.prototype, key, {enumerable: true});
   }
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,

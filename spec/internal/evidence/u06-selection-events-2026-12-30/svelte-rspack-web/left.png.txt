@@ -1,0 +1,13 @@
+- main
+  - paragraph
+    - StaticText "Notices"
+  - textbox "Code" [ref=e1]: a💙bc
+    - StaticText "a💙bc"
+  - paragraph
+    - StaticText "Groups CS.-.CSS.CS.CS.SC.CS"
+  - paragraph
+    - StaticText "Other CS.-.CS"
+  - paragraph
+    - StaticText "Live C 4-4"
+  - paragraph
+    - StaticText "State a💙bc"

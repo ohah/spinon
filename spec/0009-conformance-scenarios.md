@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-editor-input-2026-12-30/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-selection-events-2026-12-30/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -172,6 +172,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, U06 · [입력 계약](internal/0109-document-controls.md#enter-키-표시) · [재검사 계획](../plan/x16-input-namespace.md) · [결과와 범위](internal/evidence/x16-input-namespace-2026-12-29/README.md)
 
+- [한 줄 선택 변경 알림](internal/evidence/u06-selection-events-2026-12-30/README.md)에서 같은 범위 재요청과 한 작업의 두 변경을 구분한다. 커서만 움직인 뒤 다음 입력에서 위치와 값, 전파와 알림 횟수를 확인한다. 두 이벤트의 상대 순서가 다른 표본을 [별도 기록](internal/evidence/x16-selection-events-2026-12-30/README.md)으로 유지한다. 문서 전체의 선택과 실기기는 이 검사에 포함하지 않는다.
 - [한 줄 편집 이벤트](internal/evidence/j12-editor-input-2026-12-30/README.md)에서 같은 요소가 문서의 캡처와 대상, 처리기와 버블을 거쳐야 한다. 첫 문자 선택 후 교체, 반영한 값과 다른 응답, 전파 중지와 조합 재지정을 [별도 표본](internal/evidence/x16-editor-input-2026-12-30/README.md)으로 검사한다. 웹의 합성 이벤트 호출 및 Svelte의 전파 중단 후 값 차이를 보존한다.
 - [키보드 종류](internal/evidence/u06-keyboard-2026-12-29/README.md)와 [Enter 키 표시](internal/evidence/u06-enter-key-2026-12-29/README.md)를 각각 두 번들러의 한 줄 입력에서 변경하고 제거한다. 웹은 속성과 입력값, Android는 입력기의 형식·동작, iOS는 입력값과 진단 사본의 필드 설정을 확인한다.
 - [iOS 26.2 한국어 키보드](internal/evidence/u06-keyboard-screen-2026-12-29/README.md)에서 7, 3을 눌렀을 때 값과 완료 표시가 함께 바뀌어야 한다. 닫고 다시 열 때도 값이 유지되며 힌트를 지우면 검색용 이동 표시로 돌아온다. 수정 전 이동으로 남던 화면은 반례로 따로 재검사한다.
@@ -253,5 +254,7 @@ bun run test:conformance:dom --verify "$out"
 2026-12-30 · [커서와 선택 위치의 재검사](internal/evidence/x16-selection-read-2026-12-30/README.md)를 SC-KEYBOARD-001에 추가했다. 기존 요청 기록과 변경 이후의 편집기 조회를 함께 대조한다.
 
 2026-12-30 · [한 줄 편집 중의 입력 이벤트](internal/evidence/x16-editor-input-2026-12-30/README.md)를 SC-KEYBOARD-001에 추가했다. 9개 경로의 2,201개 파일을 12개 검사로 확인한다.
+
+2026-12-30에 SC-KEYBOARD-001에 [선택 변경 알림](internal/evidence/x16-selection-events-2026-12-30/README.md)을 추가했다. 해당 행은 10개 경로의 파일 2,428개를 13개 검사로 확인한다. 다른 13개 행의 입력과 판정은 유지했다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

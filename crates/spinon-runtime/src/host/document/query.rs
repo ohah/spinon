@@ -166,7 +166,12 @@ fn read_query(
             let (text, composing) = bridge.input_value(query.node_id)?;
             result.exists = 1;
             result.value = i32::from(composing);
-            output = text.to_vec();
+            if query.index == 1 {
+                // 편집 이벤트의 플래그만 조회할 때 긴 문자열을 다시 넘기지 않는다.
+                result.value |= i32::from(bridge.editor_moved(query.node_id)) << 1;
+            } else {
+                output = text.to_vec();
+            }
         }
         QUERY_SELECTION => {
             if let Some(value) = bridge.selection_component(query.node_id, query.index)? {

@@ -12,7 +12,7 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
+| input | 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
@@ -64,7 +64,27 @@ input.selectionStart = 4
 - selectionDirection에 forward, backward를 지정할 수 있다. 그 밖의 문자열은 none으로 처리한다. 모바일에서는 두 위치를 편집기에 보낸 뒤, OS가 알려 준 실제 방향이 달라질 수 있다. Android에서 기준점이 커서보다 뒤에 있으면 backward다. iOS에서는 항상 문서 순서로 읽는다. 양끝만으로 방향을 식별할 수 없을 때는 none이다.
 - 선택이나 커서가 이동하면 모바일 앱은 UI 스레드에서 전달받은 최근 위치를 읽는다. 입력 처리 중에는 그 편집과 함께 전달된 위치가 우선이다. [모바일 편집 이벤트](#편집-중인-입력과-이벤트) 안에서는 event.target으로도 같은 노드를 읽는다.
 - selectionEnd를 시작보다 작게 설정하면 새 끝에 커서를 둔다. 읽기 전용에서도 선택을 읽을 수 있다. 모바일에서 type이 없거나 text인 입력 이외에는 세 조회가 null이고, 값을 쓰면 InvalidStateError가 발생한다. 입력이 아닌 요소를 수신 객체로 쓰면 TypeError가 발생한다.
-- 모바일의 select·selectionchange 이벤트와 모든 입력 종류, 각 플랫폼에서의 포커스별 방향 보정은 남아 있다.
+- 모든 입력 종류와 각 플랫폼에서의 포커스별 방향 보정은 남아 있다.
+
+## 선택 변경 알림
+
+2026-12-30 추가 · 0.1.0-draft · [구현과 한계](../internal/0109-document-controls.md#선택-변경-알림) · [웹과 모바일 비교](../internal/evidence/u06-selection-events-2026-12-30/README.md)
+
+커서만 움직인 경우까지 추적하려면 한 줄 입력에 selectionchange 리스너를 등록한다. 처리기에서 그 시점의 UTF-16 위치를 읽는다.
+
+```js
+const input = document.querySelector('input')
+input.addEventListener('selectionchange', event => {
+  const field = event.target
+  console.log(field.selectionStart, field.selectionEnd)
+})
+input.select()
+```
+
+- select()는 문자열 전체를 선택하고 undefined를 반환한다. 모바일에서는 새로 키보드를 열거나 포커스를 요청하지 않는다. type을 생략하거나 text로 지정한 입력을 지원한다. 다른 종류의 입력은 그대로 두고 입력이 아닌 객체로 호출하면 TypeError가 발생한다.
+- 앱이 위치나 방향을 바꾸면 select와 selectionchange를 비동기로 받는다. 같은 범위와 방향을 다시 지정하면 알림이 늘지 않는다. 두 번 연달아 바꾸면 select는 두 번, 대기 중이던 selectionchange는 한 번 받을 수 있다.
+- 편집기에서 왼쪽 키로 커서만 움직이면 selectionchange가 온다. 다음 문자를 입력해 커서가 움직이면 input 뒤에 selectionchange가 온다. 편집기에서 범위를 펼치면 select도 온다.
+- 전체 선택에서 Chrome은 select를 먼저 보내고 두 모바일은 selectionchange를 먼저 보냈다. 두 이벤트의 상대 순서에 의존하지 않는다. 문서 전체의 선택이나 앱이 값 속성만 바꿨을 때의 알림은 여기서 다루지 않는다.
 
 ## 앱에서 선택 범위 지정
 

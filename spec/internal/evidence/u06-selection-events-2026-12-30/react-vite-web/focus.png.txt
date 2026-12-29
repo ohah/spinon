@@ -1,0 +1,13 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Notices"
+  - textbox "Code" [ref=e2]: a💙bc
+    - StaticText "a💙bc"
+  - paragraph
+    - StaticText "Groups CS.-.CSS.CS.CS.SC.CS"
+  - paragraph
+    - StaticText "Other SC.-.SC"
+  - paragraph
+    - StaticText "Live - -"
+  - paragraph
+    - StaticText "State a💙bc"

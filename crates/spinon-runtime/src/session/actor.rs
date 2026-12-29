@@ -368,6 +368,7 @@ pub(super) fn actor_loop(
                 enum Event {
                     Click(i32),
                     Activate(i32),
+                    Selection(i32, bool),
                     Change(i32, Vec<u16>, Option<[u32; 2]>, bool),
                     Viewport(f64, f64),
                 }
@@ -388,19 +389,26 @@ pub(super) fn actor_loop(
                     DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
                     DispatchTarget::External(id) => Event::Click(id),
                     DispatchTarget::Selection(key, node, value, positions) => {
-                        let accepted = callbacks
+                        let observed = callbacks
                             .document
                             .observe_selection(key, node, &value, positions);
-                        let status = if accepted { OK } else { super::ERR_ARGUMENT };
-                        send_reply(
-                            reply,
-                            OperationResponse {
-                                status,
-                                report: String::new(),
-                            },
-                            trace_cookie,
-                        );
-                        continue;
+                        let Some((id, true)) = observed else {
+                            let status = if observed.is_some() {
+                                OK
+                            } else {
+                                super::ERR_ARGUMENT
+                            };
+                            send_reply(
+                                reply,
+                                OperationResponse {
+                                    status,
+                                    report: String::new(),
+                                },
+                                trace_cookie,
+                            );
+                            continue;
+                        };
+                        Event::Selection(id, positions[0] != positions[1])
                     }
                     DispatchTarget::Text(key, node, value, positions, composing) => {
                         let Some(id) = callbacks.document.presented_text_target(key, node) else {
@@ -480,6 +488,14 @@ pub(super) fn actor_loop(
                         callbacks.document.finish_text_selection();
                         result
                     }
+                    // 직접 처리기를 실행하지 않고 주어진 입력의 선택 이벤트만 예약한다.
+                    Event::Selection(node_id, expanded) => unsafe {
+                        crate::v8::spinon_v8_runtime_selection(
+                            runtime,
+                            node_id,
+                            i32::from(expanded),
+                        )
+                    },
                     // 현재 제출 장면에서 소유권과 활성 여부를 확인한 입력만 DOM click을 만든다.
                     Event::Activate(node_id) => unsafe {
                         crate::v8::spinon_v8_runtime_activate(runtime, node_id)
