@@ -9,13 +9,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import * as structuralRules from './structural-rules.mjs';
 import { mobileInput } from './record-host.mjs';
 
 const [output,android,ios,socket,bundler='vite',option]=process.argv.slice(2);
+const structural=option==='--structural';
 const inherited=option==='--inherited';
 const media=option==='--media';
 const styles=option==='--styles';
-assert.ok(inherited || media || styles || !option);
+assert.ok(inherited || media || styles || structural || !option);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 assert.ok(output && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
@@ -31,10 +33,11 @@ writeFileSync(join(app,'App.jsx'),[
   inherited?'  return <div id="frame"><div className="panel">':'  return <div className="panel">',
   '    <p className="lead">선택 도구</p>',
   '    <p id="target" className="title">조사 대상</p>',
+  ...(structural?['    <span>끝</span>']:[]),
   inherited?'  </div></div>':'  </div>',
   '}',
 ].join('\n'));
-const before=styles ? [
+const before=structural ? structuralRules.before : styles ? [
   'body { margin: 0; }',
   '.panel { padding: 28px; font-size: 20px; color: #335577; }',
   'p { margin: 0; line-height: 32px; }',
@@ -80,7 +83,7 @@ const before=styles ? [
   '.lead ~ .title { font-size: 25px; }',
   'div.panel .title { font-size: 30px; }',
 ].join('\n')+'\n';
-const after=styles ? before.replace('border-box','content-box').replace('240px','176px').replace('80px','64px')
+const after=structural ? structuralRules.after : styles ? before.replace('border-box','content-box').replace('240px','176px').replace('80px','64px')
   .replace('4px 12px 8px -4px','8px 16px').replace('4px 12px 8px 16px','4px')
   .replace('0.75','1').replace('20px','24px') : media ? before.replace('700px','100px').replace('699px','99px') :
   inherited ? before+'.panel { color: #0088aa; }\n.title { font-size: 26px; }\n' : before.replace(' !important','');
@@ -205,6 +208,12 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       assert.deepEqual(node.location,{file:'App.jsx',line:4,column:5});
       assert.doesNotMatch(JSON.stringify(node),/target|missing|\.title|#0088aa|ruleMatch/);
       const first=generation===1;
+      if (structural) {
+        structuralRules.verify({platform,bundler,generation,node,mcp:mcp.data.nodes[0],oracle,stale:!!previous});
+        previous=data.revision;
+        console.log(platform,generation,node.declarations.length);
+        continue;
+      }
       if (media) {
         const width=data.viewport[0];
         assert.equal(width>=700,web);

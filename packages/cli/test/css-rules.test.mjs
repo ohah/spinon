@@ -74,11 +74,29 @@ test('조합·결합자·속성·구조 조건과 함수형 의사 클래스의 
 
 test('어느 항목이 일치했는지 모르는 목록과 문법 범위·깊이 밖의 입력은 생략한다',()=>{
   for (const selector of ['.a,#b', '.a, p.title', 'a:where(#x), #b', 'a>','p>.a>.b+~b',
-    'p>.x,','p,,a','p::before','[a~=b]',':has(> .b)',':nth-child(2n)',':hover','p .1invalid',
+    'p>.x,','p,,a','p::before','[a~=b]',':has(> .b)',':nth-child(2.0n)',':hover','p .1invalid',
     'a:where()', 'a:where(,p)', ':where(:not(:is(:where(:is(p)))))', '.a'.repeat(129),
     '.a\u00a0.b','.a/**/.b','|p','a:b(1)', 'p#',':is(*,.a#)','.a > + p']) {
     assert.equal(resolve(selector+'{font-size:24px}',1,1),undefined,selector);
   }
+});
+
+test('같은 종류의 순번과 앞뒤 위치는 각각 의사 클래스 한 개로 계산한다',()=>{
+  for (const name of ['first-of-type','last-of-type','only-of-type',
+    'nth-of-type(odd)','nth-last-of-type( Even )','NTH-CHILD(-n + 2)','nth-child(+2n - 2)',
+    'nth-last-child(0)','nth-of-type( +03 )','nth-of-type(2n+1)','nth-last-child(n-3)',
+    'nth-child( -2N\t+\n12 )','nth-child(-1)','nth-last-child(0n)','nth-child(999999n-999999)']){
+    const css='p.a{font-size:16px}p:'+name+'{font-size:24px}';
+    assert.deepEqual(resolve(css,2,3)?.map(x=>x.reason??x.status),['order','winner'],name);
+    assert.equal(ruleTable('p:where(:'+name+'){color:#ffffff}')?.entries[0].weight,1);
+    assert.equal(ruleTable(':not(:'+name+', .a.b){color:#ffffff}')?.entries[0].weight,512);
+  }
+  for(const arg of ['','-','n+','n--1','--n','n 1','2 n','+ n','- n','n + -1','n++2','-+1',
+    'odd+1','2n of .item','n-1.5','n/**/+2','1000000','999999n+1000000','2e3','1,2','n(1)']){
+    assert.equal(ruleTable('p:nth-last-of-type('+arg+'){font-size:24px}'),null,arg);
+  }
+  for(const name of ['first-of-typex','last-of-type()','nth-of-type','nth-child (2)','nth-child(1)x'])
+    assert.equal(ruleTable('p:'+name+'{color:#ffffff}'),null,name);
 });
 
 test('상속 출처는 같은 계산값을 가진 조상 경로에서 가장 가까운 직접 선언으로 제한한다',()=>{

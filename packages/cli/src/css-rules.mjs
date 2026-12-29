@@ -13,6 +13,19 @@ export function specificity(selector) {
     return result[0];
   };
   const space=()=>take(/[ \t\n\r\f]+/y);
+  function position() {
+    const start=index;
+    if (!take(/:nth-(?:last-)?(?:child|of-type)\(/iy)) return false;
+    space();
+    // 일치는 엔진이 판정한다. 계수와 상수는 각각 여섯 자리까지 허용한다.
+    const expression=take(/(?:odd|even|[+-]?[0-9]{0,6}n(?:[ \t\n\r\f]*[+-][ \t\n\r\f]*[0-9]{1,6})?|[+-]?[0-9]{1,6})/iy);
+    space();
+    if (!expression || !take(/\)/y)) {
+      index=start;
+      return false;
+    }
+    return true;
+  }
   function compound(depth) {
     const type=take(/(?:[a-zA-Z][a-zA-Z0-9_-]*|\*)/y);
     const start=index;
@@ -25,7 +38,7 @@ export function specificity(selector) {
       if (take(/#[a-zA-Z_][a-zA-Z0-9_-]*/y)) weight+=65536;
       else if (take(/\.[a-zA-Z_][a-zA-Z0-9_-]*/y) ||
         take(/\[[a-zA-Z_][a-zA-Z0-9_-]*(?:=(?:"[a-zA-Z0-9_-]*"|'[a-zA-Z0-9_-]*'|[a-zA-Z_][a-zA-Z0-9_-]*))?\]/y) ||
-        take(/:(?:(?:first|last|only)-child|nth-child\([1-9][0-9]{0,5}\)|disabled|enabled|empty|root)(?![a-zA-Z0-9_-])/y)) {
+        take(/:(?:(?:first|last|only)-(?:child|of-type)|disabled|enabled|empty|root)(?![a-zA-Z0-9_-])/iy) || position()) {
         weight+=256;
       } else {
         const fn=take(/:(?:where|is|not)\(/y);

@@ -1,0 +1,15 @@
+body { margin: 0; }
+.panel { padding: 28px; }
+p { margin: 0; line-height: 48px; }
+.title { color: #112233; }
+p:nth-child(2n + 1) { color: #115588; }
+p:nth-last-child(odd) { color: #334455; }
+p:nth-of-type(2) { color: #225511; }
+p:nth-last-of-type(-n + 0) { color: #007799; }
+p:first-of-type { color: #662244; }
+p:last-of-type { font-size: 23px; }
+p:only-of-type { font-size: 26px; }
+p:where(:nth-child(even)) { font-size: 18px; }
+p:not(:nth-of-type(2n + 1)) { font-size: 28px; }
+p:nth-last-child(2) { font-size: 31px; }
+p:nth-child(+2n - 2) { font-size: 22px; }
