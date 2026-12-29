@@ -7,9 +7,10 @@ use spinon_render::{RuntimeRenderBox, RuntimeRenderSnapshot};
 use std::collections::VecDeque;
 use std::sync::Arc;
 
-// 현재 결과와 직전 세 결과만 비교한다. 이미지·큰 문서는 이전 장면을 붙잡지 않는다.
-const LIMIT: usize = 4;
+// 작은 문서에서는 더 많은 연속 제출을 비교하되, 기존 네 장의 노드·상자 예산을 넘지 않는다.
+const MAX_FRAMES: usize = 16;
 const MAX_NODES: usize = 256;
+const HISTORY_BUDGET: usize = 4 * MAX_NODES;
 
 struct Frame {
     revision: u64,
@@ -74,9 +75,19 @@ impl TapHistory {
         {
             self.0.clear();
         }
-        if self.0.len() == LIMIT {
-            self.0.pop_front();
+        // 가장 새 결과부터 두 한도를 모두 만족하는 연속 구간만 남긴다.
+        let mut nodes = doc.node_count();
+        let mut boxes = scene.boxes().len();
+        let mut keep = 0;
+        for frame in self.0.iter().rev().take(MAX_FRAMES - 1) {
+            nodes += frame.doc.node_count();
+            boxes += frame.scene.boxes().len();
+            if nodes > HISTORY_BUDGET || boxes > HISTORY_BUDGET {
+                break;
+            }
+            keep += 1;
         }
+        self.0.drain(..self.0.len() - keep);
         self.0.push_back(Frame {
             revision,
             sequence,

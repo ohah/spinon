@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {basename,dirname,join,resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 
 const [path,mode,base,chrome]=process.argv.slice(2);
@@ -11,7 +10,10 @@ const inputs=['App.jsx','App.css','spinon.json','mobile.mjs','Inspector.java','a
   '../../native/SpinonActivity.java','../../native/ios.mm'];
 // 교체 방지 첫 관찰은 그때의 네이티브 소스 두 개를 고정해서 대조한다.
 // 연속 입력의 첫 관찰은 Android 대기열 변경 전의 호스트를 썼다.
-const previous=mode==='--verify'&&basename(dirname(dir))==='s08-touch-2026-12-28';
+// 검사기를 링크한 임시 저장소에서도 그 저장소 안의 정해진 경로만 과거 자료로 인정한다.
+const evidence=resolve(dirname(process.argv[1]),'../../../../spec/internal/evidence');
+const archived=name=>mode==='--verify'&&['vite','rspack'].includes(basename(dir))&&dirname(dir)===join(evidence,name);
+const previous=archived('s08-touch-2026-12-28');
 if(!previous)inputs.push('../../native/android.cc','../../native/app.h',
   '../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs');
 const source=Object.fromEntries(inputs.map(file=>[file,digest(readFileSync(new URL(file,import.meta.url)))]));
@@ -20,9 +22,9 @@ if(previous)Object.assign(source,{
   '../../native/ios.mm':'648ac0d72f3034a59eadaff76d4772e15f2501263e724284449c87080fd95fcb',
 });
 // WebView를 넣기 전에 얻은 두 관찰은 당시의 호스트를 그대로 대조한다.
-const archive=mode==='--verify'?basename(dirname(dir)):'';
-const burst=archive==='e07-burst-touch-2026-12-29';
-if(burst||archive==='e07-touch-2026-12-29'){
+const burst=archived('e07-burst-touch-2026-12-29');
+const early=burst||archived('e07-touch-2026-12-29');
+if(early){
   source['../../native/SpinonActivity.java']=burst
     ?'e43713bcb33c38e664e4705e7d7b24951be9d67247cc155ab03fe45c50c49a36'
     :'a25419d9845994f2d2b51318be6166cd68ed9143cd6188d410cd75023ff05fe2';
@@ -33,13 +35,18 @@ if(burst||archive==='e07-touch-2026-12-29'){
   }
 }
 // 키보드 힌트를 넣기 전의 D01 기록에만 당시의 두 호스트 지문을 사용한다.
-const localPage=fileURLToPath(new URL('../../../../spec/internal/evidence/d01-local-page-2026-12-29/gesture',import.meta.url));
-if(mode==='--verify'&&dirname(dir)===localPage&&['vite','rspack'].includes(basename(dir))){
+const localPage=archived('d01-local-page-2026-12-29/gesture');
+if(localPage){
   source['../../native/SpinonActivity.java']='f4fd8061ca6c2cef065a2dbddfecedbd4a6bd51a6d80a82ded374cd53a06f308';
   source['../../native/ios.mm']='fb1d1bad3dfb7e9b38cad68687af7cc76d6c4e84b3269e3d8ddfb2f9779cb552';
 }
+// 네 수집본은 문서 네 장을 보관하던 시점의 구현이다. 새 수집과 외부 사본은 현재 지문을 요구한다.
+if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')){
+  source['../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs']=
+    '376d51a6fbe9f29d6f8bcb325dbab015d228e8e414bcf8440d451585217bf28b';
+}
 // 이전 수집에는 보류 입력의 별도 헤더가 없었다.
-if(!previous&&!burst&&archive!=='e07-touch-2026-12-29'&&dirname(dir)!==localPage){
+if(!previous&&!early&&!localPage){
   const header='../../native/ios_taps.h';
   source[header]=digest(readFileSync(new URL(header,import.meta.url)));
 }

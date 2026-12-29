@@ -1,0 +1,67 @@
+--- a/packages/cli/native/ios.mm
++++ b/packages/cli/native/ios.mm
+@@ -12,0 +13,4 @@
++static void mark(const char *name, uint64_t a=0, uint64_t b=0, uint64_t c=0, uint64_t d=0) {
++  static FILE *out=fopen([[NSTemporaryDirectory() stringByAppendingPathComponent:@"timing.txt"] fileSystemRepresentation],"a");
++  if(out){ fprintf(out,"%.5f %s %llu %llu %llu %llu\n",CACurrentMediaTime(),name,a,b,c,d);fflush(out); }
++}
+@@ -399,0 +404 @@
++    mark("finish",epoch,self->_epoch,revision,controls!=nil);
+@@ -406,0 +412 @@
++    mark("pending",!self->_waiting.empty(),self->_down,0,more);
+@@ -790,0 +797 @@
++  mark("begin",_down,_downRevision,_ready,_pressing);
+@@ -796,0 +804 @@
++  mark("cancel");
+@@ -807,0 +816 @@
++  mark("drain",tap.has_value(),_down,_shownRevision,!_waiting.empty());
+@@ -811,0 +821 @@
++  mark("end",_down,_epoch,_ready,!_waiting.empty());
+@@ -825 +835 @@
+-      _waiting.push(_downPoint.x, _downPoint.y, _downRevision, ended);
++      mark("push",_waiting.push(_downPoint.x, _downPoint.y, _downRevision, ended),_downRevision);
+@@ -978,0 +989 @@
++  mark("press",epoch,revision,touch);
+@@ -981,0 +993,2 @@
++    mark("dispatch",epoch,revision,current);
++
+@@ -983,0 +997 @@
++      mark("reject",epoch,revision,current);
+--- a/packages/cli/native/app.h
++++ b/packages/cli/native/app.h
+@@ -323,0 +324 @@
++    mark("send",from,to,status);
+@@ -328 +329 @@
+-    if (!touch || !sameButton(from, to, x, y)) return true;
++    if (!touch || !sameButton(from, to, x, y)) {mark("reject2",from,to);return true;}
+@@ -329,0 +331 @@
++    mark("retry",from,to,status);
+--- a/packages/cli/scripts/lifecycle/run.mjs
++++ b/packages/cli/scripts/lifecycle/run.mjs
+@@ -84,0 +85,3 @@
++    const container=execFileSync('xcrun',[...simctl,'get_app_container',id,app,'data'],{encoding:'utf8'}).trim();
++    const trace=join(container,'tmp','timing.txt');
++    writeFileSync(join(root,'trace-'+steps.length),readFileSync(trace));
+@@ -140 +143 @@
+-    if(!short)await sleep(Math.max(0,begin+i*20000-9000-performance.now()));
++    await sleep(150);
+--- a/packages/cli/scripts/lifecycle/Rotation.swift
++++ b/packages/cli/scripts/lifecycle/Rotation.swift
+@@ -22 +22,3 @@
+-        tap(4)
++        tap(1)
++        let button = app.buttons["증가"]
++        for _ in 1...3 { button.press(forDuration: 0.23) }
+--- a/packages/cli/scripts/rotation/app/App.jsx
++++ b/packages/cli/scripts/rotation/app/App.jsx
+@@ -16,0 +17 @@
++  const [pulse,setPulse]=useState(0);
+@@ -18,0 +20,5 @@
++    if(clicks===1) {
++      let remaining=45;
++      const tick=()=>{setPulse(n=>n+1);if(--remaining)setTimeout(tick,50);};
++      setTimeout(tick,20);
++    }
+@@ -33 +39 @@
+-    <button onClick={advance}>증가</button>
++    <button onClick={advance}>증가</button><p>{String(pulse)}</p>

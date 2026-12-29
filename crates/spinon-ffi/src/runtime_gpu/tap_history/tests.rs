@@ -169,17 +169,18 @@ fn eviction_missing_revision_and_host_drop_release_retained_snapshots() {
     let mut book = TapHistory::default();
     page.frame(&mut book, 1, 0., false);
     let first = Arc::downgrade(&book.0[0].doc);
-    for i in 2..=4 {
+    for i in 2..=16 {
         page.frame(&mut book, i, 0., false);
     }
-    assert!(book.matches(1, 4, 104, P));
-    page.frame(&mut book, 5, 0., false);
+    assert!(book.matches(1, 16, 116, P));
+    page.frame(&mut book, 17, 0., false);
     assert!(first.upgrade().is_none());
-    assert!(!book.matches(1, 5, 105, P));
-    assert_eq!(book.0.len(), 4);
-    let old = Arc::downgrade(&book.0[3].scene);
-    page.frame(&mut book, 7, 0., false);
-    assert!(!book.matches(5, 7, 107, P));
+    assert!(!book.matches(1, 17, 117, P));
+    assert!(book.matches(2, 17, 117, P));
+    assert_eq!(book.0.len(), 16);
+    let old = Arc::downgrade(&book.0[15].scene);
+    page.frame(&mut book, 19, 0., false);
+    assert!(!book.matches(17, 19, 119, P));
     assert!(old.upgrade().is_none());
     let last = Arc::downgrade(&book.0[0].scene);
     drop(book);
@@ -204,4 +205,114 @@ fn newly_submitted_frame_must_preserve_original_button_after_actor_refusal() {
         assert!(!check([1, 1], 103));
         assert!(!check([1, 2], 102));
     }
+}
+
+#[test]
+fn a_stationary_button_survives_changes_in_other_content_only() {
+    for covered in [None, Some(35), Some(37), Some(38)] {
+        let mut page = Page::new();
+        let mut book = TapHistory::default();
+        for revision in 34..=39 {
+            page.attr(page.second, "aria-label", &revision.to_string());
+            page.frame(&mut book, revision, 0., covered == Some(revision));
+        }
+        assert_eq!(book.matches(34, 39, 139, P), covered.is_none());
+        let mut next = TapHistory::default();
+        page.frame(&mut next, 40, 0., false);
+        let frame = next.0.pop_back().unwrap();
+        assert_eq!(
+            book.still_matches([34, 39], 140, P, frame.doc, frame.scene),
+            covered.is_none()
+        );
+    }
+}
+
+#[test]
+fn the_node_budget_keeps_only_the_contiguous_tail() {
+    let mut page = Page::new();
+    let mut book = TapHistory::default();
+    page.frame(&mut book, 1, 0., false);
+    let first = Arc::downgrade(&book.0[0].doc);
+    while page.doc.snapshot().node_count() < MAX_NODES {
+        let node = page.doc.reserve_node_handle().unwrap();
+        update(
+            &mut page.doc,
+            [
+                Op::CreateElement {
+                    node,
+                    namespace: "http://www.w3.org/1999/xhtml".into(),
+                    local_name: "div".into(),
+                },
+                Op::InsertBefore {
+                    node,
+                    parent: HostParent::Root,
+                    before: None,
+                },
+            ],
+        );
+    }
+    for rev in 2..=4 {
+        page.frame(&mut book, rev, 0., false);
+    }
+    assert!(first.upgrade().is_some());
+    page.frame(&mut book, 5, 0., false);
+    assert!(first.upgrade().is_none());
+    assert_eq!(book.0.len(), 4);
+    assert_eq!(book.0.front().unwrap().revision, 2);
+    let node = page.doc.reserve_node_handle().unwrap();
+    update(
+        &mut page.doc,
+        [
+            Op::CreateElement {
+                node,
+                namespace: "http://www.w3.org/1999/xhtml".into(),
+                local_name: "div".into(),
+            },
+            Op::InsertBefore {
+                node,
+                parent: HostParent::Root,
+                before: None,
+            },
+        ],
+    );
+    page.frame(&mut book, 6, 0., false);
+    assert!(book.0.is_empty());
+}
+
+#[test]
+fn more_boxes_than_nodes_obey_their_own_budget() {
+    let mut book = TapHistory::default();
+    let page = Page::new();
+    page.frame(&mut book, 1, 0., false);
+    let key = book.0.front().unwrap().scene.key();
+    let first = Arc::downgrade(&book.0.front().unwrap().scene);
+    let make = |count: usize| {
+        let boxes = (1..=count)
+            .map(|n| {
+                RuntimeRenderBox::new(
+                    NodeId::new(n.try_into().unwrap()).unwrap(),
+                    CssRect::new(0., 0., 10., 10.).unwrap(),
+                    RuntimePaint::None,
+                    (n - 1).try_into().unwrap(),
+                )
+            })
+            .collect();
+        Arc::new(RuntimeRenderSnapshot::new(key, CssSize::new(300., 200.).unwrap(), boxes).unwrap())
+    };
+    for rev in 2..=5 {
+        book.remember(
+            rev,
+            100 + rev,
+            Arc::new(page.doc.snapshot()),
+            make(MAX_NODES),
+        );
+    }
+    assert!(first.upgrade().is_none());
+    assert_eq!(book.0.len(), 4);
+    assert_eq!(
+        book.0.iter().map(|f| f.scene.boxes().len()).sum::<usize>(),
+        HISTORY_BUDGET
+    );
+    book.remember(6, 106, Arc::new(page.doc.snapshot()), make(MAX_NODES + 1));
+    assert!(book.0.is_empty());
 }
