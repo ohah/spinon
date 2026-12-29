@@ -92,9 +92,15 @@ export function validatePlatformActions(value,document) {
   }
 }
 
-export function projectInfo(path) {
-  const directory = resolve(path ?? '.');
+// macOS에서 번들러가 쓰는 실제 폴더 이름을 얻는다. 서로 다른 파일 이름을 일괄 정규화하지 않는다.
+export function projectRoot(path) {
+  try { return process.platform==='darwin' ? realpathSync.native(path) : realpathSync(path); }
+  catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
+}
+
+export function projectInfo(input) {
   try {
+    const directory = projectRoot(resolve(input ?? '.'));
     const path = join(directory, 'spinon.json');
     const stat = lstatSync(path);
     if (!stat.isFile() || stat.size > 65536) throw new Error();
@@ -123,14 +129,14 @@ export function projectInfo(path) {
       const {framework,entry} = config;
       if (config.schemaVersion===1 && ['vue','svelte'].includes(framework) && config.renderer==='document'
           && entry==='App.'+framework && lstatSync(join(directory,entry)).isFile()) {
-        return {directory:realpathSync(directory),renderer:config.renderer,framework,...capabilities};
+        return {directory,renderer:config.renderer,framework,...capabilities};
       }
       throw new Error();
     }
     const file = join(directory, 'App.jsx');
     if (config?.schemaVersion === 1 && config.entry === 'App.jsx' && lstatSync(file).isFile() &&
         (config.renderer === undefined || config.renderer === 'document') &&
-        realpathSync(file) === join(realpathSync(directory), 'App.jsx')) return {directory:realpathSync(directory),renderer:config.renderer,...capabilities};
+        realpathSync(file) === file) return {directory,renderer:config.renderer,...capabilities};
   } catch (error) { if (error instanceof Diagnostic) throw error; }
   throw new Diagnostic('PROJECT', 'spinon.json 버전 1과 App.jsx 또는 문서 앱의 framework와 App.vue·App.svelte를 확인하세요.');
 }

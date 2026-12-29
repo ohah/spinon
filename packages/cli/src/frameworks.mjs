@@ -3,7 +3,7 @@ import { join, relative, isAbsolute } from 'node:path';
 import { build } from 'vite';
 import { appShell, nameFor, touchEntry } from './bundle.mjs';
 import { hostBoundary } from './boundary.mjs';
-import { demand, Diagnostic } from './common.mjs';
+import { demand, Diagnostic, projectRoot } from './common.mjs';
 
 function bootstrap(framework, mobile) {
   const app = "import App from 'spinon:app';\n";
@@ -49,6 +49,7 @@ export async function compileFramework(directory,platform,mode,framework,bundler
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러를 확인하세요.');
   demand(['vue','svelte'].includes(framework),'USAGE','프레임워크 이름을 확인하세요.');
   const mobile = platform !== 'web';
+  directory=projectRoot(directory);
   const {shell,css} = appShell(directory);
   const boundary = hostBoundary(directory,platform,false,undefined,framework);
   const entry = join(directory,'.spinon-entry.mjs');

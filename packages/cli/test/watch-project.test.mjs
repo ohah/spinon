@@ -1,7 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
-import {mkdirSync,mkdtempSync,rmSync,statSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,rmSync,statSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -52,7 +52,17 @@ test('하위 입력의 생성과 같은 길이 변경, 삭제와 복원을 감�
   }
   writeFileSync(join(sub,'notes.md'),'기타');
   await edit('add',()=>writeFileSync(key,'aa'));
-  await edit('change',()=>writeFileSync(key,'bb'));
+  await edit('change',()=>{
+    const before=statSync(key);
+    writeFileSync(key,'bb');
+    // 초 단위로 시간을 기록하는 볼륨에서도 같은 길이에 수정 시각이 다른 입력을 만든다.
+    if(statSync(key).mtimeMs===before.mtimeMs){
+      const next=new Date(before.mtimeMs+1000);
+      utimesSync(key,next,next);
+    }
+    assert.equal(statSync(key).size,before.size);
+    assert.notEqual(statSync(key).mtimeMs,before.mtimeMs);
+  });
   await edit('unlink',()=>rmSync(key));
   await edit('add',()=>writeFileSync(key,'cc'));
   assert.ok(seen.every(([,file])=>file===key));

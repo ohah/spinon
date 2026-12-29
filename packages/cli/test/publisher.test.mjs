@@ -226,6 +226,7 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
   assert.equal(invoke(3,...budget,'--max-wire-bytes','1').code,'PROJECT');
   assert.deepEqual(readFileSync(capped),raw);
   const calls=[];
+  let conflictEntries;
   const server=createServer((req,res)=>{
     calls.push(req.url);
     assert.equal(req.headers['accept-encoding'],'identity');
@@ -258,6 +259,8 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
       case '/race':
         mkdirSync(out);
         writeFileSync(join(out,'다른 작업'),'유지');
+        // 파일시스템이 돌려준 실제 이름을 그대로 대조한다.
+        conflictEntries=readdirSync(out);
         return res.end(raw);
       case '/fixed': res.writeHead(200,{'content-length':raw.length}); return res.end(raw);
       case '/chunked':
@@ -324,7 +327,8 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
     if(negative){
       const conflict=await pull(3,'/race');
       assert.equal(conflict.details.reason,'TransportOrStorage');
-      assert.deepEqual(readdirSync(out),['다른 작업']);
+      assert.equal(conflictEntries.length,1);
+      assert.deepEqual(readdirSync(out),conflictEntries);
       assert.equal(readFileSync(join(out,'다른 작업'),'utf8'),'유지');
       assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
       rmSync(out,{recursive:true});

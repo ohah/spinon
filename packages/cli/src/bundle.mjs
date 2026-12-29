@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { lstatSync, readFileSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
@@ -7,7 +7,7 @@ import { leaf } from './refresh/hot.mjs';
 import { graphStyle } from './graph-font.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
-import { Diagnostic, demand, host, documentHost, virtualList, localWebView } from './common.mjs';
+import { Diagnostic, demand, projectRoot, host, documentHost, virtualList, localWebView } from './common.mjs';
 
 const require = createRequire(import.meta.url);
 const router = require.resolve('@spinon/router');
@@ -121,8 +121,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   demand(!renderer || (renderer === 'document' && (!graph || mode==='production')),
     'USAGE','문서 그래프는 프로덕션 빌드에서만 사용할 수 있습니다.');
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
-  try { directory = realpathSync(directory); }
-  catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
+  directory = projectRoot(directory);
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
   const style = graph && renderer ? graphStyle(directory,css) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');

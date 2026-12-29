@@ -3,6 +3,7 @@ import { component } from './refresh/signature.mjs';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { projectRoot } from './common.mjs';
 import { digest } from './graph-files.mjs';
 
 export const runtime = fileURLToPath(new URL('./refresh/runtime.mjs', import.meta.url));
@@ -97,6 +98,7 @@ export function components(dir) {
 }
 
 export function devCompiler(compile, dir, platform, bundler, renderer, webButtonTaps) {
+  dir = projectRoot(dir);
   // 교체 대상과 입력 일치 여부를 확인하는 호출자에게 마지막 인자로 같은 모듈 정보를 전달한다.
   const build = part => {
     const options = part ?? (renderer === 'document' ? { inspect:true } : undefined);
