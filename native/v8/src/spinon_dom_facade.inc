@@ -645,6 +645,10 @@ R"SPINONJS(
 #include "spinon_dom_events.inc"
 #include "spinon_dom_observers.inc"
 R"SPINONJS(
+  Object.defineProperty(Text.prototype, Symbol.toStringTag, {
+    value: "Text",
+    configurable: true,
+  });
   class HTMLDocument extends Document {}
   Object.defineProperty(HTMLDocument.prototype, Symbol.toStringTag, {
     value: "HTMLDocument",

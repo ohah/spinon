@@ -6,11 +6,11 @@ R"SPINONJS(
     const id = nodeId(receiver);
     const relative = method === "before" || method === "after" || method === "replaceWith" || method === "remove";
     const owner = relative && read(query.parent, id);
-    if (relative && !owner.exists) return;
+    if (relative && !owner.exists) return false;
     const parent = relative ? owner.value : id;
     const replace = method === "replaceWith" || method === "remove";
     const clear = method === "replaceChildren";
-    if (!items.length && !clear && !replace) return;
+    if (!items.length && !clear && !replace) return true;
 
     // 같은 노드를 다시 넣으면 마지막 위치만 남는다. 문자열마다 별도의 Text를 만든다.
     const last = new Map();
@@ -79,7 +79,36 @@ R"SPINONJS(
         : { type: "insertBefore", parent, node, before: anchor });
     }
     if (operations.length) commit(operations, "HierarchyRequestError");
+    return true;
   }
+
+  // 두 인수의 변환이 끝나기 전에는 위치의 유효성이나 부모를 검사하지 않는다.
+  function adjacentMethod(position) {
+    switch (asciiLower(position)) {
+      case "beforebegin": return "before";
+      case "afterbegin": return "prepend";
+      case "beforeend": return "append";
+      case "afterend": return "after";
+      default: fail("SyntaxError", "요소 안팎의 삽입 위치가 올바르지 않습니다");
+    }
+  }
+
+  Object.assign(Element.prototype, {
+    insertAdjacentElement(position, element) {
+      requireNodeType(this, 1, "Element");
+      requireArguments(arguments.length, 2, "insertAdjacentElement");
+      const where = toDOMString(position);
+      requireNodeType(element, 1, "Element");
+      return editChildren(this, 1, adjacentMethod(where), [element]) ? element : null;
+    },
+    insertAdjacentText(position, data) {
+      requireNodeType(this, 1, "Element");
+      requireArguments(arguments.length, 2, "insertAdjacentText");
+      const where = toDOMString(position);
+      const text = toDOMString(data);
+      editChildren(this, 1, adjacentMethod(where), [text]);
+    },
+  });
 
   function installChildMethods(proto, kind, methods) {
     const hidden = Object.create(null);

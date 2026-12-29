@@ -276,3 +276,34 @@ test("dataset은 같은 객체에서 호스트의 속성을 읽고 대입과 삭
   expect(delete tracked.title).toBe(true);
   expect(stored.batches).toEqual([[{type:"removeAttribute",node:1,name:"data-title"}]]);
 });
+
+test("요소 안팎의 편집은 문서 구조와 변경 한도를 먼저 확인한다", () => {
+  const f = fixture(["기존"]);
+  const root = f.root;
+  expect(() => root.insertAdjacentText("beforebegin", "밖")).toThrow();
+  expect(() => root.insertAdjacentElement("afterend", root)).toThrow();
+  expect(() => root.insertAdjacentElement("beforeend", root)).toThrow();
+  expect(() => root.insertAdjacentText("afterbegin", "a".repeat(1048577))).toThrow();
+  expect(f.batches).toHaveLength(0);
+  expect(f.reserved()).toBe(0);
+  expect(root.insertAdjacentText("afterbegin", "")).toBeUndefined();
+  expect(f.batches).toEqual([[
+    { type: "createText", id: 200000, data: "" },
+    { type: "insertBefore", parent: 1, node: 200000, before: 2 },
+  ]]);
+  expect(root.firstChild!.nodeValue).toBe("기존");
+});
+
+test("상대 위치 삽입 거부 시 텍스트와 이동 요청을 재시도하지 않는다", () => {
+  const f = fixture(["기존"], 2);
+  const root = f.root, child = root.firstElementChild!;
+  f.reject();
+  expect(() => root.insertAdjacentElement("beforeend", child)).toThrow("묶음 거부");
+  expect(() => child.insertAdjacentText("afterend", "뒤")).toThrow("묶음 거부");
+  expect(f.batches).toEqual([
+    [{ type: "append", parent: 1, node: 2 }],
+    [{ type: "createText", id: 200000, data: "뒤" }, { type: "append", parent: 1, node: 200000 }],
+  ]);
+  expect(child.parentNode).toBe(root);
+  expect(f.reserved()).toBe(0);
+});

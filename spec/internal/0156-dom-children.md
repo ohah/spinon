@@ -28,3 +28,20 @@ line.replaceChildren() // 모든 자식 제거
 입력 변환 후 현재 부모와 형제를 확인한다. 이동하지 않는 형제를 기준점으로 정하고, [복제와 같은 번호 조회](0154-dom-copy.md)로 새 Text의 연속 번호를 정한다. 생성과 연결은 각각 한 건, 재사용하는 노드 이동과 기존 자식 제거는 각각 한 건이다. [문서 변경](0003-shared-host-contract.md) 한 번에 최대 256건, 새 문자열 합계 1,048,576 UTF-16 단위를 허용한다. 이를 넘으면 QuotaExceededError다. 완성된 변경이 거부되면 트리와 변경 번호를 유지한다. 이미 소비한 노드 번호의 재사용은 보장하지 않는다.
 
 모바일은 순환을 먼저 검사한다. 여러 노드를 임시 DocumentFragment로 옮긴 다음 잘못된 삽입을 거부해 원본에서 일부 노드가 떨어질 수 있는 브라우저와 차이가 있다. 문서 간 입양, DocumentType, DocumentFragment, 관찰자 레코드, 별도 문서와 일반 HTML 파싱은 여기서 제공하지 않는다.
+
+## 요소 안팎에 삽입
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/j10-adjacent.md) · [Chrome과 두 모바일의 비교](evidence/j10-adjacent-2026-12-29/README.md)
+
+```js
+const box = document.createElement('div')
+const note = document.createElement('p')
+box.insertAdjacentElement('beforeend', note)
+note.insertAdjacentText('afterbegin', '<안내>')
+note.insertAdjacentText('afterend', '끝')
+console.log(box.textContent) // <안내>끝
+```
+
+- Element.insertAdjacentElement는 기존 요소를 이동하고 해당 요소를 반환한다. Element.insertAdjacentText는 두 번째 인수를 문자열로 바꿔 독립된 Text로 삽입하고 undefined를 반환한다. 빈 문자열도 노드 하나를 만든다. Text 객체를 문자열 인수로 전달하면 기본 문자열은 `[object Text]`다. 마크업을 파싱하지 않는다.
+- 위치는 앞 형제 beforebegin, 첫 자식 afterbegin, 마지막 자식 beforeend, 뒤 형제 afterend다. ASCII 대소문자를 구별하지 않는다. 앞뒤 공백은 허용하지 않는다. 부모가 없으면 바깥에 대한 삽입은 생략하며 요소를 받는 메서드는 null을 반환한다.
+- 인수가 부족하거나 수신자 또는 요소 종류가 잘못됐거나 Symbol을 문자열로 바꾸면 TypeError다. 위치와 두 번째 인수의 변환을 순서대로 마친 다음 위치를 검사한다. 다른 위치는 SyntaxError인 DOMException이다. 순환, 문서 루트와 변경 묶음 한도는 위와 같다. 기존 요소 연결과 새 텍스트 생성은 각각 한 건과 두 건이다. 분리된 바깥에 텍스트를 넣지 못하는 경우 모바일에서는 노드 번호를 소비하지 않는다.
