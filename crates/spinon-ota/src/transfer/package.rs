@@ -2,9 +2,34 @@
 use super::{MAGIC, MAX_RATIO, MAX_WIRE, Summary, deadline, receive, time_left};
 use crate::{Config, Error, Result, publisher, storage};
 use flate2::{Compression, write::GzEncoder};
-use std::io::{Read, Write};
+use serde::Serialize;
+use std::io::{Read, Write, sink};
 use std::path::Path;
 use std::time::Duration;
+
+/// 저장 전 검사에서만 제공한다. 전송 형식과 설치기의 요약에는 추가하지 않는다.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct Measurement {
+    #[serde(flatten)]
+    pub summary: Summary,
+    pub sizes: Sizes,
+}
+
+/// 길이는 바이트 단위다. 목표 크기는 재사용하는 객체도 포함한 원본 합이다.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Sizes {
+    pub metadata_bytes: u64,
+    pub payload_bytes: u64,
+    pub reused_bytes: u64,
+    pub target_bytes: u64,
+    pub gzip_savings_bytes: u64,
+}
+
+/// 같은 인코더를 끝까지 실행하되 파일은 만들지 않는다.
+pub fn measure(config: &Config, candidate: &Path, now: u64) -> Result<Measurement> {
+    encode(config, candidate, sink(), now, MAX_WIRE)
+}
 
 fn field(writer: &mut impl Write, data: &[u8]) -> Result<()> {
     let len = u32::try_from(data.len()).map_err(|_| Error::Format)?;
@@ -23,10 +48,20 @@ pub fn pack(config: &Config, candidate: &Path, writer: impl Write, now: u64) -> 
 pub fn pack_with_limit(
     config: &Config,
     candidate: &Path,
-    mut writer: impl Write,
+    writer: impl Write,
     now: u64,
     max_wire_bytes: u64,
 ) -> Result<Summary> {
+    Ok(encode(config, candidate, writer, now, max_wire_bytes)?.summary)
+}
+
+fn encode(
+    config: &Config,
+    candidate: &Path,
+    mut writer: impl Write,
+    now: u64,
+    max_wire_bytes: u64,
+) -> Result<Measurement> {
     if !(1..=MAX_WIRE).contains(&max_wire_bytes) {
         return Err(Error::Size);
     }
@@ -55,9 +90,12 @@ pub fn pack_with_limit(
     field(&mut writer, signed.body.as_bytes())?;
     writer.write_all(&signed.signature)?;
     field(&mut writer, &manifest)?;
+    let mut reused_bytes = 0;
+    let mut payload_bytes = 0;
     for (id, data) in graph.objects() {
         if cached.contains_key(id) {
             summary.reused_objects += 1;
+            reused_bytes += data.len() as u64;
             continue;
         }
         let mut encoder = GzEncoder::new(Vec::new(), Compression::fast());
@@ -72,12 +110,21 @@ pub fn pack_with_limit(
         }
         writer.write_all(&[u8::from(gzip)])?;
         field(&mut writer, payload)?;
+        payload_bytes += payload.len() as u64;
         summary.gzip_objects += usize::from(gzip);
         summary.fetched_objects += 1;
         summary.fetched_bytes += data.len() as u64;
     }
     writer.flush()?;
-    Ok(summary)
+    // 원본보다 짧을 때만 gzip을 선택한다. 객체별 표식과 길이는 전송량에만 포함한다.
+    let sizes = Sizes {
+        metadata_bytes: summary.wire_bytes - payload_bytes,
+        payload_bytes,
+        reused_bytes,
+        target_bytes: reused_bytes + summary.fetched_bytes,
+        gzip_savings_bytes: summary.fetched_bytes - payload_bytes,
+    };
+    Ok(Measurement { summary, sizes })
 }
 
 /// 검증된 목표 스냅샷을 새 디렉터리로 추출한다. 설치와 활성화는 하지 않는다.

@@ -103,12 +103,7 @@ fn run() -> Result<Value> {
         // 실제 묶음과 같은 검증·인코딩을 거치고 출력만 버린다.
         let source = Path::new(source);
         let config = config(source, Path::new(target), Path::new(base))?;
-        return Ok(json!(transfer::pack(
-            &config,
-            source,
-            std::io::sink(),
-            clock()?,
-        )?));
+        return Ok(json!(transfer::measure(&config, source, clock()?)?));
     }
     let (args, limit) = match args.as_slice() {
         [command, _, _, _, _, raw] if command == "pack-local" => {

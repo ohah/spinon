@@ -30,8 +30,26 @@
 
 [측정 기준](../../plan/d03-measure.md) · [개발 명령](../api/cli.md#ota-변경-파일-전송) · [번들러와 대상별 비교](evidence/d03-measure-2026-12-29/README.md)
 
-- 개발용 pack-local의 --dry-run은 내부 도구에 후보, 대상 설정과 기준 경로만 넘긴다. [발행 도구](../../crates/spinon-ota/src/bin/spinon-publish.rs)는 기존 pack에 std::io::sink()를 연결한다. 형식 전체의 한도와 복구 승인 만료를 확인한다. 저장 명령과 같은 서명된 입력과 인코더 버전일 때에만 크기를 비교할 수 있다.
+- 개발용 pack-local의 --dry-run은 내부 도구에 후보, 대상 설정과 기준 경로만 넘긴다. [발행 도구](../../crates/spinon-ota/src/bin/spinon-publish.rs)는 transfer::measure에서 기존 pack과 같은 인코더에 std::io::sink()를 연결한다. 형식 전체의 한도와 복구 승인 만료를 확인한다. 저장 명령과 같은 서명된 입력과 인코더 버전일 때에만 크기를 비교할 수 있다.
 - CLI가 사전 검사에서만 전체 측정값과 지정한 한도를 비교한다. 따라서 작은 한도라도 모든 객체의 검사와 압축에 시간이 든다. 네트워크와 채널 저장소는 사용하지 않는다. 조회 결과는 후속 쓰기 시점의 유효성이나 설치 공간을 보장하지 않는다.
+
+### 전송량 세부 내역
+
+[검사 기준](../../plan/d03-transfer-sizes.md) · [저장 파일과의 대조](evidence/d03-transfer-sizes-2026-12-29/README.md)
+
+개발용 pack-local --dry-run은 한 번의 서명·그래프 검증과 인코딩에서 아래 값을 함께 계산한다. 결과의 sizes는 바이트 단위이며 모든 객체는 목표 그래프의 식별자별로 한 번만 센다. 저장 명령과 실제 전송 파일, 수신 요약에는 이 항목을 추가하지 않는다.
+
+| 필드 | 포함하는 데이터 |
+| --- | --- |
+| metadataBytes | SPU1, 릴리스와 서명, 그래프 본문, 각 길이와 새 객체마다 붙는 형식 표식 |
+| payloadBytes | 실제로 보내는 객체 본문만 합한 값. gzip을 사용한 경우에는 압축한 길이 |
+| reusedBytes | 기준에서 재사용하는 검증된 객체의 원본 길이 합 |
+| targetBytes | 새 객체와 재사용 객체를 모두 포함한 원본 길이 합. 서명, 그래프 본문과 파일시스템 할당량 제외 |
+| gzipSavingsBytes | 개별 객체의 gzip 사용으로 줄어든 바이트의 합. 원본을 보낸 객체는 0 |
+
+묶음 전송량 wireBytes는 metadataBytes와 payloadBytes의 합이다. 새 원본 크기 fetchedBytes는 payloadBytes와 gzipSavingsBytes의 합이다. 여기에 reusedBytes를 더하면 targetBytes다. 압축 전후의 전체 앱 패키지 크기는 계산하지 않는다.
+
+앱이 지정한 상한을 넘기면 완전한 측정값을 얻은 경우에만 error.details에 sizes를 포함한다. 검증이 실패하거나 형식 상한을 넘겨 전체를 인코딩하지 못한 경우에는 크기를 추정하지 않는다.
 
 ## 수신 경로 확인
 

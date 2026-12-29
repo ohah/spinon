@@ -4,6 +4,7 @@ import { execFile, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { existsSync, mkdirSync, readlinkSync, symlinkSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,6 +117,43 @@ test('저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명�
   }
 });
 
+// 전송 파일을 독립적으로 읽고 기준과 후보의 실제 객체 바이트를 대조한다.
+function readSizes(raw,base,directory,manifest) {
+  const known=new Set(JSON.parse(readFileSync(join(base,'manifest.json'))).objects.map(o=>o.id));
+  let offset=0;
+  const take=n=>{
+    assert.ok(n<=raw.length-offset);
+    offset+=n;
+    return raw.subarray(offset-n,offset);
+  };
+  const field=()=>take(take(4).readUInt32BE());
+  assert.equal(take(4).toString(),'SPU1');
+  assert.deepEqual(field(),readFileSync(join(directory,'release.json')));
+  assert.deepEqual(take(64),readFileSync(join(directory,'release.sig')));
+  assert.deepEqual(field(),readFileSync(join(directory,'manifest.json')));
+  let metadataBytes=offset, payloadBytes=0, reusedBytes=0, targetBytes=0, gzipSavingsBytes=0;
+  for(const {id} of manifest.objects){
+    const path=join('objects',id.slice(7));
+    const original=readFileSync(join(directory,path));
+    targetBytes+=original.length;
+    if(known.has(id)){
+      assert.deepEqual(original,readFileSync(join(base,path)));
+      reusedBytes+=original.length;
+      continue;
+    }
+    metadataBytes+=5;
+    const mode=take(1)[0];
+    assert.ok(mode===0||mode===1);
+    const payload=field();
+    payloadBytes+=payload.length;
+    if(mode)gzipSavingsBytes+=original.length-payload.length;
+    assert.deepEqual(mode?gunzipSync(payload,{maxOutputLength:64*1024*1024}):payload,original);
+  }
+  assert.equal(offset,raw.length);
+  assert.equal(metadataBytes+payloadBytes,raw.length);
+  return {metadataBytes,payloadBytes,reusedBytes,targetBytes,gzipSavingsBytes};
+}
+
 async function checkTransfer(root,base,config,directory,manifest,reused,negative) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
@@ -125,9 +163,13 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   const preview=invoke(0,...measure);
   assert.deepEqual(readdirSync(root,{recursive:true}).sort(),before);
   const report=invoke(0,...pack);
-  assert.deepEqual(preview,{...report,dryRun:true,maxWireBytes:276824064,
-    remainingBytes:276824064-report.wireBytes});
   const raw=readFileSync(archive);
+  const sizes=readSizes(raw,base,directory,manifest);
+  assert.ok(!Object.hasOwn(report,'sizes'));
+  assert.equal(sizes.targetBytes,sizes.reusedBytes+report.fetchedBytes);
+  assert.equal(sizes.payloadBytes+sizes.gzipSavingsBytes,report.fetchedBytes);
+  assert.deepEqual(preview,{...report,sizes,dryRun:true,maxWireBytes:276824064,
+    remainingBytes:276824064-report.wireBytes});
   assert.equal(report.snapshotId,manifest.snapshotId);
   assert.equal(report.wireBytes,raw.length);
   // 기본 Node 검사와 분리해, 실제 정적 라이브러리를 연결한 호스트 시험에서만 실행한다.
@@ -152,12 +194,12 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   const over=['--max-wire-bytes',String(raw.length-1)];
   const budget=[...pack.slice(0,-1),capped];
   assert.deepEqual(invoke(0,...measure,...exact),
-    {...report,dryRun:true,maxWireBytes:raw.length,remainingBytes:0});
+    {...report,sizes,dryRun:true,maxWireBytes:raw.length,remainingBytes:0});
   for(const limit of [raw.length-1,1]){
     const error=invoke(3,...measure,'--max-wire-bytes',String(limit));
     assert.equal(error.code,'PROJECT');
     assert.deepEqual(error.details,{reason:'Size',wireBytes:raw.length,maxWireBytes:limit,
-      excessBytes:raw.length-limit});
+      excessBytes:raw.length-limit,sizes});
   }
   if(negative){
     const sig=join(directory,'release.sig');

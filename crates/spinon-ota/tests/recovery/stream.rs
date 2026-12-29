@@ -1,5 +1,5 @@
 use super::*;
-use spinon_ota::transfer::{MAX_WIRE, Summary, pack, pack_with_limit, unpack};
+use spinon_ota::transfer::{MAX_WIRE, Summary, measure, pack, pack_with_limit, unpack};
 use std::io::{self, Read};
 
 const TIME: Duration = Duration::from_secs(10);
@@ -103,6 +103,36 @@ fn budget_counts_the_signed_header_and_encoded_bytes_before_writing() {
 }
 
 #[test]
+fn unchanged_objects_still_require_a_signed_manifest() {
+    let app = App::new();
+    let dir = app.release("B", "A", 1);
+    let base = app.config().builtin;
+    let mut manifest: Value =
+        serde_json::from_slice(&fs::read(base.join("manifest.json")).unwrap()).unwrap();
+    manifest["snapshotId"] = json!("B");
+    let raw = serde_json::to_vec(&manifest).unwrap();
+    let object = Path::new("objects").join(hash(b"globalThis.boot='A'"));
+    fs::copy(base.join(&object), dir.join(&object)).unwrap();
+    fs::write(dir.join("manifest.json"), &raw).unwrap();
+    let mut release: Value =
+        serde_json::from_slice(&fs::read(dir.join("release.json")).unwrap()).unwrap();
+    release["graphSha256"] = json!(hash(&raw));
+    app.sign(&dir, release.to_string().as_bytes());
+    let (data, report) = bundle(&app, "A", &dir);
+    let preview = measure(&app.config(), &dir, 10).unwrap();
+    assert_eq!(preview.summary, report);
+    assert_eq!(data.len(), offset(&dir));
+    assert_eq!(preview.sizes.metadata_bytes, report.wire_bytes);
+    assert_eq!(preview.sizes.payload_bytes, 0);
+    assert_eq!(preview.sizes.gzip_savings_bytes, 0);
+    assert_eq!(preview.sizes.target_bytes, preview.sizes.reused_bytes);
+    assert_eq!(
+        preview.sizes.target_bytes,
+        b"globalThis.boot='A'".len() as u64
+    );
+}
+
+#[test]
 fn mixed_delta_reuses_the_verified_base_and_rolls_back_after_reopen() {
     let app = App::new();
     let common = b".shared { color: red; }";
@@ -123,6 +153,24 @@ fn mixed_delta_reuses_the_verified_base_and_rolls_back_after_reopen() {
         ),
         (1, 3, 1)
     );
+    let preview = measure(&app.config(), &b, 10).unwrap();
+    assert_eq!(preview.summary, summary);
+    let sizes = preview.sizes;
+    assert_eq!(sizes.reused_bytes, common.len() as u64);
+    assert_eq!(
+        sizes.target_bytes,
+        sizes.reused_bytes + summary.fetched_bytes
+    );
+    assert_eq!(sizes.metadata_bytes, (offset(&b) + 3 * 5) as u64);
+    assert_eq!(
+        sizes.payload_bytes,
+        bytes.len() as u64 - sizes.metadata_bytes
+    );
+    assert_eq!(
+        sizes.gzip_savings_bytes,
+        summary.fetched_bytes - sizes.payload_bytes
+    );
+    assert!(sizes.gzip_savings_bytes > 0);
     assert!(!bytes.windows(common.len()).any(|s| s == common));
     assert_eq!(bytes, bundle(&app, "A", &b).0);
     let out = app.dir.join("out");
@@ -303,6 +351,9 @@ fn excessive_compression_uses_raw_and_corrupt_base_cannot_be_reused() {
     attach(&app, &b, &vec![0; 128 * 1024]);
     let (bytes, report) = bundle(&app, "A", &b);
     assert_eq!(report.gzip_objects, 0);
+    let sizes = measure(&app.config(), &b, 10).unwrap().sizes;
+    assert_eq!(sizes.payload_bytes, report.fetched_bytes);
+    assert_eq!(sizes.gzip_savings_bytes, 0);
     let mut r = app.open();
     fs::write(app.dir.join("A/objects").join(hash(shared)), b"bad").unwrap();
     assert!(r.install_stream(&bytes[..], TIME, || Ok(15)).is_err());

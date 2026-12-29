@@ -34,7 +34,7 @@ export function localRelease(command, options) {
   if (wireBytes > limit) {
     const excessBytes = wireBytes - limit;
     throw new Diagnostic('PROJECT','OTA 묶음이 전송량 상한을 '+excessBytes+'바이트 넘습니다.',
-      {reason:'Size',wireBytes,maxWireBytes:limit,excessBytes});
+      {reason:'Size',wireBytes,maxWireBytes:limit,excessBytes,sizes:report.sizes});
   }
   return {...report,dryRun:true,maxWireBytes:limit,remainingBytes:limit-wireBytes};
 }
