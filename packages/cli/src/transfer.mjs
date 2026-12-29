@@ -1,6 +1,6 @@
 // 네트워크 응답은 임시 폴더의 검증기에만 전달한다. HTTP 완료와 검증 성공을 모두 기다린다.
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rename, rm, rmdir } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, rename, rm, rmdir } from 'node:fs/promises';
 import { get as getHttp } from 'node:http';
 import { get as getHttps } from 'node:https';
 import { dirname, join, resolve } from 'node:path';
@@ -92,10 +92,15 @@ export async function pullUrl(options) {
   demand(url && !url.username && !url.password && !url.hash && (url.protocol === 'https:' ||
     (url.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(url.hostname))),
     'USAGE','인증 정보와 조각이 없는 HTTPS 주소 또는 로컬 루프백 HTTP 주소를 지정하세요.');
-  const binary = executable();
   const out = resolve(options.out);
   let scratch;
   try {
+    // 끊어진 링크도 기존 경로다. 경합은 수신 뒤의 mkdir에서 다시 확인한다.
+    const existing = await lstat(out).catch(error=>{
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (existing) throw networkError('TransportOrStorage');
+    const binary = executable();
     scratch = await mkdtemp(join(dirname(out),'.spinon-download-'));
     const path = join(scratch,'graph');
     const report = await receive(binary,url,options,path,Number(timeout),maxBytes);

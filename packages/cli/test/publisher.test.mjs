@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { existsSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readlinkSync, symlinkSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +49,43 @@ test('네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을
   }
   assert.equal(invoke(2,'pack-local','--graph','new').code,'USAGE');
   assert.equal(invoke(2,...base,'https://example.org/','--url','https://example.org/').code,'USAGE');
+});
+
+test('저장 위치가 사용 중이면 서버에 요청하지 않고 기존 항목을 유지한다',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'spinon-수신-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const calls=[];
+  const server=createServer((req,res)=>{
+    calls.push(req.url);
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const url='http://127.0.0.1:'+server.address().port;
+  mkdirSync(join(root,'폴더'));
+  writeFileSync(join(root,'파일'),'보존');
+  symlinkSync('없음',join(root,'링크'));
+  symlinkSync('파일',join(root,'별칭'));
+  const before=readdirSync(root).sort();
+  const args=['--config','target','--base','base'];
+  const request=(code,key,...extra)=>download(code,...args,'--url',url+'/'+key,
+    '--out',join(root,key),...extra);
+  assert.equal((await request(2,'파일','--max-wire-bytes=0')).code,'USAGE');
+  for(const key of ['폴더','파일','링크','별칭','파일/자손']){
+    const error=await request(3,key);
+    assert.equal(error.code,'PROJECT');
+    assert.equal(error.details.reason,'TransportOrStorage');
+    assert.deepEqual(calls,[]);
+  }
+  assert.equal((await request(3,'free')).details.reason,'HttpStatus');
+  assert.deepEqual(calls,['/free']);
+  assert.equal(readFileSync(join(root,'파일'),'utf8'),'보존');
+  assert.equal(readlinkSync(join(root,'링크')),'없음');
+  assert.equal(readlinkSync(join(root,'별칭')),'파일');
+  assert.deepEqual(readdirSync(join(root,'폴더')),[]);
+  assert.deepEqual(readdirSync(root).sort(),before);
+  t.diagnostic(JSON.stringify({requests:calls,skipped:5}));
 });
 
 test('묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다',()=>{
@@ -162,6 +199,10 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
       case '/broken':
         res.writeHead(200,{'content-length':String(raw.length+1),connection:'close'});
         return res.end(raw);
+      case '/race':
+        mkdirSync(out);
+        writeFileSync(join(out,'다른 작업'),'유지');
+        return res.end(raw);
       case '/fixed': res.writeHead(200,{'content-length':raw.length}); return res.end(raw);
       case '/chunked':
       case '/file':
@@ -204,8 +245,19 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
         assert.deepEqual(readFileSync(join(path,name)),readFileSync(join(directory,name)));
       }
     }
+    if(negative){
+      const conflict=await pull(3,'/race');
+      assert.equal(conflict.details.reason,'TransportOrStorage');
+      assert.deepEqual(readdirSync(out),['다른 작업']);
+      assert.equal(readFileSync(join(out,'다른 작업'),'utf8'),'유지');
+      assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+      rmSync(out,{recursive:true});
+    }
     assert.deepEqual(await pull(0,'/file'),report);
+    const sent=calls.length;
     assert.equal((await pull(3,'/file')).code,'PROJECT');
+    assert.equal(calls.length,sent);
+    assert.equal(calls.filter(path=>path==='/file').length,1);
     for (const path of ['manifest.json','release.json','release.sig',
       ...manifest.objects.map(obj=>join('objects',obj.id.slice(7)))]) {
       assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));

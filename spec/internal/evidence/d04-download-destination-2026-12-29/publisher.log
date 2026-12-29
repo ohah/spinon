@@ -1,0 +1,22 @@
+✔ 개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 수 없다 (624.958ms)
+✔ 네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을 검사한다 (1209.230167ms)
+✔ 저장 위치가 사용 중이면 서버에 요청하지 않고 기존 항목을 유지한다 (847.782292ms)
+ℹ {"requests":["/free"],"skipped":5}
+✔ 묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다 (1823.190542ms)
+✔ 저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명령에 지정할 수 없다 (747.317459ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (26676.762167ms)
+ℹ {"platform":"android","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:337975d2-6808-4116-9b9c-3ba6827b5aa4","reusedObjects":1,"sequence":1,"snapshotId":"local:95c9ddbd-a081-438d-9b45-a9e3f061d8f2","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:95c9ddbd-a081-438d-9b45-a9e3f061d8f2","wireBytes":99285,"preview":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:95c9ddbd-a081-438d-9b45-a9e3f061d8f2","wireBytes":99285,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276724779}}}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (17444.613291ms)
+ℹ {"platform":"ios","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:8eb7ef9b-5110-43c0-905f-48f12df25238","reusedObjects":1,"sequence":1,"snapshotId":"local:dc8fcc78-0c7a-411e-a65b-de2878cc22f1","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:dc8fcc78-0c7a-411e-a65b-de2878cc22f1","wireBytes":99277,"preview":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:dc8fcc78-0c7a-411e-a65b-de2878cc22f1","wireBytes":99277,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276724787}}}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (14806.746584ms)
+ℹ {"platform":"android","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:f8535a62-8501-4c1f-be06-264eda804d13","reusedObjects":3,"sequence":1,"snapshotId":"local:838cadee-09dd-4fef-af2f-f88714fb1e3d","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:838cadee-09dd-4fef-af2f-f88714fb1e3d","wireBytes":2448,"preview":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:838cadee-09dd-4fef-af2f-f88714fb1e3d","wireBytes":2448,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276821616}}}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (12754.58925ms)
+ℹ {"platform":"ios","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:389b0b76-be07-4e89-a2ac-23d75d69ed6c","reusedObjects":3,"sequence":1,"snapshotId":"local:a4befa74-b1f8-44d3-9b25-d67006ecaed5","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:a4befa74-b1f8-44d3-9b25-d67006ecaed5","wireBytes":2440,"preview":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:a4befa74-b1f8-44d3-9b25-d67006ecaed5","wireBytes":2440,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276821624}}}
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77021.952125

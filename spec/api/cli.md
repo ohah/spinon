@@ -409,7 +409,7 @@ node packages/cli/src/main.mjs pull-url --config ./target.json --base ./builtin 
 - pack-local의 --dry-run은 저장할 묶음의 크기를 미리 확인한다. --out과 함께 쓰면 USAGE로 거부한다. 기준, 서명과 후보를 검증하고 실제와 같은 압축을 실행한다. 묶음 파일을 만들거나 채널을 갱신하지 않는다. 결과에는 dryRun이 true로 표시되며 maxWireBytes와 남는 바이트 수 remainingBytes를 추가한다.
 - 예를 들어 [측정한 묶음](../internal/evidence/d03-measure-2026-12-29/README.md)이 99,285바이트이고 지정한 한도가 99,284바이트면 종료 코드는 3이다. error.details에 reason이 Size, wireBytes가 99285, maxWireBytes가 99284, excessBytes가 1로 나온다. 형식 한도 이내에서 측정을 마친 경우에만 초과량을 계산한다. 실제 저장은 상한을 넘기기 전에 멈춘다.
 - pack-local은 기존 [서명](ota-recovery.md#개발용-서명-예제)과 기준을 확인한 뒤 변경된 객체를 새 파일에 묶는다. 채널 발행과 서버 업로드는 별도다.
-- pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 기존 경로를 덮어쓰지 않으며 자동 활성화하지 않는다.
+- pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 이미 사용 중인 출력 경로는 [요청 전 확인](../internal/0118-ota-stream.md#수신-경로-확인)에서 PROJECT와 종료 코드 3으로 거절한다. 수신 도중 같은 경로가 생겨도 덮어쓰지 않는다. 자동 활성화하지 않는다.
 - 응답에는 snapshotId, 전송 바이트 수 wireBytes, 수신 객체 수 fetchedObjects, 재사용 수 reusedObjects, gzipObjects와 수신 객체의 원본 크기 합 fetchedBytes가 있다. 주소·옵션은 USAGE(2), 전송·파일·검증 실패는 PROJECT(3), 도구 빌드는 TOOLCHAIN(4), 만료는 STALE(8)로 구분한다.
 
 ### JS 모듈 수락과 정리

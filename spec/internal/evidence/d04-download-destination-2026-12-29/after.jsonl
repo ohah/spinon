@@ -1,0 +1,4 @@
+{"key":"folder","status":3,"calls":0,"reason":"TransportOrStorage"}
+{"key":"file","status":3,"calls":0,"reason":"TransportOrStorage"}
+{"key":"link","status":3,"calls":0,"reason":"TransportOrStorage"}
+{"key":"unused","status":3,"calls":1,"reason":"HttpStatus"}
