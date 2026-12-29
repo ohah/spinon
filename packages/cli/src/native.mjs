@@ -154,6 +154,11 @@ function command(bin,args,input) {
   return result.out;
 }
 
+// 회전 중 제출이 무효화되면 검사한 파일도 열기 전에 사라진다.
+// 열기에 성공한 경우에는 파일이 나중에 사라져도 읽기 실패를 그대로 돌려준다.
+export const androidTreeRead = 'if test -f files/trace.txt.tree; then ' +
+  '{ head -c 65537; exit $?; } <files/trace.txt.tree || test ! -e files/trace.txt.tree; fi';
+
 export function preview(device, directory, packageInfo, inspectorPath) {
   const ios = device.platform === 'ios';
   const {id,app} = packageInfo;
@@ -187,7 +192,7 @@ export function preview(device, directory, packageInfo, inspectorPath) {
     if (!ios) {
       const current = shell('pidof',id);
       demand(current === pid,'STALE','앱 프로세스가 교체됐습니다.');
-      return inside('if test -f files/trace.txt.tree; then head -c 65537 files/trace.txt.tree; fi');
+      return inside(androidTreeRead);
     }
     try { process.kill(Number(pid),0); }
     catch { throw new Diagnostic('STALE','앱 프로세스가 종료됐습니다.'); }

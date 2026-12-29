@@ -26,6 +26,10 @@
 - [앱](../../packages/cli/native/document_preview.h)은 PID, 프로세스 내 제출 번호 frame, submitUs, 문서 순번·렌더 순번·배율·뷰포트·스크롤·노드 배열을 앱 전용 임시 파일에서 trace.txt.tree로 교체한다. [수신](../../packages/cli/src/native.mjs)은 PID와 파일 길이, 역행한 프레임을 확인한다. 새 프로세스를 시작하기 전에 이전 파일을 지운다.
 - source는 gpu-submit이다. viewport는 CSS 픽셀, scroll과 bounds는 표면 기준 물리 픽셀이고 scale이 변환 배율이다. paintOrder와 hitTestOrder는 장면에 저장된 순서다. submitUs는 뷰포트 동기화부터 draw 반환까지 CPU에서 관찰한 마이크로초다. 이전 JS 처리와 OS 화면 합성 시간은 포함하지 않는다. 화면이 가려졌거나 앱이 백그라운드인지는 이 값으로 판정할 수 없다.
 
+### 회전 중 제출 취소
+
+화면이 무효화되면 앱은 이전 장면 파일을 지운다. Android에서 앱의 PID를 확인하고 파일이 존재하는지 점검한 직후 파일이 사라질 수 있다. 이때 열기에 실패하고 여전히 경로가 없으면 iOS의 ENOENT 처리처럼 제출 대기로 돌아간다. 취소된 장면을 새 프레임으로 돌려주지 않는다. 파일이 남아 있는 상태에서 열기 실패, 이미 연 파일의 읽기 오류, 기기 연결 실패는 DEVICE다. PID가 달라지면 STALE이다. [삭제 경계 재현](evidence/e07-android-tree-2026-12-29/README.md)
+
 ## 제출 장면의 변경 번호
 
 2026-12-28 · `0.1.0-draft`. 모바일 개발 앱에서 현재 제출한 장면을 잠그고 문서와 배치가 그 장면에 대응하는지 확인한다. 제출하지 않았거나 번호가 달라진 경우 해당 조회를 발행하지 않는다. 예를 들어 [인라인 높이 변경 뒤](evidence/s08-async-2026-12-28/vite/ios/report-4.json) 트리, 개별 노드 조회와 document-frame 로그에 다음 값이 함께 들어간다.
