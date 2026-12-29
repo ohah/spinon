@@ -6,9 +6,13 @@ import {join} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 
 const [dest,...paths]=process.argv.slice(2);
+const selectionRead=paths[0]==='--selection-read';
+if(selectionRead)paths.shift();
 const result={};
 for(const p of ['android','ios']){
-  for(const key of ['before-'+p,'buttons/'+p+'-vite','buttons/'+p+'-rspack','focused/'+p+'-vite','focused/'+p+'-rspack','editor-'+p]){
+  const keys=selectionRead?['before-'+p+'-rspack','after-'+p+'-vite','after-'+p+'-rspack','editor-'+p]:
+    ['before-'+p,'buttons/'+p+'-vite','buttons/'+p+'-rspack','focused/'+p+'-vite','focused/'+p+'-rspack','editor-'+p];
+  for(const key of keys){
     const dir=paths.shift();
     const read=file=>readFileSync(join(dir,file));
     const extract=file=>execFileSync('unzip',['-p',join(dir,'Spinon.apk'),file],{maxBuffer:128*1024*1024});

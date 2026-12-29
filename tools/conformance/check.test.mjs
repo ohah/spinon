@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,7);
-  assert.equal(keys.files,1594);
-  assert.equal(keys.checks,10);
+  assert.equal(keys.paths.length,8);
+  assert.equal(keys.files,1756);
+  assert.equal(keys.checks,11);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,83);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7258);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),112);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,84);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7420);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),113);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -240,13 +240,14 @@ test('앱에서 지정한 선택과 사용자가 이동한 범위, 조합 종료
   cpSync(join(root,path),dir,{recursive:true});
   const original=fingerprint(dir);
   assert.equal(original.files,225);
-  function run(status){
-    const result=spawnSync(process.execPath,[join(root,script),dir],
+  function run(status,flags=['--recorded-range']){
+    const result=spawnSync(process.execPath,[join(root,script),dir,...flags],
       {cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
     assert.equal(result.status,status,result.stderr);
     if(status)assert.match(result.stderr,/ERR_ASSERTION/);
   }
+  run(1,[]);
   run(0);
   const field=r=>r.rows.find(x=>x.label==='Code');
   for(const [relative,change] of [
@@ -271,6 +272,61 @@ test('앱에서 지정한 선택과 사용자가 이동한 범위, 조합 종료
     const file=join(dir,relative+'.json'),bytes=readFileSync(file);
     const data=JSON.parse(bytes);
     change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    try{
+      assert.notDeepEqual(fingerprint(dir),original);
+      run(1);
+    }finally{writeFileSync(file,bytes);}
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(0);
+});
+
+test('사용자 커서와 앱 요청, 조합 중 위치, 이전 실행의 실패 기록을 따로 검사한다',t=>{
+  const path='spec/internal/evidence/u06-selection-read-2026-12-30';
+  const script='packages/cli/scripts/selection-read/verify.mjs';
+  const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
+  assert.ok(row.paths.includes(path));
+  assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,162);
+  function run(status){
+    const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  run(0);
+  const changeLabel=(prefix,value)=>r=>(r.rows||r.tree).find(x=>x.label?.startsWith(prefix)).label=value;
+  for(const [relative,change] of [
+    ['chrome',r=>r[4][2]=3],
+    ['after-web-vite/bounds',r=>r[16][4]='backward'],
+    ['after-web-rspack/key-left',r=>r.selection[2]=2],
+    ['before-android-rspack/key-7',changeLabel('Input ','Input 2 2 none')],
+    ['before-ios-rspack/key-0',changeLabel('Live ','Live 1 3 none')],
+    ['after-android-rspack/key-0',changeLabel('Live ','Live 1 3 none')],
+    ['after-ios-vite/key-0',changeLabel('Request ','Request 1 3 none')],
+    ['after-android-vite/key-7',changeLabel('Input ','Input 3 3 none')],
+    ['after-ios-rspack/key-left',changeLabel('State ','State 3 a7bc')],
+    ['after-android-rspack/key-left',changeLabel('Live ','Live 2 2 none')],
+    ['after-android-vite/key-2',r=>r.rows.find(x=>x.label==='Code').value='a72bc'],
+    ['after-ios-rspack/key-9',r=>r.png='0'.repeat(64)],
+    ['editor-android/mark',r=>r.field.end=-1],
+    ['editor-ios/finish',r=>[r.field,r.sample]=[r.sample,r.field]],
+    ['editor-android/echo',r=>r.field.caret=1],
+    ['editor-ios/move',changeLabel('Live ','Live 0 1 none')],
+    ['editor-android/refresh',r=>r.field.anchor=1],
+    ['editor-ios/repeat',r=>r.field.caret=0],
+    ['editor-ios/build',r=>r.hashes.fixture='0'.repeat(64)],
+    ['payload',r=>r['after-android-vite'].editor=r['editor-android'].editor],
+    ['payload',r=>r['before-ios-rspack'].files[0].sha256='0'.repeat(64)],
+  ]){
+    const file=join(dir,relative+'.json'),bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    change(data);
+    assert.notDeepEqual(data,JSON.parse(bytes));
     writeFileSync(file,JSON.stringify(data,null,2)+'\n');
     try{
       assert.notDeepEqual(fingerprint(dir),original);

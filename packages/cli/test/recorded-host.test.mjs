@@ -4,9 +4,31 @@ import {recordInputs,verifyMatrix} from '../scripts/html-results.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {readOnlyEditor,readOnlyInputs,recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
+import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
+
+test('선택 조회 전의 편집기와 앱 헤더는 원래 기록과 플랫폼에만 적용한다',()=>{
+  const root=join(base,'u06-input-range-2026-12-30');
+  const live={source:'live',driver:'same',fixture:'live'};
+  const hashes=new Set();
+  for(const p of ['android','ios']){
+    const archived=rangeEditor(root,p,live);
+    assert.equal(archived.driver,live.driver);
+    assert.match(archived.source,/^[a-f0-9]{64}$/);
+    assert.match(archived.fixture,/^[a-f0-9]{64}$/);
+    hashes.add(archived.source);
+    hashes.add(archived.fixture);
+    assert.equal(rangeEditor(root+'-copy',p,live),live);
+    assert.equal(rangeEditor(join(root,'other'),p,live),live);
+    const folder=join(base,'e05-tap-window-2026-12-30',p,'retained-vite');
+    assert.match(recordedApp(folder,p,'now'),/^[a-f0-9]{64}$/);
+    assert.equal(recordedApp(folder,p==='ios'?'android':'ios','now'),'now');
+    assert.equal(recordedApp(folder+'-copy',p,'now'),'now');
+  }
+  assert.equal(rangeEditor(root,'web',live),live);
+  assert.equal(hashes.size,4);
+});
 
 test('읽기 전용 구현 당시의 파일은 그 기록에서만 대조한다',()=>{
   const root=join(base,'u06-readonly-2026-12-30');
@@ -18,6 +40,7 @@ test('읽기 전용 구현 당시의 파일은 그 기록에서만 대조한다'
     assert.match(editor.source,/^[0-9a-f]{64}$/);
     assert.equal(editor.source,inputs.host);
     assert.match(inputs.controls,/^[0-9a-f]{64}$/);
+    assert.match(inputs.dispatch,/^[0-9a-f]{64}$/);
     assert.equal(editor.driver,live.driver);
     assert.notEqual(editor.fixture,readOnlyEditor(comp,p,live,true).fixture);
     assert.equal(readOnlyInputs(root+'-copy',p,live),live);

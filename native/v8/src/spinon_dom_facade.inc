@@ -16,6 +16,7 @@ R"SPINONJS(
     copyNames: 13,
     copyIds: 14,
     elementName: 15,
+    selection: 16,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -565,28 +566,66 @@ R"SPINONJS(
   }
 
   // 선택은 HTML 속성을 만들지 않는다. 렌더러가 소유한 입력에도 같은 한 건을 보낸다.
+  function inputId(element) {
+    requireNodeType(element, 1, "HTMLInputElement");
+    const id = nodeId(element);
+    if (read(query.elementName, id, 1).text !== "input" ||
+        read(query.elementName, id, 0).text !== htmlNamespace) {
+      throw new TypeError("HTMLInputElement 객체가 필요합니다");
+    }
+    return id;
+  }
+
+  function readSelection(id, part) {
+    const result = read(query.selection, id, part);
+    if (!result.exists) return null;
+    if (part !== 2) return result.value;
+    return result.value < 0 ? "backward" : result.value > 0 ? "forward" : "none";
+  }
+
+  function writeSelection(element, id, first, last, requested) {
+    const kind = exactAttributeValue(element, "type");
+    if (kind !== null && asciiLower(kind) !== "text") {
+      fail("InvalidStateError", "한 줄 텍스트 입력에서만 선택 범위를 지정할 수 있습니다");
+    }
+    // ABI의 양수 범위는 한 입력에 허용하는 최대 문자열 길이보다 크다.
+    const direction = requested === "backward" || requested === "forward" ? requested : "none";
+    commit([{type: "setSelectionRange", node: id, start: Math.min(first, 0x7fffffff),
+      end: Math.min(last, 0x7fffffff), direction}]);
+  }
+
   class HTMLInputElement extends Element {
+    get selectionStart() { return readSelection(inputId(this), 0); }
+    set selectionStart(value) {
+      const id = inputId(this);
+      const first = value >>> 0;
+      writeSelection(this, id, first, Math.max(first, readSelection(id, 1)), readSelection(id, 2));
+    }
+
+    get selectionEnd() { return readSelection(inputId(this), 1); }
+    set selectionEnd(value) {
+      const id = inputId(this);
+      const last = value >>> 0;
+      writeSelection(this, id, readSelection(id, 0), last, readSelection(id, 2));
+    }
+
+    get selectionDirection() { return readSelection(inputId(this), 2); }
+    set selectionDirection(value) {
+      const id = inputId(this);
+      const direction = toDOMString(value);
+      writeSelection(this, id, readSelection(id, 0), readSelection(id, 1), direction);
+    }
+
     setSelectionRange(start, end, direction = "none") {
-      requireNodeType(this, 1, "HTMLInputElement");
-      const id = nodeId(this);
-      if (read(query.elementName, id, 1).text !== "input") {
-        throw new TypeError("HTMLInputElement 객체가 필요합니다");
-      }
+      const id = inputId(this);
       requireArguments(arguments.length, 2, "setSelectionRange");
-      // 인수 변환으로 값이나 종류가 바뀔 수 있다. 변환이 끝난 다음 코어가 길이를 읽는다.
-      const first = start >>> 0;
-      const last = end >>> 0;
-      const requested = toDOMString(direction);
-      const kind = exactAttributeValue(this, "type");
-      if (kind !== null && asciiLower(kind) !== "text") {
-        fail("InvalidStateError", "한 줄 텍스트 입력에서만 선택 범위를 지정할 수 있습니다");
-      }
-      // ABI의 양수 범위는 한 입력에 허용하는 최대 문자열 길이보다 크다.
-      commit([{type: "setSelectionRange", node: id, start: Math.min(first, 0x7fffffff),
-        end: Math.min(last, 0x7fffffff), direction: requested === "backward" ? "backward" : "forward"}]);
+      // 인수 변환으로 값이나 종류가 바뀔 수 있으므로 변환이 끝난 뒤 길이를 읽는다.
+      writeSelection(this, id, start >>> 0, end >>> 0, toDOMString(direction));
     }
   }
-  Object.defineProperty(HTMLInputElement.prototype, "setSelectionRange", {enumerable: true});
+  for (const key of ["setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
+    Object.defineProperty(HTMLInputElement.prototype, key, {enumerable: true});
+  }
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,
     {value: "HTMLInputElement", configurable: true});
 

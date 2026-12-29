@@ -63,7 +63,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native void destroy(long ptr);
     private static native byte[] controls(long ptr, long revision);
     private static native boolean sameButton(long ptr, long from, long to, float x, float y);
-    private static native boolean edit(long ptr, long node, String text);
+    private static native boolean edit(long ptr, long node, String text, int anchor, int caret);
+    private static native void observeSelection(long ptr, long sequence, long node, String text, int anchor, int caret);
     private static native boolean systemBack(long ptr, long sequence, long node);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
@@ -647,6 +648,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             applyInput(editor, value, mode, action, selection);
             return;
         }
+        editor.selectionDirty = true;
         PendingInput pending = new PendingInput(editor, node, value, mode, action, selection);
         text.setSpan(pending, 0, text.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
     }
@@ -694,6 +696,34 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         private final android.text.InputFilter[] filters;
         private boolean readOnly;
         private String selectionRevision;
+        private long node, selectionSequence;
+        private boolean selectionPosted, selectionDirty;
+
+        @Override protected void onSelectionChanged(int start, int end) {
+            super.onSelectionChanged(start, end);
+            if (node != 0 && !pick) {
+                selectionDirty = true;
+                sendPosition();
+            }
+        }
+
+        void sendPosition() {
+            if (!selectionDirty || selectionPosted) return;
+            selectionPosted = true;
+            // 한 편집에서 양끝이 차례로 움직인다. UI 차례가 끝난 뒤 한 쌍으로 보낸다.
+            post(() -> {
+                selectionPosted = false;
+                if (!ready || !isEnabled() || !isAttachedToWindow() || elements.get(node) != this) return;
+                final int anchor = getSelectionStart(), caret = getSelectionEnd();
+                if (anchor < 0 || caret < 0) return;
+                selectionDirty = false;
+                final long sequence = selectionSequence;
+                final String value = getText().toString();
+                render.post(() -> {
+                    if (host != 0) observeSelection(host, sequence, node, value, anchor, caret);
+                });
+            });
+        }
 
         DocumentField(boolean pick) {
             super(SpinonActivity.this);
@@ -747,6 +777,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private EditText field(long node) {
         // 선택 중에도 값과 안내 문구를 그리되 터치는 아래 표면이 받는다.
         DocumentField view = new DocumentField(preview() && picking());
+        view.node = node;
         view.setBackground(null);
         view.setTextColor(0xff172942);
         view.setHintTextColor(0xff657286);
@@ -759,7 +790,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 if (syncing || view.readOnly || elements.get(node) != view || !view.isEnabled() || !holder.getSurface().isValid()) return;
                 long token = invalidateFrame();
                 String text = s.toString();
-                render.post(() -> complete(token, edit(host, node, text)));
+                int anchor = view.getSelectionStart(), caret = view.getSelectionEnd();
+                render.post(() -> complete(token, edit(host, node, text, anchor, caret)));
             }
         });
         return view;
@@ -943,10 +975,12 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             }
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof DocumentField editor) {
+                editor.selectionSequence = c.getLong("selectionSequence");
                 editor.lockEditing(c.optBoolean("readOnly"));
                 editor.setHint(c.getString("placeholder"));
                 syncInput(editor, node, c.getString("value"), c.optString("inputMode"),
                         c.optString("enterKeyHint"), c.optJSONObject("selection"));
+                editor.sendPosition();
             }
             FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(right - left, bottom - top);
             bounds.leftMargin = left;

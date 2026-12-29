@@ -1,0 +1,131 @@
+{
+  "sample": {
+    "start": 3,
+    "anchor": 4,
+    "caret": 4,
+    "ready": true,
+    "original": true,
+    "revision": 7,
+    "type": 0,
+    "value": "a2끝한",
+    "action": 0,
+    "app": "a2끝한",
+    "step": "mark",
+    "focus": true,
+    "end": 4
+  },
+  "field": {
+    "start": 3,
+    "anchor": 4,
+    "caret": 4,
+    "ready": true,
+    "original": true,
+    "revision": 7,
+    "type": 0,
+    "value": "a2끝한",
+    "action": 0,
+    "app": "a2끝한",
+    "step": "mark",
+    "focus": true,
+    "end": 4
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Selection",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "a2끝한",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 5 a2끝한 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Checked",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Live 4 4 none",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 262,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 298,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Repeat",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 362,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "6bae055f4c3c792e066a766461844a4ee290cae35fbf0c5d2aee10c836e1cbce"
+}

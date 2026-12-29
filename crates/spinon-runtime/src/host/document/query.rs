@@ -30,6 +30,7 @@ pub(crate) const QUERY_EQUAL: i32 = 12;
 pub(crate) const QUERY_COPY_NAMES: i32 = 13;
 pub(crate) const QUERY_COPY_IDS: i32 = 14;
 pub(crate) const QUERY_ELEMENT_NAME: i32 = 15;
+pub(crate) const QUERY_SELECTION: i32 = 16;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -159,6 +160,12 @@ fn read_query(
         QUERY_EQUAL => {
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
             result.exists = 1;
+        }
+        QUERY_SELECTION => {
+            if let Some(value) = bridge.selection_component(query.node_id, query.index)? {
+                result.value = value;
+                result.exists = 1;
+            }
         }
         QUERY_ELEMENT_NAME => {
             output = structure::element_name(bridge, query.node_id, query.index)?;

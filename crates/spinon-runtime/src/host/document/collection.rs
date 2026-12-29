@@ -133,6 +133,7 @@ impl HostDocumentBridge {
                 .remove(handle)
                 .expect("회수 전에 검증한 외부 노드 ID 매핑");
             self.handles.remove(&external_id);
+            self.selections.forget(external_id);
             self.string_usage.remove(&external_id);
         }
         self.string_units = remaining_string_units;

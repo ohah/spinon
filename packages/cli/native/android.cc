@@ -216,13 +216,25 @@ Java_dev_spinon_counter_SpinonActivity_systemBack(JNIEnv *, jclass, jlong ptr, j
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlong node, jstring text) {
+Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlong node,
+                                            jstring text, jint anchor, jint caret) {
   auto *a = app(ptr);
   auto value = env->GetStringChars(text, nullptr);
   if (!value) return false;
-  bool ok = a->edit(node, value, env->GetStringLength(text));
+  bool ok = a->edit(node, value, env->GetStringLength(text), anchor, caret);
   env->ReleaseStringChars(text, value);
   return a->result(ok);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_dev_spinon_counter_SpinonActivity_observeSelection(JNIEnv *env, jclass, jlong ptr, jlong sequence,
+                                                       jlong node, jstring text, jint anchor, jint caret) {
+  auto *a = app(ptr);
+  if (!a) return;
+  auto value = env->GetStringChars(text, nullptr);
+  if (!value) return;
+  a->observeSelection(sequence, node, value, env->GetStringLength(text), anchor, caret);
+  env->ReleaseStringChars(text, value);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

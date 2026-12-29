@@ -1,0 +1,178 @@
+{
+  "before-android-rspack": {
+    "app": "ac4c423e7016b0ce0b11fe8bf3a182fa08119893fedc62b06d84866b71a00583",
+    "host": "5d0a394ff7fb24ac9daa16d740915aed87525d86cbff4fba206cbd322997cbe3",
+    "editor": "91b82966700013cfeb54ee61d593e40ccb1a78a106c805875f64cd15213c8ebe",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 462065,
+        "sha256": "e0be84b286063d8a218d7b696bbf315bf93842849c89a515337144f29f454b33"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 550608,
+        "sha256": "3d7aa5cfd48639c08283af440a961a563c2d0a8d76c420d01d507676b0ee47f2"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "after-android-vite": {
+    "app": "1d99022137eab1c7f6fff6251b3a446a22d71ac0cc3800d119f52136e1bf82f9",
+    "host": "dc1467b9e0ddc9950aa788dc2929e80791f5ba6c3e418786d64f91999ea7315a",
+    "editor": "b270e1e3a5916adca8d065e8b219ba6da73e412b256b8df1db003eebd719c7d5",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 383685,
+        "sha256": "dd30e80b0cb29a7026a518e4396eec9f6304a61e8156dcc6c90a4c58df1f42df"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 655050,
+        "sha256": "25d26299c48ac64d3a0e73b9edb94a735250b47926678e52b62628a1928d979e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "after-android-rspack": {
+    "app": "34d426fbd04e65578dcd25b7cd392a5a8fea62a2c3f1b3965e4423432029c7ba",
+    "host": "4cc08fb7e7550e1229a55a4ce7e1b206ef14b81a374aef2dbd5c9489e84df289",
+    "editor": "b270e1e3a5916adca8d065e8b219ba6da73e412b256b8df1db003eebd719c7d5",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 462065,
+        "sha256": "e0be84b286063d8a218d7b696bbf315bf93842849c89a515337144f29f454b33"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 550608,
+        "sha256": "3d7aa5cfd48639c08283af440a961a563c2d0a8d76c420d01d507676b0ee47f2"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "editor-android": {
+    "app": "8c06adab9899f317d2af9eae1053566f0c8848bfcb9af62adebf160e84ee1ceb",
+    "host": "3f20675d0250f9065cd365661c7e2ca1f6c15b7593bafae86ef2bc36efb3a623",
+    "editor": "b7ec3876c47750b136c1dcb1313879aa0d07d04881c654156ca211e0e6eccd8a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 385488,
+        "sha256": "d3d3714d6e55fe6ef67b0b1c34fee2ffcf787153a2c803d36bd1437d81031377"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 657729,
+        "sha256": "665644e3e14f50dcd10acea2daac5c5a0fea27c7fe30aefe6184a6f97bf5c401"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "before-ios-rspack": {
+    "app": "fa2a62371bc56f54211692bb5c4a978a79cdea38ab8de121ade53f23bbd1f9e0",
+    "host": "fa2a62371bc56f54211692bb5c4a978a79cdea38ab8de121ade53f23bbd1f9e0",
+    "editor": "fa2a62371bc56f54211692bb5c4a978a79cdea38ab8de121ade53f23bbd1f9e0",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 462065,
+        "sha256": "e0be84b286063d8a218d7b696bbf315bf93842849c89a515337144f29f454b33"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 550608,
+        "sha256": "3d7aa5cfd48639c08283af440a961a563c2d0a8d76c420d01d507676b0ee47f2"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "after-ios-vite": {
+    "app": "c580ef5334d0181898c8d2942ae6ada2b44010771a10ac9db74ca7c518eab1ed",
+    "host": "c580ef5334d0181898c8d2942ae6ada2b44010771a10ac9db74ca7c518eab1ed",
+    "editor": "c580ef5334d0181898c8d2942ae6ada2b44010771a10ac9db74ca7c518eab1ed",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 383685,
+        "sha256": "dd30e80b0cb29a7026a518e4396eec9f6304a61e8156dcc6c90a4c58df1f42df"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 655050,
+        "sha256": "25d26299c48ac64d3a0e73b9edb94a735250b47926678e52b62628a1928d979e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "after-ios-rspack": {
+    "app": "9fb6c17113322f9c3b21df7590b4f63225a262ba99a391f5eca1b2e701a83643",
+    "host": "9fb6c17113322f9c3b21df7590b4f63225a262ba99a391f5eca1b2e701a83643",
+    "editor": "9fb6c17113322f9c3b21df7590b4f63225a262ba99a391f5eca1b2e701a83643",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 462065,
+        "sha256": "e0be84b286063d8a218d7b696bbf315bf93842849c89a515337144f29f454b33"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 550608,
+        "sha256": "3d7aa5cfd48639c08283af440a961a563c2d0a8d76c420d01d507676b0ee47f2"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  },
+  "editor-ios": {
+    "app": "341e36c847b00cbe7f031c6f585665f29294e7fc81363c7389a825b879b19519",
+    "host": "341e36c847b00cbe7f031c6f585665f29294e7fc81363c7389a825b879b19519",
+    "editor": "341e36c847b00cbe7f031c6f585665f29294e7fc81363c7389a825b879b19519",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 385488,
+        "sha256": "d3d3714d6e55fe6ef67b0b1c34fee2ffcf787153a2c803d36bd1437d81031377"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 657729,
+        "sha256": "665644e3e14f50dcd10acea2daac5c5a0fea27c7fe30aefe6184a6f97bf5c401"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ]
+  }
+}

@@ -371,10 +371,24 @@ struct AppHost {
     return result;
   }
 
-  bool edit(uint64_t node, const uint16_t *value, size_t length) {
+  bool edit(uint64_t node, const uint16_t *value, size_t length, int anchor, int caret) {
     static constexpr uint16_t empty = 0;
-    return mounted && !spinon_runtime_gpu_host_edit_text(host, node, length ? value : &empty, length,
-                                                         timeout, report, sizeof(report)) && draw();
+    if (!mounted) return false;
+    const auto text = length ? value : &empty;
+    // 일부 입력기는 편집 도중 선택을 잠시 지운다. 이때 위치를 꾸며 내지 않는다.
+    if (anchor < 0 || caret < 0 || size_t(anchor) > length || size_t(caret) > length)
+      return !spinon_runtime_gpu_host_edit_text(host, node, text, length, timeout, report, sizeof(report)) && draw();
+    return !spinon_runtime_gpu_host_edit_selected(host, node, text, length, anchor, caret,
+                                                   timeout, report, sizeof(report)) && draw();
+  }
+
+  void observeSelection(uint64_t sequence, uint64_t node, const uint16_t *value,
+                        size_t length, int anchor, int caret) {
+    if (!mounted || anchor < 0 || caret < 0) return;
+    static constexpr uint16_t empty = 0;
+    // 새 장면이 이미 표시되었다면 이전 위치를 버린다. 재시도나 그리기가 필요하지 않다.
+    spinon_runtime_gpu_host_observe_selection(host, sequence, node, length ? value : &empty,
+                                              length, anchor, caret);
   }
 
   SpinonScroll scroll{};

@@ -207,6 +207,13 @@ enum DispatchTarget {
         spinon_render::RuntimeRenderKey,
         spinon_core::NodeId,
         Vec<u16>,
+        Option<[u32; 2]>,
+    ),
+    Selection(
+        spinon_render::RuntimeRenderKey,
+        spinon_core::NodeId,
+        Vec<u16>,
+        [u32; 2],
     ),
 }
 
@@ -766,14 +773,47 @@ impl RuntimeSession {
         node: spinon_core::NodeId,
         value: Vec<u16>,
     ) -> OperationResponse {
-        if value.len() > 1_048_576 {
+        self.dispatch_text_and_selection(key, node, value, None)
+    }
+
+    /// 같은 편집에서 읽은 UTF-16 기준 선택 기준점과 커서를 입력 처리기에 전달합니다.
+    pub fn dispatch_text_and_selection(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: Vec<u16>,
+        positions: Option<[u32; 2]>,
+    ) -> OperationResponse {
+        if value.len() > 1_048_576
+            || positions.is_some_and(|p| p.iter().any(|&i| i as usize > value.len()))
+        {
             return OperationResponse {
                 status: ERR_ARGUMENT,
-                report: "입력 길이 초과".to_owned(),
+                report: "입력 길이나 선택 위치가 유효하지 않습니다".to_owned(),
             };
         }
         self.dispatch_target(
-            DispatchTarget::Text(key, node, value),
+            DispatchTarget::Text(key, node, value, positions),
+            TaskPriority::UserBlocking,
+        )
+    }
+
+    /// 선택만 바뀌면 입력 이벤트를 만들지 않고 현재 문서에서 읽을 위치만 갱신합니다.
+    pub fn observe_selection(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: Vec<u16>,
+        positions: [u32; 2],
+    ) -> OperationResponse {
+        if value.len() > 1_048_576 || positions.iter().any(|&i| i as usize > value.len()) {
+            return OperationResponse {
+                status: ERR_ARGUMENT,
+                report: "선택 위치 오류".into(),
+            };
+        }
+        self.dispatch_target(
+            DispatchTarget::Selection(key, node, value, positions),
             TaskPriority::UserBlocking,
         )
     }

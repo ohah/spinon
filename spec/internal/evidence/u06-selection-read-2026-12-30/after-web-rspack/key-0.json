@@ -1,0 +1,97 @@
+{
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 300,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "SelectionState 1 a💙bcInput 1 1 noneRequest 1 3 backwardLive 1 3 backward",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Selection",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": "a💙bc"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "State 1 a💙bc",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 164
+      },
+      "label": "Input 1 1 none",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 200
+      },
+      "label": "Request 1 3 backward",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 236
+      },
+      "label": "Live 1 3 backward",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "png": "8b2c047241020f15fa5570ae8d6984af38479948bbf36c5ddf4bd93dce61b911",
+  "snapshot": "d22be5c15b05014245c641dc844d0907933159f8213ae521f363276053b8464a",
+  "selection": [
+    "a💙bc",
+    1,
+    3,
+    "backward"
+  ]
+}

@@ -368,7 +368,7 @@ pub(super) fn actor_loop(
                 enum Event {
                     Click(i32),
                     Activate(i32),
-                    Change(i32, Vec<u16>),
+                    Change(i32, Vec<u16>, Option<[u32; 2]>),
                     Viewport(f64, f64),
                 }
                 let event = match target {
@@ -387,7 +387,22 @@ pub(super) fn actor_loop(
                     }
                     DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
                     DispatchTarget::External(id) => Event::Click(id),
-                    DispatchTarget::Text(key, node, value) => {
+                    DispatchTarget::Selection(key, node, value, positions) => {
+                        let accepted = callbacks
+                            .document
+                            .observe_selection(key, node, &value, positions);
+                        let status = if accepted { OK } else { super::ERR_ARGUMENT };
+                        send_reply(
+                            reply,
+                            OperationResponse {
+                                status,
+                                report: String::new(),
+                            },
+                            trace_cookie,
+                        );
+                        continue;
+                    }
+                    DispatchTarget::Text(key, node, value, positions) => {
                         let Some(id) = callbacks.document.presented_text_target(key, node) else {
                             send_reply(
                                 reply,
@@ -399,7 +414,7 @@ pub(super) fn actor_loop(
                             );
                             continue;
                         };
-                        Event::Change(id, value)
+                        Event::Change(id, value, positions)
                     }
                     DispatchTarget::Presented(key, node) => {
                         match callbacks.document.presented_target(key, node) {
@@ -450,14 +465,23 @@ pub(super) fn actor_loop(
                         crate::v8::spinon_v8_runtime_dispatch_viewport(runtime, top, height)
                     },
                     // 빈 문자열과 클릭의 null 포인터를 구별한다. V8은 호출 안에서만 문자열을 읽는다.
-                    Event::Change(node_id, value) => unsafe {
-                        crate::v8::spinon_v8_runtime_dispatch_text(
-                            runtime,
-                            node_id,
-                            if value.is_empty() { &0 } else { value.as_ptr() },
-                            value.len() as i32,
-                        )
-                    },
+                    Event::Change(node_id, value, positions) => {
+                        if let Some(positions) = positions {
+                            callbacks
+                                .document
+                                .begin_text_selection(node_id, &value, positions);
+                        }
+                        let result = unsafe {
+                            crate::v8::spinon_v8_runtime_dispatch_text(
+                                runtime,
+                                node_id,
+                                if value.is_empty() { &0 } else { value.as_ptr() },
+                                value.len() as i32,
+                            )
+                        };
+                        callbacks.document.finish_text_selection();
+                        result
+                    }
                     // 현재 제출 장면에서 소유권과 활성 여부를 확인한 입력만 DOM click을 만든다.
                     Event::Activate(node_id) => unsafe {
                         crate::v8::spinon_v8_runtime_activate(runtime, node_id)

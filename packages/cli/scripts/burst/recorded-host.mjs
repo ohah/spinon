@@ -26,6 +26,7 @@ const previousInput=Object.freeze({
 export function readOnlyInputs(root,platform,live){
   if(resolve(root)!==beforeRange)return live;
   return {...live,host:previousInput[platform],
+    dispatch:'771fd29c0a2a1d1286807aad8201fa347041b6c7b47d01130d5faf17b9d124f4',
     controls:'d539fd304686e8402823bfad066d23614897887b45a3a83210731f278a087c70'};
 }
 export function readOnlyEditor(root,platform,live,composition){
@@ -52,6 +53,17 @@ export function recordedEditor(root,platform,now,selection,recordedCopy=false){
   };
   return {source:editable[platform],driver:now.driver,fixture:fixture[platform]};
 }
+// a68123754의 선택 요청 자료다. 새로 수집한 결과는 같은 이름이어도 현재 소스와 비교한다.
+export const beforeRead=join(evidence,'u06-input-range-2026-12-30');
+export function rangeEditor(root,platform,live){
+  if(resolve(root)!==beforeRead||!['android','ios'].includes(platform))return live;
+  const [source,fixture]=platform==='android'?
+    ['aae81abbd3675981e37a4105a6ccf0de302b47a40ea58dbe47e73aa99ca779ce',
+     'c87bbd72f0e095cefb04faa9a616703831c3c4c2d7adca170452b77c60b306ba']:
+    ['f5aeb327c01bd32199ec6646db04e1ca9cc93ece0c10d253803eaeed02762053',
+     '261c4a0d451467db3c5cf8643148a036590278e2ec6b924b9d6f21262cd60f6d'];
+  return {source,fixture,driver:live.driver};
+}
 const records=new Map();
 const oldFrames=new Map();
 function frame(platform,hash,...path){
@@ -75,6 +87,11 @@ add('android',android,transitions);
 const reasons='e05-tap-reasons-2026-12-29';
 const controls=new Map([[join(evidence,reasons,'diagnostic','tree'),'android']]);
 // ec41fba63까지의 모바일 컨트롤 지문이다. 다른 경로와 플랫폼은 현재 지문으로 대조한다.
+// 편집 위치를 함께 보내기 전의 앱 헤더는 컨트롤과 같은 기록에서만 사용한다.
+export function recordedApp(folder,platform,live){
+  return controls.get(resolve(folder))===platform
+    ? '9d35da15cedf7db25c143f52528654b6dc1ad7e8f22e461d7b4f4d0a77ae7006' : live;
+}
 export function recordedControls(folder,platform,live){
   return controls.get(resolve(folder))===platform
     ? '4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3' : live;

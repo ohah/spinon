@@ -1,0 +1,188 @@
+//! JS가 읽는 범위와 편집기에 보낼 요청을 분리한다. 관측만으로 장면 번호를 바꾸지 않는다.
+use super::{DocumentBatchOperation as Op, HostDocumentBridge, is_text_input};
+use spinon_core::{HostElement, HostNodeKind};
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct Range {
+    start: u32,
+    end: u32,
+    direction: i32,
+}
+
+impl Range {
+    fn measured([anchor, caret]: [u32; 2]) -> Self {
+        Self {
+            start: anchor.min(caret),
+            end: anchor.max(caret),
+            direction: if anchor > caret { -1 } else { 0 },
+        }
+    }
+}
+
+#[derive(Debug, Default)]
+pub(super) struct Selections {
+    fields: BTreeMap<i32, Range>,
+    // 새 편집값이 렌더러에서 아직 커밋되지 않았어도 입력 처리기는 해당 편집 위치를 읽는다.
+    incoming: Option<(i32, Vec<u16>, Range)>,
+}
+
+impl Selections {
+    pub(super) fn forget(&mut self, id: i32) {
+        self.fields.remove(&id);
+        if self.incoming.as_ref().is_some_and(|r| r.0 == id) {
+            self.incoming = None;
+        }
+    }
+
+    pub(super) fn requested(&mut self, id: i32, start: u32, end: u32, direction: &str) {
+        self.forget(id);
+        self.fields.insert(
+            id,
+            Range {
+                start: start.min(end),
+                end,
+                direction: match direction {
+                    "backward" => -1,
+                    "forward" => 1,
+                    _ => 0,
+                },
+            },
+        );
+    }
+
+    fn current(&self, id: i32) -> Range {
+        self.incoming
+            .as_ref()
+            .filter(|r| r.0 == id)
+            .map(|r| r.2)
+            .or_else(|| self.fields.get(&id).copied())
+            .unwrap_or_default()
+    }
+}
+
+fn attribute<'a>(el: &'a HostElement, name: &str) -> Option<&'a [u16]> {
+    el.attributes()
+        .iter()
+        .find(|(k, _)| k.namespace().is_none() && k.local_name() == name)
+        .map(|(_, v)| v.code_units())
+}
+
+impl HostDocumentBridge {
+    fn input_element(&self, id: i32) -> Option<&HostElement> {
+        match self.document.node(self.handle(id)?)?.kind() {
+            HostNodeKind::Element(el)
+                if el.namespace() == "http://www.w3.org/1999/xhtml"
+                    && el.local_name() == "input" =>
+            {
+                Some(el)
+            }
+            _ => None,
+        }
+    }
+
+    fn current_value(&self, id: i32) -> Option<&[u16]> {
+        let el = self.input_element(id)?;
+        is_text_input(el).then(|| attribute(el, "value").unwrap_or_default())
+    }
+
+    pub(super) fn selection_component(
+        &self,
+        id: i32,
+        component: i32,
+    ) -> Result<Option<i32>, String> {
+        let el = self
+            .input_element(id)
+            .ok_or("선택을 읽을 입력이 없습니다")?;
+        if !is_text_input(el) {
+            return Ok(None);
+        }
+        let range = self.selections.current(id);
+        match component {
+            0 => Ok(Some(range.start as i32)),
+            1 => Ok(Some(range.end as i32)),
+            2 => Ok(Some(range.direction)),
+            _ => Err("선택 조회 항목이 잘못되었습니다".into()),
+        }
+    }
+
+    pub(crate) fn observe_selection(
+        &mut self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: &[u16],
+        positions: [u32; 2],
+    ) -> bool {
+        let Some(id) = self.presented_input_target(key, node, true) else {
+            return false;
+        };
+        if positions.iter().any(|&i| i as usize > value.len())
+            || self.current_value(id) != Some(value)
+        {
+            return false;
+        }
+        self.selections
+            .fields
+            .insert(id, Range::measured(positions));
+        true
+    }
+
+    pub(crate) fn begin_text_selection(&mut self, id: i32, value: &[u16], positions: [u32; 2]) {
+        self.selections.incoming = Some((id, value.to_vec(), Range::measured(positions)));
+    }
+
+    pub(crate) fn finish_text_selection(&mut self) {
+        if let Some((id, value, range)) = self.selections.incoming.take()
+            && self.current_value(id) == Some(value.as_slice())
+        {
+            self.selections.fields.insert(id, range);
+        }
+    }
+
+    // 동일 값 대입은 유지한다. 한 묶음에서 중간에 바뀌었다가 돌아온 경우도 포함한다.
+    pub(super) fn changed_inputs(&self, ops: &[Op]) -> BTreeSet<i32> {
+        let mut changed = BTreeSet::new();
+        for op in ops {
+            let (id, name, value) = match op {
+                Op::SetAttribute { node, name, value } => {
+                    (*node, name.as_str(), Some(value.as_slice()))
+                }
+                Op::RemoveAttribute { node, name } => (*node, name.as_str(), None),
+                _ => continue,
+            };
+            if matches!(name, "value" | "type")
+                && self.input_element(id).and_then(|el| attribute(el, name)) != value
+            {
+                changed.insert(id);
+            }
+        }
+        changed
+    }
+
+    pub(super) fn accept_input_changes(&mut self, changed: BTreeSet<i32>) {
+        for id in changed {
+            let Some(value) = self.current_value(id) else {
+                self.selections.forget(id);
+                continue;
+            };
+            // 렌더러가 현재 편집을 그대로 받으면 실제 커서를 보존한다.
+            let end = if self
+                .handle(id)
+                .and_then(|h| self.document.node(h))
+                .is_some_and(|n| n.owner() == self.renderer)
+            {
+                value.len() as u32
+            } else {
+                0
+            };
+            let range = self
+                .selections
+                .incoming
+                .as_ref()
+                .filter(|(node, text, _)| *node == id && text == value)
+                .map_or_else(|| Range::measured([end, end]), |r| r.2);
+            self.selections.forget(id);
+            self.selections.fields.insert(id, range);
+        }
+    }
+}

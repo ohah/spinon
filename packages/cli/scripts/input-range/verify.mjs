@@ -6,7 +6,11 @@ import {digest} from '../../src/graph-files.mjs';
 import {fixture} from '../composition/fixture.mjs';
 import {inputSteps} from './steps.mjs';
 
+import {beforeRead,rangeEditor} from '../burst/recorded-host.mjs';
+
 const root=process.argv[2];
+const recordedCopy=process.argv[3]==='--recorded-range';
+assert.ok(process.argv.length===3||process.argv.length===4&&recordedCopy);
 const local=file=>readFileSync(new URL(file,import.meta.url));
 const read=file=>readFileSync(join(root,file));
 const json=file=>JSON.parse(read(file+'.json'));
@@ -60,7 +64,8 @@ function build(key,p,b,mode){
   if(!editor)assert.equal(data.binary,native.app);
   else{
     const host=local('../../native/'+(p==='android'?'SpinonActivity.java':'ios.mm')).toString();
-    assert.deepEqual(data.hashes,{...fixture(p,host,'range').hashes,binary:native.editor});
+    const source=rangeEditor(recordedCopy?beforeRead:root,p,fixture(p,host,'range').hashes);
+    assert.deepEqual(data.hashes,{...source,binary:native.editor});
     assert.deepEqual(data.inputs,{'App.jsx':digest(local('Editor.jsx')),'App.css':digest(local('../keyboard/App.css'))});
   }
 }

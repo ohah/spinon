@@ -52,6 +52,7 @@ if(archived('e07-moving-content-2026-12-29/gesture')){
 // 이전 수집에는 보류 입력의 별도 헤더가 없었다.
 if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')||archived('e07-moving-content-2026-12-29/gesture')){
   // 이 자료는 개발용 제출 기록을 추가하기 전에 얻었다.
+  source['../../native/android.cc']='180a8ce1d48e8f55c755c45b2d4f504bfc6c7c61e84dd934a0cc31fe9e1f9fdf';
   source['../../native/app.h']='163d47bc4ac96a0a416de8b7eb6975674831206f8dc6172897ea004304066f02';
 }
 if(!previous&&!early&&!localPage){

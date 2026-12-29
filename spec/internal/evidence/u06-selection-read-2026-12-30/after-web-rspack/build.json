@@ -1,0 +1,58 @@
+{
+  "phase": "after",
+  "platform": "web",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "web",
+    "mode": "production",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 581658,
+        "sha256": "0e9a334ed843bed552eeaf75bee3a65a735d0a428f362cc2bbf30f57e8a9c96b"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 696618,
+        "sha256": "8e466836a2a9f9a3727d74e60787846099c53e180af1ee542a136d2bdec5d87b"
+      },
+      {
+        "name": "index.html",
+        "bytes": 687,
+        "sha256": "51365c1eef8a21c19267f25bdbe8f97a5626670ca6012004992de603e7439c1e"
+      }
+    ],
+    "modules": [
+      "App.jsx",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/react-dom/cjs/react-dom-client.production.js",
+      "vendor/react-dom/cjs/react-dom.production.js",
+      "vendor/react-dom/client.js",
+      "vendor/react-dom/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ],
+    "execution": "browser",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T21:40:50.447Z",
+    "buildMs": 51
+  }
+}

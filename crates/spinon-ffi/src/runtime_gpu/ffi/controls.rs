@@ -4,6 +4,7 @@ mod list;
 mod local_page;
 mod names;
 mod references;
+mod selection;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::tap_history::TapRefusal;
@@ -173,6 +174,7 @@ pub(super) fn controls(
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h});
         if kind == "input" {
+            control["selectionSequence"] = json!(sequence);
             if let Some(request) = element.selection_request() {
                 control["selection"] = json!({
                     "revision":request.revision.get().to_string(),
@@ -294,6 +296,7 @@ impl RuntimeGpuHost {
         &self,
         node: NodeId,
         value: Vec<u16>,
+        positions: Option<[u32; 2]>,
         timeout: u64,
     ) -> Result<String, (i32, String)> {
         let _operation = lock(&self.operation);
@@ -301,7 +304,9 @@ impl RuntimeGpuHost {
             .presentation
             .take_edit(node)
             .ok_or_else(|| (ERR_STALE, "현재 화면의 입력 대상이 아닙니다".to_owned()))?;
-        let result = self.session.dispatch_text(key, node, value);
+        let result = self
+            .session
+            .dispatch_text_and_selection(key, node, value, positions);
         if result.status != 0 {
             return Err((result.status, result.report));
         }
@@ -433,7 +438,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
         return ERR_ARGUMENT;
     }
     let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
-    write_host_coded_result(host.edit_text(node, value, timeout), output, capacity)
+    write_host_coded_result(host.edit_text(node, value, None, timeout), output, capacity)
 }
 
 #[cfg(test)]

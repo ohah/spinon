@@ -259,7 +259,7 @@ unsafe fn select_input(
         unsafe { read_name(operation.name, operation.name_length, "선택 방향", &mut 0) }?;
     let backward = match direction.as_str() {
         "backward" => true,
-        "forward" => false,
+        "forward" | "none" => false,
         _ => return Err("잘못된 선택 방향입니다".into()),
     };
     let mut batch = DocumentChangeBatch::new(owner, bridge.document.document_revision());
@@ -271,6 +271,14 @@ unsafe fn select_input(
     });
     let mut receipt =
         SpinonDocumentReceipt::from(bridge.document.commit(batch).map_err(|e| e.to_string())?);
+    if let Some(request) = bridge.document.node(node).and_then(|n| match n.kind() {
+        spinon_core::HostNodeKind::Element(el) => el.selection_request(),
+        _ => None,
+    }) {
+        bridge
+            .selections
+            .requested(operation.node_id, request.start, request.end, &direction);
+    }
     bridge.verified_scan = None;
     receipt.node_count = bridge.node_count();
     Ok(receipt)

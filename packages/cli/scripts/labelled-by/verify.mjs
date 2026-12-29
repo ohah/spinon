@@ -22,6 +22,7 @@ const inputs=Object.fromEntries(['packages/renderer/src/document.mjs',controls+'
 // 이 기록에서는 읽기 전용 입력을 추가하기 전의 속성 검사와 컨트롤을 사용했다.
 if(root===fileURLToPath(new URL('../../../../spec/internal/evidence/u08-labelled-by-2026-12-30',import.meta.url))){
   inputs['packages/renderer/src/document.mjs']='af8f5aaf9e42edbddefb130544a9eea133b22b866f84dd5c0338fa7ddedf5dd8';
+  inputs['packages/cli/scripts/record-host.mjs']='444d28861f7a34eb860b7f1a5fc49efbd35cb555825484ed49dfd7044483893c';
   inputs[controls+'.rs']='69e11680750abd9982c51cf45fb93f4c84fefc94e7f4e6a4a62741b4a5d94073';
 }
 const initial={...inputs,

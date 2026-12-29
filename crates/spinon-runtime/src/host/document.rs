@@ -17,6 +17,9 @@ mod collection;
 mod ids;
 mod query;
 mod root_html;
+mod selection;
+#[cfg(test)]
+mod selection_tests;
 pub(crate) use callback::{DocumentCommitCallback, SpinonDocumentReceipt, commit_callback};
 #[cfg(test)]
 pub(crate) use callback::{
@@ -78,6 +81,7 @@ pub(crate) struct HostDocumentBridge {
     next_external_id: Option<i32>,
     reserved_external_ids: BTreeSet<i32>,
     verified_scan: Option<collection::VerifiedScan>,
+    selections: selection::Selections,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -134,6 +138,7 @@ impl HostDocumentBridge {
             next_external_id: Some(1),
             reserved_external_ids: BTreeSet::new(),
             verified_scan: None,
+            selections: selection::Selections::default(),
         })
     }
 
@@ -156,6 +161,15 @@ impl HostDocumentBridge {
         key: spinon_render::RuntimeRenderKey,
         node: spinon_core::NodeId,
     ) -> Option<i32> {
+        self.presented_input_target(key, node, false)
+    }
+
+    fn presented_input_target(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        allow_readonly: bool,
+    ) -> Option<i32> {
         let doc = self.snapshot();
         let handle = *self.external_ids.keys().find(|h| h.id() == node)?;
         if doc.generation() != key.generation()
@@ -172,7 +186,9 @@ impl HostDocumentBridge {
         if current.owner() != self.renderer
             || !is_text_input(input)
             || input.attributes().keys().any(|attr| {
-                attr.namespace().is_none() && matches!(attr.local_name(), "disabled" | "readonly")
+                attr.namespace().is_none()
+                    && (attr.local_name() == "disabled"
+                        || (!allow_readonly && attr.local_name() == "readonly"))
             })
         {
             return None;
@@ -265,6 +281,7 @@ impl HostDocumentBridge {
         // 변경이 실패하거나 겉보기에는 같은 결과여도 검증 전 상태를 다시 쓰지 않는다.
         self.verified_scan = None;
         self.validate_batch(operations)?;
+        let inputs = self.changed_inputs(operations);
         let mut stage = DocumentStage {
             handles: self.handles.clone(),
             external_ids: self.external_ids.clone(),
@@ -278,6 +295,7 @@ impl HostDocumentBridge {
         match result {
             Ok(Ok(receipt)) => {
                 self.publish_stage(stage);
+                self.accept_input_changes(inputs);
                 let mut receipt = SpinonDocumentReceipt::from(receipt);
                 receipt.node_count = self.handles.len() as u64;
                 Ok(receipt)

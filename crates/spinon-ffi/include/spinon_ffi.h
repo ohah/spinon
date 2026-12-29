@@ -468,6 +468,14 @@ int32_t spinon_runtime_gpu_host_system_back(SpinonRuntimeGpuHost *host,
 int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,
     uint64_t node, const uint16_t *text, size_t length, uint64_t timeout_ms,
     char *output, size_t output_capacity);
+/* 편집 직후의 UTF-16 기준점과 커서를 함께 보냅니다. 성공 뒤 다시 draw합니다. */
+int32_t spinon_runtime_gpu_host_edit_selected(SpinonRuntimeGpuHost *host,
+    uint64_t node, const uint16_t *text, size_t length, uint32_t anchor, uint32_t caret,
+    uint64_t timeout_ms, char *output, size_t output_capacity);
+/* controls의 selectionSequence와 해당 입력의 실제 값 및 위치를 보냅니다. 다시 그리지 않습니다. */
+int32_t spinon_runtime_gpu_host_observe_selection(SpinonRuntimeGpuHost *host,
+    uint64_t sequence, uint64_t node, const uint16_t *text, size_t length,
+    uint32_t anchor, uint32_t caret);
 /* draw와 같은 큐에서 표시한 장면의 물리 픽셀을 전달합니다. 성공 뒤 다시 draw합니다.
    -13은 JS 호출 전 대상 거절입니다. 나머지 실패에는 탭을 재전송하지 않습니다. */
 int32_t spinon_runtime_gpu_host_tap(

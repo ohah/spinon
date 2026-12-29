@@ -75,21 +75,34 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 응답이 다르면 [HTML의 value 대입](https://html.spec.whatwg.org/multipage/input.html#dom-input-value)에 맞춰 선택을 해제하고 새 문자열 끝에 커서를 둔다. 새 값이 비어 있으면 위치는 0이다. 길이가 같은 치환에도 적용한다. 예를 들어 a💙c의 끝은 UTF-16 기준 4다.
 - [조합 중](#조합-종료)에는 적용을 보류한다. 조합이 끝나면 마지막 유효 응답으로 같은 비교를 한다. 새 입력이 있거나 편집기가 교체되었으면 이전 응답을 적용하지 않는다. 커서 이동 자체는 앱에 편집을 보내지 않는다.
 - [Android](../../packages/cli/native/SpinonActivity.java)는 EditText에 값을 쓴 뒤 실제 길이로 선택을 설정한다. [iOS](../../packages/cli/native/ios.mm)는 UITextField에 값을 쓴 뒤 문서 끝의 길이 0인 범위를 사용한다. 이 동작은 입력란에 포커스를 요청하지 않는다.
-- 한 줄 제어 입력에서 확인한 동작이다. [앱의 선택 요청](#앱에서-선택-범위-지정)은 값 응답과 구분한다. 모바일 JS가 selectionStart를 읽는 API는 제공하지 않는다. 원문과 변환 결과의 글자별 대응 관계를 추정하지 않는다. 다중 행, 실기기 키보드별 조합 순서와 보조 기술의 발화는 별도다.
+- 한 줄 제어 입력에서 확인한 동작이다. [앱의 선택 요청](#앱에서-선택-범위-지정)은 값 응답과 구분한다. 모바일 JS는 [편집기의 선택](#선택-위치의-관측)을 읽는다. 원문과 변환 결과의 글자별 대응 관계를 추정하지 않는다. 다중 행, 실기기 키보드별 조합 순서와 보조 기술의 발화는 별도다.
+
+## 선택 위치의 관측
+
+2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#한-줄-선택-읽기) · [판정 기준](../../plan/u06-selection-read.md) · [원본](evidence/u06-selection-read-2026-12-30/README.md)
+
+[편집기 연결부](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/selection.rs)는 한 줄 입력의 controls에 실린 selectionSequence와 편집기 값, UTF-16 기준점과 커서를 사용한다.
+
+- 글자를 바꾼 경우 spinon_runtime_gpu_host_edit_selected로 값과 위치를 함께 넘긴다. 새 입력 위치가 범위 밖이거나 버퍼 포인터가 null이면 인수 오류다. 플랫폼에서 위치를 잠시 얻지 못하면 [기존 값 전달](../../packages/cli/native/app.h)을 사용한다. 이 경로에서는 입력 직후의 새 위치를 보장하지 않는다.
+- 선택만 바뀐 경우 spinon_runtime_gpu_host_observe_selection을 사용한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 관측만으로 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다.
+- [문서 소유 스레드](../../crates/spinon-runtime/src/host/document/selection.rs)는 문서 세대·번호, 연결 상태, 소유자, 입력 종류와 disabled, 값의 UTF-16 원문을 검사한다. 읽기 전용일 때도 선택을 관찰한다. 다른 노드나 이전 값에서 넘어온 범위는 쓰지 않는다. 입력 중인 위치는 해당 이벤트에서만 우선하고, 앱이 그 값을 받아들이면 커서를 유지한다. 앱이 다른 값으로 바꾸면 끝으로 옮긴다. 노드가 회수되면 저장한 범위를 버린다.
+- [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 직후에는 앱이 지정한 방향을 읽고 UI에서 새 범위를 받으면 그 결과를 읽는다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
+- [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. OS가 방향 정보를 주지 않으면 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.
+- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 value 속성이 달라지면 위치를 0으로 초기화한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지, 포커스에 따른 방향 변경과 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 선택 이벤트의 순서와 실기기별 보정은 남아 있다.
 
 ## 앱에서 선택 범위 지정
 
 2026-12-30 추가 · 0.1.0-draft · [사전 비교](../../plan/u06-input-range.md) · [호출 예제](../api/html-observations.md#앱에서-선택-범위-지정) · [두 번들러와 두 편집기](evidence/u06-input-range-2026-12-30/README.md)
 
 - [모바일 문서](../../native/v8/src/spinon_dom_facade.inc)는 input을 만들거나 다시 찾거나 복제할 때 HTMLInputElement를 반환한다. setSelectionRange(start, end, direction)는 수신 객체, 인수 개수, 시작·끝·방향 변환 순으로 처리한다. 위치는 unsigned long으로 변환한다. 변환 중 사용자 코드가 값을 바꿀 수 있으므로 변환 뒤의 값을 쓴다. 반환값은 undefined다.
-- [V8 변경 경계](../../native/v8/include/spinon_v8.h)에서 kind 9는 DOM이 한 건으로 보낸 경우만 허용한다. node_id는 외부 노드 키, parent_id와 before_id는 음수가 아닌 UTF-16 시작·끝 위치다. 방향은 name에 forward 또는 backward로 보낸다. JS는 32비트 부호 있는 정수의 상한으로 먼저 줄인다. 문서가 허용하는 입력 길이는 이보다 작다.
+- [V8 변경 경계](../../native/v8/include/spinon_v8.h)에서 kind 9는 DOM이 한 건으로 보낸 경우만 허용한다. node_id는 외부 노드 키, parent_id와 before_id는 음수가 아닌 UTF-16 시작·끝 위치다. 방향은 name에 forward, backward 또는 none으로 보낸다. JS는 32비트 부호 있는 정수의 상한으로 먼저 줄인다. 문서가 허용하는 입력 길이는 이보다 작다.
 - [편집 요청 처리](../../crates/spinon-runtime/src/host/document/callback.rs)는 현재 노드 소유자의 선택 명령 하나만 만든다. 렌더러가 소유한 입력에도 적용할 수 있다. 다른 변경과 섞거나 알 수 없는 키, 잘못된 방향 또는 다른 요소를 지정하면 거부한다. [코어](../../crates/spinon-core/src/document/mutation.rs)는 문자열 길이에 맞춰 범위를 줄이고, 요청 전 문서 번호를 함께 저장한다. 같은 위치를 다시 요청해도 번호가 달라진다. 일반 DOM 속성과 복제 목록에는 선택이 나타나지 않는다.
 - [편집기 정보](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)의 selection에는 revision의 10진 문자열과 start, end, backward를 넣는다. [Android](../../packages/cli/native/SpinonActivity.java)와 [iOS](../../packages/cli/native/ios.mm)는 같은 편집기에 적용한 번호를 기억한다. 사용자가 선택을 옮긴 뒤 다른 문단이 바뀌어도 같은 번호를 다시 적용하지 않는다. 새 편집기에서는 현재 노드의 요청을 읽는다. 다른 노드의 요청을 복사하지 않는다.
-- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. 표시한 선택을 JS로 동기 조회하는 기능과 select·selectionchange 이벤트, 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
+- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. UI 스레드에 대한 동기 조회와 select·selectionchange 이벤트, 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
 
 ## 선택과 화면 이동
 
-[한 줄 입력 예제](../../packages/cli/examples/form/App.jsx)에서 7356을 쓰고 왼쪽으로 한 칸 옮겨 지우면 736이다. Shift와 왼쪽 키로 가운데 한 글자를 선택한 뒤 8을 입력하면 786이다. 선택만 바꿀 때 문서 값과 그 아래 GPU 출력은 유지된다. 선택 범위와 키보드 초점은 OS가 관리한다. 모바일 JS가 DOM의 selectionStart나 selectionEnd를 읽는 API는 제공하지 않는다.
+[한 줄 입력 예제](../../packages/cli/examples/form/App.jsx)에서 7356을 쓰고 왼쪽으로 한 칸 옮겨 지우면 736이다. Shift와 왼쪽 키로 가운데 한 글자를 선택한 뒤 8을 입력하면 786이다. 선택만 바꿀 때 문서 값과 그 아래 GPU 출력은 유지된다. 선택 범위와 키보드 초점은 OS가 관리한다. 모바일 JS는 selectionStart와 selectionEnd에서 [최근에 전달받은 선택](#선택-위치의-관측)을 읽는다.
 
 화면 끝의 Done을 누르면 입력이 화면 밖에 있어도 값은 Done으로 바뀐다. 위로 돌아와 편집기와 출력이 이를 반영해야 한다. Clear를 누르면 값은 빈 문자열이고 안내 문구와 Ready가 보인다. 스크롤로 보이지 않는 컨트롤은 모바일 의미 트리에서 제외하고 일부만 보이는 항목은 자른다. 웹은 화면 밖 DOM을 유지한다. Android에서 키보드 위의 드래그는 문서 스크롤로 처리하지 않는다. Enter가 키보드를 닫거나 플랫폼 사이에 초점이 똑같이 옮겨간다고 가정할 수 없다.
 

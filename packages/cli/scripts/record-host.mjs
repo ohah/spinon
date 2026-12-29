@@ -53,6 +53,7 @@ export async function browser(load) {
     },
     async type() { agent('fill','input','73'); },
     insert(text) { agent('keyboard','inserttext',text); },
+    press(key) { agent('press',key); },
     tap(x,y) {
       agent('mouse','move',x,y);
       agent('mouse','down');

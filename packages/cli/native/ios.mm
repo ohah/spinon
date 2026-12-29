@@ -57,6 +57,9 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 @property(nonatomic, copy) NSString *markedValue;
 @property(nonatomic, copy) NSDictionary *pendingControl;
 @property(nonatomic, copy) NSString *selectionRevision;
+@property(nonatomic) uint64_t selectionSequence;
+@property(nonatomic) BOOL selectionDirty;
+@property(nonatomic) BOOL selectionPosted;
 @property(nonatomic) NSUInteger pendingEpoch;
 @property(nonatomic) BOOL finishPosted;
 @property(nonatomic) BOOL spinonReadOnly;
@@ -562,16 +565,19 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       [removed removeObject:node];
       field.frame = frame;
       field.enabled = enabled;
+      field.selectionSequence = [control[@"selectionSequence"] unsignedLongLongValue];
       [field lockEditing:[control[@"readOnly"] boolValue]];
       field.placeholder = control[@"placeholder"];
       field.accessibilityLabel = control[@"label"];
       if (field.markedTextRange) {
         field.markedValue = field.text;
+        field.selectionDirty = YES;
         field.pendingControl = control;
         field.pendingEpoch = _epoch;
       } else {
         [self applyInput:field control:control];
       }
+      [self sendPosition:field];
       if (CGRectIntersectsRect(frame, self.bounds)) [items addObject:field];
     } else if ([kind isEqualToString:@"ul"] && CGRectIntersectsRect(frame, self.bounds)) {
       CGRect visible = CGRectIntersection(self.bounds, frame);
@@ -682,6 +688,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       if (range) {
         field.selectionRevision = revision;
         field.selectedTextRange = range;
+        field.selectionDirty = YES;
+        [self sendPosition:field];
       }
     }
   }
@@ -713,8 +721,35 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   });
 }
 
+- (void)sendPosition:(SpinonField *)field {
+  if (!field.selectionDirty || field.selectionPosted) return;
+  field.selectionPosted = YES;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    field.selectionPosted = NO;
+    if (!self->_ready || !field.enabled || self->_fields[@(field.tag)] != field) return;
+    UITextRange *range = field.selectedTextRange;
+    if (!range) return;
+    field.selectionDirty = NO;
+    UITextPosition *zero = field.beginningOfDocument;
+    NSInteger start = [field offsetFromPosition:zero toPosition:range.start];
+    NSInteger end = [field offsetFromPosition:zero toPosition:range.end];
+    NSString *value = [field.text copy];
+    uint64_t node = field.tag, sequence = field.selectionSequence;
+    dispatch_async(self->_render, ^{
+      if (!self->_app) return;
+      std::vector<uint16_t> text(value.length);
+      if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
+      self->_app->observeSelection(sequence, node, text.data(), text.size(), start, end);
+    });
+  });
+}
+
 - (void)textFieldDidChangeSelection:(UITextField *)field {
-  if (_fields[@(field.tag)] == field) [self finishComposition:(SpinonField *)field];
+  SpinonField *editor = _fields[@(field.tag)];
+  if (editor != field) return;
+  [self finishComposition:editor];
+  editor.selectionDirty = YES;
+  [self sendPosition:editor];
 }
 
 - (void)textFieldDidEndEditing:(UITextField *)field {
@@ -735,12 +770,16 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   _waiting.clear();
   uint64_t node = field.tag;
   NSString *value = [field.text copy];
+  UITextRange *range = field.selectedTextRange;
+  UITextPosition *zero = field.beginningOfDocument;
+  NSInteger anchor = range ? [field offsetFromPosition:zero toPosition:range.start] : -1;
+  NSInteger caret = range ? [field offsetFromPosition:zero toPosition:range.end] : -1;
   _ready = NO;
   NSUInteger epoch = ++_epoch;
   dispatch_async(_render, ^{
     std::vector<uint16_t> text(value.length);
     if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
-    [self finish:epoch success:self->_app->edit(node, text.data(), text.size())];
+    [self finish:epoch success:self->_app->edit(node, text.data(), text.size(), anchor, caret)];
   });
 }
 
