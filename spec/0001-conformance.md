@@ -51,6 +51,8 @@ D01 [로컬 안내문과 플랫폼 WebView](../plan/d01-local-web.md)는 화면 
 
 S11 [iOS의 지연된 접근성 동작](../plan/s11-accessibility-lifetime.md)은 터치와 구분한 시험 호출로 이전 객체의 수명과 새 버튼·링크 처리 횟수를 다시 확인한다.
 
+X16 [키보드와 이름공간 재검사](../plan/x16-input-namespace.md)는 자료와 비교기 누락 시 성공 판정을 제거하고 독립 행을 계속 검사한다.
+
 X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입력의 새 실행과 이전 판정의 재현 범위를 구분한다.
 
 D06 [전용 가상 기기 회귀](../plan/d06-mobile-regression.md)는 새 앱과 저장한 결과를 구분해 화면·입력·업데이트 복구와 장시간 실행 기록을 비교한다.

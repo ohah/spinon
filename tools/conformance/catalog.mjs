@@ -38,10 +38,23 @@ export const catalog=[
       ...both('button-name/check.mjs',d),[cli+'button-name/transitions/verify.mjs',changes]]),
   make('HTML',['pass','pass','pass'],'아홉 요소의 출석 기록 앱에서 저장과 초기화 5단계',
     ['x16-html-matrix'],d=>[[cli+'check-html.mjs',d,'--verify']]),
+  make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기',
+    ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29'],
+    (mode,enter,screen)=>[
+      [cli+'keyboard/verify.mjs',mode],[cli+'keyboard/verify.mjs','--enter',enter],
+      [cli+'keyboard/verify.mjs','--field',screen],[cli+'keyboard/screen.mjs',screen]]),
   ...groups.map(({id,scope,cases})=>{
     const paths=cases.map(([, ,record])=>proof(record));
-    return {id,results:{web:'pass',android:'pass',ios:'pass'},scope,paths,
-      commands:cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind])};
+    const commands=cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind]);
+    if(id==='SC-QUERY-001'){
+      // 이번 네 입력의 독립 실행은 기존 41종 일괄 실행과 구분한다.
+      const extra=proof('j10-namespace-2026-12-29');
+      paths.push(extra);
+      scope+=' 및 이름공간 검색과 복제·자식·자손 재검사';
+      commands.push([cli+'verify-dom.mjs',extra,'namespaces']);
+      for(const kind of ['clone','children','descendants'])commands.push([cli+'verify-dom.mjs',join(extra,kind),kind]);
+    }
+    return {id,results:{web:'pass',android:'pass',ios:'pass'},scope,paths,commands};
   }),
 ];
 

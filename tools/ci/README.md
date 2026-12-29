@@ -22,7 +22,7 @@ mise exec -- bun run test:ci
 | [iOS 한국어 키보드](../../spec/internal/evidence/u06-keyboard-screen-2026-12-29/README.md) | 변경 전후 Vite와 Rspack 앱의 키 이름, 값, 닫기와 재열기, 입력기 종류를 대조 |
 | [서명 앱의 한도](../../spec/internal/evidence/d04-preview-limit-2026-12-29/README.md) | 같은 서명에서 큰 파일의 거부와 재시도, 앱 재시작과 복구 상태의 기록 비교 |
 | [모바일 Rust 패키지](../../spec/internal/0160-mobile-rust.md) | Cargo.lock과 표, 대상별로 보관한 선언 목록의 요약값 비교. Cargo 트리 재생성은 의존성이 준비된 환경에서 별도로 실행한다. |
-| [적합성 검사](../../spec/0009-conformance-scenarios.md) | 저장한 자료와 비교기 재현, 손상·누락 검출 및 엄격 판정의 알려진 차이 확인 |
+| [적합성 검사](../../spec/0009-conformance-scenarios.md) | 키보드와 이름공간을 포함한 [14개 시나리오](../../spec/internal/evidence/x16-input-namespace-2026-12-29/README.md) 재현, 자료 손상·누락 검출과 엄격 판정의 차이 확인 |
 | [DOM 앱 41종](../../spec/internal/evidence/x16-dom-grid-2026-12-29/README.md) | 웹·Android·iOS 두 번들러의 화면·입력 기록과 기존 Chrome 원본 및 1,082개 항목의 수와 순서 검증 |
 
 저장한 결과를 재현해도 엄격 판정에는 실패·부분 검증·판정 차단이 남을 수 있다. `bun run test:conformance --strict`의 종료값은 모든 해당 항목이 일치하면 0, 자료나 실행 오류면 1, 알려진 명세 차이 또는 차단이 있으면 2다. 예상하지 않은 판정 변화는 회귀 검사에서 따로 확인한다.

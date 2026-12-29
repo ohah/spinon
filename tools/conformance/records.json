@@ -254,5 +254,21 @@
   "spec/internal/evidence/c13-document-clip-2026-12-29": {
     "files": 52,
     "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
+  },
+  "spec/internal/evidence/u06-keyboard-2026-12-29": {
+    "files": 152,
+    "sha256": "a3f05a6f4d049804ab5b9dfd164edd746e567eeecd810b991b947247f12d4f89"
+  },
+  "spec/internal/evidence/u06-enter-key-2026-12-29": {
+    "files": 152,
+    "sha256": "a8f1c9bd5b1083edc733e2113e0dafa13c8c23805d2c75e17a161719844b0a31"
+  },
+  "spec/internal/evidence/u06-keyboard-screen-2026-12-29": {
+    "files": 213,
+    "sha256": "800d827e9af3ecdc4f433615fa2274b4a43e17556d0c6b6ea1df5c02032cd758"
+  },
+  "spec/internal/evidence/j10-namespace-2026-12-29": {
+    "files": 176,
+    "sha256": "3b1b0b7a4444d339680017dcc217928a3061dd3af9f5bbee4edc90deb635cfb4"
   }
 }

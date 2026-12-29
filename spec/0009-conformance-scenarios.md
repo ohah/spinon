@@ -1,6 +1,6 @@
 # 0009 · 적합성 시나리오 카탈로그
 
-**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 초기 8개와 DOM·CSSOM 4개 시나리오 · 일부 실패·판정 차단 포함
+**상태:** 제안 · **명세 버전:** `0.1.0-draft` · **시나리오 상태:** 입력·화면·실행 환경 등 9개와 DOM·CSSOM 5개 시나리오 · 일부 실패·판정 차단 포함
 
 이 문서는 첫 적합성 작업의 입력·oracle·관찰값·판정 경계를 제안한다. `제안`은 구현·지원·통과를 뜻하지 않는다. 각 시나리오의 실행 결과는 웹·Android·iOS별로 따로 기록하며, 현재 공개 지원 완료 API는 [API 목록](api/index.md)과 같이 0개다.
 
@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/u06-enter-key-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-input-namespace-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -158,6 +158,14 @@ node --test tools/conformance/check.test.mjs
 
 [재현 명령](internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)은 같은 예제로 세 플랫폼의 두 번들러를 모두 실행한다. [요소별 검증 범위](api/html-observations.md)와 함께 각 단계의 화면·트리와 비활성 값, 예제·검사기의 해시를 기록했다.
 
+## SC-KEYBOARD-001 · 한 줄 입력의 키보드와 Enter 키
+
+2026-12-29 · `0.1.0-draft` · X16, U06 · [입력 계약](internal/0109-document-controls.md#enter-키-표시) · [재검사 계획](../plan/x16-input-namespace.md) · [결과와 범위](internal/evidence/x16-input-namespace-2026-12-29/README.md)
+
+- [키보드 종류](internal/evidence/u06-keyboard-2026-12-29/README.md)와 [Enter 키 표시](internal/evidence/u06-enter-key-2026-12-29/README.md)를 각각 두 번들러의 한 줄 입력에서 변경하고 제거한다. 웹은 속성과 입력값, Android는 입력기의 형식·동작, iOS는 입력값과 진단 사본의 필드 설정을 확인한다.
+- [iOS 26.2 한국어 키보드](internal/evidence/u06-keyboard-screen-2026-12-29/README.md)에서 7, 3을 눌렀을 때 값과 완료 표시가 함께 바뀌어야 한다. 닫고 다시 열 때도 값이 유지되며 힌트를 지우면 검색용 이동 표시로 돌아온다. 수정 전 이동으로 남던 화면은 반례로 따로 재검사한다.
+- 세 플랫폼 모두 위 입력별 기대값을 재현했다. 실기기, 다른 언어의 키 표시, 한글 조합 도중 전환, 키에 해당하는 제출과 화면 이동은 이 시나리오에 포함하지 않는다. 별도 복사본에서 저장한 화면을 바꾸고 해당 행의 통과 판정이 사라지는지도 확인한다.
+
 ## DOM 앱 일괄 검사
 
 2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12, C21, C29 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [첫 묶음](internal/evidence/x16-dom-matrix-2026-12-29/README.md) · [확장 계획](../plan/x16-dom-style.md) · [구조 복제와 CSSOM을 포함한 결과](internal/evidence/x16-dom-style-2026-12-29/README.md) · [일괄 편집과 상자 조건 계획](../plan/x16-dom-containers.md) · [14종 결과](internal/evidence/x16-dom-containers-2026-12-29/README.md) · [상자와 관찰자 계획](../plan/x16-dom-observers.md) · [19종 결과](internal/evidence/x16-dom-observers-2026-12-29/README.md)
@@ -181,6 +189,8 @@ bun run test:conformance:dom --verify "$out"
 ### SC-QUERY-001 · 목록·선택자와 상자 조회
 
 버전 `0.1.0-draft` · X16, J11 · [0007](0007-dom-compatibility.md)과 [0008](0008-css-compatibility.md). [자식 목록](internal/evidence/j11-dom-collections-2026-12-28/README.md) 28행, [자손 검색](internal/evidence/j10-descendants-2026-12-29/README.md) 26행, [클래스](internal/evidence/j11-class-list-2026-12-28/README.md) 27행, [선택자](internal/evidence/j11-selectors-2026-12-28/README.md) 21행, [상자 조회](internal/evidence/j11-layout-read-2026-12-28/README.md) 17행, [사용자 데이터](internal/evidence/j11-data-attributes-2026-12-29/README.md) 24행이다. 변경 후 결과와 오류를 확인한다. 상자 조회와 사용자 데이터의 Chrome 기준은 웹·Android·iOS 각각 1·2.625·3 배율로 분리한다. 기본 글꼴 이름을 비교한 SC-CSS-001 결과는 유지한다.
+
+[이름공간과 로컬 이름](internal/evidence/j10-namespace-2026-12-29/README.md)의 별도 앱 실행도 이 시나리오에서 검사한다. 검색 25행과 복제·자식·자손의 회귀 91행을 각각 두 번 확인했다. 기존 41종 일괄 실행의 행 수는 그대로 유지한다.
 
 ### SC-EVENT-001 · JS 전파와 합성 입력
 
