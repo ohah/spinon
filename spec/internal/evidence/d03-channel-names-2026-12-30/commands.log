@@ -1,0 +1,13 @@
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (18167.261459ms)
+ℹ {"bundler":"vite","platform":"android","duplicateChannel":"State","commands":5}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (12614.972667ms)
+ℹ {"bundler":"vite","platform":"ios","duplicateChannel":"State","commands":5}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (13294.086542ms)
+ℹ {"bundler":"rspack","platform":"android","duplicateChannel":"State","commands":5}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (12171.592292ms)
+ℹ {"bundler":"rspack","platform":"ios","duplicateChannel":"State","commands":5}
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

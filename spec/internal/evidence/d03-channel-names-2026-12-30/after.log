@@ -1,0 +1,15 @@
+test publisher::tests::save_requires_the_same_catalog_and_marker_seen_at_open ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test publisher::channel_heads_are_independent_and_identical_objects_are_reused ... ok
+test publisher::cleanup_never_initializes_a_store_or_writes_with_untrusted_history ... ok
+test publisher::cleanup_keeps_each_channel_base_intermediate_and_shared_objects ... ok
+test publisher::limited_publication_validates_contents_before_encoding ... ok
+test publisher::concurrent_updates_cannot_overwrite_the_winner ... ok
+test publisher::failed_wire_budget_preserves_new_and_existing_channels ... ok
+test publisher::pull_reads_only_missing_objects_and_revalidates_the_base ... ok
+test publisher::rejection_preserves_the_head_and_corruption_is_not_a_new_channel ... ok
+test publisher::duplicate_channel_cannot_be_read_or_republished ... ok
+test publisher::sequential_packages_install_without_the_original_builds ... ok
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.93s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

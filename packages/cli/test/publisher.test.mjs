@@ -410,6 +410,26 @@ for (const bundler of ['vite','rspack']) {
         assert.deepEqual(readFileSync(orphan),garbage);
       }
       writeFileSync(targets,JSON.stringify([config.slice(root.length+1)]));
+      // 일반 JSON 디코더에서 같은 이름으로 합쳐지는 두 채널을 실제 도구에 넘긴다.
+      const decoded = JSON.parse(originalIndex);
+      const [key, channel] = Object.entries(decoded.channels)[0];
+      const escaped = '\\u'+key.charCodeAt(0).toString(16).padStart(4,'0')+key.slice(1);
+      const repeated = originalIndex.toString().replace('"channels":{',()=>
+        '"channels":{"'+escaped+'":'+JSON.stringify({...channel,releases:[]})+',');
+      assert.notEqual(repeated,originalIndex.toString());
+      assert.deepEqual(JSON.parse(repeated),decoded);
+      writeFileSync(index,repeated);
+      const refusedCommands = [publish,bounded,['pull-local',...args,'--out',out],gc,[...gc,'--apply']];
+      for (const command of refusedCommands) {
+        const refusal = invoke(3,...command);
+        assert.equal(refusal.code,'PROJECT');
+        assert.equal(refusal.details.reason,'State');
+        assert.equal(readFileSync(index,'utf8'),repeated);
+        assert.deepEqual(readFileSync(orphan),garbage);
+        assert.equal(existsSync(out),false);
+      }
+      writeFileSync(index,originalIndex);
+      t.diagnostic(JSON.stringify({bundler,platform,duplicateChannel:'State',commands:refusedCommands.length}));
       const preview = invoke(0,...gc);
       assert.deepEqual(preview,{applied:false,targets:1,graphs:0,objects:1,logicalBytes:garbage.length});
       assert.deepEqual(readFileSync(orphan),garbage);

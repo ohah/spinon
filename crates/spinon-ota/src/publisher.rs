@@ -24,9 +24,41 @@ struct Channel {
 
 type Channels = BTreeMap<String, Channel>;
 
+// 일반 맵은 같은 이름이 반복되면 앞의 이력을 잃는다. 이스케이프를 푼 키로 먼저 확인한다.
+fn unique_channels<'de, D>(deserializer: D) -> std::result::Result<Channels, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::{Error, MapAccess, Visitor};
+    struct UniqueChannels;
+    impl<'de> Visitor<'de> for UniqueChannels {
+        type Value = Channels;
+
+        fn expecting(&self, fmt: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            fmt.write_str("대상별 이력이 하나인 객체")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(
+            self,
+            mut map: A,
+        ) -> std::result::Result<Channels, A::Error> {
+            let mut channels = Channels::new();
+            while let Some(key) = map.next_key::<String>()? {
+                let std::collections::btree_map::Entry::Vacant(slot) = channels.entry(key) else {
+                    return Err(A::Error::custom("중복된 발행 대상"));
+                };
+                slot.insert(map.next_value()?);
+            }
+            Ok(channels)
+        }
+    }
+    deserializer.deserialize_map(UniqueChannels)
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Index {
+    #[serde(deserialize_with = "unique_channels")]
     channels: Channels,
     checksum: String,
 }

@@ -1,0 +1,9 @@
+---- publisher::duplicate_channel_cannot_be_read_or_republished stdout ----
+assertion `left == right` failed
+  left: (Ok(Some(Pulled { snapshot_id: "B", fetched_objects: 1, reused_objects: 0 })), Ok(Published { base_snapshot_id: "B", snapshot_id: "C", sequence: 3, written_objects: 1, reused_objects: 0, affected_scope: "app" }), Err(Stale))
+ right: (Err(State), Err(State), Err(State))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.23s
+✖ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (5021.67875ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"version":"0.1.0","command":"publish-local","ok":false,"error":{"code":"STALE","message":"대상 채널과 기준 그래프가 일치하지 않습니다.","details":{"reason":"Stale"}}}
+    actual: 8,
+    expected: 3,

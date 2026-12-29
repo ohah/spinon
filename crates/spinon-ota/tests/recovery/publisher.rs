@@ -371,6 +371,85 @@ fn cleanup_keeps_each_channel_base_intermediate_and_shared_objects() {
 }
 
 #[test]
+fn duplicate_channel_cannot_be_read_or_republished() {
+    use spinon_ota::publisher::reclaim;
+    use std::collections::BTreeMap;
+    for escaped in [false, true] {
+        let app = App::new();
+        let a = publisher(&app, "A");
+        let b = publisher(&app, "B");
+        publish(&a, &app.release("B", "A", 1), 10).unwrap();
+        let c = app.release("C", "B", 3);
+        let store = a.root.join("publisher-v1");
+        let orphan = orphan(&store, "objects", b"unreferenced");
+        let index = store.join("channels.json");
+        let original = fs::read_to_string(&index).unwrap();
+        let value: Value = serde_json::from_str(&original).unwrap();
+        let (key, entry) = value["channels"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .next()
+            .unwrap();
+        let mut extra = entry.clone();
+        let name = if escaped {
+            extra["releases"] = json!([]);
+            format!("\\u{:04x}{}", key.as_bytes()[0], &key[1..])
+        } else {
+            key.clone()
+        };
+        let input = original.replacen(
+            "\"channels\":{",
+            &format!("\"channels\":{{\"{name}\":{extra},"),
+            1,
+        );
+        assert_ne!(input, original);
+        assert_eq!(serde_json::from_str::<Value>(&input).unwrap(), value);
+        fs::write(&index, &input).unwrap();
+        let inventory = || {
+            let mut files = BTreeMap::new();
+            for dir in ["graphs", "objects"] {
+                for item in fs::read_dir(store.join(dir)).unwrap() {
+                    let path = item.unwrap().path();
+                    files.insert(path.clone(), fs::read(path).unwrap());
+                }
+            }
+            files
+        };
+        let before = inventory();
+        let out = app.dir.join("received");
+        let fetched = pull(&a, &out, 10);
+        let sent = publish(&b, &c, 10);
+        let bounded = publish_with_limit(&b, &c, 10, MAX_WIRE);
+        assert_eq!(
+            (fetched, sent, bounded),
+            (Err(Error::State), Err(Error::State), Err(Error::State))
+        );
+        for apply in [false, true] {
+            assert_eq!(reclaim(std::slice::from_ref(&a), apply), Err(Error::State));
+        }
+        assert!(!out.exists() && orphan.exists() && !store.join(".pending").exists());
+        assert_eq!(fs::read_to_string(&index).unwrap(), input);
+        assert_eq!(before, inventory());
+
+        // 읽기에서 허용하는 공백도 삭제 직전에는 작성기가 쓴 원문과 구별한다.
+        fs::write(&index, format!("{original}\n")).unwrap();
+        assert_eq!(pull(&a, &out, 10).unwrap().unwrap().snapshot_id, "B");
+        assert_eq!(reclaim(std::slice::from_ref(&a), true), Err(Error::State));
+        assert!(orphan.exists());
+        fs::write(&index, original).unwrap();
+        assert_eq!(publish(&b, &c, 10).unwrap().sequence, 3);
+        assert_eq!(
+            pull(&b, &app.dir.join("retry"), 10)
+                .unwrap()
+                .unwrap()
+                .snapshot_id,
+            "C"
+        );
+    }
+}
+
+#[test]
 fn cleanup_never_initializes_a_store_or_writes_with_untrusted_history() {
     use spinon_ota::publisher::reclaim;
     let app = App::new();

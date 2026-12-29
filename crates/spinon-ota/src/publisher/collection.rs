@@ -22,7 +22,7 @@ pub fn reclaim(configs: &[Config], apply: bool) -> Result<ReclaimStats> {
     let marker = root.join("initialized");
     let original = bytes(&index, MAX_MANIFEST)?;
     let catalog: Index = serde_json::from_slice(&original).map_err(|_| Error::State)?;
-    // 작성기가 기록한 원문까지 대조해 중복 채널 키가 역직렬화 중 누락되는 것을 막는다.
+    // 중복 키 검사를 통과하더라도 파일을 지울 때는 작성기가 기록한 원문만 허용한다.
     if bytes(&marker, 1)? != b"1"
         || catalog.checksum != digest(&encode(&catalog.channels)?)
         || encode(&catalog)? != original
