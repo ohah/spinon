@@ -40,7 +40,9 @@ fn measure(result: &RuntimeCalculation) -> Result<BTreeMap<NodeId, [f32; 2]>, No
         {
             return Err(id);
         }
-        let height = if style.layout_dimensions.height == spinon_style::ComputedCssDimension::Auto {
+        let height = if style.layout_dimensions.height == spinon_style::ComputedCssDimension::Auto
+            && style.block_kind != spinon_style::ComputedBlockKind::FlexColumnSize
+        {
             0.
         } else {
             height.max(0.)

@@ -564,6 +564,10 @@ pub enum ComputedBlockKind {
     FlexSize,
     /// 가로 Flex 항목에서 배치 후의 너비를 조회하는 블록입니다.
     FlexInlineSize,
+    /// 세로 Flex 항목에서 배분 후의 두 축을 조회하는 블록입니다.
+    FlexColumnSize,
+    /// 세로 Flex 항목에서 자식의 높이는 유지하고 너비만 격리하는 블록입니다.
+    FlexColumnInlineSize,
     /// 줄 수를 정하지 않은 `display:-webkit-box`. 글만 담을 수 있으며 `FlowRoot`처럼 배치한다.
     WebkitBox,
 }
@@ -571,7 +575,13 @@ pub enum ComputedBlockKind {
 impl ComputedBlockKind {
     /// 현재 배치의 실제 내용 크기가 있어야 자식의 스타일을 확정할 수 있습니다.
     pub fn needs_flex_measurement(self) -> bool {
-        matches!(self, Self::FlexSize | Self::FlexInlineSize)
+        matches!(
+            self,
+            Self::FlexSize
+                | Self::FlexInlineSize
+                | Self::FlexColumnSize
+                | Self::FlexColumnInlineSize
+        )
     }
 }
 

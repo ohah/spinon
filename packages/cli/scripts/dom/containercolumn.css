@@ -1,0 +1,16 @@
+body { margin: 0; }
+.page { display: block; width: 272px; padding: 16px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: flex; flex-direction: column; width: 160px; height: 256px; gap: 8px; background-color: #eef2ff; }
+#rail { flex: 0 0 40px; width: 40px; background-color: #eeb854; }
+#box.next #rail { flex-basis: 80px; }
+#inner { display: block; container: tile / size; flex: 1 1 0px; width: 80%;
+  box-sizing: border-box; padding: 8px; border: 8px solid #22344a; background-color: #bbe6cc; }
+#one { width: 25cqw; height: 100cqh; background-color: #a15228; }
+#two { width: 25cqi; height: 50cqb; background-color: #d19a39; }
+#three { width: 8px; height: 220px; background-color: #226f46; }
+#four { width: 35px; height: 12px; background-color: #5167bf; }
+@container tile (height: 0px) { #four { filter: blur(1px); } }
+@container tile (height >= 160px) { #four { width: 72px; } }
+@container (width: 96px) { #three { background-color: #762f6a; } }

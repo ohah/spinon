@@ -221,3 +221,87 @@ body {margin:0}
         assert_eq!((frame.width, frame.height), (expected, 48.));
     }
 }
+
+#[test]
+fn measured_column_items_use_the_allocated_height_and_restore_after_sibling_edits() {
+    const INPUT: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+.box {display:flex; width:160px; height:256px; gap:8px}
+.rail {flex:0 0 40px; width:40px}
+.tile {display:block; container:tile / size; flex:1 1 0px; width:80%; box-sizing:border-box; padding:8px; border:8px solid}
+.one {width:25cqw; height:100cqh}
+.two {width:25cqi; height:50cqb}
+.tall {width:8px; height:220px}
+.badge {width:35px; height:12px}
+@container tile (height >= 160px) {.badge {width:72px}}
+</style></head><body><div class="box"><div class="rail"></div><div class="tile"><div class="one"></div><div class="two"></div><div class="tall"></div><div class="badge"></div></div></div></body></html>"#;
+    for (direction, sizing) in [
+        ("column", "flex-basis:0px"),
+        ("column-reverse", "flex-basis:0px"),
+        ("column", "flex-basis:auto"),
+        ("column", "height:148px;flex-basis:auto"),
+    ] {
+        let mut doc = HostDocumentBridge::new_with_root_html(INPUT).unwrap();
+        let ids = divs(&doc);
+        change(&mut doc, ids[0], &format!("flex-direction:{direction}"));
+        change(&mut doc, ids[2], sizing);
+        let (warm, _seen) = worker(false);
+        for (rail, height, badge) in [
+            ("", 176., 72.),
+            ("flex-basis:80px", 136., 35.),
+            ("display:none", 224., 72.),
+            ("flex-basis:216px", 0., 35.),
+            ("flex-basis:40.5px", 175.5, 72.),
+            ("flex-basis:40px", 176., 72.),
+        ] {
+            if !rail.is_empty() {
+                change(&mut doc, ids[1], rail);
+            }
+            let layout = publish(&warm, &doc, 320.);
+            let (cold, _control) = worker(true);
+            let fresh = publish(&cold, &doc, 320.);
+            assert_eq!(layout.frames, fresh.frames);
+            assert_eq!(layout.used_box_edges, fresh.used_box_edges);
+            let frame = |i: usize| {
+                let id = doc.handle(ids[i]).unwrap().id().get();
+                layout.frames.iter().find(|f| f.node_id == id).unwrap()
+            };
+            assert_eq!(
+                (frame(2).width, frame(2).height),
+                (128., height + 32.),
+                "{direction} {sizing} {rail}"
+            );
+            let top = if direction == "column-reverse" {
+                0.
+            } else {
+                224. - height
+            };
+            assert_eq!((frame(2).x, frame(2).y), (0., top));
+            assert_eq!((frame(3).x, frame(3).y), (16., top + 16.));
+            assert_eq!((frame(3).width, frame(3).height), (24., height));
+            assert_eq!((frame(4).x, frame(4).y), (16., top + 16. + height));
+            assert_eq!((frame(4).width, frame(4).height), (24., height * 0.5));
+            assert_eq!(frame(5).height, 220.);
+            assert_eq!(frame(6).width, badge);
+        }
+    }
+}
+
+#[test]
+fn measured_column_inline_size_preserves_intrinsic_height() {
+    const INPUT: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+.box {display:flex; flex-direction:column; width:160px; height:256px}
+.tile {display:block; container-type:inline-size; width:80%; flex:0 0 auto}
+.unit {width:50cqw; height:80px}
+</style></head><body><div class="box"><div class="tile"><div class="unit"></div></div></div></body></html>"#;
+    let doc = HostDocumentBridge::new_with_root_html(INPUT).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    let layout = publish(&warm, &doc, 320.);
+    for (i, width) in [(1, 128.), (2, 64.)] {
+        let id = doc.handle(ids[i]).unwrap().id().get();
+        let frame = layout.frames.iter().find(|f| f.node_id == id).unwrap();
+        assert_eq!((frame.width, frame.height), (width, 80.));
+    }
+}

@@ -534,7 +534,9 @@ pub(super) fn project_styles(
                 ComputedBlockKind::FlowRoot
                 | ComputedBlockKind::SizeContained
                 | ComputedBlockKind::FlexSize
-                | ComputedBlockKind::FlexInlineSize => LayoutBlockKind::FlowRoot,
+                | ComputedBlockKind::FlexInlineSize
+                | ComputedBlockKind::FlexColumnSize
+                | ComputedBlockKind::FlexColumnInlineSize => LayoutBlockKind::FlowRoot,
                 ComputedBlockKind::WebkitBox => LayoutBlockKind::WebkitBox,
             },
             overflow_x: if projects_overflow {
@@ -910,12 +912,21 @@ pub(super) fn project_styles(
             },
         };
         if element.block_kind.needs_flex_measurement() {
-            // 가로 크기 격리로 인해 자식의 긴 내용은 항목의 자동 최소 너비와 기준 길이에 기여하지 않는다.
-            if style.min_width == LayoutDimension::Auto {
-                style.min_width = LayoutDimension::Fixed(0.);
-            }
-            if style.flex_basis == LayoutDimension::Auto && style.width == LayoutDimension::Auto {
-                style.flex_basis = LayoutDimension::Fixed(0.);
+            // 주축을 격리하는 경우에만 자식 내용의 최소 크기와 기준 길이 기여분을 뺀다.
+            let axis = match element.block_kind {
+                ComputedBlockKind::FlexSize | ComputedBlockKind::FlexInlineSize => {
+                    Some((&mut style.min_width, style.width))
+                }
+                ComputedBlockKind::FlexColumnSize => Some((&mut style.min_height, style.height)),
+                _ => None,
+            };
+            if let Some((minimum, size)) = axis {
+                if *minimum == LayoutDimension::Auto {
+                    *minimum = LayoutDimension::Fixed(0.);
+                }
+                if style.flex_basis == LayoutDimension::Auto && size == LayoutDimension::Auto {
+                    style.flex_basis = LayoutDimension::Fixed(0.);
+                }
             }
         }
         if options.aspect_ratio_minmax_node == Some(node)

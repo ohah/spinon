@@ -161,27 +161,30 @@ impl<'a> Containers<'a> {
         if flex_item {
             use style::properties::longhands::flex_direction::computed_value::T as Direction;
             let sizes = element.view.flex_sizes.as_ref().ok_or_else(invalid)?;
-            if !parent.is_some_and(|p| {
-                !p.writing_mode.is_vertical()
-                    && matches!(
-                        p.clone_flex_direction(),
-                        Direction::Row | Direction::RowReverse
-                    )
-            }) || !matches!(
-                output.layout_position,
-                ComputedCssPosition::Static | ComputedCssPosition::Relative
-            ) || output.layout_aspect_ratio.is_some()
+            let parent = parent.ok_or_else(invalid)?;
+            if parent.writing_mode.is_vertical()
+                || !matches!(
+                    output.layout_position,
+                    ComputedCssPosition::Static | ComputedCssPosition::Relative
+                )
+                || output.layout_aspect_ratio.is_some()
             {
                 return Err(invalid());
             }
-            output.block_kind = if kind == ContainerType::INLINE_SIZE {
-                ComputedBlockKind::FlexInlineSize
-            } else if kind == ContainerType::SIZE
-                && output.layout_dimensions.height != Dimension::Auto
-            {
-                ComputedBlockKind::FlexSize
-            } else {
-                return Err(invalid());
+            let column = matches!(
+                parent.clone_flex_direction(),
+                Direction::Column | Direction::ColumnReverse
+            );
+            output.block_kind = match (column, kind) {
+                (true, ContainerType::SIZE) => ComputedBlockKind::FlexColumnSize,
+                (true, ContainerType::INLINE_SIZE) => ComputedBlockKind::FlexColumnInlineSize,
+                (false, ContainerType::INLINE_SIZE) => ComputedBlockKind::FlexInlineSize,
+                (false, ContainerType::SIZE)
+                    if output.layout_dimensions.height != Dimension::Auto =>
+                {
+                    ComputedBlockKind::FlexSize
+                }
+                _ => return Err(invalid()),
             };
             let Some(&[width, height]) = sizes.get(&node) else {
                 // 측정 대기를 실제 0px로 등록하면 (width:0px) 조건이 잠깐 활성화된다.
@@ -194,7 +197,8 @@ impl<'a> Containers<'a> {
             {
                 return Err(invalid());
             }
-            let height = (output.layout_dimensions.height != Dimension::Auto)
+            let height = (output.layout_dimensions.height != Dimension::Auto
+                || output.block_kind == ComputedBlockKind::FlexColumnSize)
                 .then(|| Au::from_f32_px(height));
             let size = QuerySize::new(Some(Au::from_f32_px(width)), height);
             return self.register(element, style, size, invalid);

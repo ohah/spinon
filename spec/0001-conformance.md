@@ -57,6 +57,8 @@ J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS �
 
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.
 
+C21·C06.6b [세로로 배분한 Flex 항목](../plan/c21-column-containers.md)은 항목에 배분한 높이와 자손의 조건 및 상대 길이를 비교한다.
+
 C21·C06.6b [Flex 항목의 크기로 계산하는 조건과 길이](../plan/c21-flex-containers.md)는 실제 배치와 자식의 조건 및 상대 길이를 함께 비교한다.
 
 C21·C06.6b [크기가 격리된 블록의 자동 높이](../plan/c21-size-contained-height.md)는 자식이 넘칠 때의 실제 크기, 세로 조건과 단위를 비교한다.
