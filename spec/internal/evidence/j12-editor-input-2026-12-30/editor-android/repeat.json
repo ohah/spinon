@@ -1,0 +1,178 @@
+{
+  "sample": {
+    "step": "repeat",
+    "original": true,
+    "app": "한Q끝녕",
+    "value": "한Q끝녕",
+    "start": -1,
+    "end": -1,
+    "anchor": 1,
+    "caret": 0,
+    "focus": false,
+    "type": 1,
+    "action": 0,
+    "revision": 10,
+    "ready": true
+  },
+  "field": {
+    "step": "repeat",
+    "original": true,
+    "app": "한Q끝녕",
+    "value": "한Q끝녕",
+    "start": -1,
+    "end": -1,
+    "anchor": 1,
+    "caret": 0,
+    "focus": false,
+    "type": 1,
+    "action": 0,
+    "revision": 10,
+    "ready": true
+  },
+  "tree": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 2209
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Selection",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 202,
+        "width": 932,
+        "height": 94
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.EditText",
+      "label": "Code",
+      "value": "한Q끝녕",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 296,
+        "width": 693,
+        "height": 137
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "State 7 한Q끝녕 1",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 464,
+        "width": 932,
+        "height": 95
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Input 2-2 0000110",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 559,
+        "width": 932,
+        "height": 94
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Tick",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 653,
+        "width": 693,
+        "height": 137
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Repeat",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 74,
+        "y": 821,
+        "width": 693,
+        "height": 137
+      },
+      "focused": false
+    }
+  ],
+  "png": "fde9758cbbe6b341581dac864ed0abeabc36ed071dc3555976d2025017143721"
+}

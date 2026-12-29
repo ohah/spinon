@@ -35,7 +35,7 @@ function createRoot(host,id) {
     }
     if (typeof value === 'string' && handler?.change) {
       const target = {value};
-      update(() => handler.change({target,currentTarget:target}));
+      update(() => handler.change(event ?? {target,currentTarget:target}));
     }
   });
   return {

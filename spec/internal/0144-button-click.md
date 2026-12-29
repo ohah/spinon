@@ -33,7 +33,7 @@ document.addEventListener('click', event => {
 
 - 모바일의 [React](../../packages/react/src/document.mjs) onClick, [Vue](../../packages/vue/src/document.mjs) @click, [Svelte](../../packages/svelte/src/document.mjs) onclick은 대상 단계에서 원래 Event 한 개를 받는다. 처리기 안에서 currentTarget은 링크 또는 버튼이다. 전송 후 currentTarget은 null, eventPhase는 0, composedPath()는 빈 배열이다. 전송 중 같은 객체를 다시 보내면 InvalidStateError다. 전송 뒤 JS로 다시 보내면 isTrusted가 거짓이 되고 모바일 어댑터는 다시 호출되지 않는다.
 - 처리기는 대상의 비캡처 리스너 뒤, 조상의 버블 리스너 앞에 실행된다. 문서 캡처에서 전파를 중단하거나 대상에서 즉시 중단하면 처리기에 도달하지 않는다. 처리기에서 stopPropagation을 호출하면 이후 문서 버블을 막는다. passive 리스너의 preventDefault는 취소 상태를 바꾸지 않는다. 처리기 예외가 전파돼도 진행 중인 전송 상태를 해제한다.
-- 내부 onEvent는 승인된 클릭에만 네 번째 인자로 Event를 전달한다. 기존 어댑터의 첫 세 자리인 노드 번호, 문자열 또는 스크롤 위치, 높이를 유지한다. 이전 호스트 또는 숫자 키만 전달하는 경로에서 처리기는 인자 없이 실행된다. 입력 문자열과 뷰포트에는 클릭을 합성하지 않는다. 이전 앱의 콜백이 인자 개수에 의존한다면 새 번들과 새 호스트에서 다시 확인해야 한다.
+- 내부 onEvent는 승인된 클릭과 [한 줄 입력](0109-document-controls.md#편집-이벤트-전달)에 네 번째 인자로 각각 해당 Event를 전달한다. 기존 어댑터의 첫 세 자리인 노드 번호, 문자열 또는 스크롤 위치, 높이를 유지한다. 이전 호스트 또는 숫자 키만 전달하는 경로에서 클릭 처리기는 인자 없이 실행된다. 입력 문자열과 뷰포트에는 클릭을 합성하지 않는다. 이전 앱의 콜백이 인자 개수에 의존한다면 새 번들과 새 호스트에서 다시 확인해야 한다.
 - 웹은 각 프레임워크의 기존 이벤트를 사용한다. React DOM에서는 nativeEvent로 원래 이벤트를 읽는다. 모바일은 React SyntheticEvent 전체, 포인터 좌표나 수정 키를 제공하지 않는다. 이번 취소는 JS 전파와 앱 라우터에 적용된다. 플랫폼의 [외부 주소 승인](../api/router.md#외부-링크), 권한·파일 선택, OS 기본 동작이나 표시 완료를 취소하지 않는다. 키보드와 보조 기술의 전체 경로는 미검증이다.
 
 ## 터치 중 교체

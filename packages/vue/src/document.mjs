@@ -87,7 +87,7 @@ function createRoot(host, id) {
       else handler.click(event);
     } else if (typeof value === 'string' && handler?.change) {
       const target = { value };
-      handler.change({ target, currentTarget: target });
+      handler.change(event ?? { target, currentTarget: target });
     }
   });
   return {

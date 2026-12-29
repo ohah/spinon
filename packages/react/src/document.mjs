@@ -79,7 +79,7 @@ function createRoot(host, id, refresh = false, sourceAttribute = null) {
     }
     if (typeof value === 'string' && change) {
       const target = {value};
-      renderer.flushSyncFromReconciler(() => change({target, currentTarget:target}));
+      renderer.flushSyncFromReconciler(() => change(event ?? {target, currentTarget:target}));
     }
     check();
   });

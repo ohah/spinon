@@ -371,15 +371,15 @@ struct AppHost {
     return result;
   }
 
-  bool edit(uint64_t node, const uint16_t *value, size_t length, int anchor, int caret) {
+  bool edit(uint64_t node, const uint16_t *value, size_t length, int anchor, int caret, bool composing) {
     static constexpr uint16_t empty = 0;
     if (!mounted) return false;
     const auto text = length ? value : &empty;
     // 일부 입력기는 편집 도중 선택을 잠시 지운다. 이때 위치를 꾸며 내지 않는다.
     if (anchor < 0 || caret < 0 || size_t(anchor) > length || size_t(caret) > length)
-      return !spinon_runtime_gpu_host_edit_text(host, node, text, length, timeout, report, sizeof(report)) && draw();
-    return !spinon_runtime_gpu_host_edit_selected(host, node, text, length, anchor, caret,
-                                                   timeout, report, sizeof(report)) && draw();
+      anchor = caret = -1;
+    return !spinon_runtime_gpu_host_editor_input(host, node, text, length, anchor, caret,
+                                                  composing, timeout, report, sizeof(report)) && draw();
   }
 
   void observeSelection(uint64_t sequence, uint64_t node, const uint16_t *value,

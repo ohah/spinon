@@ -71,7 +71,19 @@ function build(key,p,b,phase){
   if(p==='ios')assert.deepEqual([pkg.host,pkg.editor],[pkg.app,pkg.app]);
   if(editor){
     const host=local('../../native/'+(p==='android'?'SpinonActivity.java':'ios.mm')).toString();
-    assert.deepEqual(row.hashes,{...fixture(p,host,'range').hashes,binary:pkg.editor});
+    const hashes=fixture(p,host,'range').hashes;
+    // 817afafbf의 두 편집기 원본에만 조합 여부 전달 전의 호스트와 검증 사본을 적용한다.
+    const [record,source,modified]=p==='android'?[
+      '87921df3a95a868ce4ae669dfbca28efde61c6a4a3812a384e66d25ed950f179',
+      '29b1e6491c2e1a06c240310908680805c4bd75ab3d0fb5d1c6603f1edb3ac44d',
+      '42b7f1f625421a9d49585bf4090a9accba44448ba9eaa85aed8fd6d899a32ee5',
+    ]:[
+      '70ba78c0e76bdf3c164ddb400233962571995b6ea412739cf508f7b840c70857',
+      '11823395b7cee5ae9b20f3e615b42683473073ec1df0ab3d8a9be1fc21bce073',
+      'd2c7cae9eee7d0d61445549635674e6f946443760ebf0e91c0973b9313308016',
+    ];
+    if(digest(bytes(key+'/build.json'))===record)Object.assign(hashes,{source,fixture:modified});
+    assert.deepEqual(row.hashes,{...hashes,binary:pkg.editor});
     assert.deepEqual(row.inputs,{'App.jsx':digest(local('Editor.jsx')),'App.css':digest(local('../keyboard/App.css'))});
   }else assert.equal(row.binary,pkg.app);
 }

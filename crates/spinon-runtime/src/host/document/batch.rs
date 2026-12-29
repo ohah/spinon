@@ -21,6 +21,9 @@ impl HostDocumentBridge {
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);
         }
+        if let Some(request) = self.pending_selection(owner, operations) {
+            batch.push(request);
+        }
         self.document
             .commit(batch)
             .map_err(|error| error.to_string())

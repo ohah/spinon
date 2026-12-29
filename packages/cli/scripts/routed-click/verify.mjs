@@ -18,8 +18,15 @@ const archive=digest(builds.sort().map(key=>digest(readFileSync(join(root,key,'b
 function recordedRuntime(framework){
   const hashes=runtime(framework);
   if(archive)hashes['packages/renderer/src/document.mjs']='1590d94a40deb620f85fb19d1b4734cc506a5f71b575a4d44c951d69374272f5';
-  if(archive&&framework==='vue'){
-    hashes['packages/vue/src/document.mjs']='d16ddcf86fe64723230a1c2dda6dd27545bcdf077838f5e542951639d588f7ec';
+  // 15개 빌드의 원본을 모두 확인한 뒤 입력 이벤트를 연결하기 전의 소스로 비교한다.
+  if(archive){
+    hashes['native/v8/src/spinon_abort_facade.inc']='fe3b2d490ed79b2a1c21b5de22679c37a04da96cadf5f6c4c82f4e81d1e59a1c';
+    hashes['native/v8/src/spinon_dom_events.inc']='0ad200ce0b0a50df3283f59f639cf66b46154b79755602be737be1048ce28b75';
+    hashes['packages/'+framework+'/src/document.mjs']={
+      react:'9ae5819391bd03f6061751ad12912c648d6dc84425986b4f35be1c7e4019e80e',
+      vue:'d16ddcf86fe64723230a1c2dda6dd27545bcdf077838f5e542951639d588f7ec',
+      svelte:'afe8bcf9def3192688bae12e1baac4f1735685a11ea604cae13f7b893e2e4e45',
+    }[framework];
   }
   return hashes;
 }

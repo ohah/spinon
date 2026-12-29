@@ -217,11 +217,12 @@ Java_dev_spinon_counter_SpinonActivity_systemBack(JNIEnv *, jclass, jlong ptr, j
 
 extern "C" JNIEXPORT jboolean JNICALL
 Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlong node,
-                                            jstring text, jint anchor, jint caret) {
+                                            jstring text, jint anchor, jint caret,
+                                            jboolean composing) {
   auto *a = app(ptr);
   auto value = env->GetStringChars(text, nullptr);
   if (!value) return false;
-  bool ok = a->edit(node, value, env->GetStringLength(text), anchor, caret);
+  bool ok = a->edit(node, value, env->GetStringLength(text), anchor, caret, composing);
   env->ReleaseStringChars(text, value);
   return a->result(ok);
 }

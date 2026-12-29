@@ -598,3 +598,22 @@ test('참조는 문자열만 받고 미지원 ARIA 이름을 열지 않는다',(
     assert.throws(()=>fixture().root.render(h(tag,{'aria-label-other':'값'})),TypeError);
   }
 });
+
+test('한 줄 편집은 원래 이벤트를 전달하고 이전 호스트의 값 전달 방식도 유지한다',async()=>{
+  const {root,event:dispatch}=fixture();
+  const seen=[];
+  const receive=e=>seen.push(e);
+  root.render(h('input',{value:'',onChange:receive}));
+  const target={value:'한',selectionStart:1,selectionEnd:1};
+  const original={type:'input',target,currentTarget:target,isComposing:true};
+  dispatch(2,'한',undefined,original);
+  assert.equal(seen.length,0);
+  dispatch(1,'한',undefined,original);
+  assert.equal(seen[0],original);
+  dispatch(1,'');
+  assert.equal(seen[1].target.value,'');
+  assert.equal(seen[1].target,seen[1].currentTarget);
+  await root.unmount();
+  dispatch(1,'한',undefined,original);
+  assert.equal(seen.length,2);
+});

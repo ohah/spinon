@@ -8,6 +8,7 @@ import {mobile} from '../record-host.mjs';
 import {digest} from '../../src/graph-files.mjs';
 import {steps as readOnlySteps,nextPhase} from '../readonly/driver.mjs';
 import {steps as selectionSteps} from '../selection/steps.mjs';
+import {editorSteps} from '../editor-input/steps.mjs';
 import {inputSteps} from '../input-range/steps.mjs';
 import {simctl} from '../../src/common.mjs';
 
@@ -21,7 +22,8 @@ assert.match(pkg.id,/^dev\.spinon\.preview\.p[a-f0-9]{16}$/);
 const focused=mode==='selection-focused';
 const selection=mode==='selection'||focused;
 const locked=mode==='readonly';
-const range=mode==='range';
+const range=mode==='range'||mode==='event';
+const sequence=mode==='event'?editorSteps(platform):inputSteps;
 const direct=((range||locked||mode==='selection')&&android)||mode==='before-direct'||mode==='after-direct';
 const plain=mode==='plain';
 assert.ok(range||locked||selection||plain||mode==='before'||mode==='after'||(android&&direct));
@@ -83,7 +85,7 @@ async function checkMarked(){
   const box=await wait(()=>observe().find(r=>r.label==='Code'));
   if(!direct)tap(box);
   await sleep(810);
-  const steps=range?inputSteps.map(s=>s.step):locked?readOnlySteps:selection?selectionSteps.map(s=>s.step):['start','first','second','finish'];
+  const steps=range?sequence.map(s=>s.step):locked?readOnlySteps:selection?selectionSteps.map(s=>s.step):['start','first','second','finish'];
   if(mode.startsWith('after'))steps.push('again','race','same','done','hint','accept','draft','cancel','fast','hold','old');
   for(const step of steps){
     // Android의 화면 입력기는 시험용 연결의 조합을 끝낼 수 있다. 포커스 검사는
@@ -98,7 +100,7 @@ async function checkMarked(){
       await wait(()=>observe().some(r=>r.label==='State 0 abcd abcd 1'));
     }
     if(range){
-      const button=inputSteps.find(s=>s.step===step).tap;
+      const button=sequence.find(s=>s.step===step).tap;
       if(button){
         tap(observe().find(r=>r.label===button));
         await sleep(600);

@@ -126,7 +126,7 @@ struct SpinonV8Runtime {
   v8::Global<v8::Context> context;
   v8::Global<v8::Function> event_handler;
   v8::Global<v8::Function> install_dom_events;
-  v8::Global<v8::Function> activate_button;
+  v8::Global<v8::Function> activate_control;
   SpinonNodeCallback node_callback = nullptr;
   SpinonTextCallback text_callback = nullptr;
   SpinonDocumentCommitCallback document_commit_callback = nullptr;
@@ -1172,12 +1172,12 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
         v8::Int32::New(runtime->isolate, node_id)};
     int argument_count = 1;
     if (presented) {
-      if (runtime->activate_button.IsEmpty() || !runtime->renderer_claimed) {
+      if (runtime->activate_control.IsEmpty() || !runtime->renderer_claimed) {
         runtime->error = "문서 렌더러의 입력 경로가 준비되지 않았습니다";
         return -1;
       }
       arguments[1] = handler;
-      handler = runtime->activate_button.Get(runtime->isolate);
+      handler = runtime->activate_control.Get(runtime->isolate);
       argument_count = 2;
     } else if (height > 0) {
       argument_count = 3;
@@ -1190,8 +1190,16 @@ static int32_t DispatchEvent(SpinonV8Runtime *runtime, int32_t node_id,
         runtime->error = "입력 문자열 생성 실패";
         return -1;
       }
-      arguments[1] = value;
-      argument_count = 2;
+      if (runtime->renderer_claimed && !runtime->activate_control.IsEmpty()) {
+        // 이 경로는 세션이 현재 장면의 편집 대상을 확인한 뒤 호출한다.
+        arguments[1] = handler;
+        arguments[2] = value;
+        handler = runtime->activate_control.Get(runtime->isolate);
+        argument_count = 3;
+      } else {
+        arguments[1] = value;
+        argument_count = 2;
+      }
     }
     {
       ScopedSpinonTrace handler_trace("SpinonR05:v8-handler-call");
@@ -1322,7 +1330,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
     runtime->install_dom_events.Reset();
-    runtime->activate_button.Reset();
+    runtime->activate_control.Reset();
     runtime->modules.clear();
     runtime->context.Reset();
   }

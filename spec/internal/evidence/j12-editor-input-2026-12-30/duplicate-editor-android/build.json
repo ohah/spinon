@@ -1,0 +1,43 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 383499,
+      "sha256": "94c49ad4f0e48a841d149343397074ca2dc198b014099723e8ea47de4451c172"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 654687,
+      "sha256": "43a29a11a1469462ac263e97b0eb985c22e8a6c5100fbded6c1c87ffec08b133"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 655,
+      "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+    }
+  ],
+  "inputs": {
+    "App.jsx": "e96c94e5a8063a698209b9e272f0a65c8efc15d0c9ea83fc7e323c329aaf492a",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0"
+  },
+  "hashes": {
+    "source": "e9ae32db092c1f45a79af6b0de4318a08f764fbb4a13a43ec6c547d07281cb33",
+    "driver": "74b1d197b0afbae09f41004b9e90f6e671f17f644f90c9090848b349037f7367",
+    "fixture": "1ed19c7e48b257ee603b8973f22bc51c8c1865cef809777695ad4418090f4be4",
+    "binary": "eae60577f2ce78f255e2594c78c34a0ea0af6cb8e432cd05abb9b4810f816fc8"
+  },
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p04a2dd251a69dd53"
+  }
+}

@@ -31,6 +31,10 @@ function originalBuild(temp,platform){
   assert.ok(lstatSync(react).isSymbolicLink());
   unlinkSync(react);
   cpSync(join(source,'react/src'),join(react,'src'),{recursive:true});
+  // 이 기록의 개발 번들은 입력 처리기에 값만 넘기던 React 어댑터를 사용했다.
+  const adapter=new URL('./react-817afafbf.mjs.txt',import.meta.url);
+  assert.equal(digest(readFileSync(adapter)),'9ae5819391bd03f6061751ad12912c648d6dc84425986b4f35be1c7e4019e80e');
+  copyFileSync(adapter,join(react,'src/document.mjs'));
   copyFileSync(join(source,'react/package.json'),join(react,'package.json'));
   symlinkSync(join(source,'react/node_modules'),join(react,'node_modules'),'dir');
   mkdirSync(join(renderer,'src'),{recursive:true});

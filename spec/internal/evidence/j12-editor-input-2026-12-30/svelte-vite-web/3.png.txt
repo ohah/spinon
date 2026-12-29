@@ -1,0 +1,9 @@
+- main
+  - paragraph
+    - StaticText "Editor"
+  - textbox "Code" [ref=e1]: A💙B
+    - StaticText "A💙B"
+  - paragraph
+    - StaticText "Log 3 CTABF 3 32_1-1 0-1"
+  - paragraph
+    - StaticText "State A💙B"

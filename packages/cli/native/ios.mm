@@ -765,7 +765,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     return;
   }
   editor.pendingControl = nil;
-  editor.markedValue = field.markedTextRange ? field.text : nil;
+  const bool composing = field.markedTextRange != nil;
+  editor.markedValue = composing ? field.text : nil;
   [self stopCoast];
   _waiting.clear();
   uint64_t node = field.tag;
@@ -779,7 +780,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   dispatch_async(_render, ^{
     std::vector<uint16_t> text(value.length);
     if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
-    [self finish:epoch success:self->_app->edit(node, text.data(), text.size(), anchor, caret)];
+    [self finish:epoch success:self->_app->edit(node, text.data(), text.size(), anchor, caret, composing)];
   });
 }
 

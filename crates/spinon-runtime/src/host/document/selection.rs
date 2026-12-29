@@ -11,6 +11,18 @@ struct Range {
 }
 
 impl Range {
+    fn requested(start: u32, end: u32, direction: &str) -> Self {
+        Self {
+            start: start.min(end),
+            end,
+            direction: match direction {
+                "backward" => -1,
+                "forward" => 1,
+                _ => 0,
+            },
+        }
+    }
+
     fn measured([anchor, caret]: [u32; 2]) -> Self {
         Self {
             start: anchor.min(caret),
@@ -20,42 +32,41 @@ impl Range {
     }
 }
 
+#[derive(Debug)]
+struct Edit {
+    id: i32,
+    value: Vec<u16>,
+    range: Option<Range>,
+    requested: bool,
+    composing: bool,
+}
+
 #[derive(Debug, Default)]
 pub(super) struct Selections {
     fields: BTreeMap<i32, Range>,
     // 새 편집값이 렌더러에서 아직 커밋되지 않았어도 입력 처리기는 해당 편집 위치를 읽는다.
-    incoming: Option<(i32, Vec<u16>, Range)>,
+    incoming: Option<Edit>,
 }
 
 impl Selections {
     pub(super) fn forget(&mut self, id: i32) {
         self.fields.remove(&id);
-        if self.incoming.as_ref().is_some_and(|r| r.0 == id) {
+        if self.incoming.as_ref().is_some_and(|r| r.id == id) {
             self.incoming = None;
         }
     }
 
     pub(super) fn requested(&mut self, id: i32, start: u32, end: u32, direction: &str) {
         self.forget(id);
-        self.fields.insert(
-            id,
-            Range {
-                start: start.min(end),
-                end,
-                direction: match direction {
-                    "backward" => -1,
-                    "forward" => 1,
-                    _ => 0,
-                },
-            },
-        );
+        self.fields
+            .insert(id, Range::requested(start, end, direction));
     }
 
     fn current(&self, id: i32) -> Range {
         self.incoming
             .as_ref()
-            .filter(|r| r.0 == id)
-            .map(|r| r.2)
+            .filter(|r| r.id == id)
+            .and_then(|r| r.range)
             .or_else(|| self.fields.get(&id).copied())
             .unwrap_or_default()
     }
@@ -127,16 +138,96 @@ impl HostDocumentBridge {
         true
     }
 
-    pub(crate) fn begin_text_selection(&mut self, id: i32, value: &[u16], positions: [u32; 2]) {
-        self.selections.incoming = Some((id, value.to_vec(), Range::measured(positions)));
+    pub(crate) fn begin_editor_input(
+        &mut self,
+        id: i32,
+        value: &[u16],
+        positions: Option<[u32; 2]>,
+        composing: bool,
+    ) {
+        self.selections.incoming = Some(Edit {
+            id,
+            value: value.to_vec(),
+            range: positions.map(Range::measured),
+            requested: false,
+            composing,
+        });
+    }
+
+    pub(super) fn input_value(&self, id: i32) -> Result<(&[u16], bool), String> {
+        let el = self.input_element(id).ok_or("값을 읽을 입력이 없습니다")?;
+        if let Some(edit) = &self.selections.incoming
+            && edit.id == id
+        {
+            return Ok((&edit.value, edit.composing));
+        }
+        Ok((attribute(el, "value").unwrap_or_default(), false))
     }
 
     pub(crate) fn finish_text_selection(&mut self) {
-        if let Some((id, value, range)) = self.selections.incoming.take()
-            && self.current_value(id) == Some(value.as_slice())
+        if let Some(edit) = self.selections.incoming.take()
+            && let Some(range) = edit.range
+            && self.current_value(edit.id) == Some(edit.value.as_slice())
         {
-            self.selections.fields.insert(id, range);
+            self.selections.fields.insert(edit.id, range);
         }
+    }
+
+    // 처리기에서 선택한 위치는 아직 속성에 없는 새 문자열을 기준으로 한다.
+    pub(super) fn defer_selection(
+        &mut self,
+        id: i32,
+        start: u32,
+        end: u32,
+        direction: &str,
+    ) -> bool {
+        let Some(edit) = self.selections.incoming.as_ref().filter(|e| e.id == id) else {
+            return false;
+        };
+        if self.current_value(id) == Some(edit.value.as_slice()) {
+            return false;
+        }
+        let end = end.min(edit.value.len() as u32);
+        let Some(edit) = &mut self.selections.incoming else {
+            return false;
+        };
+        edit.requested = true;
+        edit.range = Some(Range::requested(start, end, direction));
+        true
+    }
+
+    // 렌더러가 같은 값을 확정할 때에만 해당 묶음의 마지막 연산으로 선택을 함께 제출한다.
+    pub(super) fn pending_selection(
+        &self,
+        owner: spinon_core::OwnerId,
+        ops: &[Op],
+    ) -> Option<spinon_core::DocumentOperation> {
+        let edit = self.selections.incoming.as_ref()?;
+        if owner != self.renderer || !edit.requested {
+            return None;
+        }
+        let range = edit.range?;
+        let mut accepted = false;
+        for op in ops {
+            let (name, value) = match op {
+                Op::SetAttribute { node, name, value } if *node == edit.id => {
+                    (name, Some(value.as_slice()))
+                }
+                Op::RemoveAttribute { node, name } if *node == edit.id => (name, None),
+                _ => continue,
+            };
+            match name.as_str() {
+                "type" if value != attribute(self.input_element(edit.id)?, name) => return None,
+                "value" => accepted = value.unwrap_or_default() == edit.value,
+                _ => {}
+            }
+        }
+        accepted.then_some(spinon_core::DocumentOperation::SetSelectionRange {
+            node: self.handle(edit.id)?,
+            start: range.start,
+            end: range.end,
+            backward: range.direction < 0,
+        })
     }
 
     // 동일 값 대입은 유지한다. 한 묶음에서 중간에 바뀌었다가 돌아온 경우도 포함한다.
@@ -179,8 +270,9 @@ impl HostDocumentBridge {
                 .selections
                 .incoming
                 .as_ref()
-                .filter(|(node, text, _)| *node == id && text == value)
-                .map_or_else(|| Range::measured([end, end]), |r| r.2);
+                .filter(|e| e.id == id && e.value == value)
+                .and_then(|e| e.range)
+                .unwrap_or_else(|| Range::measured([end, end]));
             self.selections.forget(id);
             self.selections.fields.insert(id, range);
         }

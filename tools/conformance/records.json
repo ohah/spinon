@@ -303,6 +303,10 @@
     "files": 162,
     "sha256": "adf1c2f4755a9384f7d846904ff21ff56373d441ad83980deda9df145a26e50f"
   },
+  "spec/internal/evidence/j12-editor-input-2026-12-30": {
+    "files": 445,
+    "sha256": "19a7aaeb1b3f89d07e97c9b8b720b013e12531defe2e0eb8a462b989a68abaa8"
+  },
   "spec/internal/evidence/u06-selection-2026-12-29": {
     "files": 502,
     "sha256": "7735830c192109ac3a3cba7c94fc2b023e5bd1d156adce685d9c1dfcdf63c929"

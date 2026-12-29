@@ -1,0 +1,67 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 228,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "EditorLog 1 CTABF 1 1_1-1 0-1State 1",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Editor",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": "1"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Log 1 CTABF 1 1_1-1 0-1",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 164
+      },
+      "label": "State 1",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "png": "c9eca433734f754a3796c4246359f29a125b8c73b2cd09ac5a4b03cebada756a",
+  "snapshot": "e890c4ff4ad7dbf86a63081b11bb9d912b9188d475e88ab347e72b529d560b18"
+}

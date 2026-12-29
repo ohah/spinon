@@ -262,6 +262,14 @@ unsafe fn select_input(
         "forward" | "none" => false,
         _ => return Err("잘못된 선택 방향입니다".into()),
     };
+    if bridge.defer_selection(operation.node_id, start, end, &direction) {
+        return Ok(SpinonDocumentReceipt {
+            document_revision: bridge.document_revision(),
+            render_tree_revision: bridge.render_tree_revision(),
+            node_count: bridge.node_count(),
+            changed: 0,
+        });
+    }
     let mut batch = DocumentChangeBatch::new(owner, bridge.document.document_revision());
     batch.push(DocumentOperation::SetSelectionRange {
         node,

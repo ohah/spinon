@@ -33,6 +33,27 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
   }
   fields(UIEvent, ui, ['detail','view','sourceCapabilities','which']);
 
+  const edits = new WeakMap();
+  class InputEvent extends UIEvent {
+    constructor(type, init = undefined) {
+      if (!arguments.length) fail();
+      super(type, init);
+      const data = init?.data;
+      const state = {data:data == null ? null : text(data), dataTransfer:null};
+      if (init?.dataTransfer != null) fail();
+      state.inputType = string(init?.inputType);
+      state.isComposing = !!init?.isComposing;
+      // 한 줄 입력의 대상 범위 목록은 비어 있다. 편집 가능한 문서의 StaticRange는 지원하지 않는다.
+      const ranges = init?.targetRanges;
+      if (ranges !== undefined) {
+        for (const _ of ranges) fail();
+      }
+      edits.set(this, state);
+    }
+    getTargetRanges() { get(edits, this); return []; }
+  }
+  fields(InputEvent, edits, ['data','dataTransfer','inputType','isComposing']);
+
   function modifiers(init) {
     return {
       altKey:!!init?.altKey, ctrlKey:!!init?.ctrlKey, metaKey:!!init?.metaKey,
@@ -188,7 +209,7 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
   }
   fields(PointerEvent, pens, ['pointerId','pointerType','isPrimary','persistentDeviceId',
     'height','width','pressure','tangentialPressure','tiltX','tiltY','twist','altitudeAngle','azimuthAngle']);
-  for (const ctor of [UIEvent,KeyboardEvent,MouseEvent,PointerEvent]) {
+  for (const ctor of [UIEvent,InputEvent,KeyboardEvent,MouseEvent,PointerEvent]) {
     const proto = ctor.prototype;
     for (const key of Object.getOwnPropertyNames(proto)) {
       if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});
@@ -196,4 +217,5 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
     Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name,configurable:true});
     Object.defineProperty(globalThis,ctor.name,{value:ctor,writable:true,configurable:true});
   }
+  return InputEvent;
 }))SPINONJS"

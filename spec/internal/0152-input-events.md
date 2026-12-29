@@ -21,6 +21,8 @@ console.log(pen.clientX, pen.getPredictedEvents().length)
 
 첫 출력은 false와 true다. 다음은 1.25와 0이다. 전파가 끝나면 currentTarget과 경로를 지우며, 키와 포인터 값·대상·취소 상태는 유지한다. AbortSignal로 등록을 해제한 뒤 재전송해도 취소 상태는 남는다.
 
+한 줄 입력의 [InputEvent와 OS 편집 경로](0109-document-controls.md#편집-이벤트-전달)는 조합 여부와 전파를 구분한다. 이 문서에서 다루는 KeyboardEvent나 PointerEvent를 편집에서 생성하지 않는다.
+
 ## 생성과 조회
 
 - 공통 입력은 이벤트 이름과 선택적 초기화 객체다. UIEvent는 Event를 상속한다. detail은 부호 있는 32비트 정수, view는 기본 null이고 현재 전역도 허용한다. sourceCapabilities는 null만 다룬다.

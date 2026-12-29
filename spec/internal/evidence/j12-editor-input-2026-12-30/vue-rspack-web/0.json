@@ -1,0 +1,67 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 228,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "EditorLog 0 Checked 1State -",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Editor",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Log 0 Checked 1",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 164
+      },
+      "label": "State -",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "png": "b63c7d27c1cb5c88c27ebadd974249619652838768767487fff62fca1c02fe2d",
+  "snapshot": "1163e9a62ef23d34824cfbea9b8dcd8c30594bda0ddc55917c6ed497b99be882"
+}

@@ -340,9 +340,18 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   const nodes = installNodes?.(EventTarget, listeners);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
-  installInputs(Event, eventOf, listOf, text, fail);
+  const EditorInput = installInputs(Event, eventOf, listOf, text, fail);
   // 일반 숫자 ID 전송과 JS dispatchEvent에서는 접근할 수 없는 네이티브 전용 진입점이다.
-  function activate(id, handler) {
+  function activate(id, handler, value) {
+    if (typeof value === 'string') {
+      const field = nodes.editor(id);
+      if (!field) return;
+      const input = new EditorInput('input', {
+        bubbles:true, composed:true, isComposing:field.composing, view:globalThis
+      });
+      dispatch(field.target, input, true, () => apply(handler, globalThis, [id, value, undefined, input]));
+      return;
+    }
     const target = nodes.activationTarget(id);
     if (!target) return;
     const click = new Event('click', {bubbles:true, cancelable:true, composed:true});

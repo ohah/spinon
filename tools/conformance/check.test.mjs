@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,8);
-  assert.equal(keys.files,1756);
-  assert.equal(keys.checks,11);
+  assert.equal(keys.paths.length,9);
+  assert.equal(keys.files,2201);
+  assert.equal(keys.checks,12);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,84);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7420);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),113);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,85);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7865);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),114);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -322,6 +322,62 @@ test('사용자 커서와 앱 요청, 조합 중 위치, 이전 실행의 실패
     ['editor-ios/build',r=>r.hashes.fixture='0'.repeat(64)],
     ['payload',r=>r['after-android-vite'].editor=r['editor-android'].editor],
     ['payload',r=>r['before-ios-rspack'].files[0].sha256='0'.repeat(64)],
+  ]){
+    const file=join(dir,relative+'.json'),bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    change(data);
+    assert.notDeepEqual(data,JSON.parse(bytes));
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    try{
+      assert.notDeepEqual(fingerprint(dir),original);
+      run(1);
+    }finally{writeFileSync(file,bytes);}
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(0);
+});
+
+test('입력 전파와 값 적용, 조합 재지정과 실제 교체의 차이를 검사한다',t=>{
+  const path='spec/internal/evidence/j12-editor-input-2026-12-30';
+  const script='packages/cli/scripts/editor-input/verify.mjs';
+  const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
+  assert.ok(row.paths.includes(path));
+  assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,445);
+  function run(status){
+    const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  run(0);
+  const changeLabel=(prefix,value)=>r=>r.tree.find(x=>x.label?.startsWith(prefix)).label=value;
+  for(const [relative,change] of [
+    ['react-vite-web/1',changeLabel('Log ','Log 1 TCABF 1 1_1-1 0-1')],
+    ['vue-rspack-web/0',changeLabel('Log ','Log 0 Checked 0')],
+    ['svelte-vite-web/6',r=>r.tree.find(x=>x.label==='Code').value='A5B4'],
+    ['svelte-rspack-web/2',r=>r.snapshot='0'.repeat(64)],
+    ['before-react-vite-ios/2',changeLabel('State ','State 2')],
+    ['before-react-vite-android/1',changeLabel('Log ','Log 1 CTABF 1 1_1-1 0-1')],
+    ['react-vite-android/2',r=>r.tree.find(x=>x.label==='Code').value='12'],
+    ['vue-rspack-ios/3',changeLabel('Log ','Log 3 CTABF 3 32_1-1 0-0')],
+    ['svelte-vite-ios/4',changeLabel('Log ','Log 4 CTABF 4 A💙B4_4-4 1-3')],
+    ['react-rspack-android/5',changeLabel('Log ','Log 5 CTABF 5 A5B4_2-2 2-2')],
+    ['vue-vite-android/6',changeLabel('Log ','Log 7 CTMBF 6 A5B4_x -')],
+    ['duplicate-vue-vite-android/6',changeLabel('Log ','Log 6 CTF 5 - -')],
+    ['diagnostic-vue-vite-android/6',r=>r.png='0'.repeat(64)],
+    ['duplicate-editor-android/same',changeLabel('State ','State 5 한2끝한 0')],
+    ['editor-android/same',r=>r.sample.revision++],
+    ['editor-android/other',changeLabel('Input ','Input 4-4 000010')],
+    ['editor-ios/mark',r=>r.field.start=-1],
+    ['editor-ios/finish',r=>r.field.caret=4],
+    ['editor-android/echo',r=>r.field.value='한Q끝한'],
+    ['editor-ios/build',r=>r.hashes.fixture='0'.repeat(64)],
+    ['payload',r=>Object.values(r).find(x=>x.diagnostic).diagnostic=false],
+    ['payload',r=>Object.values(r).find(x=>x.fixture).files[0].sha256='0'.repeat(64)],
   ]){
     const file=join(dir,relative+'.json'),bytes=readFileSync(file);
     const data=JSON.parse(bytes);

@@ -14,7 +14,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 - 웹은 React DOM, Android는 EditText, iOS는 UITextField를 쓴다. 모바일은 앱 렌더러 소유이며 type이 생략되거나 text인 input과 `display: block`, 명시한 너비와 높이가 있는 평면 상자를 대상으로 한다. 다른 일반 HTML 경로의 입력 제한은 유지한다. 배경·테두리는 GPU에서 그리고 내부 글자·선택·조합과 키보드는 OS에 맡긴다. 편집기 글꼴·안쪽 여백·색상은 플랫폼 기본값과 호스트 설정을 쓴다.
 - 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 편집 가능한 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
-- [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상과 읽기 전용 입력의 편집을 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
+- [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. [입력 이벤트](#편집-이벤트-전달)를 처리하는 동안 target과 currentTarget은 같은 입력 요소다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상과 읽기 전용 입력의 편집을 처리하지 않는다. 앱이 직접 보낸 이벤트로 편집을 요청할 수 없다. composition 이벤트와 키 단위 취소는 제공하지 않는다.
 
 ## 읽기 전용 입력
 
@@ -77,13 +77,38 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - [Android](../../packages/cli/native/SpinonActivity.java)는 EditText에 값을 쓴 뒤 실제 길이로 선택을 설정한다. [iOS](../../packages/cli/native/ios.mm)는 UITextField에 값을 쓴 뒤 문서 끝의 길이 0인 범위를 사용한다. 이 동작은 입력란에 포커스를 요청하지 않는다.
 - 한 줄 제어 입력에서 확인한 동작이다. [앱의 선택 요청](#앱에서-선택-범위-지정)은 값 응답과 구분한다. 모바일 JS는 [편집기의 선택](#선택-위치의-관측)을 읽는다. 원문과 변환 결과의 글자별 대응 관계를 추정하지 않는다. 다중 행, 실기기 키보드별 조합 순서와 보조 기술의 발화는 별도다.
 
+## 편집 이벤트 전달
+
+2026-12-30 · 내부 0.1.0-draft · [사용 예](../api/html-observations.md#편집-중인-입력과-이벤트) · [사전 기준](../../plan/j12-editor-input.md) · [실행 기록](evidence/j12-editor-input-2026-12-30/README.md)
+
+### 승인과 전파 순서
+
+1. [Android](../../packages/cli/native/SpinonActivity.java)는 EditText의 조합 span을, [iOS](../../packages/cli/native/ios.mm)는 UITextField의 markedTextRange를 읽는다. 값과 위치, 조합 여부는 같은 편집 통지에서 복사한다. 앱이 다시 설정하는 값은 입력으로 보내지 않는다. Android는 같은 문자열에 조합 표시만 다시 붙인 경우도 보내지 않는다. 길이가 같은 다른 문자나 조합 중이 아닌 교체까지 제외하지 않는다.
+2. [편집 진입점](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/selection.rs) spinon_runtime_gpu_host_editor_input의 인자는 host, node, text, length, anchor, caret, composing, timeout_ms, output, output_capacity다. UTF-16 두 위치는 각각 0 이상 length 이하다. 둘 다 -1이면 위치가 없다. composing은 0 또는 1이다. 이 밖의 값은 인수 오류다. 수명, 길이 한도, 대상 거절과 성공 후 draw는 [기존 편집 호출](#네이티브-경계)과 같다.
+3. [문서 소유 스레드](../../crates/spinon-runtime/src/session/actor.rs)가 현재 장면, 노드의 소유권과 편집 가능 여부를 확인한다. 새 값과 위치를 해당 입력에만 보관한 뒤 [V8의 내부 전파 함수](../../native/v8/src/spinon_abort_facade.inc)는 실제 문서 wrapper로 input을 한 번 보낸다. [InputEvent](../../native/v8/src/spinon_input_events.inc)는 UIEvent를 상속한다. OS 경로의 isTrusted, bubbles, composed는 참이며 cancelable은 거짓이다.
+4. 캡처와 대상의 DOM 리스너 뒤에 앱 처리기를 호출한다. onEvent의 첫 인자는 노드 번호, 둘째는 전체 문자열, 셋째는 undefined, 넷째는 같은 InputEvent다. 문서 캡처에서 전파를 막거나 대상에서 즉시 중단하면 앱 처리기는 실행되지 않는다. 처리기가 전파를 중단하면 문서 버블을 막는다. 전송이 끝나면 경로와 currentTarget을 지운다. 이전 호스트가 이벤트를 주지 않으면 세 어댑터는 기존 형식의 값 객체를 전달한다.
+
+### 입력값과 요청한 선택의 수명
+
+[입력값 조회](../../crates/spinon-runtime/src/host/document/query.rs) 17은 해당 편집을 처리하는 동안 새 문자열과 조합 여부를 제공한다. getAttribute('value')는 마지막 문서 변경에서 저장한 속성이다. 처리 도중 읽는 값과 다를 수 있다. 앱이 같은 노드의 새 값을 확정하면 그 값으로 바뀐다. [선택 요청](../../crates/spinon-runtime/src/host/document/selection.rs)은 새 문자열 길이 안으로 제한한다. 같은 값을 확정하는 변경 묶음 끝에 마지막 요청을 넣는다. 이미 문서와 같은 문자열을 편집할 때는 기존 단일 선택 연산을 사용한다.
+
+다른 입력의 속성 변경이나 실패한 변경 묶음은 대기 중인 선택을 소모하지 않는다. 앱이 값을 변환하면 이전 요청을 버리고 새 값 끝에 커서를 둔다. 입력 처리가 끝날 때까지 받아들이지 않은 문자열과 요청은 폐기한다. 실패한 변경과 같은 값의 재입력은 [문서 테스트](../../crates/spinon-runtime/src/host/document/selection_tests.rs)에서 구분한다.
+
+HTMLInputElement.value에 직접 대입하면 모바일의 일반 DOM 요소는 value 속성을 변경한다. null은 빈 문자열로 바꾼다. 렌더러 소유 입력의 값 변경은 같은 속성 쓰기 권한 검사를 거쳐 거부된다. 일반 DOM에서 브라우저의 현재 값과 초기 값 사이에 있는 모든 상태를 구분하지 않는다.
+
+### 합성 이벤트와 제한
+
+새 InputEvent를 만들 때 data, inputType과 isComposing을 복사한다. dataTransfer는 null, getTargetRanges()는 호출마다 새 빈 배열이다. 형식 이름 누락, 지원하지 않는 dataTransfer나 비어 있지 않은 targetRanges는 TypeError다. dispatchEvent로 보낸 이벤트는 신뢰되지 않는다. 앱 상태나 OS 편집값을 자동으로 바꾸지 않는다.
+
+OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 현재 전달하는 원문은 편집 후 전체 값이며 편집 의도는 확인할 수 없다. beforeinput, compositionstart·update·end, 키별 취소, 클립보드와 React SyntheticEvent 전체는 이 계약에 포함하지 않는다.
+
 ## 선택 위치의 관측
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#한-줄-선택-읽기) · [판정 기준](../../plan/u06-selection-read.md) · [원본](evidence/u06-selection-read-2026-12-30/README.md)
 
 [편집기 연결부](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/selection.rs)는 한 줄 입력의 controls에 실린 selectionSequence와 편집기 값, UTF-16 기준점과 커서를 사용한다.
 
-- 글자를 바꾼 경우 spinon_runtime_gpu_host_edit_selected로 값과 위치를 함께 넘긴다. 새 입력 위치가 범위 밖이거나 버퍼 포인터가 null이면 인수 오류다. 플랫폼에서 위치를 잠시 얻지 못하면 [기존 값 전달](../../packages/cli/native/app.h)을 사용한다. 이 경로에서는 입력 직후의 새 위치를 보장하지 않는다.
+- [모바일 호스트](../../packages/cli/native/app.h)는 글자를 바꾸면 위치와 조합 여부를 [함께 전달한다](#편집-이벤트-전달). 위치를 얻지 못한 경우 입력 직후의 새 위치를 보장하지 않는다. 이전 호출 spinon_runtime_gpu_host_edit_selected와 spinon_runtime_gpu_host_edit_text는 조합 여부를 거짓으로 전달한다.
 - 선택만 바뀐 경우 spinon_runtime_gpu_host_observe_selection을 사용한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 관측만으로 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다.
 - [문서 소유 스레드](../../crates/spinon-runtime/src/host/document/selection.rs)는 문서 세대·번호, 연결 상태, 소유자, 입력 종류와 disabled, 값의 UTF-16 원문을 검사한다. 읽기 전용일 때도 선택을 관찰한다. 다른 노드나 이전 값에서 넘어온 범위는 쓰지 않는다. 입력 중인 위치는 해당 이벤트에서만 우선하고, 앱이 그 값을 받아들이면 커서를 유지한다. 앱이 다른 값으로 바꾸면 끝으로 옮긴다. 노드가 회수되면 저장한 범위를 버린다.
 - [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 직후에는 앱이 지정한 방향을 읽고 UI에서 새 범위를 받으면 그 결과를 읽는다. JS에서 UI 큐가 끝나기를 기다리지 않는다.

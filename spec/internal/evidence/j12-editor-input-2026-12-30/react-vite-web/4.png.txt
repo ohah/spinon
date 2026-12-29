@@ -1,0 +1,9 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Editor"
+  - textbox "Code" [ref=e2]: A💙B4
+    - StaticText "A💙B4"
+  - paragraph
+    - StaticText "Log 4 CTABF 4 A💙B4_5-5 1-3"
+  - paragraph
+    - StaticText "State A💙B4"

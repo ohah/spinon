@@ -297,6 +297,7 @@ impl RuntimeGpuHost {
         node: NodeId,
         value: Vec<u16>,
         positions: Option<[u32; 2]>,
+        composing: bool,
         timeout: u64,
     ) -> Result<String, (i32, String)> {
         let _operation = lock(&self.operation);
@@ -306,7 +307,7 @@ impl RuntimeGpuHost {
             .ok_or_else(|| (ERR_STALE, "현재 화면의 입력 대상이 아닙니다".to_owned()))?;
         let result = self
             .session
-            .dispatch_text_and_selection(key, node, value, positions);
+            .dispatch_editor_input(key, node, value, positions, composing);
         if result.status != 0 {
             return Err((result.status, result.report));
         }
@@ -438,7 +439,11 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
         return ERR_ARGUMENT;
     }
     let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
-    write_host_coded_result(host.edit_text(node, value, None, timeout), output, capacity)
+    write_host_coded_result(
+        host.edit_text(node, value, None, false, timeout),
+        output,
+        capacity,
+    )
 }
 
 #[cfg(test)]

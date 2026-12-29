@@ -1,0 +1,43 @@
+--------- beginning of main
+12-30 07:30:08.085 17457 17457 I SpinonEvt: before  0 0 1 syncing=false
+12-30 07:30:08.088 17457 17457 I SpinonEvt: after 1 same=false anchor=1 caret=1 composing=-1 syncing=false
+12-30 07:30:10.840 17457 17457 I SpinonEvt: before 1 0 1 1 syncing=false
+12-30 07:30:10.840 17457 17457 I SpinonEvt: after 2 same=false anchor=1 caret=1 composing=-1 syncing=false
+12-30 07:30:13.590 17457 17457 I SpinonEvt: before 2 0 0 1 syncing=false
+12-30 07:30:13.590 17457 17457 I SpinonEvt: after 32 same=false anchor=1 caret=1 composing=-1 syncing=false
+12-30 07:30:13.605 17457 17457 I SpinonEvt: before 32 0 2 4 syncing=true
+12-30 07:30:13.612 17457 17457 I SpinonEvt: after A💙B same=false anchor=0 caret=0 composing=-1 syncing=true
+12-30 07:30:16.362 17457 17457 I SpinonEvt: before A💙B 4 0 1 syncing=false
+12-30 07:30:16.362 17457 17457 I SpinonEvt: after A💙B4 same=false anchor=5 caret=5 composing=-1 syncing=false
+12-30 07:30:19.099 17457 17457 I SpinonEvt: before A💙B4 1 2 1 syncing=false
+12-30 07:30:19.100 17457 17457 I SpinonEvt: after A5B4 same=false anchor=2 caret=2 composing=-1 syncing=false
+12-30 07:30:21.840 17457 17457 I SpinonEvt: before A5B4 2 0 1 syncing=false
+12-30 07:30:21.841 17457 17457 I SpinonEvt: after A56B4 same=false anchor=3 caret=3 composing=-1 syncing=false
+12-30 07:30:21.852 17457 17457 I SpinonEvt: before A56B4 0 5 4 syncing=true
+12-30 07:30:21.853 17457 17457 I SpinonEvt: after A5B4 same=false anchor=0 caret=0 composing=-1 syncing=true
+12-30 07:30:22.134 17457 17457 I SpinonEvt: before A5B4 0 4 4 syncing=false
+12-30 07:30:22.137 17457 17457 I SpinonEvt: after A5B4 same=true anchor=0 caret=0 composing=0 syncing=false
+12-30 07:30:22.137 17457 17457 I SpinonEvt: java.lang.Throwable
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at dev.spinon.counter.SpinonActivity$1.afterTextChanged(SpinonActivity.java:795)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.widget.TextView.sendAfterTextChanged(TextView.java:12893)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.widget.TextView$ChangeWatcher.afterTextChanged(TextView.java:16732)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.text.SpannableStringBuilder.sendAfterTextChanged(SpannableStringBuilder.java:1278)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.text.SpannableStringBuilder.replace(SpannableStringBuilder.java:580)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.text.SpannableStringBuilder.replace(SpannableStringBuilder.java:510)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.text.SpannableStringBuilder.replace(SpannableStringBuilder.java:39)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.BaseInputConnection.replaceTextInternal(BaseInputConnection.java:1026)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.BaseInputConnection.replaceText(BaseInputConnection.java:962)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.BaseInputConnection.setComposingText(BaseInputConnection.java:743)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at com.android.internal.inputmethod.EditableInputConnection.setComposingText(EditableInputConnection.java:223)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.RemoteInputConnectionImpl.lambda$setComposingText$26(RemoteInputConnectionImpl.java:803)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.RemoteInputConnectionImpl.$r8$lambda$soHIVgnaTkxIKf20X9il0IHyeeA(RemoteInputConnectionImpl.java:0)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.view.inputmethod.RemoteInputConnectionImpl$$ExternalSyntheticLambda28.run(D8$$SyntheticClass:0)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.os.Handler.handleCallback(Handler.java:1082)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.os.Looper.loopOnce(Looper.java:295)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.os.Looper.loop(Looper.java:398)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at android.app.ActivityThread.main(ActivityThread.java:9569)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at java.lang.reflect.Method.invoke(Native Method)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:575)
+12-30 07:30:22.137 17457 17457 I SpinonEvt: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:918)

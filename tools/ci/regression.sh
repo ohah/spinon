@@ -51,6 +51,7 @@ node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-sele
 node packages/cli/scripts/readonly/verify.mjs spec/internal/evidence/u06-readonly-2026-12-30
 node packages/cli/scripts/input-range/verify.mjs spec/internal/evidence/u06-input-range-2026-12-30
 node packages/cli/scripts/selection-read/verify.mjs spec/internal/evidence/u06-selection-read-2026-12-30
+node packages/cli/scripts/editor-input/verify.mjs spec/internal/evidence/j12-editor-input-2026-12-30
 node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-readonly-2026-12-30/composition --current
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays

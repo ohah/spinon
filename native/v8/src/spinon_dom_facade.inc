@@ -17,6 +17,7 @@ R"SPINONJS(
     copyIds: 14,
     elementName: 15,
     selection: 16,
+    inputValue: 17,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -595,6 +596,12 @@ R"SPINONJS(
   }
 
   class HTMLInputElement extends Element {
+    get value() { return read(query.inputValue, inputId(this)).text; }
+    set value(value) {
+      inputId(this);
+      setAttributeValue(this, "value", value === null ? "" : value);
+    }
+
     get selectionStart() { return readSelection(inputId(this), 0); }
     set selectionStart(value) {
       const id = inputId(this);
@@ -623,7 +630,7 @@ R"SPINONJS(
       writeSelection(this, id, start >>> 0, end >>> 0, toDOMString(direction));
     }
   }
-  for (const key of ["setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
+  for (const key of ["value", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
     Object.defineProperty(HTMLInputElement.prototype, key, {enumerable: true});
   }
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,

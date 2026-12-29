@@ -75,6 +75,10 @@ R"SPINONJS(
         refresh();
       },
       // 입력 키는 Rust가 현재 제출 장면과 렌더러 소유권을 검증한 뒤에만 전달한다.
+      editor(id) {
+        if (read(query.nodeInfo, id).text !== "INPUT") return null;
+        return {target:wrap(id), composing:!!read(query.inputValue, id).value};
+      },
       activationTarget(id) {
         const name = read(query.nodeInfo, id).text;
         if (name !== "BUTTON" && name !== "A") return null;

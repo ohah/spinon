@@ -472,6 +472,10 @@ int32_t spinon_runtime_gpu_host_edit_text(SpinonRuntimeGpuHost *host,
 int32_t spinon_runtime_gpu_host_edit_selected(SpinonRuntimeGpuHost *host,
     uint64_t node, const uint16_t *text, size_t length, uint32_t anchor, uint32_t caret,
     uint64_t timeout_ms, char *output, size_t output_capacity);
+/* 조합 중이면 composing은 1, 아니면 0입니다. 선택이 없으면 두 위치를 모두 -1로 보냅니다. */
+int32_t spinon_runtime_gpu_host_editor_input(SpinonRuntimeGpuHost *host,
+    uint64_t node, const uint16_t *text, size_t length, int32_t anchor, int32_t caret,
+    int32_t composing, uint64_t timeout_ms, char *output, size_t output_capacity);
 /* controls의 selectionSequence와 해당 입력의 실제 값 및 위치를 보냅니다. 다시 그리지 않습니다. */
 int32_t spinon_runtime_gpu_host_observe_selection(SpinonRuntimeGpuHost *host,
     uint64_t sequence, uint64_t node, const uint16_t *text, size_t length,

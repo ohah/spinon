@@ -1,0 +1,119 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 2,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 8,
+    "type": 0,
+    "value": "한Q끝한",
+    "action": 0,
+    "app": "한Q끝한",
+    "step": "refresh",
+    "focus": false,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 2,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 8,
+    "type": 0,
+    "value": "한Q끝한",
+    "action": 0,
+    "app": "한Q끝한",
+    "step": "refresh",
+    "focus": false,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Selection",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "한Q끝한",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 6 한Q끝한 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Input 2-2 000010",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 262,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Repeat",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 326,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "6ac3e5c28757ab8c1ff0ae1ded11e52b202c1c543837c82376d68c4491cedc83"
+}

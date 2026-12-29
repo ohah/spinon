@@ -368,7 +368,7 @@ pub(super) fn actor_loop(
                 enum Event {
                     Click(i32),
                     Activate(i32),
-                    Change(i32, Vec<u16>, Option<[u32; 2]>),
+                    Change(i32, Vec<u16>, Option<[u32; 2]>, bool),
                     Viewport(f64, f64),
                 }
                 let event = match target {
@@ -402,7 +402,7 @@ pub(super) fn actor_loop(
                         );
                         continue;
                     }
-                    DispatchTarget::Text(key, node, value, positions) => {
+                    DispatchTarget::Text(key, node, value, positions, composing) => {
                         let Some(id) = callbacks.document.presented_text_target(key, node) else {
                             send_reply(
                                 reply,
@@ -414,7 +414,7 @@ pub(super) fn actor_loop(
                             );
                             continue;
                         };
-                        Event::Change(id, value, positions)
+                        Event::Change(id, value, positions, composing)
                     }
                     DispatchTarget::Presented(key, node) => {
                         match callbacks.document.presented_target(key, node) {
@@ -465,12 +465,10 @@ pub(super) fn actor_loop(
                         crate::v8::spinon_v8_runtime_dispatch_viewport(runtime, top, height)
                     },
                     // 빈 문자열과 클릭의 null 포인터를 구별한다. V8은 호출 안에서만 문자열을 읽는다.
-                    Event::Change(node_id, value, positions) => {
-                        if let Some(positions) = positions {
-                            callbacks
-                                .document
-                                .begin_text_selection(node_id, &value, positions);
-                        }
+                    Event::Change(node_id, value, positions, composing) => {
+                        callbacks
+                            .document
+                            .begin_editor_input(node_id, &value, positions, composing);
                         let result = unsafe {
                             crate::v8::spinon_v8_runtime_dispatch_text(
                                 runtime,

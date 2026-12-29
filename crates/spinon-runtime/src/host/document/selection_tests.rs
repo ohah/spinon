@@ -75,7 +75,7 @@ fn moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target() {
 #[test]
 fn edit_callback_keeps_the_actual_caret_until_a_different_value_is_accepted() {
     let mut b = fields();
-    b.begin_text_selection(14, &text("a7bc"), [2, 2]);
+    b.begin_editor_input(14, &text("a7bc"), Some([2, 2]), false);
     assert_eq!(read(&b, 14), [2, 2, 0]);
     b.commit_renderer(&[attr(41, "value", "elsewhere")])
         .unwrap();
@@ -83,18 +83,118 @@ fn edit_callback_keeps_the_actual_caret_until_a_different_value_is_accepted() {
     b.commit_renderer(&[attr(14, "value", "a7bc")]).unwrap();
     b.finish_text_selection();
     assert_eq!(read(&b, 14), [2, 2, 0]);
-    b.begin_text_selection(14, &text("a27bc"), [2, 2]);
+    b.begin_editor_input(14, &text("a27bc"), Some([2, 2]), false);
     b.commit_renderer(&[attr(14, "value", "한끝💙")]).unwrap();
     assert_eq!(read(&b, 14), [4, 4, 0]);
     b.finish_text_selection();
-    b.begin_text_selection(14, &text("x"), [1, 1]);
+    b.begin_editor_input(14, &text("x"), Some([1, 1]), false);
     assert_eq!(read(&b, 14), [1, 1, 0]);
     b.finish_text_selection();
     assert_eq!(read(&b, 14), [4, 4, 0]);
-    b.begin_text_selection(14, &text("한끝💙"), [1, 0]);
+    b.begin_editor_input(14, &text("한끝💙"), Some([1, 0]), false);
     b.finish_text_selection();
     assert_eq!(read(&b, 14), [0, 1, -1]);
     b.commit_renderer(&[attr(14, "value", ""), attr(14, "value", "한끝💙")])
         .unwrap();
     assert_eq!(read(&b, 14), [4, 4, 0]);
+}
+
+fn request(
+    b: &mut HostDocumentBridge,
+    id: i32,
+    start: i32,
+    end: i32,
+) -> super::SpinonDocumentReceipt {
+    let direction = text("backward");
+    let op = super::SpinonDocumentOperation {
+        kind: 9,
+        node_id: id,
+        parent_id: start,
+        before_id: end,
+        name: direction.as_ptr(),
+        name_length: direction.len(),
+        ..Default::default()
+    };
+    let mut receipt = super::SpinonDocumentReceipt::default();
+    let mut error = [0; 256];
+    // 요청과 방향 버퍼를 호출이 끝날 때까지 유지한다.
+    let code = unsafe {
+        super::commit_callback(
+            std::ptr::from_mut(b).cast(),
+            0,
+            &op,
+            1,
+            &mut receipt,
+            error.as_mut_ptr(),
+            error.len(),
+        )
+    };
+    assert_eq!(code, 0);
+    receipt
+}
+
+fn submitted(b: &HostDocumentBridge, id: i32) -> Option<(u32, u32, bool)> {
+    let field = b.document.node(b.handle(id)?).unwrap();
+    let spinon_core::HostNodeKind::Element(element) = field.kind() else {
+        return None;
+    };
+    let r = element.selection_request()?;
+    Some((r.start, r.end, r.backward))
+}
+
+#[test]
+fn editor_selection_commits_with_the_matching_value_and_survives_a_failed_batch() {
+    let mut b = fields();
+    let first = key(&b);
+    let value = "a💙bc한끝";
+    b.begin_editor_input(14, &text(value), Some([7, 7]), true);
+    assert_eq!(b.input_value(14).unwrap(), (text(value).as_slice(), true));
+    assert_eq!(
+        b.input_value(41).unwrap(),
+        (text("a💙bc").as_slice(), false)
+    );
+    assert_eq!(request(&mut b, 14, 0, 1).changed, 0);
+    assert_eq!(request(&mut b, 14, 5, 99).changed, 0);
+    assert_eq!(read(&b, 14), [5, 7, -1]);
+    assert_eq!(key(&b), first);
+    assert_eq!(submitted(&b, 14), None);
+    b.commit_renderer(&[attr(41, "value", value)]).unwrap();
+    assert!(
+        b.commit_renderer(&[attr(14, "value", value), attr(88, "value", "z")])
+            .is_err()
+    );
+    assert_eq!(submitted(&b, 14), None);
+    assert_eq!(read(&b, 14), [5, 7, -1]);
+    let old = b.document_revision();
+    b.commit_renderer(&[attr(14, "value", value)]).unwrap();
+    b.finish_text_selection();
+    assert_eq!(b.document_revision(), old + 1);
+    assert_eq!(submitted(&b, 14), Some((5, 7, true)));
+    assert_eq!(submitted(&b, 41), None);
+    assert_eq!(b.input_value(14).unwrap(), (text(value).as_slice(), false));
+    assert_eq!(read(&b, 14), [5, 7, -1]);
+}
+
+#[test]
+fn transformed_abandoned_and_repeated_editor_values_keep_independent_requests() {
+    let mut b = fields();
+    b.begin_editor_input(14, &text("X"), None, false);
+    assert_eq!(b.input_value(14).unwrap().0, text("X"));
+    request(&mut b, 14, 0, 1);
+    b.finish_text_selection();
+    assert_eq!(read(&b, 14), [5, 5, 0]);
+    assert_eq!(b.input_value(14).unwrap().0, text("a💙bc"));
+    b.commit_renderer(&[attr(14, "value", "X")]).unwrap();
+    assert_eq!(submitted(&b, 14), None);
+    b.begin_editor_input(14, &text("xy"), Some([2, 2]), false);
+    request(&mut b, 14, 0, 2);
+    b.commit_renderer(&[attr(14, "value", "xyz")]).unwrap();
+    b.finish_text_selection();
+    assert_eq!(read(&b, 14), [3, 3, 0]);
+    assert_eq!(submitted(&b, 14), None);
+    b.begin_editor_input(14, &text("xyz"), Some([1, 1]), false);
+    assert_eq!(request(&mut b, 14, 1, 2).changed, 1);
+    b.finish_text_selection();
+    assert_eq!(submitted(&b, 14), Some((1, 2, true)));
+    assert_eq!(read(&b, 14), [1, 2, -1]);
 }

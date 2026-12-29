@@ -63,7 +63,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native void destroy(long ptr);
     private static native byte[] controls(long ptr, long revision);
     private static native boolean sameButton(long ptr, long from, long to, float x, float y);
-    private static native boolean edit(long ptr, long node, String text, int anchor, int caret);
+    private static native boolean edit(long ptr, long node, String text, int anchor, int caret, boolean composing);
     private static native void observeSelection(long ptr, long sequence, long node, String text, int anchor, int caret);
     private static native boolean systemBack(long ptr, long sequence, long node);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
@@ -784,14 +784,27 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         int inset = Math.round(10 * getResources().getDisplayMetrics().density);
         view.setPadding(inset, 0, inset, 0);
         view.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            private String replaced;
+            private boolean unchanged;
+
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                // 길이가 같을 때만 교체될 부분을 복사한다. 원래 Editable은 제자리에서 바뀐다.
+                replaced = !syncing && count == after ? TextUtils.substring(s, start, start + count) : null;
+            }
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                unchanged = replaced != null && replaced.length() == count &&
+                        TextUtils.regionMatches(s, start, replaced, 0, count);
+                replaced = null;
+            }
             public void afterTextChanged(Editable s) {
                 if (syncing || view.readOnly || elements.get(node) != view || !view.isEnabled() || !holder.getSurface().isValid()) return;
+                boolean composing = BaseInputConnection.getComposingSpanStart(s) >= 0;
+                // 제어 값 복원 뒤 IME가 같은 문자를 다시 조합 표시할 수 있다. 위치 변경은 별도로 보낸다.
+                if (composing && unchanged) return;
                 long token = invalidateFrame();
                 String text = s.toString();
                 int anchor = view.getSelectionStart(), caret = view.getSelectionEnd();
-                render.post(() -> complete(token, edit(host, node, text, anchor, caret)));
+                render.post(() -> complete(token, edit(host, node, text, anchor, caret, composing)));
             }
         });
         return view;

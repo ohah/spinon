@@ -208,6 +208,7 @@ enum DispatchTarget {
         spinon_core::NodeId,
         Vec<u16>,
         Option<[u32; 2]>,
+        bool,
     ),
     Selection(
         spinon_render::RuntimeRenderKey,
@@ -784,6 +785,18 @@ impl RuntimeSession {
         value: Vec<u16>,
         positions: Option<[u32; 2]>,
     ) -> OperationResponse {
+        self.dispatch_editor_input(key, node, value, positions, false)
+    }
+
+    /// OS 편집기의 UTF-16 원문과 선택 위치, 같은 시점의 조합 여부를 한 번에 보냅니다.
+    pub fn dispatch_editor_input(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: Vec<u16>,
+        positions: Option<[u32; 2]>,
+        composing: bool,
+    ) -> OperationResponse {
         if value.len() > 1_048_576
             || positions.is_some_and(|p| p.iter().any(|&i| i as usize > value.len()))
         {
@@ -793,7 +806,7 @@ impl RuntimeSession {
             };
         }
         self.dispatch_target(
-            DispatchTarget::Text(key, node, value, positions),
+            DispatchTarget::Text(key, node, value, positions, composing),
             TaskPriority::UserBlocking,
         )
     }

@@ -10,7 +10,7 @@ export function selectionDriver(platform,driver,sequence=steps){
   assert.ok(begin>=0&&end>begin);
   assert.equal(begin,driver.lastIndexOf(start));
   assert.equal(end,driver.lastIndexOf(stop));
-  const commands=sequence.map(({step,range,insert})=>{
+  const commands=sequence.map(({step,range,insert,compose})=>{
     const lines=[];
     assert.match(step,/^[a-z]+$/);
     if(android){
@@ -18,7 +18,7 @@ export function selectionDriver(platform,driver,sequence=steps){
         lines.push('testInfo = new EditorInfo();','testConnection = field.onCreateInputConnection(testInfo);');
       }
       if(range)lines.push(`field.setSelection(${range[0]},${range[1]<0?'field.length()':range[1]});`);
-      if(insert)lines.push(`testConnection.${step==='mark'?'setComposingText':'commitText'}(${JSON.stringify(insert)},1);`);
+      if(insert)lines.push(`testConnection.${step==='mark'||compose?'setComposingText':'commitText'}(${JSON.stringify(insert)},1);`);
       if(step==='finish')lines.push('testConnection.finishComposingText();');
       return `if (step.equals("${step}")) { ${lines.join(' ')} }`;
     }

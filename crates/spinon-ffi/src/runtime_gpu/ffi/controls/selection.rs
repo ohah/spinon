@@ -37,7 +37,62 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_selected(
     }
     let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
     write_host_coded_result(
-        host.edit_text(node, value, Some(positions), timeout),
+        host.edit_text(node, value, Some(positions), false, timeout),
+        output,
+        capacity,
+    )
+}
+
+// OS가 두 위치를 모두 주지 못한 경우만 별도로 표현한다.
+fn input_positions(length: usize, anchor: i32, caret: i32) -> Result<Option<[u32; 2]>, i32> {
+    if length > 1_048_576 {
+        return Err(ERR_ARGUMENT);
+    }
+    if (anchor, caret) == (-1, -1) {
+        return Ok(None);
+    }
+    let positions = [anchor as u32, caret as u32];
+    if !valid(length, positions) {
+        return Err(ERR_ARGUMENT);
+    }
+    Ok(Some(positions))
+}
+
+/// 입력값과 선택, 조합 여부를 같은 OS 편집 통지에서 읽어 전달합니다.
+///
+/// # Safety
+/// host는 렌더 큐 전용이며 호출 중 text는 length개 UTF-16 유닛, output은 capacity 바이트가 유효해야 합니다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_runtime_gpu_host_editor_input(
+    host: *mut SpinonRuntimeGpuHost,
+    node: u64,
+    text: *const u16,
+    length: usize,
+    anchor: i32,
+    caret: i32,
+    composing: i32,
+    timeout: u64,
+    output: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    let (Some(host), Some(node), Ok(positions)) = (
+        raw_host(host),
+        NodeId::new(node),
+        input_positions(length, anchor, caret),
+    ) else {
+        return ERR_ARGUMENT;
+    };
+    if text.is_null()
+        || !matches!(composing, 0 | 1)
+        || timeout == 0
+        || output.is_null()
+        || capacity == 0
+    {
+        return ERR_ARGUMENT;
+    }
+    let value = unsafe { std::slice::from_raw_parts(text, length) }.to_vec();
+    write_host_coded_result(
+        host.edit_text(node, value, positions, composing == 1, timeout),
         output,
         capacity,
     )
@@ -87,6 +142,18 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_observe_selection(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn editor_position_pair_distinguishes_missing_selection_from_invalid_offsets() {
+        use super::input_positions;
+        assert_eq!(input_positions(0, -1, -1), Ok(None));
+        assert_eq!(input_positions(0, 0, 0), Ok(Some([0, 0])));
+        assert_eq!(input_positions(2, 2, 1), Ok(Some([2, 1])));
+        for pair in [[0, -1], [-1, 1], [-2, -2], [0, 3], [3, 0]] {
+            assert!(input_positions(2, pair[0], pair[1]).is_err());
+        }
+        assert!(input_positions(1_048_577, -1, -1).is_err());
+    }
+
     #[test]
     fn selection_limits_keep_empty_reversed_and_surrogate_positions() {
         assert!(super::valid(0, [0, 0]));
