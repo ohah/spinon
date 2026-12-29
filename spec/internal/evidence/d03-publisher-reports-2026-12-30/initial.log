@@ -1,0 +1,24 @@
+✖ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (4129.261416ms)
+  AssertionError [ERR_ASSERTION]: {"schemaVersion":1,"version":"0.1.0","command":"gc-local","ok":false,"error":{"code":"TOOLCHAIN","message":"저장소 루트의 Rust 발행 도구 빌드와 실행을 확인하세요.","details":{}}}
+✖ 입력 JSON base target 거부와 같은 순번 재시도 (104.528208ms)
+ℹ {"part":"base","name":"target","rust":"TOOLCHAIN","node":"TypeError"}
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (17126.809292ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (16467.953917ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (16525.476625ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (15982.63675ms)
+ℹ tests 438
+ℹ suites 0
+ℹ pass 438
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66617.9725
+ℹ tests 438
+ℹ suites 0
+ℹ pass 438
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62103.622833

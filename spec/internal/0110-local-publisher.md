@@ -4,6 +4,35 @@
 
 [CLI](../api/cli.md#로컬-ota-발행과-수신)는 [개발 도구](../../crates/spinon-ota/src/bin/spinon-publish.rs)를 Cargo 기능 local-publisher로 실행한다. 앱 기본 빌드에는 발행 기능을 넣지 않는다. 신뢰하는 로컬 계정의 별도 디렉터리와 기존 [오프라인 복구](0107-offline-recovery.md)의 공개 키와 검증기를 쓴다. 외부에서 저장소를 동시에 수정할 수 없는 환경이 전제다. [계획](../../plan/d03-local-publisher.md) · [비교 결과](evidence/d03-local-publisher-2026-12-28/README.md)
 
+## 발행 도구의 응답 판정
+
+2026-12-30 · `0.1.0-draft` · [판정기](../../packages/cli/src/publisher-report.mjs) · [고정 입력과 실제 명령](evidence/d03-publisher-reports-2026-12-30/README.md)
+
+동기 발행과 수신 검증에서 [도구 준비](../../packages/cli/src/publisher-tool.mjs)는 Cargo의 빌드 결과 중 spinon-publish 바이너리 하나를 찾아 개별 임시 디렉터리로 복사한다. 앱에 배포하는 파일이 아니다. 명령이 끝나면 성공·실패 모두 사본과 디렉터리를 정리한다. 동기 로컬 명령은 기존과 같이 빌드와 실행에 총 180초를 쓴다. 실행 가능한 임시 저장 공간이 필요하다. 갑작스러운 CLI 프로세스 종료 시에는 사본이 남을 수 있다.
+
+CLI는 Rust 발행기의 종료 코드 0과 `{"ok":true,"data":{...}}`, 종료 코드 1과 `{"ok":false,"error":"Format"}`처럼 서로 일치하는 결과를 요구한다. 성공 자료의 필드와 자료형은 명령별로 검사한다. 미리보기와 적용의 구분, 대상 수 1~256, 발행 전후의 다른 ID와 양의 순번, 갱신이 없는 수신의 null ID를 확인한다. 묶음과 수신은 같은 전송 요약을 쓰며 사전 검사에는 추가로 sizes가 있다. [크기 관계](#발행-전에-묶음-길이-확인)와 전송량 한도도 확인한다. 큰 순번과 정리 바이트 합은 u64 범위의 원래 정수 표기로 출력한다. 도구의 응답에 문법 오류, 중복 키, 누락·추가 필드나 예상 밖의 실패 사유가 있으면 명령을 성공으로 처리하지 않는다.
+
+동기 로컬 명령이 TOOLCHAIN(4)으로 끝나면 `error.details.reason`을 확인한다. 숫자 종료 코드를 얻은 경우에는 `exitCode`도 기록한다. 예를 들어 `{"reason":"EmptyReport","exitCode":101}`은 도구가 종료 코드 101을 남기고 응답 본문을 돌려주지 않은 경우다.
+
+| 분류 | 관찰한 상태 |
+| --- | --- |
+| Unavailable | 도구를 찾지 못했거나 실행 권한 없음 |
+| Timeout | 동기 실행 제한 시간 초과 |
+| OutputLimit | 자식 프로세스 출력 버퍼 한도 초과 |
+| Interrupted | 신호로 종료 |
+| Execution | 그 밖의 프로세스 실행 오류 |
+| BuildFailed | Cargo 빌드 실패 |
+| BuildReport | 실행 파일을 하나로 특정할 수 없는 빌드 응답 |
+| Prepare | 임시 디렉터리 생성 또는 실행 파일 복사 실패 |
+| Cleanup | 임시 실행 파일 정리 실패 |
+| EmptyReport | 응답 내용 없음 |
+| InvalidJson | JSON으로 읽을 수 없음 |
+| InvalidReport | 종료 상태와 명령 결과의 모양·값이 맞지 않음 |
+
+진단은 명령줄, 경로, stdout과 stderr 원문을 포함하지 않는다. 정해진 저장소·서명 오류는 PROJECT, 순번·만료·잠금 오류는 STALE로 처리한다. 도구 응답이 사라졌어도 저장이 끝났을 수 있다. CLI는 자동으로 반복 실행하지 않는다. 다시 실행하기 전 저장소와 출력 경로를 확인한다.
+
+`pull-url`은 별도 Cargo 빌드와 HTTP 수신을 거친다. 수신 검증기가 돌려준 결과를 읽을 때는 `unpack-stdin` 자료와 종료 상태를 대조한다. HTTP 상태, 전송 중단과 시간 제한은 기존 [스트림 명세](0118-ota-stream.md)를 따른다.
+
 ## 발행
 
 1. [publisher::publish](../../crates/spinon-ota/src/publisher.rs)는 Config.builtin을 발행 기준으로 사용한다. 현재 시각은 Unix 초다. 채널·키 ID·데이터 호환 ID 및 서명, 두 원문 해시와 앱·플랫폼·아키텍처·런타임, 진입 기능, 그래프와 모든 객체를 검사한다. 서명에 포함된 기준 원문 해시가 기준 snapshotId도 묶는다. 별도의 baseSnapshotId 필드를 추가하지 않았다.

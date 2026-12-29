@@ -1,0 +1,12 @@
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (15188.983416ms)
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (10062.264834ms)
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (11055.639667ms)
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (10513.534875ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50723.676

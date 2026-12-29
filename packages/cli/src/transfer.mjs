@@ -6,24 +6,11 @@ import { get as getHttps } from 'node:https';
 import { dirname, join, resolve } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { demand, Diagnostic, root, run } from './common.mjs';
+import {openPublisher} from './publisher-tool.mjs';
+import { demand, Diagnostic } from './common.mjs';
 import { readReport, wireBudget } from './publisher.mjs';
 
 const networkError = reason => new Diagnostic('PROJECT','OTA 전송을 완료하지 못했습니다.', {reason});
-
-function executable() {
-  const built = run('cargo',['build','--locked','-p','spinon-ota','--features','local-publisher',
-    '--bin','spinon-publish','--message-format=json'],{cwd:root,timeout:180000});
-  if (built.ok) {
-    for (const line of built.out.split('\n')) {
-      const event = JSON.parse(line);
-      if (event.reason === 'compiler-artifact' && event.target.name === 'spinon-publish' && event.executable) {
-        return event.executable;
-      }
-    }
-  }
-  throw new Diagnostic('TOOLCHAIN','저장소 루트의 Rust 발행 도구 빌드를 확인하세요.');
-}
 
 function response(url,signal) {
   const get = url.protocol === 'https:' ? getHttps : getHttp;
@@ -61,9 +48,9 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   let out = '';
   child.stdout.setEncoding('utf8').on('data',chunk=>{ out += chunk; });
   const closed = new Promise(resolve=>{
-    let failed = false;
-    child.on('error',()=>{ failed = true; });
-    child.on('close',code=>resolve(!failed && code === 0));
+    let failure;
+    child.on('error',error=>{ failure = error.code || 'EXECUTION'; });
+    child.on('close',(code,signal)=>resolve(failure ?? (signal ? 'INTERRUPTED' : code)));
   });
   let count = 0;
   const limit = new Transform({
@@ -79,12 +66,14 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   });
   // 검증기가 실패해 입력을 일찍 닫은 경우에도 진단을 먼저 회수한다.
   const error = await pipeline(reply,limit,child.stdin,{signal}).then(()=>null,reason=>reason);
-  const ok = await closed;
+  const status = await closed;
+  const ok = status === 0;
+  const result = {ok,out,error:status};
   if (signal.aborted) throw networkError('Timeout');
   if (error instanceof Diagnostic) throw error;
-  if (!ok && out) return readReport({ok,out});
+  if (!ok && out) return readReport(result,'unpack-stdin');
   if (error || !reply.complete) throw networkError('Interrupted');
-  const report = readReport({ok,out});
+  const report = readReport(result,'unpack-stdin');
   if (report.wireBytes !== count) throw networkError('Size');
   return report;
 }
@@ -101,17 +90,17 @@ export async function pullUrl(options) {
     (url.protocol === 'http:' && ['127.0.0.1','[::1]'].includes(url.hostname))),
     'USAGE','인증 정보와 조각이 없는 HTTPS 주소 또는 로컬 루프백 HTTP 주소를 지정하세요.');
   const out = resolve(options.out);
-  let scratch;
+  let scratch,tool;
   try {
     // 끊어진 링크도 기존 경로다. 경합은 수신 뒤의 mkdir에서 다시 확인한다.
     const existing = await lstat(out).catch(error=>{
       if (error.code !== 'ENOENT') throw error;
     });
     if (existing) throw networkError('TransportOrStorage');
-    const binary = executable();
+    tool = openPublisher();
     scratch = await mkdtemp(join(dirname(out),'.spinon-download-'));
     const path = join(scratch,'graph');
-    const report = await receive(binary,url,options,path,Number(timeout),maxBytes);
+    const report = await receive(tool.binary,url,options,path,Number(timeout),maxBytes);
     // 대상이 이미 있으면 빈 디렉터리라도 교체하지 않는다.
     await mkdir(out,{mode:0o700});
     try { await rename(path,out); }
@@ -121,6 +110,7 @@ export async function pullUrl(options) {
     if (error instanceof Diagnostic) throw error;
     throw networkError('TransportOrStorage');
   } finally {
-    if (scratch) await rm(scratch,{force:true,recursive:true});
+    try { if (scratch) await rm(scratch,{force:true,recursive:true}); }
+    finally { tool?.close(); }
   }
 }

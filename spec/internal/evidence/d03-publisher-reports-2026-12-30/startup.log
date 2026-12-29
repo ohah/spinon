@@ -1,0 +1,18 @@
+Date/Time:       2026-12-30 02:41:44.612 +0900
+Launch Time:     2026-12-30 02:41:05.443 +0900
+OS Version:      macOS 26.5.1 (25F80)
+Analysis Tool:   /usr/bin/sample
+      1607 _dyld_start  (in dyld)
+open inode=1059052006 size=3418496
+path inode=1059071667 size=3418496
+✖ 입력 JSON base chunk 거부와 같은 순번 재시도 (180325.179208ms)
+    details: { reason: 'Timeout' }
+✖ 실제 CLI는 도구의 출력과 개인 경로를 내보내지 않고 한 번만 실행한다 (425.746083ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.674833

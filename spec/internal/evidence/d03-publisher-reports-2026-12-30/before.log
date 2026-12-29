@@ -1,0 +1,36 @@
+empty TOOLCHAIN {}
+broken TOOLCHAIN {}
+null TypeError undefined
+missing accepted undefined
+array accepted []
+other accepted {"updated":false,"snapshotId":null}
+contradiction STALE {"reason":"Stale"}
+✖ 발행기 성공 자료의 명령과 누락되거나 추가된 필드를 대조한다 (1.237041ms)
+✖ 종료 상태와 보고가 다르면 저장소나 순번 오류로 해석하지 않는다 (0.2075ms)
+✖ 실제 CLI는 도구의 출력과 개인 경로를 내보내지 않고 한 번만 실행한다 (48.551167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.8615
+✖ Rust가 보낸 큰 순번과 파일 바이트 합은 원래 JSON 숫자로 출력한다 (0.702875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.897417
+✖ 전송 형식과 그래프 원본의 최대 바이트 수를 구별한다 (1.238208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.451958

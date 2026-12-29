@@ -1,8 +1,9 @@
 import { resolve } from 'node:path';
+import {openPublisher} from './publisher-tool.mjs';
+import {failed,maxWire,publisherReport} from './publisher-report.mjs';
 import { demand, Diagnostic, root, run } from './common.mjs';
 
 // 형식의 전송 한도 안에서만 더 작은 묶음 예산을 허용한다.
-const maxWire = 264 * 1024 * 1024;
 export function wireBudget(options) {
   const value = options['max-wire-bytes'] ?? String(maxWire);
   demand(/^[1-9]\d{0,8}$/.test(value) && Number(value) <= maxWire, 'USAGE',
@@ -24,12 +25,22 @@ export function localRelease(command, options) {
   const bounded = command === 'pack-local' ||
     (command === 'publish-local' && options['max-wire-bytes'] !== undefined);
   const limit = bounded ? wireBudget(options) : undefined;
-  const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
-    '--features','local-publisher','--bin','spinon-publish','--',measure ? 'measure-local' : command,
-    ...paths.map(key => resolve(options[key])),
-    ...(limit && !measure ? [String(limit)] : []),
-    ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout:180000});
-  const report = readReport(result);
+  const operation = measure ? 'measure-local' : command;
+  const deadline = performance.now()+180000;
+  const tool = openPublisher();
+  let result;
+  try {
+    // 기존 동기 명령의 빌드와 실행이 같은 제한 시간을 나눠 쓴다.
+    const timeout = Math.ceil(deadline-performance.now());
+    if (timeout<=0) failed('Timeout');
+    result = run(tool.binary,[operation,
+      ...paths.map(key => resolve(options[key])),
+      ...(limit && !measure ? [String(limit)] : []),
+      ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout});
+  } finally {
+    tool.close();
+  }
+  const report = readReport(result,operation,Boolean(options.apply));
   if (!measure) return report;
   // 사전 검사에서만 끝까지 압축해 한도 초과량을 구한다. 실제 저장은 쓰기 전에 멈춘다.
   const {wireBytes} = report;
@@ -41,12 +52,9 @@ export function localRelease(command, options) {
   return {...report,dryRun:true,maxWireBytes:limit,remainingBytes:limit-wireBytes};
 }
 
-export function readReport(result) {
-  let report;
-  try { report = JSON.parse(result.out); } catch {
-    throw new Diagnostic('TOOLCHAIN','저장소 루트의 Rust 발행 도구 빌드와 실행을 확인하세요.');
-  }
-  if (result.ok && report.ok === true) return report.data;
+export function readReport(result,command,apply=false) {
+  const report = publisherReport(result,command,apply);
+  if (report.ok) return report.data;
   const reason = report.error;
   if (reason === 'Size') {
     throw new Diagnostic('PROJECT','OTA 묶음이 전송량 상한을 넘습니다.',{reason});
