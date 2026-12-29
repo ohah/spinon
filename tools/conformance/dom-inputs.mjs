@@ -19,18 +19,23 @@ export const groups = [
     ['events',18,'j12-dom-events-2026-12-28'],
     ['inputs',37,'j12-input-events-2026-12-29'],
   ]},
-  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 테두리·비율에 따른 기준 상자 변경', cases:[
+  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 키워드·자동 높이·Flex 배분과 기준 상자 변경', cases:[
     ['inline',27,'c29-inline-style-2026-12-29'],
     ['computed',27,'c29-resolved-box-2026-12-29'],
     ['containers',18,'c21-size-2026-12-29'],
     ['containerbox',18,'c21-content-box-2026-12-29'],
     ['containerflow',18,'c21-block-ancestors-2026-12-29'],
     ['indices',27,'c29-computed-indices-2026-12-29'],
+    ['containerauto',18,'c21-size-contained-height-2026-12-29'],
+    ['containerflex',18,'c21-flex-containers-2026-12-29'],
+    ['keywords',28,'c29-computed-keywords-2026-12-29'],
   ]},
-  {id:'SC-OBSERVE-001',scope:'교차 관찰의 여백과 지정 루트, 기기 픽셀 기준의 크기 알림',cases:[
+  {id:'SC-OBSERVE-001',scope:'교차 관찰의 여백과 지정 루트, 스크롤 창·clip 전환과 기기 픽셀 크기',cases:[
     ['margins',42,'j12-viewport-margin-2026-12-29'],
     ['pixels',21,'j12-device-pixels-2026-12-29'],
     ['roots',37,'j12-observer-root-2026-12-29'],
+    ['scrollmargin',42,'j12-scroll-margin-2026-12-29'],
+    ['scrollclip',42,'c13-document-clip-2026-12-29'],
   ]},
 ];
 export const cases = groups.flatMap(({id,cases})=>cases.map(([name,count,record])=>({id,name,count,record})));
@@ -44,3 +49,9 @@ const containers = ['order','text','editing','clone','children','collections','t
 export const containerCases = containers.map(name=>cases.find(item=>item.name===name));
 const observers = [...containers,'containerbox','containerflow','indices','margins','pixels'];
 export const observerCases = observers.map(name=>cases.find(item=>item.name===name));
+const attributes = [
+  'order','text','editing','clone','children','attributes',
+  'collections','tokens','selectors','layout','dataset','events','inputs',
+  'inline','computed','containers','containerbox','containerflow','indices','margins','pixels','roots',
+];
+export const attributeCases = attributes.map(name=>cases.find(item=>item.name===name));

@@ -150,5 +150,25 @@
   "spec/internal/evidence/j12-observer-root-2026-12-29": {
     "files": 52,
     "sha256": "b9f8a1a07474db3ff13006d4092ab221893356b54b7c367db2fe94c4f0dc727b"
+  },
+  "spec/internal/evidence/c21-size-contained-height-2026-12-29": {
+    "files": 48,
+    "sha256": "7d922d95498b372cb5fb81ce486512eb58eb6157e003f9ea3cfc208e52198c55"
+  },
+  "spec/internal/evidence/c21-flex-containers-2026-12-29": {
+    "files": 48,
+    "sha256": "7ea76086e53edadc8a94c990fa236189491e172b8e3e9135f06b86859224f703"
+  },
+  "spec/internal/evidence/c29-computed-keywords-2026-12-29": {
+    "files": 48,
+    "sha256": "2cc11ed0366ef2292ddad59cef2e25e6b1b074cf2010d597bf6d15ff5c866507"
+  },
+  "spec/internal/evidence/j12-scroll-margin-2026-12-29": {
+    "files": 48,
+    "sha256": "5962eab3798d7ba7685b2f44faf4c4edcea823e328dfdc058bb9b87479d41b4b"
+  },
+  "spec/internal/evidence/c13-document-clip-2026-12-29": {
+    "files": 52,
+    "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
   }
 }
