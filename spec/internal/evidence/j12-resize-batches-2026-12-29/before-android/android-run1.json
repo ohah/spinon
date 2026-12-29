@@ -1,0 +1,98 @@
+[
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.LinearLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.view.SurfaceView",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 128,
+      "width": 1080,
+      "height": 2209
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "문서 확인",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 232,
+      "width": 1080,
+      "height": 84
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "실패 Error 1 [\"첫 묶음 첫째 해제\",[\"앞\",[true,true,[\"box\",72],[\"empty\",44]]]]",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 316,
+      "width": 1080,
+      "height": 168
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "검사",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 484,
+      "width": 578,
+      "height": 147
+    }
+  }
+]

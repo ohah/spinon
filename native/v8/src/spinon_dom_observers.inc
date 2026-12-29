@@ -24,6 +24,8 @@ R"SPINONJS(
       if (record && record.box === box) return;
       if (!record && count >= 512) fail("QuotaExceededError", "관찰 대상은 합해서 512개까지입니다");
       if (!record) count++;
+      // 상자가 달라진 대상은 다시 등록한 순서로 보낸다. 전체 관찰 수는 같다.
+      else data.targets.delete(target);
       data.targets.set(target, {box});
       active.add(data);
       retries = 0;
@@ -337,7 +339,7 @@ R"SPINONJS(
           const next = {...record};
           const entry = collect(data, target, next, boxes.get(target), time, scopes.get(data)?.get(target));
           if (entry) {
-            entries.push(entry);
+            entries.push(data.resize ? [entry, next] : entry);
             changes.push([data, target, next]);
           }
         }
@@ -360,7 +362,15 @@ R"SPINONJS(
         data.queued.push(...entries);
       }
       // 콜백에서 바꾼 문서는 다음 제출에서 읽는다. 교차 알림은 별도 작업이다.
-      for (const [data, entries] of batches) if (data.resize) invoke(data, entries);
+      for (const [data, entries] of batches) if (data.resize) {
+        // 앞선 콜백에서 같은 대상을 해제하고 다시 등록했을 수도 있다.
+        // 수집 시점의 등록이 그대로 남은 경우에만 이번 크기를 전달한다.
+        const current = [];
+        for (const [entry, record] of entries) {
+          if (data.targets.get(entry.target) === record) current.push(entry);
+        }
+        if (current.length) invoke(data, current);
+      }
     };
   }
 )SPINONJS"
