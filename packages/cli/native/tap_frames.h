@@ -16,6 +16,19 @@ class TapFrames {
     uint64_t to = 0;
   };
 
+  // 재검사를 통과하지 못하면 새 제출이 없다. 그때까지 제출한 수를 함께 남긴다.
+  void rejected(uint64_t from, uint64_t to) {
+    if (closed_) return;
+    if (rejections_ == 8) {
+      closed_ = true;
+    } else {
+      if (rejections_++) rejected_ += ',';
+      rejected_ += '[' + std::to_string(count_) + ',' + std::to_string(from) + ',' +
+                   std::to_string(to) + ']';
+    }
+    save();
+  }
+
   void submitted(SpinonSurfaceFrame frame, const Input *tap) {
     if (closed_) return;
     if (count_ == 16) {
@@ -31,10 +44,17 @@ class TapFrames {
       }
       rows_ += ']';
     }
+    save();
+  }
+
+ private:
+  void save() {
     const auto path = TracePath() + ".frames";
     const auto tmp = path + ".tmp";
     if (FILE *file = std::fopen(tmp.c_str(), "w")) {
-      const int n = std::fprintf(file, "[%d,%s,[%s]]", getpid(), closed_ ? "true" : "false", rows_.c_str());
+      const std::string extra = rejected_.empty() ? "" : ",[" + rejected_ + "]";
+      const int n = std::fprintf(file, "[%d,%s,[%s]%s]", getpid(), closed_ ? "true" : "false",
+                                 rows_.c_str(), extra.c_str());
       const int error = std::fclose(file);
       if (n > 0 && n <= 4096 && !error && std::rename(tmp.c_str(), path.c_str()) == 0) return;
       std::remove(tmp.c_str());
@@ -43,8 +63,8 @@ class TapFrames {
     std::remove(path.c_str());
   }
 
- private:
-  std::string rows_;
+  std::string rows_, rejected_;
+  unsigned rejections_ = 0;
   unsigned count_ = 0;
   bool closed_ = false;
 };

@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-observer-delivery-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-transitions-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -89,13 +89,17 @@ node --test tools/conformance/check.test.mjs
 - **입력:** 화면 가운데 한 `button`을 native tap으로 한 번 누른 뒤 놓는다. 별도 fresh session에서 pan threshold를 넘기는 move와 cancel을 넣고, 이어 두 번째 pointer가 활성 gesture 중 들어오는 경우를 실행한다.
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
-- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 모바일의 개별 입력별 프레임 ID와 iOS의 강제 취소·중복 종료는 미검증이다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
+- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. 모든 취소의 개별 프레임 ID와 iOS의 강제 취소·중복 종료는 미검증이다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
 #### 연속 탭의 선택과 표면 제출
 
 [개발 앱 비교](internal/evidence/s08-tap-frames-2026-12-29/README.md)는 두 번들러에서 버튼이 교체되지 않는 경우를 검사한다. 표면을 제출할 때 받은 세대와 프레임 번호, 탭 시작과 전달 때의 컨트롤 순번, 입력을 위해 소비한 장면의 순번과 문서 세대·버전, 렌더 트리 버전과 선택 노드를 대조한다. 같은 장면을 다시 조회해 대상을 정하지 않는다. 첫 제출에는 선택 정보가 없다.
 
-개발용 단일 문서에서 SPINON_CLI_FRAME_PROBE를 1로 지정한 경우에만 수집한다. 선택 모드와 그래프 앱에는 적용하지 않는다. 호스트별 첫 16회 뒤에는 초과 여부만 남긴다. 이 기록은 성공한 표면 제출에 한정한다. 전달 전 거절, 재시도 전 대상, 제스처 취소와 OS의 최종 표시 시각은 별도 증거가 필요하다.
+개발용 단일 문서에서 SPINON_CLI_FRAME_PROBE를 1로 지정한 경우에만 수집한다. 선택 모드와 그래프 앱에는 적용하지 않는다. 호스트별 첫 16회 뒤에는 초과 여부만 남긴다. 프레임 목록은 성공한 표면 제출에 한정한다. 재시도 전 대상, 취소된 모든 제스처와 OS의 최종 표시 시각은 별도 증거가 필요하다.
+
+#### 누른 동안 교체된 버튼
+
+[단일 교체](../plan/s08-replaced-frame.md)에서 시작 시점과 전달 직전의 컨트롤 순번이 달라 재검사에 실패하면 기존 프레임 목록 옆에 제출 수와 두 순번을 남긴다. 최대 8회이며 초과는 제출 목록과 같은 표지로 구분한다. 이 경우에는 활성화 호출과 추가 제출이 없어야 한다. 핸들러만 지운 버튼은 실제로 선택되더라도 앱 호출 수가 그대로여야 한다. 프레임을 표시한 장치 시각이나 모든 사유에 대한 거절 통계는 포함하지 않는다.
 
 ### SC-ASYNC-001 · handler·commit·microtask·표시 순서
 
@@ -158,7 +162,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12, C21, C29 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [첫 묶음](internal/evidence/x16-dom-matrix-2026-12-29/README.md) · [확장 계획](../plan/x16-dom-style.md) · [구조 복제와 CSSOM을 포함한 결과](internal/evidence/x16-dom-style-2026-12-29/README.md) · [일괄 편집과 상자 조건 계획](../plan/x16-dom-containers.md) · [14종 결과](internal/evidence/x16-dom-containers-2026-12-29/README.md) · [상자와 관찰자 계획](../plan/x16-dom-observers.md) · [19종 결과](internal/evidence/x16-dom-observers-2026-12-29/README.md)
 
-Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 32종 856행 × 번들러 2개 × 플랫폼 3개, 모두 192개 앱이다. [세로축과 Grid 배분, 크기 관찰 취소](../plan/x16-dom-observer-delivery.md)와 [실행 기록](internal/evidence/x16-dom-observer-delivery-2026-12-29/README.md)을 함께 확인한다.
+Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 29종 788행 × 번들러 2개 × 플랫폼 3개, 모두 174개 앱이다. [삽입과 자손 검색을 포함한 비교](../plan/x16-dom-collections.md)와 [실행 기록](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 함께 확인한다.
 
 ```sh
 bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"
@@ -167,7 +171,7 @@ bun run test:conformance:dom --verify "$out"
 
 - --run은 build 아래에 각 앱을 빌드하고 records에 브라우저 입력 결과·앱별 빌드 기록·초기 상태·두 차례의 관찰값과 화면을 복사한다. 수집 중 잘못된 입력이나 불일치가 생기면 해당 단계에서 중지한다. 전부 성공한 뒤에만 matrix.json을 쓴다.
 - --verify는 지정한 결과의 records와 matrix.json을 다시 검사한다. 두 모드 모두 현재의 앱 소스, 보존한 Chrome 기대값과 비교한다. 파일 지문은 실행 후 바뀐 파일을 구별하는 데 사용한다. 이 동작은 외부의 기록 출처를 인증하지 않는다.
-- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify-collections는 [요소 삽입과 자손 검색](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 포함한 29종 788행을 검사한다. --verify의 입력 32종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
+- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify의 입력 29종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
 - test:conformance는 위와 별도로 저장소의 시나리오별 고정 자료를 재검사한다. 다섯 시나리오의 웹·모바일 판정은 각 입력과 배율의 관찰 범위에만 유효하다. 한 시나리오에서 자료나 비교기 하나가 실패하면 해당 행에 성공을 기록하지 않고 다음 행을 검사한다.
 
 ### SC-DOM-001 · 문서 노드와 텍스트 편집
@@ -184,15 +188,13 @@ bun run test:conformance:dom --verify "$out"
 
 ### SC-CSSOM-001 · 인라인 선언과 계산값
 
-버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. [Flex 세로축](internal/evidence/c21-column-containers-2026-12-29/README.md)과 [Grid](internal/evidence/c21-grid-containers-2026-12-29/README.md)로 배분한 크기는 각 18행에서 확인한다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
+버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
 
 ### SC-OBSERVE-001 · 뷰포트 여백과 기기 픽셀 크기
 
-버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. [크기 관찰의 취소와 재등록](internal/evidence/j12-resize-batches-2026-12-29/README.md)은 32행에서 같은 전달 차례에 남은 알림을 확인한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
+버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
 
 ## 버전·변경 이력
-
-2026-12-29 · SC-CSSOM-001과 SC-OBSERVE-001에 [세 가지 입력](internal/evidence/x16-dom-observer-delivery-2026-12-29/matrix.json)을 추가했다.
 
 2026-12-29 · [접근성 전환과 연속 탭](internal/evidence/s08-catalog-transitions-2026-12-29/README.md)의 지문과 비교기를 추가했다. SC-A11Y-001의 Android 판정은 수정 후 고정 입력에서 통과다. SC-INPUT-001은 취소와 대상 교체 중의 프레임 추적이 남아 모바일 두 플랫폼 모두 부분 검증이다.
 

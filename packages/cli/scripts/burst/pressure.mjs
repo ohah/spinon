@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
+import {replacement} from './replace/run.mjs';
 import {mobileInput} from '../record-host.mjs';
 import {adb,simctl} from '../../src/common.mjs';
 import {verifyTaps} from './verify-taps.mjs';
@@ -20,7 +21,8 @@ if(ios){
   assert.match(id,/^[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i);
   assert(socket.trim());
 }else assert.match(id,/^emulator-\d+$/);
-assert(['vite','rspack'].includes(bundler)&&['strict','weighted'].includes(profile));
+const changing=['pan','replace'].includes(profile);
+assert(['vite','rspack'].includes(bundler)&&(changing||['strict','weighted'].includes(profile)));
 if(!ios)assert.equal(execFileSync(adb,['-s',id,'shell','getprop','ro.kernel.qemu'],{encoding:'utf8'}).trim(),'1');
 const root=resolve(out),project=join(root,'app');
 mkdirSync(root,{mode:0o700});
@@ -28,7 +30,7 @@ mkdirSync(project);
 const sources={};
 for(const file of ['spinon.json','App.jsx','App.css']){
   const path=join(project,file);
-  copyFileSync(new URL(file,import.meta.url),path);
+  copyFileSync(new URL(changing?'replace/'+file:file,import.meta.url),path);
   sources[file]=digest(readFileSync(path));
 }
 const cli=fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
@@ -36,9 +38,13 @@ const flags=['--project',project,'--platform',platform,'--device',id,'--json'];
 const events=[],steps=[];
 const hostSources=Object.fromEntries((ios?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java']).map(name=>
   [name,digest(readFileSync(new URL('../../native/'+name,import.meta.url)))]));
+if(changing)for(const name of ['app.h','tap_frames.h']){
+  hostSources[name]=digest(readFileSync(new URL('../../native/'+name,import.meta.url)));
+}
 const record={hostSources,version:'0.1.0-draft',platform,bundler,profile,sources,steps};
 const save=()=>writeFileSync(join(root,'run.json'),JSON.stringify(record,null,2)+'\n');
 const env={...process.env};
+if(changing)env.SPINON_CLI_FRAME_PROBE='1';
 if(ios)env.SIMCTL_CHILD_SPINON_CLI_TAP_PROBE='1';
 if(profile==='weighted')env.SPINON_CLI_WEIGHTED_TASKS='1';
 else delete env.SPINON_CLI_WEIGHTED_TASKS;
@@ -132,31 +138,39 @@ try {
     const labels=rows.filter(r=>r.label?.startsWith('결과 '));
     return {buttons,labels:labels.map(row=>row.label.slice(3))};
   };
-  let previous;
-  for(const [index,batch] of ['','ABCDE','LBCDE+A','B'].entries()){
-    const step={batch,times:!batch?[]:ios?sendTaps(previous,batch):inject(host,previous,batch)};
-    steps.push(step);
-    save();
-    if(batch)await sleep(1500);
-    const result=batch?observe():await until('첫 UI',()=>{
-      const state=observe();
-      return state.buttons.length===7&&state.labels.length===1&&state;
-    });
-    previous=result.buttons;
-    step.labels=result.labels;
-    step.buttons=previous.map(({label,frame})=>({label,frame}));
+  function inspect(step){
     const {data}=JSON.parse(execFileSync(process.execPath,
       [cli,'inspect','tree',...flags,'--session',session],{encoding:'utf8',timeout:20000}));
     const {pid,frame,revision,source,sceneKey,scheduler}=data;
     step.scene={pid,frame,revision,source,sceneKey,scheduler};
     step.ui=readTaps(host,app,pid);
     if(env.SPINON_CLI_FRAME_PROBE==='1')step.frames=frameSample(host,app,data);
-    save();
-    host.capture(join(root,index+'.png'));
-    console.log(profile,bundler,index,result.labels[0],scheduler?.policy,scheduler?.commands.presented.accepted);
-    assert.equal(scheduler?.policy,profile==='strict'?'strict-priority-fifo':'weighted-8-4-1-fifo');
-    assert.deepEqual(result.labels,[['시작','ABCD','ABCDLA','ABCDLAB'][index]]);
-    assert.equal(previous.length,7);
+  }
+  if(changing){
+    await replacement({root,profile,host,id,socket,observe,until,inspect,steps,save});
+  }else{
+    let previous;
+    for(const [index,batch] of ['','ABCDE','LBCDE+A','B'].entries()){
+      const step={batch,times:!batch?[]:ios?sendTaps(previous,batch):inject(host,previous,batch)};
+      steps.push(step);
+      save();
+      if(batch)await sleep(1500);
+      const result=batch?observe():await until('첫 UI',()=>{
+        const state=observe();
+        return state.buttons.length===7&&state.labels.length===1&&state;
+      });
+      previous=result.buttons;
+      step.labels=result.labels;
+      step.buttons=previous.map(({label,frame})=>({label,frame}));
+      inspect(step);
+      save();
+      host.capture(join(root,index+'.png'));
+      const {scheduler}=step.scene;
+      console.log(profile,bundler,index,result.labels[0],scheduler?.policy,scheduler?.commands.presented.accepted);
+      assert.equal(scheduler?.policy,profile==='strict'?'strict-priority-fifo':'weighted-8-4-1-fifo');
+      assert.deepEqual(result.labels,[['시작','ABCD','ABCDLA','ABCDLAB'][index]]);
+      assert.equal(previous.length,7);
+    }
   }
   assert(!events.some(e=>e.type.endsWith('-error')||e.type==='reloaded'));
 } finally {
@@ -166,4 +180,4 @@ try {
   save();
   assert.equal(status,0);
 }
-verifyTaps(root,bundler,profile,platform);
+if(!changing)verifyTaps(root,bundler,profile,platform);

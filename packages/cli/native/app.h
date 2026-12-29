@@ -350,7 +350,12 @@ struct AppHost {
 #ifdef SPINON_CLI_PREVIEW
     if (kPick) return false;
 #endif
-    return mounted && spinon_runtime_gpu_host_same_button(host, from, to, x, y) == 1;
+    if (!mounted) return false;
+    const int match = spinon_runtime_gpu_host_same_button(host, from, to, x, y);
+#ifdef SPINON_CLI_FRAME_PROBE
+    if (!match) frames.rejected(from, to);
+#endif
+    return match == 1;
   }
 
   std::string controls(uint64_t revision) {

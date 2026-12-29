@@ -10,18 +10,21 @@ from idb.common.types import DomainSocketAddress, HIDDelay
 from idb.grpc.client import Client
 
 
-async def events(points):
+async def events(points, replace):
     for index, point in enumerate(points):
         if index:
-            yield HIDDelay(duration=0.54 if index == 5 else 0.015)
-        for event in tap_to_events(point[0], point[1], duration=0.016):
+            delay = 0.14 if replace else (0.54 if index == 5 else 0.015)
+            yield HIDDelay(duration=delay)
+        duration = 0.18 if replace and index else 0.016
+        for event in tap_to_events(point[0], point[1], duration=duration):
             yield event
 
 
 async def main():
     socket, expected, batch, raw = sys.argv[1:]
     points = json.loads(raw)
-    if batch not in ("ABCDE", "LBCDE+A", "B") or len(points) != len(batch.replace("+", "")):
+    sizes = {"ABCDE": 5, "LBCDE+A": 6, "B": 1, "replace": 2}
+    if batch not in sizes or len(points) != sizes[batch]:
         raise ValueError("연속 입력 조합이 잘못됐습니다")
     for point in points:
         if len(point) != 2 or not all(type(n) is int and 0 < n < 1024 for n in point):
@@ -31,7 +34,7 @@ async def main():
         if client.companion.udid != expected:
             raise RuntimeError("연결한 시뮬레이터가 다릅니다")
         start = time.monotonic_ns()
-        await client.hid(events(points))
+        await client.hid(events(points, batch == "replace"))
         print((time.monotonic_ns() - start) // 1000000)
 
 
