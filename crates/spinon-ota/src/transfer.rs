@@ -10,6 +10,8 @@ use std::time::{Duration, Instant};
 #[cfg(feature = "local-publisher")]
 mod package;
 #[cfg(feature = "local-publisher")]
+pub(crate) use package::encode_verified;
+#[cfg(feature = "local-publisher")]
 pub use package::{Measurement, Sizes, measure, pack, pack_with_limit, unpack};
 
 const MAGIC: &[u8; 4] = b"SPU1";

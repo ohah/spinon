@@ -4,7 +4,7 @@ pub use collection::reclaim;
 
 use crate::release::{Release, Signed, digest};
 use crate::storage::{self, Store};
-use crate::{Config, Error, Result};
+use crate::{Config, Error, Result, transfer};
 use serde::{Deserialize, Serialize};
 use spinon_graph::{Loader, MAX_MANIFEST};
 use std::collections::{BTreeMap, HashSet};
@@ -136,6 +136,28 @@ pub struct Published {
 
 /// config.builtin은 호출자가 작업을 시작한 기준 그래프다. 첫 발행에도 명시해야 한다.
 pub fn publish(config: &Config, directory: &Path, now: u64) -> Result<Published> {
+    publish_inner(config, directory, now, None)
+}
+
+/// 앱에 지정할 전송량 한도를 한 번의 발행에 적용한다. 채널에는 한도를 저장하지 않는다.
+pub fn publish_with_limit(
+    config: &Config,
+    directory: &Path,
+    now: u64,
+    max_wire_bytes: u64,
+) -> Result<Published> {
+    if !(1..=transfer::MAX_WIRE).contains(&max_wire_bytes) {
+        return Err(Error::Size);
+    }
+    publish_inner(config, directory, now, Some(max_wire_bytes))
+}
+
+fn publish_inner(
+    config: &Config,
+    directory: &Path,
+    now: u64,
+    max_wire_bytes: Option<u64>,
+) -> Result<Published> {
     let key = target(config)?;
     let signed = storage::signed(directory)?;
     let next = signed.verify(config)?;
@@ -149,6 +171,10 @@ pub fn publish(config: &Config, directory: &Path, now: u64) -> Result<Published>
         || graph.id() != next.snapshot_id
     {
         return Err(Error::Incompatible);
+    }
+    // 쓰기와 잠금 전에 묶음 크기를 확인한다. 그 사이에 바뀐 채널은 잠금 안에서 다시 판정한다.
+    if let Some(limit) = max_wire_bytes {
+        transfer::encode_verified(&signed, &next, &base, &body, &graph, std::io::sink(), limit)?;
     }
     let mut catalog = Catalog::open(config)?;
     let channel = catalog.channels.entry(key).or_insert_with(|| Channel {

@@ -21,7 +21,9 @@ export function localRelease(command, options) {
     command === 'pack-local' ? ['graph','config','base','out'] : ['store','config','base',input];
   demand(paths.every(key => options[key]?.trim()),'USAGE',
     command+'에는 '+paths.map(key=>'--'+key).join(', ')+' 옵션이 필요합니다.');
-  const limit = command === 'pack-local' ? wireBudget(options) : undefined;
+  const bounded = command === 'pack-local' ||
+    (command === 'publish-local' && options['max-wire-bytes'] !== undefined);
+  const limit = bounded ? wireBudget(options) : undefined;
   const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
     '--features','local-publisher','--bin','spinon-publish','--',measure ? 'measure-local' : command,
     ...paths.map(key => resolve(options[key])),

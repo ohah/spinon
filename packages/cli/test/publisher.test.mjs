@@ -90,15 +90,15 @@ test('저장 위치가 사용 중이면 서버에 요청하지 않고 기존 항
 });
 
 test('전송량 상한은 지원하는 명령의 10진 정수로 제한한다',()=>{
-  for(const [command,key] of [['pack-local','--graph'],['pull-url','--url']]){
-    const args=[command,'--config','target','--base','base','--out','out',key,'http://127.0.0.1:1/'];
+  for(const [command,key] of [['pack-local','--graph'],['pull-url','--url'],['publish-local','--graph']]){
+    const args=[command,'--config','target','--base','base',command==='publish-local'?'--store':'--out','out',key,'http://127.0.0.1:1/'];
     for(const n of ['0','01','-1','+1',' 1','1.5','1e1','276824065','999999999999']){
       assert.equal(invoke(2,...args,'--max-wire-bytes='+n).code,'USAGE');
     }
     assert.equal(invoke(2,...args,'--max-wire-bytes').code,'USAGE');
     assert.equal(invoke(2,...args,'--max-wire-bytes=1','--max-wire-bytes=2').code,'USAGE');
   }
-  assert.equal(invoke(2,'publish-local','--max-wire-bytes=1').code,'USAGE');
+  assert.equal(invoke(2,'pull-local','--store','x','--base','a','--config','c','--out','y','--max-wire-bytes=1').code,'USAGE');
   const graph=['graph','--platform','android','--app-id','dev.app','--runtime-id','1',
     '--out','unused','--max-wire-bytes=1'];
   for(const flags of [[],['--embed'],['--ota-preview','missing'],['--embed','--ota-preview','missing','--max-wire-bytes=2']]){
@@ -374,7 +374,20 @@ for (const bundler of ['vite','rspack']) {
         rollbackExpiresAt:Math.floor(Date.now()/1000)+3600});
       const args = ['--config',config,'--store',store,'--base',base];
       const publish = ['publish-local',...args,'--graph',directory];
-      const saved = invoke(0,...publish);
+      // 실제 SPU1 묶음 경계에서 실패와 재시도를 비교한다. 기존 발행에도 같은 후보를 쓴다.
+      const file=join(root,'before-publish.spu');
+      const pack=invoke(0,'pack-local','--config',config,'--base',base,'--graph',directory,'--out',file);
+      const wireBytes=readFileSync(file).length;
+      assert.equal(pack.wireBytes,wireBytes);
+      const bounded=[...publish,'--max-wire-bytes',String(wireBytes)];
+      const refused=invoke(3,...publish,'--max-wire-bytes='+String(wireBytes-1));
+      assert.equal(refused.code,'PROJECT');
+      assert.equal(refused.details.reason,'Size');
+      assert.equal(existsSync(store),false);
+      const saved=invoke(0,...bounded);
+      const separate=join(root,'기존 발행');
+      assert.deepEqual(invoke(0,'publish-local','--config',config,'--base',base,'--store',separate,'--graph',directory),saved);
+      assert.equal(invoke(8,...bounded).details.reason,'Stale');
       assert.equal(saved.baseSnapshotId,first.snapshotId);
       assert.equal(saved.snapshotId,next.snapshotId);
       assert.equal(saved.writtenObjects + saved.reusedObjects,next.objects);
@@ -423,7 +436,10 @@ for (const bundler of ['vite','rspack']) {
         {updated:false,snapshotId:null});
       assert.equal(existsSync(empty),false);
       const transfer=await checkTransfer(t,root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
-      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,collected,transfer}));
+      assert.equal(transfer.preview.wireBytes,wireBytes);
+      assert.deepEqual(readFileSync(file),readFileSync(join(root,'delta.spu')));
+      const publication={wireBytes,rejected:wireBytes-1,reason:refused.details.reason,sequence:saved.sequence};
+      t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,collected,transfer,publication}));
     });
   }
 }

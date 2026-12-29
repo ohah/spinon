@@ -1,8 +1,11 @@
 //! 로컬 발행용 인코더와 디렉터리 추출기. 개인 키는 사용하지 않는다.
 use super::{MAGIC, MAX_RATIO, MAX_WIRE, Summary, deadline, receive, time_left};
+use crate::release::{Release, Signed};
 use crate::{Config, Error, Result, publisher, storage};
 use flate2::{Compression, write::GzEncoder};
 use serde::Serialize;
+use spinon_graph::Snapshot;
+use std::collections::HashSet;
 use std::io::{Read, Write, sink};
 use std::path::Path;
 use std::time::Duration;
@@ -58,7 +61,7 @@ pub fn pack_with_limit(
 fn encode(
     config: &Config,
     candidate: &Path,
-    mut writer: impl Write,
+    writer: impl Write,
     now: u64,
     max_wire_bytes: u64,
 ) -> Result<Measurement> {
@@ -79,8 +82,29 @@ fn encode(
     {
         return Err(Error::Incompatible);
     }
-    let cached = base.into_objects();
-    let mut summary = Summary::new(&release);
+    encode_verified(
+        &signed,
+        &release,
+        &base,
+        &manifest,
+        &graph,
+        writer,
+        max_wire_bytes,
+    )
+}
+
+/// 묶음 생성과 발행은 검증한 바이트를 그대로 사용한다. 파일을 다시 읽지 않는다.
+pub(crate) fn encode_verified(
+    signed: &Signed,
+    release: &Release,
+    base: &Snapshot,
+    manifest: &[u8],
+    graph: &Snapshot,
+    mut writer: impl Write,
+    max_wire_bytes: u64,
+) -> Result<Measurement> {
+    let cached: HashSet<_> = base.objects().map(|(id, _)| id).collect();
+    let mut summary = Summary::new(release);
     summary.wire_bytes =
         (MAGIC.len() + 4 + signed.body.len() + signed.signature.len() + 4 + manifest.len()) as u64;
     if summary.wire_bytes > max_wire_bytes {
@@ -89,11 +113,11 @@ fn encode(
     writer.write_all(MAGIC)?;
     field(&mut writer, signed.body.as_bytes())?;
     writer.write_all(&signed.signature)?;
-    field(&mut writer, &manifest)?;
+    field(&mut writer, manifest)?;
     let mut reused_bytes = 0;
     let mut payload_bytes = 0;
     for (id, data) in graph.objects() {
-        if cached.contains_key(id) {
+        if cached.contains(id) {
             summary.reused_objects += 1;
             reused_bytes += data.len() as u64;
             continue;

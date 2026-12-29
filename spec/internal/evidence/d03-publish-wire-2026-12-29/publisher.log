@@ -1,0 +1,23 @@
+✔ 개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 수 없다 (308.073167ms)
+✔ 네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을 검사한다 (558.769167ms)
+✔ 저장 위치가 사용 중이면 서버에 요청하지 않고 기존 항목을 유지한다 (925.4865ms)
+ℹ {"requests":["/free"],"skipped":5}
+✔ 전송량 상한은 지원하는 명령의 10진 정수로 제한한다 (1527.662916ms)
+✔ 저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명령에 지정할 수 없다 (377.486792ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (16571.479583ms)
+ℹ {"stopped":[{"reason":"Size","source":"content-length","maxWireBytes":7,"declaredBytes":99285},{"reason":"Size","source":"content-length","maxWireBytes":7},{"reason":"Size","source":"body","maxWireBytes":7,"observedBytes":8}]}
+ℹ {"platform":"android","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:e7c0b451-c115-4518-a671-a0b4a6d09bea","reusedObjects":1,"sequence":1,"snapshotId":"local:c2de6a88-6149-4d97-999a-bec7f489eeba","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:c2de6a88-6149-4d97-999a-bec7f489eeba","wireBytes":99285,"preview":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"sizes":{"gzipSavingsBytes":267650,"metadataBytes":2071,"payloadBytes":97214,"reusedBytes":48,"targetBytes":364912},"snapshotId":"local:c2de6a88-6149-4d97-999a-bec7f489eeba","wireBytes":99285,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276724779}},"publication":{"wireBytes":99285,"rejected":99284,"reason":"Size","sequence":1}}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (12176.434458ms)
+ℹ {"platform":"ios","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:d4e2891c-a26c-4263-a706-fa4a0393561f","reusedObjects":1,"sequence":1,"snapshotId":"local:e2cf28c9-2045-41c0-b8a4-bc3f4648d886","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:e2cf28c9-2045-41c0-b8a4-bc3f4648d886","wireBytes":99277,"preview":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"sizes":{"gzipSavingsBytes":267650,"metadataBytes":2063,"payloadBytes":97214,"reusedBytes":48,"targetBytes":364912},"snapshotId":"local:e2cf28c9-2045-41c0-b8a4-bc3f4648d886","wireBytes":99277,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276724787}},"publication":{"wireBytes":99277,"rejected":99276,"reason":"Size","sequence":1}}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (12134.422084ms)
+ℹ {"platform":"android","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:e822e873-f72a-4cbf-a1d4-115001043f1d","reusedObjects":3,"sequence":1,"snapshotId":"local:062a40d9-18a4-4aad-bfde-bef83081669f","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:062a40d9-18a4-4aad-bfde-bef83081669f","wireBytes":2448,"preview":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"sizes":{"gzipSavingsBytes":0,"metadataBytes":2414,"payloadBytes":34,"reusedBytes":445301,"targetBytes":445335},"snapshotId":"local:062a40d9-18a4-4aad-bfde-bef83081669f","wireBytes":2448,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276821616}},"publication":{"wireBytes":2448,"rejected":2447,"reason":"Size","sequence":1}}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (15394.879291ms)
+ℹ {"platform":"ios","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:ebd50e81-51c8-4fff-9ccf-a3a85eb378e8","reusedObjects":3,"sequence":1,"snapshotId":"local:5c3a974a-e3fd-42cd-a2f1-ee1263d9360e","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:5c3a974a-e3fd-42cd-a2f1-ee1263d9360e","wireBytes":2440,"preview":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"sizes":{"gzipSavingsBytes":0,"metadataBytes":2406,"payloadBytes":34,"reusedBytes":445301,"targetBytes":445335},"snapshotId":"local:5c3a974a-e3fd-42cd-a2f1-ee1263d9360e","wireBytes":2440,"dryRun":true,"maxWireBytes":276824064,"remainingBytes":276821624}},"publication":{"wireBytes":2440,"rejected":2439,"reason":"Size","sequence":1}}
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60020.924833

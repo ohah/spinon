@@ -376,11 +376,12 @@ node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --max-w
 [서명 예제](ota-recovery.md#개발용-서명-예제)의 내장 그래프, 서명된 후보와 신뢰 설정으로 실행한다. graph로 만든 같은 대상의 두 빌드가 필요하다.
 
 ```sh
-node packages/cli/src/main.mjs publish-local --store ./registry --config ./target.json --base ./builtin --graph ./candidate --json
+node packages/cli/src/main.mjs publish-local --store ./registry --config ./target.json --base ./builtin --graph ./candidate --max-wire-bytes 1048576 --json
 node packages/cli/src/main.mjs pull-local --store ./registry --config ./target.json --base ./builtin --out ./received --json
 ```
 
 - 두 명령 모두 저장소와 기준 디렉터리, 신뢰하는 로컬 JSON 설정 파일을 명시한다. 설정은 applicationId·platform·architecture·runtimeId·feature·channel·keyId·dataVersion 문자열과 publicKey 32바이트 정수 배열을 받는다. 설정은 64 KiB 이하의 일반 파일이다. 개인 키를 전달하지 않는다.
+- publish-local의 선택 옵션 --max-wire-bytes는 해당 발행 한 번에만 적용한다. 예시는 1 MiB다. [저장 전 크기 확인](../internal/0118-ota-stream.md#저장-전-크기-확인)과 같은 기준과 후보, 같은 한도를 지정한다. 1~276824064의 10진 정수만 허용하며 잘못된 표기는 USAGE(2)다. 묶음이 한도와 같으면 허용하고 초과하면 저장소를 열기 전에 PROJECT(3), error.details.reason 값 Size로 중단한다. 정확한 초과량은 pack-local --dry-run으로 확인한다. 생략 시 발행 전에 별도 압축이나 크기 비교를 하지 않는다. 앱의 한도는 따로 설정한다. [발행과 재시도 확인](../internal/evidence/d03-publish-wire-2026-12-29/README.md)
 - 발행은 현재 기준과 서명·실제 파일이 일치해야 한다. 성공 응답에는 baseSnapshotId, snapshotId, sequence, writtenObjects, reusedObjects, affectedScope가 있다. 잠금 경합 시 다시 조회한다. 기준이 달라졌다면 새 기준과 후보를 준비해야 한다.
 - 수신은 새 폴더에 [설치기](ota-recovery.md)가 읽는 다음 버전 하나를 쓴다. updated가 true이면 snapshotId와 기준에서 재사용한 reusedObjects, 저장소에서 읽은 fetchedObjects를 반환한다. 최신이면 updated는 false, snapshotId는 null이고 폴더를 만들지 않는다. 자동 설치하지 않는다.
 - 필수 옵션 누락은 USAGE(2), 설정·서명·파일 오류는 PROJECT(3), Rust 도구 실행 실패는 TOOLCHAIN(4), 기준·순번·잠금·만료 오류는 STALE(8)이다. [저장소 제약](../internal/0110-local-publisher.md)과 [실행 결과](../internal/evidence/d03-local-publisher-2026-12-28/README.md)를 참조한다.

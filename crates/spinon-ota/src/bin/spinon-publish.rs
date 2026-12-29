@@ -106,7 +106,7 @@ fn run() -> Result<Value> {
         return Ok(json!(transfer::measure(&config, source, clock()?)?));
     }
     let (args, limit) = match args.as_slice() {
-        [command, _, _, _, _, raw] if command == "pack-local" => {
+        [command, _, _, _, _, raw] if command == "pack-local" || command == "publish-local" => {
             let value = raw.to_str().ok_or(Error::Format)?;
             if value.starts_with('0') || !value.bytes().all(|b| b.is_ascii_digit()) {
                 return Err(Error::Format);
@@ -116,9 +116,9 @@ fn run() -> Result<Value> {
                 .ok()
                 .filter(|n| (1..=transfer::MAX_WIRE).contains(n))
                 .ok_or(Error::Format)?;
-            (&args[..5], bytes)
+            (&args[..5], Some(bytes))
         }
-        other => (other, transfer::MAX_WIRE),
+        other => (other, None),
     };
     let [command, store, target, base, path] = args else {
         return Err(Error::Format);
@@ -128,12 +128,17 @@ fn run() -> Result<Value> {
     match command.to_str() {
         Some("pack-local") => {
             let mut file = File::create_new(path)?;
-            let result =
-                transfer::pack_with_limit(&config, Path::new(store), &mut file, now, limit)
-                    .and_then(|report| {
-                        file.sync_all()?;
-                        Ok(report)
-                    });
+            let result = transfer::pack_with_limit(
+                &config,
+                Path::new(store),
+                &mut file,
+                now,
+                limit.unwrap_or(transfer::MAX_WIRE),
+            )
+            .and_then(|report| {
+                file.sync_all()?;
+                Ok(report)
+            });
             if result.is_err() {
                 drop(file);
                 let _ = std::fs::remove_file(path);
@@ -153,7 +158,14 @@ fn run() -> Result<Value> {
                 clock,
             )?))
         }
-        Some("publish-local") => Ok(json!(publisher::publish(&config, Path::new(path), now)?)),
+        Some("publish-local") => {
+            let candidate = Path::new(path);
+            let published = match limit {
+                Some(bytes) => publisher::publish_with_limit(&config, candidate, now, bytes)?,
+                None => publisher::publish(&config, candidate, now)?,
+            };
+            Ok(json!(published))
+        }
         Some("pull-local") => {
             let result = publisher::pull(&config, Path::new(path), now)?;
             Ok(match result {

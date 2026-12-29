@@ -1,0 +1,59 @@
+   Compiling spinon-ota v0.1.0 (crates/spinon-ota)
+    Finished `test` profile [unoptimized] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/build/spinon-ota/9bbcaa0a9eeb5f64/out/spinon_ota-9bbcaa0a9eeb5f64)
+
+running 1 test
+test storage::maintenance::tests::allocation_rounds_each_file_and_preserves_recovery_space ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/spinon-publish.rs (target/debug/build/spinon-ota/4e3b25affb6eb36d/out/spinon_publish-4e3b25affb6eb36d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recovery.rs (target/debug/build/spinon-ota/bfb9aaf9217a7443/out/recovery-bfb9aaf9217a7443)
+
+running 33 tests
+test exclusive_owner_and_lost_state_do_not_reset_the_sequence ... ok
+test confirmed_candidate_and_invalid_old_callbacks ... ok
+test expiry_skips_old_ota_and_bad_versions_stay_blocked ... ok
+test corrupt_candidate_and_backup_follow_bounded_fallback_order ... ok
+test interrupted_object_copy_does_not_advance_the_activation_pointer ... ok
+test forged_or_incompatible_approvals_cannot_replace_the_active_snapshot ... ok
+test late_gpu_signal_does_not_start_or_lose_the_fallback ... ok
+test publisher::channel_heads_are_independent_and_identical_objects_are_reused ... ok
+test offline_retry_uses_signed_sequence_once_and_survives_reopen ... ok
+test publisher::cleanup_never_initializes_a_store_or_writes_with_untrusted_history ... ok
+test publisher::limited_publication_validates_contents_before_encoding ... ok
+test publisher::cleanup_keeps_each_channel_base_intermediate_and_shared_objects ... ok
+test publisher::failed_wire_budget_preserves_new_and_existing_channels ... ok
+test publisher::pull_reads_only_missing_objects_and_revalidates_the_base ... ok
+test publisher::concurrent_updates_cannot_overwrite_the_winner ... ok
+test publisher::rejection_preserves_the_head_and_corruption_is_not_a_new_channel ... ok
+test space::capacity_is_checked_before_writing_and_only_identical_bytes_are_free ... ok
+test space::ignores_unknown_entries_and_refuses_redirected_directories ... ok
+test stream::budget_counts_the_signed_header_and_encoded_bytes_before_writing ... ok
+test stream::excessive_compression_uses_raw_and_corrupt_base_cannot_be_reused ... ok
+test space::refuses_to_delete_when_recovery_data_or_state_has_changed ... ok
+test space::reclaim_respects_snapshot_references_and_rollback_and_reports ... ok
+test publisher::sequential_packages_install_without_the_original_builds ... ok
+test stream::expiration_during_commit_and_slow_reads_are_atomic ... ok
+test stream::invalid_frames_never_change_the_activation_record ... ok
+test stream::limit::wire_limit_is_per_handle_and_independent_of_directory_installs ... ok
+test stream::limit::wire_limit_stops_at_one_excess_byte_and_preserves_the_candidate ... ok
+test stream::packaged_graph_pins_base_across_stream_reclaim_and_interrupted_trial ... ok
+test stream::unchanged_objects_still_require_a_signed_manifest ... ok
+test stream::quota_and_newer_state_at_activation_leave_the_old_pointer_untouched ... ok
+test stream::mixed_delta_reuses_the_verified_base_and_rolls_back_after_reopen ... ok
+test torn_or_missing_records_allow_only_builtin_without_replacing_storage ... ok
+test timeout_interruption_and_replay_cannot_advance_twice ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+
+   Doc-tests spinon_ota
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

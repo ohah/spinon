@@ -1,5 +1,6 @@
 use super::*;
-use spinon_ota::publisher::{publish, pull};
+use spinon_ota::publisher::{publish, publish_with_limit, pull};
+use spinon_ota::transfer::{MAX_WIRE, pack};
 
 fn publisher(app: &App, base: &str) -> Config {
     let mut config = app.config();
@@ -10,6 +11,11 @@ fn publisher(app: &App, base: &str) -> Config {
 
 #[test]
 fn concurrent_updates_cannot_overwrite_the_winner() {
+    race(false);
+    race(true);
+}
+
+fn race(bounded: bool) {
     let app = App::new();
     let config = publisher(&app, "A");
     let b = app.release("B", "A", 1);
@@ -17,7 +23,11 @@ fn concurrent_updates_cannot_overwrite_the_winner() {
     let gate = std::sync::Barrier::new(2);
     let submit = |p: &Path| {
         gate.wait();
-        publish(&config, p, 10)
+        if bounded {
+            publish_with_limit(&config, p, 10, MAX_WIRE)
+        } else {
+            publish(&config, p, 10)
+        }
     };
     let results = std::thread::scope(|scope| {
         let first = scope.spawn(|| submit(&b));
@@ -39,6 +49,95 @@ fn concurrent_updates_cannot_overwrite_the_winner() {
             .map(|p| p.snapshot_id),
         Some(winner.snapshot_id.clone())
     );
+}
+
+fn store_files(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = std::collections::BTreeMap::new();
+    for item in fs::read_dir(dir).unwrap() {
+        let path = item.unwrap().path();
+        if path.is_dir() {
+            files.extend(store_files(&path));
+        } else {
+            files.insert(path.clone(), fs::read(path).unwrap());
+        }
+    }
+    files
+}
+
+#[test]
+fn failed_wire_budget_preserves_new_and_existing_channels() {
+    let app = App::new();
+    let first = publisher(&app, "A");
+    let b = app.release("B", "A", 1);
+    let c = app.release("C", "B", 3);
+    for invalid in [0, MAX_WIRE + 1, u64::MAX] {
+        assert_eq!(
+            publish_with_limit(&first, &b, 10, invalid),
+            Err(Error::Size)
+        );
+    }
+    assert_eq!(publish_with_limit(&first, &b, 500, 1), Err(Error::Expired));
+    assert!(!first.root.exists());
+    for (base, candidate, expected, sequence) in [("A", &b, "B", 1), ("B", &c, "C", 3)] {
+        let config = publisher(&app, base);
+        let mut bytes = Vec::new();
+        let summary = pack(&config, candidate, &mut bytes, 10).unwrap();
+        let size = bytes.len() as u64;
+        assert_eq!(size, summary.wire_bytes);
+        let snapshot = || config.root.exists().then(|| store_files(&config.root));
+        let before = snapshot();
+        for too_small in [1, size - 1] {
+            assert_eq!(
+                publish_with_limit(&config, candidate, 10, too_small),
+                Err(Error::Size)
+            );
+            assert_eq!(snapshot(), before);
+        }
+        let published = publish_with_limit(&config, candidate, 10, size).unwrap();
+        assert_eq!(published.sequence, sequence);
+        assert_eq!(published.snapshot_id, expected);
+        let saved = snapshot();
+        assert_eq!(
+            publish_with_limit(&config, candidate, 10, size),
+            Err(Error::Stale)
+        );
+        assert_eq!(snapshot(), saved);
+        let out = app.dir.join(format!("pulled-{expected}"));
+        let pulled = pull(&config, &out, 10).unwrap().unwrap();
+        assert_eq!(pulled.snapshot_id, expected);
+        let mut received = Vec::new();
+        pack(&config, &out, &mut received, 10).unwrap();
+        assert_eq!(received, bytes);
+    }
+}
+
+#[test]
+fn limited_publication_validates_contents_before_encoding() {
+    let app = App::new();
+    let config = publisher(&app, "A");
+    let b = app.release("B", "A", 1);
+    let object = fs::read_dir(b.join("objects"))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let original = fs::read(&object).unwrap();
+    fs::write(&object, b"bad").unwrap();
+    assert_eq!(
+        publish_with_limit(&config, &b, 10, 1),
+        Err(Error::Graph(spinon_graph::Error::Integrity))
+    );
+    fs::write(&object, original).unwrap();
+    let sig = b.join("release.sig");
+    let mut bytes = fs::read(&sig).unwrap();
+    bytes[0] ^= 1;
+    fs::write(sig, bytes).unwrap();
+    assert_eq!(
+        publish_with_limit(&config, &b, 10, 1),
+        Err(Error::Signature)
+    );
+    assert!(!config.root.exists());
 }
 
 #[test]
