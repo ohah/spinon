@@ -1,0 +1,10 @@
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.600209
+test runtime_gpu::ffi::inspect::tests::optional_scene_size_never_displaces_existing_diagnostics ... ok
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s

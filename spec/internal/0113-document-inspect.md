@@ -20,7 +20,7 @@
 - Chrome, Android AVD 및 iOS Simulator에서 동일한 CSS 키로 반환한다. 예를 들어 border-style이 "solid dashed dotted solid"이면 위쪽부터 시계 방향으로 실선·파선·점선·실선이다. 한 변이라도 알 수 없으면 축약형은 빠진다.
 - cursor, isolation, direction, writing-mode, text-align, text-transform, text-overflow, word-break, line-break, overflow-wrap, white-space-collapse, text-wrap-mode, text-decoration-style, font-style, flex-direction, flex-wrap, object-fit과 사방의 border-*-style은 [허용한 단일 키워드](../../packages/cli/src/inspect-keywords.json)만 보낸다. 이미지가 있는 커서나 각도가 붙은 기울기처럼 복합 값은 생략한다. font-weight는 1~1000의 유한한 수를 문자열로 표시한다.
 - 새 상세 배열은 14칸이다. 13번째는 [규칙 정보](0117-source-locations.md#선택한-요소의-css-선언) 또는 null이다. 14번째는 표의 순서대로 각 선택지의 0부터 시작하는 번호 21개와 글꼴 굵기 하나를 담는다. 모르는 값은 각각 null이다. [모바일의 표](../../crates/spinon-style/src/stylo_dom/cascade/cssom.rs)와 CLI 표의 순서를 검사한다. 길이·형식·범위를 위반한 보고는 거부한다. 기존 12칸과 규칙 정보가 있는 13칸도 허용한다. 일반 조회와 로그에는 이 목록을 포함하지 않는다.
-- 용량을 넘기면 14번째 칸과 비어 있는 규칙 칸을 모든 요소에서 먼저 뺀다. 이 경우와 구형 앱에서는 추가 속성을 반환하지 않는다. 기존 규칙과 상자, 모바일의 대기열·접근성 정보를 먼저 보존한다.
+- 장면 크기를 생략해도 용량을 넘기면 14번째 칸과 비어 있는 규칙 칸을 모든 요소에서 뺀다. 이 경우와 구형 앱에서는 추가 속성을 반환하지 않는다. 기존 규칙과 상자, 모바일의 대기열·접근성 정보를 먼저 보존한다.
 
 ## 공통
 
@@ -61,7 +61,7 @@ generation은 Rust 문서 세대다. document와 render는 문서와 렌더 트�
 
 role은 button, textbox, staticText, link, image, list, listitem 중 하나다. order는 앱의 목록 행까지 펼친 컨트롤 순서로 0부터 센다. hasName은 공백을 제외한 레이블 유무, enabled는 호스트에 요청한 활성 상태다. screenTitle과 backTarget은 한 개로 결정된 제목과 뒤로 가기 대상이다. 별도 컨트롤이 없는 노드는 null이다. [OS 대조 결과](evidence/x13-semantics-2026-12-29/README.md)의 목록 행에 속한 문단이 한 예다. bounds는 기존 배치 영역이므로 클리핑 뒤의 OS 영역과 다를 수 있다. 화면 낭독기의 발화와 탐색 순서는 제공하지 않는다.
 
-내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 추가 스타일과 대기열을 뺀 뒤에도 한도를 넘을 때 이 칸을 생략한다. 이후에도 크면 나머지 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
+내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 장면 크기와 추가 스타일, 대기열을 뺀 뒤에도 한도를 넘을 때 이 칸을 생략한다. 이후에도 크면 나머지 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
 
 ## 모바일 JS 대기열
 
@@ -71,7 +71,19 @@ role은 button, textbox, staticText, link, image, list, listitem 중 하나다. 
 
 내부 열째 칸은 가중 순환 여부와 통계 객체의 쌍이다. policy는 strict-priority-fifo 또는 weighted-8-4-1-fifo다. [수신기](../../packages/cli/src/inspect-scheduler.mjs)는 필드와 등급, 안전한 정수, 수락 수에서 꺼냄과 실패 회수를 뺀 값과 현재 대기 수의 합을 검사한다. 값이 모순되거나 알 수 없는 필드가 있으면 보고를 폐기한다. 로그 요약에는 이 통계를 복사하지 않는다.
 
-통계는 조사 시작 때 별도 잠금으로 읽는다. 제출 장면의 생성 시각과 다를 수 있고 관찰 사이의 모든 작업을 추적하지 않는다. 큐 경합, 이전 앱, 크기 초과, 웹이면 필드가 없을 수 있다. 내부 자료가 65,456바이트를 넘으면 추가 스타일, 통계, 접근성 정보, 나머지 상세 스타일 순으로 생략한다. 기본 구조도 넘으면 보고하지 않는다.
+통계는 조사 시작 때 별도 잠금으로 읽는다. 제출 장면의 생성 시각과 다를 수 있고 관찰 사이의 모든 작업을 추적하지 않는다. 큐 경합, 이전 앱, 크기 초과, 웹이면 필드가 없을 수 있다. 내부 자료가 65,456바이트를 넘으면 장면 크기, 추가 스타일, 대기열 통계, 접근성 정보, 나머지 상세 스타일 순으로 생략한다. 기본 구조도 넘으면 보고하지 않는다.
+
+## 제출 장면의 크기
+
+2026-12-30 · `0.1.0-draft` · [송신](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect.rs) · [수신](../../packages/cli/src/tree.mjs) · [Android와 iOS 기록](evidence/e05-tap-window-2026-12-30/README.md)
+
+모바일 개발 앱의 `inspect tree`와 `inspect node`, MCP의 `inspect_tree`와 `inspect_node`는 같은 제출의 크기를 `data.sceneSize`에 담을 수 있다. 한 노드만 조회해도 전체 장면의 수를 유지한다. 예를 들어 문서 셸과 숨긴 자손까지 256개이고 main부터 조회한 행이 249개인 화면에서 다음 값을 받는다.
+
+```json
+{"documentNodes":256,"renderBoxes":6,"images":0}
+```
+
+내부 열한째 칸은 위 순서의 세 정수다. 첫 값은 제출 문서의 전체 노드 수, 둘째와 셋째는 해당 렌더 스냅샷의 상자와 이미지 수다. 메모리 바이트 수나 입력 기록의 보관 여부는 알 수 없다. 대기열을 얻었을 때만 그 뒤에 붙인다. 이전 6~10칸 자료, 웹, 대기열을 읽지 못했거나 크기 때문에 생략한 경우에는 필드가 없다. 세 값이 모두 0 이상의 안전한 정수여야 한다. 노드가 조사 행 수보다 적거나 상자가 기하 정보가 있는 행 수보다 적어도 보고 전체를 거절한다.
 
 ## 웹
 

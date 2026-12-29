@@ -1,0 +1,12 @@
+{"platform":"android","bundler":"vite","profile":"retained","nodes":256,"reason":0,"steps":4,"observations":5,"controls":50}
+{"platform":"android","bundler":"vite","profile":"evicted","nodes":257,"reason":-3,"steps":5,"observations":6,"controls":54}
+{"platform":"android","bundler":"vite","profile":"moved","nodes":14,"reason":-6,"steps":5,"observations":5,"controls":54}
+{"platform":"android","bundler":"rspack","profile":"retained","nodes":256,"reason":0,"steps":4,"observations":5,"controls":50}
+{"platform":"android","bundler":"rspack","profile":"evicted","nodes":257,"reason":-3,"steps":5,"observations":6,"controls":54}
+{"platform":"android","bundler":"rspack","profile":"moved","nodes":14,"reason":-6,"steps":5,"observations":6,"controls":54}
+{"platform":"ios","bundler":"vite","profile":"retained","nodes":256,"reason":0,"steps":4,"observations":6,"controls":50}
+{"platform":"ios","bundler":"vite","profile":"evicted","nodes":257,"reason":-3,"steps":5,"observations":6,"controls":54}
+{"platform":"ios","bundler":"vite","profile":"moved","nodes":14,"reason":-6,"steps":5,"observations":6,"controls":54}
+{"platform":"ios","bundler":"rspack","profile":"retained","nodes":256,"reason":0,"steps":4,"observations":6,"controls":50}
+{"platform":"ios","bundler":"rspack","profile":"evicted","nodes":257,"reason":-3,"steps":5,"observations":6,"controls":54}
+{"platform":"ios","bundler":"rspack","profile":"moved","nodes":14,"reason":-6,"steps":5,"observations":6,"controls":54}

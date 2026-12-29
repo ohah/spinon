@@ -162,6 +162,21 @@ test('명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계
     assert.equal(result.nodes[1].accessibility.hasName,true);
     assert.deepEqual(result.scheduler,{...sample,policy:weighted?'weighted-8-4-1-fifo':'strict-priority-fifo'});
   }
+  const sized=(sizes,stats=sample,...more)=>parseDocumentTree(JSON.stringify(
+    [42,1,12,[1,1,1,[400,810],[0,0],[app,row(2)],2,[1,0,0,0,0,5],[[2,9]],[false,stats],sizes,...more]]),'42');
+  assert.equal(Object.hasOwn(receive(sample),'sceneSize'),false);
+  for(const documentNodes of [2,255,256,257]){
+    const current=sized([documentNodes,1,0]);
+    assert.deepEqual(current?.sceneSize,{documentNodes,renderBoxes:1,images:0});
+    assert.equal(current.selected,2);
+    assert.equal(current.scheduler.commands.presented.accepted,3);
+    assert.equal(current.nodes[1].accessibility.hasName,true);
+  }
+  assert.deepEqual(sized([10,4,2]).sceneSize,{documentNodes:10,renderBoxes:4,images:2});
+  for(const bad of [[1,2,0],[2,0,0],[2,1,-1],[2.5,1,0],[2,1,null],[2,2**53,0],
+    [2,1,'개인 값'],[2,1],[2,1,0,0],{},null])assert.equal(sized(bad),null);
+  assert.equal(sized([10,2,0],null),null);
+  assert.equal(sized([10,2,0],sample,0),null);
   assert.equal(receive(sample,1),null);
   assert.equal(receive(sample,false,[[2,9],[2,8]]),null);
   for(const change of [
@@ -179,6 +194,9 @@ test('명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계
   let session;
   const dev=publish({platform:'android',id:'test'},'preview',event=>{session=event.session;});
   t.after(()=>dev.close());
+  dev.document(sized([256,4,0]));
+  assert.equal(query('inspect',{session}).sceneSize.documentNodes,256);
+  assert.equal(Object.hasOwn(query('logs',{session}).events.at(-1),'sceneSize'),false);
   dev.document(receive(sample));
   assert.deepEqual(query('inspect',{session}).scheduler.commands,commands);
   assert.equal(Object.hasOwn(query('logs',{session}).events.at(-1),'scheduler'),false);

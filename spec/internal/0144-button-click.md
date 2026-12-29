@@ -49,6 +49,12 @@ document.addEventListener('click', event => {
 3. [최근 제출 기록](../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs)은 작은 문서에서 [최근 연속 제출을 최대 16개](evidence/e07-moving-content-2026-12-29/README.md)까지 공유한다. 새 결과부터 문서의 노드 수와 장면의 상자 수를 각각 누적한다. 둘 중 하나라도 1,024를 초과하기 직전까지 유지한다. 이 한도는 바이트 수를 제한하지 않는다. 256노드나 256상자 초과, 이미지 장면, 순번 단절, 번호 없는 controls 조회에서는 이전 기록을 비운다. 밀려난 결과와 호스트 종료 시 참조를 해제한다. 각 결과에서 문서 세대·스크롤 번호·창 크기·배율, 실제 hit test가 가리킨 버튼, 그 노드와 본문, 렌더 상자가 같아야 한다. 변환·가림·교체·비활성·뒤로 가기와 특수 동작 버튼은 거절한다. 중간 결과에서만 바뀌었어도 거절한다. 같은 노드의 JS 처리기 자체를 이전 버전으로 고정하지 않는다.
 4. [세션](../../crates/spinon-runtime/src/session.rs)의 `try_dispatch_presented`가 JS 호출 전 거절을 Err로 구분한다. 기존 dispatch_presented의 오류 번호는 유지한다. 렌더 큐가 탭을 보낸 뒤 V8에서 검사할 때 문서가 앞서면 [FFI](../../crates/spinon-ffi/include/spinon_ffi.h)의 `spinon_runtime_gpu_host_tap`은 이 거절만 `-13`으로 알린다. 최신 문서를 다시 제출하고, 위 결과들과 새로 그린 장면에서 계속 같은 버튼으로 확인한 일반 터치만 한 번 더 대상 검사를 받는다. 두 번째 거절에서는 화면만 갱신한다. JS 실행 후 예외, 큐 실패, 시간 초과와 그리기 실패에는 탭을 다시 보내지 않는다.
 
+## 기록을 잃거나 누른 위치에서 벗어난 버튼
+
+2026-12-30 · `0.1.0-draft` · [모바일 관찰](evidence/e05-tap-window-2026-12-30/README.md) · [재검사 순서와 사유](0006-js-task-scheduler.md#렌더-큐에서-거절한-단일-탭)
+
+누르는 동안 제출이 바뀌면 이전 장면까지 비교할 수 있고 같은 위치에 동일한 일반 버튼이 있어야 한다. 문서 전체가 257노드라서 기록이 사라진 경우와 버튼이 132 CSS 픽셀 아래로 이동해 손가락 아래에 없는 경우에는 손을 뗄 때 호출하지 않았다. 이후 현재 위치에서 새로 누르면 한 번 호출했다.
+
 ## 터치 도중 한 번 교체한 버튼
 
 [시험 앱](../../packages/cli/scripts/burst/replace/App.jsx)은 첫 버튼을 한 번 호출하고 타이머가 같은 위치에 새 키의 버튼을 만든다. [개발용 추적](../../packages/cli/native/tap_frames.h)은 재검사를 통과하지 못한 첫 여덟 건의 제출 수, 시작·현재 제어 순번과 [최초 거절 사유](0006-js-task-scheduler.md#렌더-큐에서-거절한-단일-탭)를 보관한다. [기존 세 칸 기록](evidence/s08-replaced-frame-2026-12-29/README.md)에는 사유가 없다. [네 칸 기록](evidence/e05-tap-reasons-2026-12-29/README.md)은 다른 노드와 같은 버튼의 폭·이름 변경을 구분한다. [비교기](../../packages/cli/scripts/burst/replace/verify.mjs)는 교체 전후 실제 노드 ID, 접근성 이름, 제출 순서와 JS 호출 수를 함께 비교한다. 제어 순번은 제출 없이도 증가할 수 있다. 핸들러 제거 뒤 버튼 선택과 앱의 활성화 콜백 실행을 구분한다.

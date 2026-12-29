@@ -19,12 +19,13 @@ export function parseDocumentTree(raw, pid) {
   if (!tuple(packet,4)) return null;
   const [owner,frame,submitUs,tree] = packet;
   if (!natural(owner) || !owner || String(owner)!==pid || !natural(frame) || !frame ||
-      !natural(submitUs) || (!tuple(tree,6) && !tuple(tree,7) && !tuple(tree,8) && !tuple(tree,9) && !tuple(tree,10))) return null;
+      !natural(submitUs) || !Array.isArray(tree) || tree.length<6 || tree.length>11) return null;
   const [document,render,scale,viewport,scroll,rows] = tree;
   if (!natural(document) || !natural(render) || !Number.isFinite(scale) || scale <= 0 ||
       !vector(viewport,2) || viewport.some(n=>n<=0) || !vector(scroll,2) ||
       !Array.isArray(rows) || rows.length < 1 || rows.length > 256) return null;
   const nodes = decodeNodes(rows,false);
+  if (!nodes) return null;
   const result = {pid,source:'gpu-submit',frame,submitUs,document,render,scale,viewport,scroll,nodes};
   // 이전 미리보기에는 이 값이 없다. CLI 빌드 세대나 보고 번호로 대체하지 않는다.
   if (tree.length >= 8) {
@@ -34,9 +35,16 @@ export function parseDocumentTree(raw, pid) {
     result.sceneKey = {generation,document,render,style,environment,intrinsicSize,scroll:scrollRevision,sequence};
   }
   if (tree.length>=9&&!applyControls(nodes,tree[8])) return null;
-  if (tree.length===10) {
+  if (tree.length>=10) {
     result.scheduler=decodeScheduler(tree[9]);
     if (!result.scheduler) return null;
+  }
+  if (tree.length===11) {
+    // 장면에는 main 밖의 셸도 포함된다. 조사한 노드와 기하가 있는 행은 각각의 하한이다.
+    if (!tuple(tree[10],3) || !tree[10].every(natural)) return null;
+    const [documentNodes,renderBoxes,images]=tree[10];
+    if (documentNodes<rows.length || renderBoxes<rows.filter(row=>row[4]!==null).length) return null;
+    result.sceneSize={documentNodes,renderBoxes,images};
   }
   return scene(result,tree[6]);
 }

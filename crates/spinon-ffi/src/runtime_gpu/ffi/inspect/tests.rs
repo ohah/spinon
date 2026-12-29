@@ -131,3 +131,36 @@ fn shed_keywords_before_rules_controls_or_scheduler() {
         original
     );
 }
+
+#[test]
+fn optional_scene_size_never_displaces_existing_diagnostics() {
+    let mut full = json!([
+        1,
+        1,
+        1,
+        [10, 10],
+        [0, 0],
+        [[
+            1,
+            0,
+            "main",
+            false,
+            null,
+            null,
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, [0]]
+        ]],
+        0,
+        [1, 0, 0, 0, 0, 1],
+        [],
+        [false, ""],
+        [256, 7, 0]
+    ]);
+    let remaining = 65_456 - serde_json::to_vec(&full).unwrap().len();
+    full[9][1] = json!("a".repeat(remaining));
+    let bytes = encode(full.clone()).unwrap();
+    assert_eq!(bytes.as_bytes(), serde_json::to_vec(&full).unwrap());
+    full[9][1] = json!("a".repeat(remaining + 1));
+    let bytes = encode(full.clone()).unwrap();
+    full.as_array_mut().unwrap().pop();
+    assert_eq!(bytes.as_bytes(), serde_json::to_vec(&full).unwrap());
+}

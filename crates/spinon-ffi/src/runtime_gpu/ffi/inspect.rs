@@ -200,13 +200,25 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
         semantics
     ]);
     if let Some((weighted, counts)) = scheduler {
-        data.as_array_mut()?.push(json!([weighted, counts]));
+        let fields = data.as_array_mut()?;
+        fields.push(json!([weighted, counts]));
+        // main 아래로 제한한 조사 행과 구분해 실제 제출 문서와 장면 전체를 센다.
+        fields.push(json!([
+            doc.node_count(),
+            snapshot.boxes().len(),
+            snapshot.images().len()
+        ]));
     }
     encode(data)
 }
 
 fn encode(mut data: serde_json::Value) -> Option<CString> {
     let mut encoded = serde_json::to_vec(&data).ok()?;
+    // 장면 크기 통계가 기존 장면의 스타일·대기열·컨트롤을 밀어내지 않게 한다.
+    if encoded.len() > 65_456 && data.as_array()?.len() == 11 {
+        data.as_array_mut()?.pop();
+        encoded = serde_json::to_vec(&data).ok()?;
+    }
     // 새 키워드 때문에 기존 규칙과 대기열, 컨트롤이 사라지지 않게 한다.
     if encoded.len() > 65_456 {
         for row in data[5].as_array_mut()? {

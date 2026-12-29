@@ -1,0 +1,5 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; font-size: 20px; line-height: 32px; }
+button { display: block; width: 240px; height: 96px; margin: var(--top) auto 0; font-size: 20px; }
+.padding { display: none; }

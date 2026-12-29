@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {reasonProfiles} from './inputs.mjs';
+import {reasonProfiles,windowProfiles} from './inputs.mjs';
 import {digest} from '../../../src/graph-files.mjs';
 
 function inject(host,id,socket,frame,action){
@@ -28,7 +28,7 @@ function inject(host,id,socket,frame,action){
       ['--companion',socket,'ui','swipe','--duration','0.12','--delta','24',a,b,a,String(up)],
       {stdio:'pipe',timeout:15000,env:(({PATH,HOME,USER,TMPDIR})=>({PATH,HOME,USER,TMPDIR}))(process.env)});
     else host.android('input','swipe',a,b,a,String(up),'60');
-  }else if(action==='replace'){
+  }else if(action==='replace'||action==='hold'){
     if(socket){
       const stream=fileURLToPath(new URL('../tap-stream.py',import.meta.url));
       const time=execFileSync(process.env.IDB_PYTHON||'python3',
@@ -39,15 +39,17 @@ function inject(host,id,socket,frame,action){
       host.android('set -e; input tap '+at+'; sleep 0.12; input swipe '+at+' '+at+' 180');
     }
   }else{
-    assert(['first','fresh','removed'].includes(action));
+    assert(['first','fresh','next','removed'].includes(action));
     host.tap(a,b);
   }
 }
 
 export async function replacement({root,profile,host,id,socket,observe,until,inspect,steps,save}){
-  const actions=reasonProfiles.includes(profile)?['replace']:[profile,'first'];
+  const boundary=windowProfiles.includes(profile);
+  const actions=boundary?['hold']:reasonProfiles.includes(profile)?['replace']:[profile,'first'];
   let frame;
-  for(const action of ['start',...actions,'fresh','removed']){
+  const follow=boundary&&profile!=='retained'?['fresh','next']:['fresh'];
+  for(const action of ['start',...actions,...follow,'removed']){
     const step={action};
     steps.push(step);
     save();
@@ -72,6 +74,11 @@ export async function replacement({root,profile,host,id,socket,observe,until,ins
     step.png=digest(readFileSync(png));
     save();
     console.log(profile,action,step.labels,step.button,step.ui.attempts,step.scene.frame,step.frames.trace[3]);
+    if(boundary){
+      console.log('sceneSize',step.scene.sceneSize,'inspected',step.inspectedNodes);
+      assert(step.scene.sceneSize);
+    }
+    if(profile==='moved'&&action==='hold')frame=step.frame;
     if(profile!=='resize')assert.deepEqual(step.frame,frame);
   }
 }

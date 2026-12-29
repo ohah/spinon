@@ -248,6 +248,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 ## 문서 트리 조회
 
+모바일 개발 앱의 `inspect tree`와 `inspect node`에 [제출 장면의 크기](../internal/0113-document-inspect.md#제출-장면의-크기)가 있으면 `data.sceneSize.documentNodes`로 숨긴 자손과 셸을 포함한 노드 수를 읽는다. `renderBoxes`와 `images`는 같은 제출의 상자 수와 이미지 수다. 이전 앱과 웹 등에서 필드가 빠지면 수를 알 수 없다. [두 플랫폼의 CLI와 MCP 비교](../internal/evidence/e05-tap-window-2026-12-30/README.md)
+
 모바일 개발 앱에서는 [접근성 정보](../internal/0113-document-inspect.md#모바일-접근성-정보)로 버튼 활성 상태와 이름 유무, 제목과 목록의 역할을 확인한다. 컨트롤이 없으면 accessibility가 null이고 제공하지 않는 보고에는 필드가 없다.
 
 모바일 개발 앱에서는 트리와 노드의 [sceneKey](../internal/0113-document-inspect.md#제출-장면의-변경-번호)를 같은 revision의 document-frame 로그와 비교할 수 있다. 예를 들어 sceneKey.style은 인라인 높이만 바꿨을 때 0에서 1로 증가했다. 조회 조건에는 기존 revision을 쓴다. 웹과 예전 모바일 보고에는 이 필드가 없다.
