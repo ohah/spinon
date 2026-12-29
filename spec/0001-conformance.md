@@ -91,6 +91,8 @@ X13 [선택한 요소의 CSS 값](../plan/x13-resolved-style.md)은 두 상자 �
 
 X13 [모바일 조사와 JS 대기열](../plan/x13-queue.md)은 두 앱 설정의 버튼 입력과 실제 큐 계수, CLI·MCP 조회 결과를 비교한다.
 
+E05 [iOS에서 연속 탭과 JS 접수](../plan/e05-ios-tap-counters.md)는 시뮬레이터의 실제 버튼 결과, UIKit에서 인식한 탭과 대기열 계수를 대조한다.
+
 E05 [Android 보류 탭의 거절과 만료](../plan/e05-android-tap-counters.md)는 UI의 최대 깊이와 입력별 처리 건수를 같은 앱의 JS 접수와 대조한다.
 
 E05 [Android 연속 입력과 JS 통계](../plan/e05-android-input-counts.md)는 OS 명령 수와 V8가 받은 명령 수, 클릭 결과를 같은 장면에서 대조한다.

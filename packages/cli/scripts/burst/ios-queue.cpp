@@ -34,4 +34,25 @@ int main() {
   assert(q.push(1, 2, 9, 7));
   q.clear();
   assert(!q.take(10, 7.01, false) && q.empty());
+  const auto done = q.counters();
+  assert(done.depth == 0 && done.peak == 3);
+  assert(done.queued == 12 && done.full == 1 && done.unavailable == 1);
+  assert(done.expired == 4 && done.taken == 5 && done.stale == 2 && done.cleared == 1);
+  assert(done.queued == done.expired + done.stale + done.taken + done.cleared + done.depth);
+
+  SpinonPendingTaps current;
+  current.recordAttempt();
+  current.recordDirect();
+  current.recordAttempt();
+  assert(current.push(1, 2, 1, 0));
+  current.recordAttempt();
+  current.recordUnavailable();
+  const auto waiting = current.counters();
+  assert(waiting.depth == 1 && waiting.peak == 1 && waiting.attempts == 3);
+  assert(waiting.attempts == waiting.direct + waiting.unavailable + waiting.full + waiting.queued);
+  assert(!current.take(2, .6, true));
+  assert(current.counters().depth == 1);
+  assert(!current.take(2, .6, false));
+  assert(current.counters().depth == 0 && current.counters().expired == 1);
+  assert(waiting.depth == 1 && waiting.expired == 0);
 }

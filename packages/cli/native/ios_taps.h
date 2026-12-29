@@ -12,13 +12,41 @@ class SpinonPendingTaps {
     double until;
   };
 
-  void clear() { count_ = 0; }
+  struct Counters {
+    uint64_t attempts = 0, direct = 0, unavailable = 0, queued = 0, full = 0;
+    uint64_t expired = 0, stale = 0, cleared = 0, taken = 0;
+    unsigned depth = 0, peak = 0;
+  };
+
+  void recordAttempt() { ++totals_.attempts; }
+  void recordDirect() { ++totals_.direct; }
+  void recordUnavailable() { ++totals_.unavailable; }
+
+  Counters counters() const {
+    auto result = totals_;
+    result.depth = count_;
+    return result;
+  }
+
+  void clear() {
+    totals_.cleared += count_;
+    count_ = 0;
+  }
   bool empty() const { return count_ == 0; }
 
   bool push(double x, double y, uint64_t revision, double now) {
     expire(now);
-    if (!revision || count_ == taps_.size()) return false;
+    if (!revision) {
+      recordUnavailable();
+      return false;
+    }
+    if (count_ == taps_.size()) {
+      ++totals_.full;
+      return false;
+    }
     taps_[count_++] = {x, y, revision, now + 0.5};
+    ++totals_.queued;
+    if (count_ > totals_.peak) totals_.peak = count_;
     return true;
   }
 
@@ -28,7 +56,11 @@ class SpinonPendingTaps {
     expire(now);
     while (!empty()) {
       Tap tap = pop();
-      if (tap.revision < shown) return tap;
+      if (tap.revision < shown) {
+        ++totals_.taken;
+        return tap;
+      }
+      ++totals_.stale;
     }
     return std::nullopt;
   }
@@ -36,6 +68,7 @@ class SpinonPendingTaps {
  private:
   std::array<Tap, 3> taps_{};
   unsigned count_ = 0;
+  Counters totals_;
 
   Tap pop() {
     Tap tap = taps_[0];
@@ -45,6 +78,9 @@ class SpinonPendingTaps {
   }
 
   void expire(double now) {
-    while (!empty() && taps_[0].until < now) pop();
+    while (!empty() && taps_[0].until < now) {
+      pop();
+      ++totals_.expired;
+    }
   }
 };

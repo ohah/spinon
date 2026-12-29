@@ -51,6 +51,9 @@ if(!previous&&!early&&!localPage){
   source[header]=digest(readFileSync(new URL(header,import.meta.url)));
   if(archived('e07-ios-burst-2026-12-29/gesture')||archived('e07-moving-content-2026-12-29/gesture')){
     source['../../native/SpinonActivity.java']='09c72e2808d0e475779bd34b1557169bfe6a4a59bd75aa4364204fbf91f49af7';
+    // 시뮬레이터에서 탭 통계를 수집하기 전의 두 기록이다.
+    source['../../native/ios.mm']='48bb7e67ab9baef7718c921d4e317038881aa48f1704f42a39009e68a28a7329';
+    source[header]='758088497a74c0a118142268c29df22f55e0349c902b33860c28dd2c44180d3d';
   }else{
     const queue='../../native/SpinonPendingTaps.java';
     source[queue]=digest(readFileSync(new URL(queue,import.meta.url)));

@@ -98,6 +98,9 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   BOOL _interrupted;
 #ifdef SPINON_CLI_PREVIEW
   NSTimer *_styleTimer;
+#if TARGET_OS_SIMULATOR
+  NSString *_tapProbePath;
+#endif
   UILabel *_notice;
 #endif
   NSString *_screenTitle;
@@ -113,6 +116,11 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 - (instancetype)initWithFrame:(CGRect)frame {
   self = [super initWithFrame:frame];
   if (!self) return nil;
+#if defined(SPINON_CLI_PREVIEW) && TARGET_OS_SIMULATOR
+  if ([NSProcessInfo.processInfo.environment[@"SPINON_CLI_TAP_PROBE"] isEqualToString:@"1"]) {
+    _tapProbePath = [NSTemporaryDirectory() stringByAppendingPathComponent:@"spinon-taps.json"];
+  }
+#endif
   _render = dispatch_queue_create("dev.spinon.render", DISPATCH_QUEUE_SERIAL);
   _fields = [NSMutableDictionary dictionary];
   self.clipsToBounds = YES;
@@ -352,8 +360,27 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       if (!view || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
       NSUInteger epoch = view->_epoch;
       BOOL canUpdate = view->_ready && !view->_dragging && !view->_coast;
+#if TARGET_OS_SIMULATOR
+      // 메인 스레드에서는 대기열의 수치만 복사한다. 파일은 개발용 렌더 큐에서 교체한다.
+      NSString *path = view->_tapProbePath;
+      const auto taps = path ? view->_waiting.counters() : SpinonPendingTaps::Counters{};
+#endif
       dispatch_async(view->_render, ^{
         if (!view->_app) return;
+#if TARGET_OS_SIMULATOR
+        if (path) {
+          NSDictionary *sample = @{
+            @"pid": @(NSProcessInfo.processInfo.processIdentifier).stringValue,
+            @"attempts": @(taps.attempts), @"direct": @(taps.direct),
+            @"unavailable": @(taps.unavailable), @"queued": @(taps.queued),
+            @"full": @(taps.full), @"expired": @(taps.expired), @"stale": @(taps.stale),
+            @"cleared": @(taps.cleared), @"taken": @(taps.taken),
+            @"depth": @(taps.depth), @"peak": @(taps.peak)
+          };
+          NSData *data = [NSJSONSerialization dataWithJSONObject:sample options:0 error:nil];
+          [data writeToFile:path atomically:YES];
+        }
+#endif
         const auto text = spinon_preview::ReadIssue();
         NSString *message = [NSString stringWithUTF8String:text.c_str()];
         dispatch_async(dispatch_get_main_queue(), ^{ [view showIssue:message]; });
@@ -809,11 +836,13 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 }
 
 - (void)tap:(UITapGestureRecognizer *)gesture {
+  _waiting.recordAttempt();
   NSUInteger down = _down;
   _down = 0;
   if (!down || down != _epoch || gesture.state != UIGestureRecognizerStateEnded ||
       !_downRevision || !self.window || _dragging || _coast ||
       UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+    _waiting.recordUnavailable();
     _waiting.clear();
     return;
   }
@@ -823,8 +852,11 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   if (!_ready) {
     if (_pressing && _pressing == _epoch)
       _waiting.push(_downPoint.x, _downPoint.y, _downRevision, ended);
+    else
+      _waiting.recordUnavailable();
     return;
   }
+  _waiting.recordDirect();
   [self press:_downPoint revision:_downRevision touch:YES];
 }
 

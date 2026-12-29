@@ -25,9 +25,9 @@ function checkTimes(index,times){
   }
 }
 
-function verify(run,bundler,profile){
+function verify(run,bundler,profile,platform){
   assert.equal(run.version,'0.1.0-draft');
-  assert.equal(run.platform,'android');
+  assert.equal(run.platform,platform);
   assert.equal(run.bundler,bundler);
   assert.equal(run.profile,profile);
   assert.equal(run.exit,0);
@@ -36,12 +36,17 @@ function verify(run,bundler,profile){
   const first=run.steps[0];
   assert.deepEqual(first.buttons.map(b=>b.label),['A','B','C','D','E','L','R']);
   for(const {frame} of first.buttons){
-    assert(positive(frame.width)&&positive(frame.height)&&positive(frame.x)&&positive(frame.y));
+    assert([frame.width,frame.height,frame.x,frame.y].every(n=>
+      platform==='ios'?Number.isFinite(n)&&n>0:positive(n)));
   }
   let previous;
   const weighted=profile==='weighted';
   for(const [index,{times,labels,buttons,scene}] of run.steps.entries()){
-    checkTimes(index,times);
+    if(platform==='ios'){
+      // HID 스트림을 실행한 한 프로세스의 전체 소요 시간이다. 개별 탭 시각으로 보지 않는다.
+      assert.equal(times.length,index?1:0);
+      if(index)assert(positive(times[0])&&times[0]>=[0,140,690,16][index]);
+    }else checkTimes(index,times);
     assert.deepEqual(labels,[results[index]]);
     assert.deepEqual(buttons,first.buttons);
     assert.equal(scene.source,'gpu-submit');
@@ -70,17 +75,18 @@ function verify(run,bundler,profile){
   }
 }
 
-export function verifyPressure(folder,bundler,profile){
+export function verifyPressure(folder,bundler,profile,platform='android'){
+  assert(['ios','android'].includes(platform));
   assert(['vite','rspack'].includes(bundler)&&['strict','weighted'].includes(profile));
   const data=JSON.parse(readFileSync(join(folder,'run.json')));
-  verify(data,bundler,profile);
+  verify(data,bundler,profile,platform);
   for(let step=0;step<4;step++){
     assert.equal(readFileSync(join(folder,step+'.png')).subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   }
   for(const alter of [
     steps=>{steps[1].batch='ABCED';},
-    steps=>{steps[2].times[10]=steps[2].times[9]+500;},
-    steps=>{steps[2].times[11]=800;},
+    steps=>{if(platform==='ios')steps[2].times[0]=689;else steps[2].times[10]=steps[2].times[9]+500;},
+    steps=>{if(platform==='ios')steps[1].times.push(1);else steps[2].times[11]=800;},
     steps=>{steps[3].scene.pid='0';},
     steps=>{steps[1].scene.frame=steps[0].scene.frame;},
     steps=>{steps[2].scene.sceneKey.generation++;},
@@ -97,7 +103,7 @@ export function verifyPressure(folder,bundler,profile){
   ]){
     const copy=structuredClone(data);
     alter(copy.steps);
-    assert.throws(()=>verify(copy,bundler,profile),assert.AssertionError);
+    assert.throws(()=>verify(copy,bundler,profile,platform),assert.AssertionError);
   }
   console.log(profile,bundler,'입력 명령 12건, 클릭과 JS 수락 7건, 변경한 기록 12건 거절');
 }
