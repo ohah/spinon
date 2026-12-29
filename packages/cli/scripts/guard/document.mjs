@@ -1,5 +1,6 @@
 // 같은 앱에서 브라우저가 다시 지정한 클릭과 문서 앱이 취소한 클릭을 구분한다.
 import assert from 'node:assert/strict';
+import {originalCli,originalHash} from './terminal/archive.mjs';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -17,6 +18,8 @@ const inputs={baseline:'d62e5e671460d6bbfb37c2b0e72fdab88462e2a0',
   files:pin([...app,'web.mjs'].map(n=>'../gesture/'+n)),...pin(['dev.mjs','App.vue','App.svelte','../../src/web-touch.mjs','../../../platform/src/touch.mjs'])};
 const steps=['pan','two','first','during','ready','fresh','removed'];
 const record=mode==='--record';
+const archived=!record&&root===fileURLToPath(new URL('../../../../spec/internal/evidence/s08-button-taps-2026-12-29',import.meta.url));
+if(archived)inputs['../../../platform/src/touch.mjs']=originalHash;
 const load=file=>JSON.parse(readFileSync(file));
 const save=(file,obj)=>writeFileSync(file,JSON.stringify(obj,null,2)+'\n',{flag:'wx'});
 if(record){
@@ -74,7 +77,7 @@ function rebuild(bundler,setting,framework){
     const config=join(temp,'spinon.json');
     if(setting)writeFileSync(config,JSON.stringify({...load(config),webButtonTaps:setting}));
     const out=join(temp,'web');
-    const cli=fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
+    const cli=archived?originalCli(temp):fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
     const run=execFileSync(process.execPath,[cli,'build','--platform','web','--project',temp,
       '--out',out,'--bundler',bundler,'--json']);
     const {data}=JSON.parse(run);

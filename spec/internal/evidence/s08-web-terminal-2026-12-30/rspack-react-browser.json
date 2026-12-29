@@ -1,0 +1,265 @@
+{
+  "bundler": "rspack",
+  "framework": "react",
+  "mode": "browser",
+  "input": {
+    "App.jsx": "49e11f2cde8644b5a4071a382eafd227b3468c0cbfc4f891d31a8dcd82f725c2",
+    "App.css": "746d56c139e25923f14dc841133ec0f3d0bfb6295c285e315cdac7df64daf95f",
+    "spinon.json": "4a785cc73f64add150c3de457a04cd5f75c819126d30374be9d04762208d6b23"
+  },
+  "handler": null,
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 576181,
+      "sha256": "48fccb606b88f3fe3ada20ecb32e269281b24c64ab2c393f52105b3110876a7e"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 689366,
+      "sha256": "3f9adf778c67163848c53c0a693dd7833af3adcf9379477fe9164ad8df4f3203"
+    },
+    {
+      "name": "index.html",
+      "bytes": 418,
+      "sha256": "78c7f4070e9e1c124e1fc57d23b2070a32cb4d821a658357b632c57838ff2252"
+    }
+  ],
+  "product": "Chrome/159.0.8154.113",
+  "browserHash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "live": {
+    "box": [
+      101,
+      100,
+      200,
+      100,
+      402,
+      874,
+      1
+    ],
+    "rows": [
+      {
+        "action": "cancel",
+        "rejection": null,
+        "count": "0",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            2,
+            true,
+            "A"
+          ],
+          [
+            "pointercancel",
+            true,
+            "touch",
+            2,
+            true,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "moveAfterCancel",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "0",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "endAfterCancel",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "0",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "two",
+        "rejection": null,
+        "count": "0",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            3,
+            true,
+            "A"
+          ],
+          [
+            "pointerdown",
+            true,
+            "touch",
+            4,
+            false,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            3,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            4,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "tap",
+        "rejection": null,
+        "count": "1",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            5,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            5,
+            true,
+            "A"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            5,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "duplicateEnd",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "1",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "fresh",
+        "rejection": null,
+        "count": "2",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            6,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            6,
+            true,
+            "A"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            6,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "held",
+        "rejection": null,
+        "count": "2",
+        "hit": "B",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            7,
+            true,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "retarget",
+        "rejection": null,
+        "count": "3",
+        "hit": "B",
+        "events": [
+          [
+            "pointerup",
+            true,
+            "touch",
+            7,
+            true,
+            "A"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            7,
+            false,
+            "B"
+          ]
+        ]
+      },
+      {
+        "action": "next",
+        "rejection": null,
+        "count": "4",
+        "hit": "B",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            8,
+            true,
+            "B"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            8,
+            true,
+            "B"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            8,
+            false,
+            "B"
+          ]
+        ]
+      }
+    ]
+  },
+  "injected": null
+}

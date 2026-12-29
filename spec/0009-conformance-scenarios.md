@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-activation-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-web-terminal-2026-12-30/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -91,7 +91,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** 화면 가운데 한 `button`을 native tap으로 한 번 누른 뒤 놓는다. 별도 fresh session에서 pan threshold를 넘기는 move와 cancel을 넣고, 이어 두 번째 pointer가 활성 gesture 중 들어오는 경우를 실행한다.
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
-- **웹 문서 앱의 기본 동작** — [터치 대상 비교](../plan/s08-button-taps.md)에서 버튼이 교체되면 그 터치로 새 버튼을 호출하지 않는다. [Chrome 159의 변경 전후](internal/evidence/s08-button-taps-2026-12-29/README.md)에서 React·Vue·Svelte 기본 앱은 교체 중 0회, 같은 자리의 새 버튼을 다시 탭하면 1회다. browser 설정과 과거 자료는 재지정 1회를 그대로 대조한다. 웹의 모든 취소·중복 종료와 표시 프레임 식별자는 검증하지 못해 부분 판정이다.
+- **웹 문서 앱의 기본 동작** — [터치 대상 비교](../plan/s08-button-taps.md)에서 버튼이 교체되면 그 터치로 새 버튼을 호출하지 않는다. [Chrome 159의 변경 전후](internal/evidence/s08-button-taps-2026-12-29/README.md)에서 React·Vue·Svelte 기본 앱은 교체 중 0회, 같은 자리의 새 버튼을 다시 탭하면 1회다. browser 설정과 과거 자료는 재지정 1회를 그대로 대조한다. [후속 검사](internal/evidence/s08-web-terminal-2026-12-30/README.md)에서 Chrome은 취소 뒤 이동과 종료 및 중복 종료 요청을 거부했다. 별도 시험에서 콜백에 직접 전달한 늦은 클릭과 중복 클릭은 차단했다. 표시 프레임 식별자와 다른 브라우저의 취소 경로가 남아 부분 판정이다.
 - **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 변경 전 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. [iOS의 취소와 중복 종료](internal/evidence/s08-ios-cancel-2026-12-29/README.md)는 길게 누르기 인식기의 취소와 메서드의 재호출을 구분해 확인했다. [Android의 취소와 중복 종료](internal/evidence/s08-android-cancel-2026-12-29/README.md)는 실제 표면에 취소가 전달된 뒤 시험용 종료 두 건과 첫 정상 탭의 추가 종료 한 건을 구별했다. 여러 접촉이나 대기 중인 탭과 겹치는 취소, 모든 취소의 프레임 ID와 실기기 검사는 남아 있다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
 #### 연속 탭의 선택과 표면 제출
@@ -107,7 +107,7 @@ node --test tools/conformance/check.test.mjs
 ### SC-ASYNC-001 · handler·commit·microtask·표시 순서
 
 - **계약:** [0002](0002-ui-tree-events.md), [0003](0003-web-surface.md), `0.1.0-draft`; 실행-loop oracle는 고정된 JS engine과 public host contract가 정해진 뒤 선택한다.
-- [클릭 연결 뒤 개발 앱](internal/evidence/j12-routed-async-2026-12-29/README.md)은 웹 문서의 기본 탭 보호도 적용한 현재 빌드와 비교한다.
+- [클릭 연결 뒤 개발 앱](internal/evidence/j12-routed-async-2026-12-29/README.md)은 당시 터치 처리기로 웹 출력을 복원하고 모바일 출력을 다시 빌드한다. [터치 종료 처리 변경 뒤 웹 개발 앱](internal/evidence/s08-terminal-async-2026-12-30/README.md)은 현재 빌드와 비교한다.
 - **입력:** 하나의 handler에서 시작 marker, 노드 text 변경 commit, 같은 handler의 즉시 조회, 종료 marker, `queueMicrotask` marker를 기록하고 frame marker를 별도 수집한다.
 - **기대:** 동기 commit/조회가 계약으로 채택될 경우 `handler-start → committed-value-read → handler-end → microtask`가 보존되고, GPU/frame 완료는 handler 완료를 동기 차단하지 않는다. 각 trace에는 document/style/environment/frame revision을 함께 저장한다.
 - **negative control:** stale snapshot, callback 취소, session close 후 callback, commit 실패는 이전 문서 상태를 보존하며 잘못된 완료·표시 marker를 만들지 않아야 한다.
@@ -231,5 +231,7 @@ bun run test:conformance:dom --verify "$out"
 2026-12-29 · SC-CSSOM-001과 SC-OBSERVE-001에 [세 가지 입력](internal/evidence/x16-dom-observer-delivery-2026-12-29/matrix.json)을 추가했다.
 
 2026-12-29 · [접근성 전환과 연속 탭](internal/evidence/s08-catalog-transitions-2026-12-29/README.md)의 지문과 비교기를 추가했다. SC-A11Y-001의 Android 판정은 수정 후 고정 입력에서 통과다. SC-INPUT-001은 취소와 대상 교체 중의 프레임 추적이 남아 모바일 두 플랫폼 모두 부분 검증이다.
+
+2026-12-30 · [웹 터치 종료와 비동기 입력](internal/evidence/x16-web-terminal-2026-12-30/README.md)을 비교한다. SC-INPUT-001은 실제 브라우저 전달과 시험용 입력을 분리하고 SC-ASYNC-001은 두 웹 번들의 변경 전후를 비교한다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

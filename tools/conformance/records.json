@@ -306,5 +306,13 @@
   "spec/internal/evidence/j12-activation-names-2026-12-29": {
     "files": 46,
     "sha256": "feb90c740917622007ca6d9e2d05a122068bd234dc5e1e7281c3f6455690c2ea"
+  },
+  "spec/internal/evidence/s08-web-terminal-2026-12-30": {
+    "files": 11,
+    "sha256": "9be74701e84b5c35752b422cf75e3930cada6bdd531dd54e0afe8ca1627f8956"
+  },
+  "spec/internal/evidence/s08-terminal-async-2026-12-30": {
+    "files": 38,
+    "sha256": "0424c2ddfdd0f2ac82743356a707b67da2a107c7682c12814866c646d62c9072"
   }
 }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {originalCli,originalHash} from './terminal/archive.mjs';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -15,8 +16,11 @@ const files=['project.mjs','web.sh','../gesture/App.jsx','../gesture/App.css','.
 const pin=Object.fromEntries(files.map(name=>[name,digest(readFileSync(input(name)))]));
 // 기본 등록이 없던 시절의 입력 생성기다. 앱과 출력물은 아래에서 브라우저 설정으로 다시 빌드한다.
 const historic=resolve(dirname(process.argv[1]),'../../../../spec/internal/evidence/s08-web-touch-2026-12-28');
-if(mode==='--verify'&&root===historic)
+const archived=mode==='--verify'&&root===historic;
+if(archived){
   pin['project.mjs']='de42a37ffe2354e6edf3d5da5d7f98922504b36ab8f52266b83997fb2b1624c9';
+  pin['../../../platform/src/touch.mjs']=originalHash;
+}
 if(mode==='--record'){
   mkdirSync(root,{mode:0o700});
   writeFileSync(join(root,'inputs.json'),JSON.stringify(pin,null,2)+'\n');
@@ -40,7 +44,7 @@ for(const name of ['vite','rspack'])for(const state of ['on','off']){
   try{
     const app=join(temp,'app'),build=join(temp,'web');
     execFileSync(process.execPath,[project,app,state]);
-    const {data}=JSON.parse(execFileSync(process.execPath,[cli,'build','--project',app,'--platform','web',
+    const {data}=JSON.parse(execFileSync(process.execPath,[archived?originalCli(temp):cli,'build','--project',app,'--platform','web',
       '--bundler',name,'--out',build,'--json']));
     assert.deepEqual(data.files,saved.files);
     for(const file of data.files)assert.equal(digest(readFileSync(join(build,file.name))),file.sha256);

@@ -1,0 +1,333 @@
+{
+  "bundler": "rspack",
+  "framework": "react",
+  "mode": "default",
+  "input": {
+    "App.jsx": "49e11f2cde8644b5a4071a382eafd227b3468c0cbfc4f891d31a8dcd82f725c2",
+    "App.css": "746d56c139e25923f14dc841133ec0f3d0bfb6295c285e315cdac7df64daf95f",
+    "spinon.json": "ace6dcef3cdf5bab67fbcbb1ff9239e05757c765d0b90102a2368839b41ee4f9"
+  },
+  "handler": "8ea676d4af307585034a123e405356d5abf40a89dc5f58093bd088a527d53180",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 579553,
+      "sha256": "4a83e36a2b67bc6dd1348950e0b3e5482b68a4be4e346ec40f1ffc824ef64392"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 694331,
+      "sha256": "84452322659921ede9e0d7dbdb10b77429833254ec3c15431049d80b9bd4f236"
+    },
+    {
+      "name": "index.html",
+      "bytes": 418,
+      "sha256": "78c7f4070e9e1c124e1fc57d23b2070a32cb4d821a658357b632c57838ff2252"
+    }
+  ],
+  "product": "Chrome/159.0.8154.113",
+  "browserHash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "live": {
+    "box": [
+      101,
+      100,
+      200,
+      100,
+      402,
+      874,
+      1
+    ],
+    "rows": [
+      {
+        "action": "cancel",
+        "rejection": null,
+        "count": "0",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            2,
+            true,
+            "A"
+          ],
+          [
+            "pointercancel",
+            true,
+            "touch",
+            2,
+            true,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "moveAfterCancel",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "0",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "endAfterCancel",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "0",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "two",
+        "rejection": null,
+        "count": "0",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            3,
+            true,
+            "A"
+          ],
+          [
+            "pointerdown",
+            true,
+            "touch",
+            4,
+            false,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            3,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            4,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "tap",
+        "rejection": null,
+        "count": "1",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            5,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            5,
+            true,
+            "A"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            5,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "duplicateEnd",
+        "rejection": "DevTools Input.dispatchTouchEvent: Must send a TouchStart first to start a new touch.",
+        "count": "1",
+        "hit": "A",
+        "events": []
+      },
+      {
+        "action": "fresh",
+        "rejection": null,
+        "count": "2",
+        "hit": "A",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            6,
+            true,
+            "A"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            6,
+            true,
+            "A"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            6,
+            false,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "held",
+        "rejection": null,
+        "count": "2",
+        "hit": "B",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            7,
+            true,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "retarget",
+        "rejection": null,
+        "count": "2",
+        "hit": "B",
+        "events": [
+          [
+            "pointerup",
+            true,
+            "touch",
+            7,
+            true,
+            "A"
+          ]
+        ]
+      },
+      {
+        "action": "next",
+        "rejection": null,
+        "count": "3",
+        "hit": "B",
+        "events": [
+          [
+            "pointerdown",
+            true,
+            "touch",
+            8,
+            true,
+            "B"
+          ],
+          [
+            "pointerup",
+            true,
+            "touch",
+            8,
+            true,
+            "B"
+          ],
+          [
+            "click",
+            true,
+            "touch",
+            8,
+            false,
+            "B"
+          ]
+        ]
+      }
+    ]
+  },
+  "injected": [
+    [
+      "canceled",
+      7,
+      "A",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "late",
+      7,
+      "A",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "accepted",
+      7,
+      "A",
+      []
+    ],
+    [
+      "duplicate",
+      7,
+      "A",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "other",
+      7,
+      "B",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "otherAgain",
+      7,
+      "B",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "second",
+      8,
+      "B",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "primary",
+      7,
+      "A",
+      [
+        "prevent",
+        "stop"
+      ]
+    ],
+    [
+      "reused",
+      7,
+      "A",
+      []
+    ]
+  ]
+}

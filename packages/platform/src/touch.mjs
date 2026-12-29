@@ -1,36 +1,51 @@
 let users = 0;
 let dispose;
 
-// 마지막 주 접촉만 추적한다. 분리된 버튼이 다음 입력까지 살아 있지 않도록 약한 참조를 쓴다.
+// 한 주 접촉에서 시작한 포인터들만 기록한다. 종료 뒤에는 번호만 남긴다.
 function install(view, root) {
-  let current;
+  let primary, start;
+  const closed = new Set();
   function button(target) {
     const item = target?.closest?.('button');
     return item && root.contains(item) ? item : null;
   }
-  function clear() { current = undefined; }
+  function clear() {
+    primary = start = undefined;
+    closed.clear();
+  }
+  function closePrimary() {
+    closed.add(primary);
+    start = undefined;
+  }
   function blur(event) { if (event.target === view) clear(); }
   function begin(event) {
     if (!event.isTrusted || event.pointerType !== 'touch') return;
     if (!event.isPrimary) {
-      if (current) current.multiple = true;
+      if (primary !== undefined) {
+        closePrimary();
+        closed.add(event.pointerId);
+      }
       return;
     }
     clear();
     if (!root.contains(event.target)) return;
-    const start = button(event.target);
-    current = {id: event.pointerId, start: start && new WeakRef(start), multiple: false};
+    primary = event.pointerId;
+    const item = button(event.target);
+    start = item && new WeakRef(item);
   }
   function cancel(event) {
-    if (event.isTrusted && event.pointerType === 'touch' && current?.id === event.pointerId) clear();
+    if (event.isTrusted && event.pointerType === 'touch' && primary !== undefined &&
+        primary === event.pointerId) closePrimary();
   }
   function click(event) {
     // 브라우저의 터치 click은 pointerdown과 같은 ID를 가지지만 isPrimary는 거짓일 수 있다.
-    if (!current || !event.isTrusted || event.pointerType !== 'touch' || current.id !== event.pointerId) return;
-    const {start, multiple} = current;
-    clear();
+    if (primary === undefined || !event.isTrusted || event.pointerType !== 'touch') return;
+    const duplicate = closed.has(event.pointerId);
+    if (!duplicate && event.pointerId !== primary) return;
+    const first = start?.deref();
+    closePrimary();
     const end = button(event.target);
-    if (!end || (!multiple && start?.deref() === end)) return;
+    if (!end || (!duplicate && first === end)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }

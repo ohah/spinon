@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
-import {join,resolve} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {originalCli} from '../guard/terminal/archive.mjs';
+import {basename,join,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {projectInfo} from '../../src/common.mjs';
 import {compile} from '../../src/bundle.mjs';
 import {devCompiler} from '../../src/refresh.mjs';
@@ -16,6 +18,20 @@ const [path,selected,system]=args;
 const root=resolve(path),file=fileURLToPath(import.meta.url);
 const project=fileURLToPath(new URL('./',import.meta.url));
 const compilers=['vite','rspack'],platforms=['web','ios','android'];
+async function rebuild(platform,bundler,taps){
+  // J12에서 수집한 웹 번들만 당시의 터치 처리기가 필요하다.
+  const archived=platform==='web'&&basename(root)==='j12-routed-async-2026-12-29';
+  const temp=archived?mkdtempSync(join(tmpdir(),'spinon-async-')):null;
+  try{
+    const cli=temp&&pathToFileURL(originalCli(temp));
+    const compiler=cli?(await import(new URL('./bundle.mjs',cli))).compile:compile;
+    const dev=cli?(await import(new URL('./refresh.mjs',cli))).devCompiler:devCompiler;
+    const {report}=await dev(compiler,project,platform,bundler,'document',taps)();
+    return report;
+  }finally{
+    if(temp)rmSync(temp,{recursive:true,force:true});
+  }
+}
 async function verify(bundler,platform){
   const web=platform==='web';
   const dir=join(root,bundler,platform);
@@ -29,7 +45,7 @@ async function verify(bundler,platform){
   if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
   if(!records){
     const taps=web?(projectInfo(project).webButtonTaps??'same-button'):undefined;
-    const {report}=await devCompiler(compile,project,platform,bundler,'document',taps)();
+    const report=await rebuild(platform,bundler,taps);
     assert.deepEqual(report.files,build.files);
     assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
   }
@@ -86,7 +102,7 @@ async function verify(bundler,platform){
   assert.deepEqual(json('final'),['결과 2 SRXEMF','취소 유지']);
   assert.equal(json('closed'),'STALE');
   assert.equal(json('mcp'),[platform,previous.revision,13,'nodes',button,'CLI MCP STALE ok'].join(' '));
-  console.log(bundler,platform,records?'보관 기록':'현재 빌드','순서, 변경 번호, CLI·MCP, 종료 확인');
+  console.log(bundler,platform,records?'보관 기록':'재빌드','순서, 변경 번호, CLI·MCP, 종료 확인');
 }
 
 if(selected){

@@ -64,13 +64,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.paths.length,10);
-  assert.equal(input.files,935);
-  assert.equal(input.checks,16);
+  assert.equal(input.paths.length,11);
+  assert.equal(input.files,946);
+  assert.equal(input.checks,17);
   const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
-  assert.equal(order.paths.length,9);
-  assert.equal(order.files,1042);
-  assert.equal(order.checks,9);
+  assert.equal(order.paths.length,10);
+  assert.equal(order.files,1080);
+  assert.equal(order.checks,11);
   assert.deepEqual(input.results,{web:'partial',android:'partial',ios:'partial'});
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.paths.length,3);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,77);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6495);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),99);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,79);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6544);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),102);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -107,7 +107,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
   rmSync(missing);
   const last=id=>join(dir,catalog.find(r=>r.id===id).paths.at(-1));
-  rmSync(join(last('SC-INPUT-001'),'vite/run.json'));
+  rmSync(join(last('SC-INPUT-001'),'vite-react-default.json'));
   const index=join(last('SC-A11Y-001'),'index.json');
   const raw=readFileSync(index);
   raw[0]^=1;
@@ -453,4 +453,30 @@ test('링크 이동과 취소, 첫 문서 순서와 처리기 연결이 어긋�
   }
   assert.deepEqual(fingerprint(dir),expected);
   for(const ax of [false,true])verify(0,ax);
+});
+
+test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조군의 훼손을 거부한다',t=>{
+  const dir=join(workspace(t),'terminal');
+  const source=catalog.find(r=>r.id==='SC-INPUT-001').paths.at(-1);
+  cpSync(join(root,source),dir,{recursive:true});
+  const verify=join(root,'packages/cli/scripts/guard/terminal/verify.mjs');
+  for(const [mode,mutate] of [
+    ['original',r=>{r.live.rows[0].events[0][1]=false;}],
+    ['original',r=>{r.live.rows[5].rejection=null;}],
+    ['browser',r=>{r.live.rows[8].count='2';}],
+    ['default',r=>{r.injected[3][3].pop();}],
+    ['default',r=>{r.injected[8][3]=['prevent','stop'];}],
+  ]){
+    const file=join(dir,'vite-react-'+mode+'.json');
+    const bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    mutate(data);
+    writeFileSync(file,JSON.stringify(data));
+    const proc=spawnSync(process.execPath,[verify,dir],{cwd:root,encoding:'utf8',timeout:60000});
+    assert.ifError(proc.error);
+    assert.equal(proc.status,1);
+    assert.match(proc.stderr,/AssertionError \[ERR_ASSERTION\]/);
+    assert.match(proc.stderr,/terminal\/verify\.mjs/);
+    writeFileSync(file,bytes);
+  }
 });
