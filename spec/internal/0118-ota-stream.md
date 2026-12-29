@@ -51,6 +51,19 @@
 
 앱이 지정한 상한을 넘기면 완전한 측정값을 얻은 경우에만 error.details에 sizes를 포함한다. 검증이 실패하거나 형식 상한을 넘겨 전체를 인코딩하지 못한 경우에는 크기를 추정하지 않는다.
 
+### 수신 중단 시점의 크기
+
+0.1.0-draft · [판정 기준](../../plan/d03-download-size.md) · [로컬 HTTP 대조](evidence/d03-download-size-2026-12-29/README.md)
+
+개발용 pull-url에서 HTTP 본문이 허용량보다 크면 종료 코드 3과 PROJECT를 유지한다. 이때 error.details의 reason은 Size이고 maxWireBytes는 요청에 적용한 한도다. source에 따라 관측한 값을 구분한다.
+
+| source | 함께 제공하는 값 | 의미 |
+| --- | --- | --- |
+| content-length | declaredBytes | 서버가 HTTP 헤더에서 알린 본문 크기다. JavaScript의 안전한 정수 범위를 넘으면 이 필드를 생략한다. |
+| body | observedBytes | 검사기에 보낼 본문을 읽다가 한도를 넘긴 조각까지 더한 바이트 수다. 그 조각은 검증기에 전달하지 않는다. |
+
+선언값은 실제로 받은 양을 증명하지 않는다. 확인한 본문 일부만으로 전체 파일 길이와 요금을 추정하지 않는다. 수신을 중단하면 wireBytes와 excessBytes는 제시하지 않는다. 서명, 상태 코드, 제한 시간과 중단 등 다른 오류에 수신량을 추가하지 않는다.
+
 ## 수신 경로 확인
 
 [장애 재현](../../plan/d04-download-destination.md) · [수신기](../../packages/cli/src/transfer.mjs) · [전후 대조](evidence/d04-download-destination-2026-12-29/README.md)

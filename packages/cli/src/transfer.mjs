@@ -48,9 +48,13 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
     reply.destroy();
     throw networkError('HttpStatus');
   }
-  if (Number(reply.headers['content-length']) > maxBytes) {
+  const declared = Number(reply.headers['content-length']);
+  if (declared > maxBytes) {
     reply.destroy();
-    throw networkError('Size');
+    // 서버의 선언은 실제로 받은 길이가 아니다. 정수로 정확히 표시할 수 있을 때만 싣는다.
+    const details = {reason:'Size',source:'content-length',maxWireBytes:maxBytes};
+    if (Number.isSafeInteger(declared)) details.declaredBytes = declared;
+    throw new Diagnostic('PROJECT','서버가 알린 OTA 본문 크기가 전송량 한도를 넘습니다.',details);
   }
   const child = spawn(binary,['unpack-stdin',String(timeout),resolve(options.config),resolve(options.base),path],
     {stdio:['pipe','pipe','ignore'],signal});
@@ -65,7 +69,11 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   const limit = new Transform({
     transform(chunk,_encoding,next) {
       count += chunk.length;
-      if (count > maxBytes) return next(networkError('Size'));
+      if (count > maxBytes) {
+        // 이 조각은 검증기로 보내지 않는다. 아직 도착하지 않은 본문 길이는 알 수 없다.
+        return next(new Diagnostic('PROJECT','OTA 본문을 받는 중 전송량 한도를 넘었습니다.',
+          {reason:'Size',source:'body',maxWireBytes:maxBytes,observedBytes:count}));
+      }
       next(null,chunk);
     },
   });

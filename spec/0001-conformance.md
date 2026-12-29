@@ -55,6 +55,8 @@ D06 [전용 가상 기기 회귀](../plan/d06-mobile-regression.md)는 새 앱�
 
 D03 [전송량과 재사용 크기](../plan/d03-transfer-sizes.md)는 실제 전송 파일과 두 그래프에서 읽은 원문 크기를 저장 전 결과에 대조한다.
 
+D03 [수신 중단 시점의 크기](../plan/d03-download-size.md)는 HTTP 길이 선언과 실제로 확인한 본문 일부를 구분하고 중단과 재시도 결과를 대조한다.
+
 J10 [접근성 속성의 읽기와 쓰기](../plan/j10-aria-reflection.md)는 Chrome에서 확인한 문자열 접근자와 속성 사이의 변경을 대조한다.
 
 D06 [문서 예제의 V8 실행](../plan/d06-bootstrap-v8.md)은 시험 이름·검사 수·예외·파일별 전역 객체와 실패 종료를 대조한다.

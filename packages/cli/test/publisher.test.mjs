@@ -154,7 +154,7 @@ function readSizes(raw,base,directory,manifest) {
   return {metadataBytes,payloadBytes,reusedBytes,targetBytes,gzipSavingsBytes};
 }
 
-async function checkTransfer(root,base,config,directory,manifest,reused,negative) {
+async function checkTransfer(t,root,base,config,directory,manifest,reused,negative) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
   const pack=['pack-local',...args,'--graph',directory,'--out',archive];
@@ -232,6 +232,15 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
     switch(req.url) {
       case '/stall': res.write(raw.subarray(0,12)); return;
       case '/headers': return;
+      case '/declared?private=unused':
+        res.writeHead(200,{'content-length':raw.length});
+        return res.flushHeaders();
+      case '/huge':
+        res.writeHead(200,{'content-length':'9007199254740993'});
+        return res.flushHeaders();
+      case '/prefix?private=unused':
+        res.write(raw.subarray(0,8));
+        return;
       case '/move': res.writeHead(302,{location:'/file'}); break;
       case '/range': res.writeHead(206); break;
       case '/compression': res.writeHead(200,{'content-encoding':'gzip'}); break;
@@ -267,6 +276,23 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
     if (negative) {
       assert.equal((await pull(2,'/fixed','--max-wire-bytes','0')).code,'USAGE');
       assert.deepEqual(calls,[]);
+      const limited=['--max-wire-bytes','7','--timeout-ms','5000'];
+      const stopped=[];
+      for(const [route,expected] of [
+        ['/declared?private=unused',{source:'content-length',declaredBytes:raw.length}],
+        ['/huge',{source:'content-length'}],
+        ['/prefix?private=unused',{source:'body',observedBytes:8}],
+      ]){
+        const error=await pull(3,route,...limited);
+        assert.equal(error.code,'PROJECT');
+        assert.deepEqual(error.details,{reason:'Size',maxWireBytes:7,...expected});
+        assert.doesNotMatch(JSON.stringify(error),/unused|private=|127\.0\.0\.1/);
+        assert.equal(existsSync(out),false);
+        assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+        stopped.push(error.details);
+      }
+      assert.deepEqual(calls,['/declared?private=unused','/huge','/prefix?private=unused']);
+      t.diagnostic(JSON.stringify({stopped}));
       for (const path of ['/move','/range','/compression','/bad','/size','/cut','/tail','/broken','/absent','/stall','/headers']) {
         const slow=path==='/headers' || path==='/stall';
         const error=await pull(3,path,...(slow ? ['--timeout-ms','350']:[]));
@@ -282,7 +308,10 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
     for(const endpoint of ['/fixed','/chunked']){
       const result=await pull(3,endpoint,...over);
       assert.equal(result.code,'PROJECT');
-      assert.equal(result.details.reason,'Size');
+      assert.deepEqual(result.details,{reason:'Size',maxWireBytes:raw.length-1,...(
+        endpoint==='/fixed'?{source:'content-length',declaredBytes:raw.length}:
+          {source:'body',observedBytes:raw.length}
+      )});
       assert.equal(existsSync(out),false);
       assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
       const path=join(root,endpoint.slice(1));
@@ -393,7 +422,7 @@ for (const bundler of ['vite','rspack']) {
       assert.deepEqual(invoke(0,'pull-local','--config',config,'--store',store,'--base',out,'--out',empty),
         {updated:false,snapshotId:null});
       assert.equal(existsSync(empty),false);
-      const transfer=await checkTransfer(root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
+      const transfer=await checkTransfer(t,root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
       t.diagnostic(JSON.stringify({platform,bundler,chunks:next.chunks,...saved,collected,transfer}));
     });
   }
