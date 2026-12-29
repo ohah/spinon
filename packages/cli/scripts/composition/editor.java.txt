@@ -1,0 +1,64 @@
+    // 전용 검증 사본 안에서만 실제 편집기로 조합을 전달한다.
+    private EditText testOriginal;
+    private EditorInfo testInfo;
+    private android.view.inputmethod.InputConnection testConnection;
+    private String testStep = "start";
+    private String testValue;
+    private void inspectComposition(EditText editor, String value) {
+        testValue = value;
+        if (testOriginal != null) return;
+        testOriginal = editor;
+        frame.postDelayed(this::checkComposition, 180);
+    }
+
+    private void checkComposition() {
+        try {
+            java.io.File next = new java.io.File(getFilesDir(),"ime-step");
+            EditText field = null;
+            for (View item : elements.values()) if (item instanceof EditText text) field = text;
+            if (field != null && next.exists()) {
+                String step = new String(java.nio.file.Files.readAllBytes(next.toPath()), java.nio.charset.StandardCharsets.UTF_8).trim();
+                next.delete();
+                if (!step.equals(testStep)) {
+                    if (step.equals("first")) {
+                        testInfo = new EditorInfo();
+                        testConnection = field.onCreateInputConnection(testInfo);
+                        testConnection.setComposingText("ㅎ",1);
+                    } else if (step.equals("second")) testConnection.setComposingText("한",1);
+                    else if (step.equals("finish")) testConnection.finishComposingText();
+                    else if (step.equals("again")) testConnection.setComposingText("중",1);
+                    else if (step.equals("race")) {
+                        testConnection.finishComposingText();
+                        testConnection.commitText("끝",1);
+                    } else if (step.equals("same")) testConnection.setComposingText("원",1);
+                    else if (step.equals("done")) testConnection.finishComposingText();
+                    else if (step.equals("hint")) {
+                        field.selectAll();
+                        testConnection.setComposingText("K",1);
+                    } else if (step.equals("accept")) testConnection.finishComposingText();
+                    else if (step.equals("draft")) testConnection.setComposingText("중",1);
+                    else if (step.equals("cancel")) testConnection.commitText("",1);
+                    else if (step.equals("fast")) {
+                        testConnection.setComposingText("ㅎ",1);
+                        testConnection.finishComposingText();
+                    } else if (step.equals("hold")) testConnection.setComposingText("한",1);
+                    else if (step.equals("old")) testConnection.finishComposingText();
+                    testStep = step;
+                }
+            }
+            if (field != null) {
+                org.json.JSONObject state = new org.json.JSONObject();
+                state.put("step",testStep).put("original",field==testOriginal)
+                    .put("app",testValue).put("value",field.getText().toString())
+                    .put("start",BaseInputConnection.getComposingSpanStart(field.getText()))
+                    .put("end",BaseInputConnection.getComposingSpanEnd(field.getText()))
+                    .put("caret",field.getSelectionEnd()).put("focus",field.isFocused())
+                    .put("type",field.getInputType()).put("action",field.getImeOptions())
+                    .put("revision",shownRevision).put("ready",ready);
+                java.io.File tmp = new java.io.File(getFilesDir(),"ime.tmp");
+                java.nio.file.Files.write(tmp.toPath(),state.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                tmp.renameTo(new java.io.File(getFilesDir(),"ime.json"));
+            }
+            frame.postDelayed(this::checkComposition, 160);
+        } catch (Exception e) { throw new AssertionError(e); }
+    }

@@ -1,0 +1,93 @@
+{
+  "sample": {
+    "start": 1,
+    "caret": 2,
+    "ready": true,
+    "original": true,
+    "revision": 4,
+    "type": 7,
+    "value": "K중",
+    "action": 9,
+    "app": "KM",
+    "step": "again",
+    "focus": true,
+    "end": 2
+  },
+  "field": {
+    "start": 1,
+    "caret": 2,
+    "ready": true,
+    "original": true,
+    "revision": 4,
+    "type": 7,
+    "value": "K중",
+    "action": 9,
+    "app": "KM",
+    "step": "again",
+    "focus": true,
+    "end": 2
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "K중",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 3 K중 KM",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Reset",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "7b46ee4a2882fe4111a24035b506a0c6c6c4f2a4ddb946ed65ba7b00c9959b8b"
+}

@@ -1,0 +1,41 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 382557,
+      "sha256": "7f3d408b45e82afa40476fd7984f23689f1e5a4238d2980e2d4b64169d616c5a"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 653232,
+      "sha256": "6cbc2e0c5f602a651ba709454c09f0dc5fbce99e9f58c7e53e623c8892e73f32"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 655,
+      "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+    }
+  ],
+  "inputs": {
+    "App.jsx": "2887e6d27db665051d715195e29c62607318b86bb1f4a1407dcf5919594492cd",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0"
+  },
+  "hashes": {
+    "source": "1b6c2f0c511adcb945dd72b103298c03b781855fd03700ffabf4637411d3081d",
+    "binary": "20591293266f62b4e929b3dec88957615d32e1939eaf18441073a63addc35e50"
+  },
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pc393bbf8e444c5be"
+  }
+}

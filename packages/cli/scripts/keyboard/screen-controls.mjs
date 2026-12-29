@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {verifyScreen} from './screen.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
 const base=resolve(process.argv[2]);
@@ -13,8 +14,14 @@ const folder=join(copy,'after','vite');
 const manifest=join(folder,'record.json');
 let rejected=0;
 function run(fail,probe=false){
-  const path=fileURLToPath(new URL(probe?'verify.mjs':'screen.mjs',import.meta.url));
-  const result=spawnSync(process.execPath,[path,...(probe?['--field']:[]),copy],{encoding:'utf8'});
+  if(!probe){
+    if(!fail)return verifyScreen(copy,base);
+    assert.throws(()=>verifyScreen(copy,base),{code:'ERR_ASSERTION'});
+    rejected++;
+    return;
+  }
+  const path=fileURLToPath(new URL('verify.mjs',import.meta.url));
+  const result=spawnSync(process.execPath,[path,'--field',copy],{encoding:'utf8'});
   if(fail){
     assert.equal(result.status,1);
     assert.match(result.stderr,/ERR_ASSERTION/);

@@ -20,6 +20,8 @@ import android.view.Gravity;
 import android.graphics.Canvas;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.Spannable;
+import android.text.SpanWatcher;
 import android.text.style.ClickableSpan;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -616,6 +618,65 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (editor.isFocused()) getSystemService(InputMethodManager.class).restartInput(editor);
     }
 
+    private void applyInput(EditText editor, String value, String mode, String action) {
+        keyboardHint(editor, mode, action);
+        if (!TextUtils.equals(value, editor.getText())) {
+            int cursor = editor.getSelectionEnd();
+            editor.setText(value);
+            editor.setSelection(cursor < 0 ? value.length() : Math.min(cursor, value.length()));
+        }
+    }
+
+    private void clearPendingInput(Editable text) {
+        for (PendingInput pending : text.getSpans(0, text.length(), PendingInput.class)) text.removeSpan(pending);
+    }
+
+    private void syncInput(EditText editor, long node, String value, String mode, String action) {
+        Editable text = editor.getText();
+        clearPendingInput(text);
+        if (BaseInputConnection.getComposingSpanStart(text) < 0) {
+            applyInput(editor, value, mode, action);
+            return;
+        }
+        PendingInput pending = new PendingInput(editor, node, value, mode, action);
+        text.setSpan(pending, 0, text.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+    }
+
+    // 조합 범위만 사라지면 TextWatcher가 호출되지 않는다. 같은 편집에서 뒤따르는
+    // 문자열 변경과 새 조합을 먼저 처리하고 아직 유효한 마지막 응답만 반영한다.
+    private final class PendingInput implements SpanWatcher {
+        private final EditText editor;
+        private final long node, token = epoch;
+        private final String original, value, mode, action;
+        private boolean posted;
+
+        PendingInput(EditText editor, long node, String value, String mode, String action) {
+            this.editor = editor;
+            this.node = node;
+            original = editor.getText().toString();
+            this.value = value;
+            this.mode = mode;
+            this.action = action;
+        }
+
+        public void onSpanAdded(Spannable text, Object what, int start, int end) {}
+        public void onSpanChanged(Spannable text, Object what, int oldStart, int oldEnd, int start, int end) {}
+        public void onSpanRemoved(Spannable text, Object what, int start, int end) {
+            if (what == this || posted || BaseInputConnection.getComposingSpanStart(text) >= 0) return;
+            posted = true;
+            editor.post(() -> {
+                posted = false;
+                if (text.getSpanStart(this) < 0 || BaseInputConnection.getComposingSpanStart(text) >= 0) return;
+                text.removeSpan(this);
+                if (epoch != token || !ready || elements.get(node) != editor || editor.getText() != text ||
+                        !editor.isAttachedToWindow() || !TextUtils.equals(original, text)) return;
+                syncing = true;
+                try { applyInput(editor, value, mode, action); }
+                finally { syncing = false; }
+            });
+        }
+    }
+
     private EditText field(long node) {
         // 선택 중에도 값과 안내 문구를 그리되 터치는 아래 표면이 받는다.
         boolean pick = preview() && picking();
@@ -742,6 +803,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void removeElement(View view) {
+        if (view instanceof EditText editor) clearPendingInput(editor.getText());
         frame.removeView(view);
         if (view instanceof SpinonLocalPage page) page.dispose();
     }
@@ -821,14 +883,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
-                keyboardHint(editor, c.optString("inputMode"), c.optString("enterKeyHint"));
-                String value = c.getString("value");
-                if (!TextUtils.equals(value,editor.getText()) &&
-                        BaseInputConnection.getComposingSpanStart(editor.getText()) < 0) {
-                    int cursor = editor.getSelectionEnd();
-                    editor.setText(value);
-                    editor.setSelection(cursor < 0 ? value.length() : Math.min(cursor,value.length()));
-                }
+                syncInput(editor, node, c.getString("value"), c.optString("inputMode"), c.optString("enterKeyHint"));
             }
             FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(right - left, bottom - top);
             bounds.leftMargin = left;

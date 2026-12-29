@@ -52,6 +52,22 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   return UIKeyboardTypeDefault;
 }
 
+// 조합 종료만으로는 문자열이나 선택이 바뀌지 않을 수 있다.
+@interface SpinonField : UITextField
+@property(nonatomic, copy) NSString *markedValue;
+@property(nonatomic, copy) NSDictionary *pendingControl;
+@property(nonatomic) NSUInteger pendingEpoch;
+@property(nonatomic) BOOL finishPosted;
+@property(nonatomic, copy) void (^onUnmark)(void);
+@end
+
+@implementation SpinonField
+- (void)unmarkText {
+  [super unmarkText];
+  if (self.onUnmark) self.onUnmark();
+}
+@end
+
 @interface SpinonView : UIView <UIGestureRecognizerDelegate, UITextFieldDelegate>
 #ifdef SPINON_LINKS
 - (BOOL)receiveURL:(NSURL *)url launch:(BOOL)launch;
@@ -114,7 +130,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   UILabel *_notice;
 #endif
   NSString *_screenTitle;
-  NSMutableDictionary<NSNumber *,UITextField *> *_fields;
+  NSMutableDictionary<NSNumber *,SpinonField *> *_fields;
 #ifdef SPINON_LOCAL_PAGE
   SpinonLocalPage *_localPage;
   NSNumber *_pageNode;
@@ -485,9 +501,12 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     }
 #endif
     if ([kind isEqualToString:@"input"]) {
-      UITextField *field = _fields[node];
+      SpinonField *field = _fields[node];
       if (!field) {
-        field = [[UITextField alloc] initWithFrame:frame];
+        field = [[SpinonField alloc] initWithFrame:frame];
+        __weak SpinonView *owner = self;
+        __weak SpinonField *editor = field;
+        field.onUnmark = ^{ [owner finishComposition:editor]; };
         field.tag = node.integerValue;
         field.delegate = self;
 #ifdef SPINON_CLI_PREVIEW
@@ -507,18 +526,12 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       field.enabled = enabled;
       field.placeholder = control[@"placeholder"];
       field.accessibilityLabel = control[@"label"];
-      if (!field.markedTextRange) {
-        if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
-        UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
-        UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);
-        // WebSearch는 동작 키를 이동으로 고정할 수 있다. 앱이 다른 키를 요청하면 그 표시를 우선한다.
-        if (keyboard == UIKeyboardTypeWebSearch && control[@"enterKeyHint"] && action != UIReturnKeyGo)
-          keyboard = UIKeyboardTypeDefault;
-        if (field.keyboardType != keyboard || field.returnKeyType != action) {
-          field.keyboardType = keyboard;
-          field.returnKeyType = action;
-          if (field.isFirstResponder) [field reloadInputViews];
-        }
+      if (field.markedTextRange) {
+        field.markedValue = field.text;
+        field.pendingControl = control;
+        field.pendingEpoch = _epoch;
+      } else {
+        [self applyInput:field control:control];
       }
       if (CGRectIntersectsRect(frame, self.bounds)) [items addObject:field];
     } else if ([kind isEqualToString:@"ul"] && CGRectIntersectsRect(frame, self.bounds)) {
@@ -586,8 +599,11 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   if (!hasPage && _localPage) [self removeLocalPage];
 #endif
   for (NSNumber *node in removed) {
-    [_fields[node] removeFromSuperview];
+    SpinonField *field = _fields[node];
     [_fields removeObjectForKey:node];
+    field.onUnmark = nil;
+    field.pendingControl = nil;
+    [field removeFromSuperview];
   }
 #ifdef SPINON_CLI_PREVIEW
   if (_notice) {
@@ -605,8 +621,56 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   }
 }
 
+- (void)applyInput:(SpinonField *)field control:(NSDictionary *)control {
+  field.pendingControl = nil;
+  field.markedValue = nil;
+  if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
+  UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
+  UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);
+  // WebSearch는 동작 키를 이동으로 고정할 수 있다. 앱이 다른 키를 요청하면 그 표시를 우선한다.
+  if (keyboard == UIKeyboardTypeWebSearch && control[@"enterKeyHint"] && action != UIReturnKeyGo)
+    keyboard = UIKeyboardTypeDefault;
+  if (field.keyboardType != keyboard || field.returnKeyType != action) {
+    field.keyboardType = keyboard;
+    field.returnKeyType = action;
+    if (field.isFirstResponder) [field reloadInputViews];
+  }
+}
+
+- (void)finishComposition:(SpinonField *)field {
+  if (!field.markedValue || field.markedTextRange || field.finishPosted) return;
+  field.finishPosted = YES;
+  // 같은 입력 차례에 새 편집이 더 올 수 있다. 최신 응답과 편집기가 그대로일 때만 반영한다.
+  dispatch_async(dispatch_get_main_queue(), ^{
+    field.finishPosted = NO;
+    if (self->_fields[@(field.tag)] != field || field.markedTextRange) return;
+    NSString *marked = field.markedValue;
+    field.markedValue = nil;
+    NSDictionary *control = field.pendingControl;
+    field.pendingControl = nil;
+    if (control && self->_ready && self->_epoch == field.pendingEpoch && [field.text isEqualToString:marked])
+      [self applyInput:field control:control];
+  });
+}
+
+- (void)textFieldDidChangeSelection:(UITextField *)field {
+  if (_fields[@(field.tag)] == field) [self finishComposition:(SpinonField *)field];
+}
+
+- (void)textFieldDidEndEditing:(UITextField *)field {
+  if (_fields[@(field.tag)] == field) [self finishComposition:(SpinonField *)field];
+}
+
 - (void)edited:(UITextField *)field {
-  if (_fields[@(field.tag)] != field || !field.enabled) return;
+  SpinonField *editor = _fields[@(field.tag)];
+  if (editor != field || !field.enabled) return;
+  // UIKit은 조합 종료 시에도 같은 문자열로 편집 알림을 보낼 수 있다.
+  if (!field.markedTextRange && [field.text isEqualToString:editor.markedValue]) {
+    [self finishComposition:editor];
+    return;
+  }
+  editor.pendingControl = nil;
+  editor.markedValue = field.markedTextRange ? field.text : nil;
   [self stopCoast];
   _waiting.clear();
   uint64_t node = field.tag;

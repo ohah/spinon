@@ -20,6 +20,7 @@ mise exec -- bun run test:ci
 | [속성 조회와 제거](../../spec/internal/evidence/j10-attribute-namespace-2026-12-29/README.md) | 속성 이름의 정확한 철자, 제거와 다른 속성 API의 동기화, 저장된 앱 6개 확인 |
 | [이름공간 검색](../../spec/internal/evidence/j10-namespace-2026-12-29/README.md) | HTML 요소 이름의 대소문자, 이동·분리·복제에 따른 자손 검색과 저장된 앱 6개의 결과 확인 |
 | [Enter 키 표시](../../spec/internal/evidence/u06-enter-key-2026-12-29/README.md) | 힌트의 변경·제거, 입력값과 OS 편집기 속성을 저장한 기록에서 확인 |
+| [한 줄 입력의 조합 종료](../../spec/internal/evidence/u06-composition-end-2026-12-29/README.md) | 두 플랫폼의 변경 전후 조합·입력 취소·새 편집과 일반 앱의 입력 및 초기화 기록 70단계를 대조 |
 | [iOS 한국어 키보드](../../spec/internal/evidence/u06-keyboard-screen-2026-12-29/README.md) | 변경 전후 Vite와 Rspack 앱의 키 이름, 값, 닫기와 재열기, 입력기 종류를 대조 |
 | [서명 앱의 한도](../../spec/internal/evidence/d04-preview-limit-2026-12-29/README.md) | 같은 서명에서 큰 파일의 거부와 재시도, 앱 재시작과 복구 상태의 기록 비교 |
 | [모바일 Rust 패키지](../../spec/internal/0160-mobile-rust.md) | Cargo.lock과 표, 대상별로 보관한 선언 목록의 요약값 비교. Cargo 트리 재생성은 의존성이 준비된 환경에서 별도로 실행한다. |

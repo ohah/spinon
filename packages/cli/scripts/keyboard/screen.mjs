@@ -1,19 +1,13 @@
 // iOS 26.2의 한국어 입력기에서 저장한 화면과 접근성 트리 전용 검사다.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,realpathSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 
-assert.equal(process.argv.length,3);
-const root=resolve(process.argv[2]);
 const evidence=fileURLToPath(new URL('../../../../spec/internal/evidence/',import.meta.url));
 const original=join(evidence,'u06-enter-key-2026-12-29');
 const previous='535f7208aa5ee40d6fd2e3400a4e7a78721c72b46c9a7c039fcae2a12220fea6';
-const updated=root===join(evidence,'u06-keyboard-screen-2026-12-29')
-  ? 'bbba667726321e549d5885c7c046a052625f417ccfc9afd9480ee691956d2bf2'
-  : digest(readFileSync(new URL('../../native/ios.mm',import.meta.url)));
-const ids=new Set(),binaries=new Set();
 const hints=['default','DONE','go','next','previous','enter','send','default','search','default'];
 const labels=['이동','완료','이동','다음','Return 키','Return 키','전송','이동','검색','Return 키'];
 const read=path=>JSON.parse(readFileSync(path));
@@ -62,7 +56,7 @@ function screen(rows,name,i,old){
     assert.equal(has('@'),i===8);
   }
 }
-function check(version,bundler){
+function check(version,bundler,{root,updated,ids,binaries}){
   const old=version==='before';
   const dir=join(root,version,bundler);
   const record=read(join(dir,'record.json'));
@@ -94,7 +88,19 @@ function check(version,bundler){
     screen(rows,name,i,old);
   }
 }
-for(const version of ['before','after'])for(const b of ['vite','rspack'])check(version,b);
-assert.equal(ids.size,4);
-assert.equal(binaries.size,4);
-console.log('iOS 한국어 키보드 · 앱 4개 · 변경 전 48단계 · 변경 후 46단계');
+// 변형 시험은 복사 전 원본의 기준을 사용한다. 새 기록은 현재 호스트와 대조한다.
+export function verifyScreen(root,base=root){
+  const updated=base===join(evidence,'u06-keyboard-screen-2026-12-29')
+    ? 'bbba667726321e549d5885c7c046a052625f417ccfc9afd9480ee691956d2bf2'
+    : digest(readFileSync(new URL('../../native/ios.mm',import.meta.url)));
+  const ids=new Set(),binaries=new Set();
+  for(const version of ['before','after'])for(const b of ['vite','rspack'])check(version,b,{root,updated,ids,binaries});
+  assert.equal(ids.size,4);
+  assert.equal(binaries.size,4);
+}
+
+if(process.argv[1]&&realpathSync(process.argv[1])===fileURLToPath(import.meta.url)){
+  assert.equal(process.argv.length,3);
+  verifyScreen(resolve(process.argv[2]));
+  console.log('iOS 한국어 키보드 · 앱 4개 · 변경 전 48단계 · 변경 후 46단계');
+}

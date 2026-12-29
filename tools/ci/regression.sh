@@ -37,6 +37,8 @@ node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboar
 node packages/cli/scripts/keyboard/verify.mjs --enter spec/internal/evidence/u06-enter-key-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --field spec/internal/evidence/u06-keyboard-screen-2026-12-29
 node packages/cli/scripts/keyboard/screen.mjs spec/internal/evidence/u06-keyboard-screen-2026-12-29
+node packages/cli/scripts/keyboard/screen-controls.mjs spec/internal/evidence/u06-keyboard-screen-2026-12-29
+node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-composition-end-2026-12-29
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays
 node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios-cancel-2026-12-29

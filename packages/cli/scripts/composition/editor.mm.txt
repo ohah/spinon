@@ -1,0 +1,51 @@
+// 전용 검증 사본 안에서만 실제 편집기로 조합을 전달한다.
+- (void)inspectComposition:(UITextField *)field value:(NSString *)value {
+  _testValue = [value copy];
+  if (_testOriginal) return;
+  _testOriginal = field;
+  _testStep = @"start";
+  [self performSelector:@selector(checkComposition) withObject:nil afterDelay:0.18];
+}
+
+- (void)checkComposition {
+  NSString *folder = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+  NSString *path = [folder stringByAppendingPathComponent:@"ime-step"];
+  NSString *step = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nullptr];
+  UITextField *field = _fields.allValues.firstObject;
+  if (step && field && ![_testStep isEqualToString:step]) {
+    [[NSFileManager defaultManager] removeItemAtPath:path error:nullptr];
+    NSString *input = @{@"first":@"ㅎ", @"second":@"한", @"again":@"중", @"same":@"원", @"hold":@"한"}[step];
+    if (input) [field setMarkedText:input selectedRange:NSMakeRange(input.length,0)];
+    else if ([step isEqualToString:@"race"]) {
+      [field unmarkText];
+      [field insertText:@"끝"];
+    } else if ([step isEqualToString:@"hint"]) {
+      field.selectedTextRange = [field textRangeFromPosition:field.beginningOfDocument toPosition:field.endOfDocument];
+      [field setMarkedText:@"K" selectedRange:NSMakeRange(1,0)];
+    } else if ([step isEqualToString:@"accept"]) [field unmarkText];
+    else if ([step isEqualToString:@"draft"]) [field setMarkedText:@"중" selectedRange:NSMakeRange(1,0)];
+    else if ([step isEqualToString:@"cancel"]) [field insertText:@""];
+    else if ([step isEqualToString:@"fast"]) {
+      [field setMarkedText:@"ㅎ" selectedRange:NSMakeRange(1,0)];
+      [field unmarkText];
+    } else if ([step isEqualToString:@"old"]) [_testOriginal unmarkText];
+    else if ([step isEqualToString:@"finish"] || [step isEqualToString:@"done"]) [field unmarkText];
+    _testStep = step;
+  }
+  if (field) {
+    UITextRange *mark = field.markedTextRange;
+    UITextPosition *zero = field.beginningOfDocument;
+    NSDictionary *entry = @{
+      @"step": _testStep, @"original": @(field == _testOriginal),
+      @"app": _testValue, @"value": field.text ?: @"",
+      @"start": @(mark ? [field offsetFromPosition:zero toPosition:mark.start] : -1),
+      @"end": @(mark ? [field offsetFromPosition:zero toPosition:mark.end] : -1),
+      @"caret": @(field.selectedTextRange ? [field offsetFromPosition:zero toPosition:field.selectedTextRange.end] : -1),
+      @"focus": @(field.isFirstResponder), @"type": @(field.keyboardType),
+      @"action": @(field.returnKeyType), @"revision": @(_shownRevision), @"ready": @(_ready)
+    };
+    NSData *data = [NSJSONSerialization dataWithJSONObject:entry options:0 error:nullptr];
+    [data writeToFile:[folder stringByAppendingPathComponent:@"ime.json"] atomically:YES];
+  }
+  if (self.window) [self performSelector:@selector(checkComposition) withObject:nil afterDelay:0.16];
+}
