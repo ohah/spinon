@@ -16,7 +16,8 @@ const [output,android,ios,socket,bundler='vite',option]=process.argv.slice(2);
 const structural=option==='--structural';
 const inherited=option==='--inherited';
 const media=option==='--media';
-const styles=option==='--styles';
+const baseline=option==='--styles-before';
+const styles=baseline || option==='--styles';
 assert.ok(inherited || media || styles || structural || !option);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
@@ -44,7 +45,11 @@ const before=structural ? structuralRules.before : styles ? [
   '.title { display: block; box-sizing: border-box; width: 240px; height: 80px;',
   '  position: relative; z-index: 2; visibility: visible; pointer-events: auto;',
   '  overflow: hidden; padding: 4px 12px 8px 16px; margin: 4px 12px 8px -4px;',
-  '  border: 8px solid #112244; background-color: #d0e0f0; opacity: 0.75; }',
+  '  border: 8px solid #112244; background-color: #d0e0f0; opacity: 0.75;',
+  '  cursor: pointer; isolation: isolate; font-weight: 700; font-style: italic;',
+  '  text-align: center; text-transform: uppercase; text-overflow: ellipsis; word-break: break-all;',
+  '  overflow-wrap: anywhere; white-space: pre; text-decoration-style: dashed;',
+  '  flex-direction: column; flex-wrap: wrap; object-fit: contain; border-style: solid dashed dotted solid; }',
 ].join('\n')+'\n' : media ? [
   'body { margin: 0; }',
   '.panel { padding: 28px; }',
@@ -85,7 +90,10 @@ const before=structural ? structuralRules.before : styles ? [
 ].join('\n')+'\n';
 const after=structural ? structuralRules.after : styles ? before.replace('border-box','content-box').replace('240px','176px').replace('80px','64px')
   .replace('4px 12px 8px -4px','8px 16px').replace('4px 12px 8px 16px','4px')
-  .replace('0.75','1').replace('20px','24px') : media ? before.replace('700px','100px').replace('699px','99px') :
+  .replace('0.75','1').replace('20px','24px')+
+  '.title { cursor: auto; isolation: auto; font-weight: 400; font-style: normal; text-align: start; text-transform: none;\n'+
+  '  text-overflow: clip; word-break: normal; overflow-wrap: normal; white-space: normal; text-decoration-style: solid;\n'+
+  '  flex-direction: row; flex-wrap: nowrap; object-fit: cover; border-style: dotted solid; }\n' : media ? before.replace('700px','100px').replace('699px','99px') :
   inherited ? before+'.panel { color: #0088aa; }\n.title { font-size: 26px; }\n' : before.replace(' !important','');
 writeFileSync(join(root,'before.css'),before);
 writeFileSync(join(root,'after.css'),after);
@@ -178,6 +186,10 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
           const names=['display','box-sizing','width','height','font-size','position','visibility','pointer-events',
             'color','background-color','opacity','z-index','overflow','overflow-x','overflow-y','margin','padding','border-width'];
           for(const side of ['top','right','bottom','left'])names.push('margin-'+side,'padding-'+side,'border-'+side+'-width');
+          names.push('cursor','isolation','direction','writing-mode','text-align','text-transform','text-overflow',
+            'word-break','line-break','overflow-wrap','white-space-collapse','text-wrap-mode','text-decoration-style',
+            'font-style','font-weight','flex-direction','flex-wrap','object-fit','border-style',
+            'border-top-style','border-right-style','border-bottom-style','border-left-style');
           return Object.fromEntries(names.map(key=>[key,style.getPropertyValue(key)]));
         })()`)):null;
         save(name,{platform,bundler,generation,node:picked,mcp:single.data.nodes[0],oracle,stale:!!previous});
@@ -186,7 +198,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         assert.equal(selected.generation,generation);
         assert.equal(picked.tag,'p');
         assert.doesNotMatch(JSON.stringify(picked),/target|missing|\.title|조사 대상|ruleMatch/);
-        if(web)assert.deepEqual(picked.resolvedStyle,oracle);
+        if(web)assert.deepEqual(picked.resolvedStyle,baseline?Object.fromEntries(Object.keys(picked.resolvedStyle).map(key=>[key,oracle[key]])):oracle);
+        assert.equal(Object.keys(picked.resolvedStyle).length,baseline?30:53);
         previous=data.revision;
         console.log(platform,generation,picked.resolvedStyle?.width,picked.resolvedStyle?.height);
         continue;

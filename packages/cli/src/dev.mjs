@@ -14,6 +14,7 @@ import { compile } from './bundle.mjs';
 import { nativeBuild, preview, issueFile } from './native.mjs';
 import { observeBuild, observeRuntime, runtimeReporter } from './runtime.mjs';
 import { publish } from './session.mjs';
+import keywords from './inspect-keywords.json' with {type:'json'};
 import { treeReceiver, observeDocument, pickDocument } from './web-tree.mjs';
 
 function recordRefresh(session, result) {
@@ -84,7 +85,7 @@ async function webPreview(session, bundle, port, reporter, pick) {
       ? `
       const identity = {ids:new WeakMap(),serial:0};
       ${pick ? '(' + pickDocument.toString() + ')(identity);' : ''}
-      const observe = () => (${observeDocument.toString()})('/tree/${token}/' + generation,identity);
+      const observe = () => (${observeDocument.toString()})('/tree/${token}/' + generation,identity,${JSON.stringify(keywords)});
       let watching = observe();
       changeStyle = async next => {
         const response = await fetch('/style/${token}');

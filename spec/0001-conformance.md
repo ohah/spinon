@@ -87,6 +87,8 @@ J10 [노드 복제와 동등성](../plan/j10-clone.md)은 속성과 자손 구�
 
 C29 [계산 스타일의 키워드와 숫자](../plan/c29-computed-keywords.md)는 장면 변경과 복원, 개별 속성의 열거와 축약형을 대조한다.
 
+X13 [키워드와 글꼴 굵기](../plan/x13-inspect-keywords.md)는 앱이 읽는 48개 개별 속성과 5개 축약형을 CLI·MCP·Chrome에서 대조한다.
+
 X13 [선택한 요소의 CSS 값](../plan/x13-resolved-style.md)은 두 상자 모델의 단일 노드와 선택 조회를 CLI·MCP·기준 브라우저에서 비교한다.
 
 X13 [모바일 조사와 JS 대기열](../plan/x13-queue.md)은 두 앱 설정의 버튼 입력과 실제 큐 계수, CLI·MCP 조회 결과를 비교한다.

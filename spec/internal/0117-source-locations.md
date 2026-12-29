@@ -24,7 +24,7 @@
 
 [CSS 교체 비교](evidence/x19-box-2026-12-28/README.md) · [모바일 계산값](../../crates/spinon-ffi/src/runtime_gpu/ffi/inspect/style.rs) · [웹](../../packages/cli/src/web-tree.mjs) · [공통 검사](../../packages/cli/src/tree.mjs)
 
-- inspect tree, node, selected와 대응하는 MCP 응답에서 요소별 computed와 boxModel을 확인할 수 있다. 텍스트 노드는 제외한다. 추가 정보는 기존 노드 배열의 일곱 번째에 담는다. 이때 여섯 번째 값은 원본 위치 표식이 없으면 null이다. 상세 정보로 65,536바이트 한도를 넘길 때는 기본 트리만 다시 보낸다. 모바일에서는 바깥 봉투용 80바이트를 미리 남긴다.
+- inspect tree, node, selected와 대응하는 MCP 응답에서 요소별 computed와 boxModel을 확인할 수 있다. 텍스트 노드는 제외한다. 추가 정보는 기존 노드 배열의 일곱 번째에 담는다. 이때 여섯 번째 값은 원본 위치 표식이 없으면 null이다. 상세 정보로 65,536바이트 한도를 넘길 때는 [키워드와 굵기](0113-document-inspect.md#키워드와-글꼴-굵기)를 먼저 생략한다. 모바일 대기열과 컨트롤까지 생략하고도 한도를 넘으면 기본 트리만 보낸다. 모바일에서는 바깥 봉투용 80바이트를 미리 남긴다.
 - computed는 fontSize(CSS px), color(0~1 sRGB RGBA), display, boxSizing, position, opacity, visibility, overflowX, overflowY, zIndex, pointerEvents를 담는다. 각 엔진이 수집한 범위에 따라 null일 수 있다. 모바일에서는 실제로 계산한 키워드·숫자만 옮긴다. 웹에서는 CSSOM의 rgb와 rgba를 읽으며 다른 색 표기는 null이다. 색은 최종 합성 결과와 다를 수 있다.
 - boxModel의 borderSize와 contentSize는 [너비, 높이], margin·border·padding은 [위, 오른쪽, 아래, 왼쪽]이다. 모두 변환 전 CSS 픽셀이다. contentSize는 테두리 상자에서 테두리와 안쪽 여백을 빼고 각 축을 0 이상으로 제한한다. 스크롤바·여백 상쇄·인라인 줄 조각의 실제 잉크 영역은 나타내지 않는다. 배치 상자나 사방 값을 얻지 못하면 boxModel은 null이다.
 - [개발용 배치 결과](../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs)는 cli-document-inspect를 켰을 때만 Taffy 사용값을 보존한다. [캐시](../../crates/spinon-runtime/src/session/ua_cascade/calculation.rs)는 같은 배치의 값을 공유한다. 렌더 키의 스크롤 외 입력과 확정된 스타일·배치 키가 해당 장면과 일치해야 한다. 스크롤로 바뀌는 화면상의 bounds에는 기존 단위가 유지된다.

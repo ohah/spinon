@@ -9,9 +9,18 @@
 2026-12-29 추가 · [계획](../../plan/x13-resolved-style.md) · [비교 기록](evidence/x13-resolved-style-2026-12-29/README.md) · [구현](../../packages/cli/src/inspect-style.mjs)
 
 - [CLI](../api/cli.md#문서-트리-조회)의 inspect node와 inspect selected에서 --styles를 지정하거나 [MCP](../api/mcp.md)에서 styles를 true로 지정하면 nodes[0].resolvedStyle에 값이 담긴다. 예를 들어 메서드 inspect_node에 `{"session":"1234567890abcdef12345678","revision":"2","node":"4","styles":true}`를 전달한다. 세션과 변경 번호, 선택한 노드의 기존 검사를 통과해야 한다. 종료·변경 뒤에는 STALE이다. CLI의 inspect tree에 --styles를 사용하면 USAGE다.
-- [세션 조회](../../packages/cli/src/session.mjs)에서 요청한 노드 하나의 값을 직렬화한다. 기존 앱과 조사 프로토콜을 유지한다. 새 모바일 문서 앱은 기존 두 칸에 계산된 visibility와 z-index를 보낸다. 이전 버전에서 해당 값이 누락되면 키를 생략한다. 저장된 자료를 읽기만 하며 입력을 실행하거나 다른 스레드의 계산을 기다리지 않는다. 상세가 없으면 null이다. 대표적인 예는 텍스트 노드와 숫자 버튼 앱, 전송 상한으로 스타일을 생략한 장면이다.
+- [세션 조회](../../packages/cli/src/session.mjs)에서 요청한 노드 하나의 값을 직렬화한다. 이전 앱이 보낸 상세 자료도 읽는다. 새 모바일 문서 앱은 기존 두 칸에 계산된 visibility와 z-index를 보낸다. 이전 버전에서 해당 값이 누락되면 키를 생략한다. 저장된 자료를 읽기만 하며 입력을 실행하거나 다른 스레드의 계산을 기다리지 않는다. 상세가 없으면 null이다. 대표적인 예는 텍스트 노드와 숫자 버튼 앱, 전송 상한으로 스타일을 생략한 장면이다.
 - 값은 CSS 이름과 문자열이다. display, position, visibility, pointer-events, z-index, opacity, box-sizing, font-size, color, background-color, overflow와 두 축, width, height, margin, padding, border-width와 각각의 네 방향이다. 계산값이나 사용할 상자 정보가 없으면 속성을 생략한다. 사방의 축약형은 같은 값이 반복되는 경우 표준 순서로 줄인다. 길이는 유효 숫자 여섯 자리의 CSS 픽셀, 색은 8비트 RGB와 필요한 경우 소수점 이하 세 자리까지의 알파다.
 - 너비와 높이는 상자 모델의 테두리 또는 내용 크기에서 가져온다. 변환되거나 잘린 화면 사각형, 화면 배율을 적용한 물리 픽셀 크기를 사용하지 않는다. 모바일 배경은 제출된 상자의 단색 페인트가 있을 때에 한정한다. 글꼴 파일·CSS 변수·이미지 주소·전체 스타일시트, 브라우저 모든 CSS 계산값과 실제 합성 결과는 대상 밖이다.
+
+### 키워드와 글꼴 굵기
+
+2026-12-29 추가 · [구현 전 비교](../../plan/x13-inspect-keywords.md) · [변경 전후 기록](evidence/x13-inspect-keywords-2026-12-29/README.md)
+
+- Chrome, Android AVD 및 iOS Simulator에서 동일한 CSS 키로 반환한다. 예를 들어 border-style이 "solid dashed dotted solid"이면 위쪽부터 시계 방향으로 실선·파선·점선·실선이다. 한 변이라도 알 수 없으면 축약형은 빠진다.
+- cursor, isolation, direction, writing-mode, text-align, text-transform, text-overflow, word-break, line-break, overflow-wrap, white-space-collapse, text-wrap-mode, text-decoration-style, font-style, flex-direction, flex-wrap, object-fit과 사방의 border-*-style은 [허용한 단일 키워드](../../packages/cli/src/inspect-keywords.json)만 보낸다. 이미지가 있는 커서나 각도가 붙은 기울기처럼 복합 값은 생략한다. font-weight는 1~1000의 유한한 수를 문자열로 표시한다.
+- 새 상세 배열은 14칸이다. 13번째는 [규칙 정보](0117-source-locations.md#선택한-요소의-css-선언) 또는 null이다. 14번째는 표의 순서대로 각 선택지의 0부터 시작하는 번호 21개와 글꼴 굵기 하나를 담는다. 모르는 값은 각각 null이다. [모바일의 표](../../crates/spinon-style/src/stylo_dom/cascade/cssom.rs)와 CLI 표의 순서를 검사한다. 길이·형식·범위를 위반한 보고는 거부한다. 기존 12칸과 규칙 정보가 있는 13칸도 허용한다. 일반 조회와 로그에는 이 목록을 포함하지 않는다.
+- 용량을 넘기면 14번째 칸과 비어 있는 규칙 칸을 모든 요소에서 먼저 뺀다. 이 경우와 구형 앱에서는 추가 속성을 반환하지 않는다. 기존 규칙과 상자, 모바일의 대기열·접근성 정보를 먼저 보존한다.
 
 ## 공통
 
@@ -52,7 +61,7 @@ generation은 Rust 문서 세대다. document와 render는 문서와 렌더 트�
 
 role은 button, textbox, staticText, link, image, list, listitem 중 하나다. order는 앱의 목록 행까지 펼친 컨트롤 순서로 0부터 센다. hasName은 공백을 제외한 레이블 유무, enabled는 호스트에 요청한 활성 상태다. screenTitle과 backTarget은 한 개로 결정된 제목과 뒤로 가기 대상이다. 별도 컨트롤이 없는 노드는 null이다. [OS 대조 결과](evidence/x13-semantics-2026-12-29/README.md)의 목록 행에 속한 문단이 한 예다. bounds는 기존 배치 영역이므로 클리핑 뒤의 OS 영역과 다를 수 있다. 화면 낭독기의 발화와 탐색 순서는 제공하지 않는다.
 
-내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 이 칸을 먼저 생략하고 필요하면 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
+내부 아홉째 칸에 노드 번호와 상태 비트의 쌍을 실어 보낸다. 낮은 비트부터 이름, 제목, 뒤로 가기, 활성 여부다. [검사기](../../packages/cli/src/inspect-controls.mjs)는 순서·참조·역할·상태와 목록 관계가 맞지 않으면 보고 전체를 폐기한다. 모바일 내부 본문이 65,456바이트를 넘으면 추가 스타일과 대기열을 뺀 뒤에도 한도를 넘을 때 이 칸을 생략한다. 이후에도 크면 나머지 계산값을 뺀다. 그래도 크면 보고하지 않는다. 생략한 보고, 옛 앱과 웹에는 accessibility 필드가 없다. 문단·입력값·레이블·목적지 원문은 조사 정보에 싣지 않는다.
 
 ## 모바일 JS 대기열
 
@@ -62,7 +71,7 @@ role은 button, textbox, staticText, link, image, list, listitem 중 하나다. 
 
 내부 열째 칸은 가중 순환 여부와 통계 객체의 쌍이다. policy는 strict-priority-fifo 또는 weighted-8-4-1-fifo다. [수신기](../../packages/cli/src/inspect-scheduler.mjs)는 필드와 등급, 안전한 정수, 수락 수에서 꺼냄과 실패 회수를 뺀 값과 현재 대기 수의 합을 검사한다. 값이 모순되거나 알 수 없는 필드가 있으면 보고를 폐기한다. 로그 요약에는 이 통계를 복사하지 않는다.
 
-통계는 조사 시작 때 별도 잠금으로 읽는다. 제출 장면의 생성 시각과 다를 수 있고 관찰 사이의 모든 작업을 추적하지 않는다. 큐 경합, 이전 앱, 크기 초과, 웹이면 필드가 없을 수 있다. 내부 자료가 65,456바이트를 넘으면 통계, 접근성 정보, 상세 스타일 순으로 생략한다. 기본 구조도 넘으면 보고하지 않는다.
+통계는 조사 시작 때 별도 잠금으로 읽는다. 제출 장면의 생성 시각과 다를 수 있고 관찰 사이의 모든 작업을 추적하지 않는다. 큐 경합, 이전 앱, 크기 초과, 웹이면 필드가 없을 수 있다. 내부 자료가 65,456바이트를 넘으면 추가 스타일, 통계, 접근성 정보, 나머지 상세 스타일 순으로 생략한다. 기본 구조도 넘으면 보고하지 않는다.
 
 ## 웹
 

@@ -1,0 +1,355 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "generation": 2,
+  "node": {
+    "node": 12,
+    "parent": 9,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      132,
+      204,
+      600,
+      264
+    ],
+    "computed": {
+      "fontSize": 24,
+      "color": [
+        0.20000000298023224,
+        0.3333333432674408,
+        0.46666666865348816,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "relative",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "zIndex": 2,
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        200,
+        88
+      ],
+      "margin": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "contentSize": [
+        176,
+        64
+      ]
+    },
+    "paintOrder": 5,
+    "hitTestOrder": 5,
+    "background": [
+      0.8156862854957581,
+      0.8784313797950745,
+      0.9411764740943909,
+      1
+    ],
+    "accessibility": {
+      "role": "staticText",
+      "order": 1,
+      "hasName": true,
+      "enabled": true,
+      "screenTitle": false,
+      "backTarget": false
+    },
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 10,
+        "property": "display",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 26,
+        "property": "box-sizing",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 3,
+        "property": "position",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 56,
+        "property": "pointer-events",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 57,
+        "property": "opacity",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 2,
+        "column": 42,
+        "important": false,
+        "from": 9,
+        "depth": 1
+      },
+      {
+        "file": "App.css",
+        "property": "font-size",
+        "line": 2,
+        "column": 25,
+        "important": false,
+        "from": 9,
+        "depth": 1
+      }
+    ],
+    "resolvedStyle": {
+      "display": "block",
+      "box-sizing": "content-box",
+      "position": "relative",
+      "visibility": "visible",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "pointer-events": "auto",
+      "z-index": "2",
+      "overflow": "hidden",
+      "opacity": "1",
+      "font-size": "24px",
+      "color": "rgb(51, 85, 119)",
+      "background-color": "rgb(208, 224, 240)",
+      "margin-top": "8px",
+      "margin-right": "16px",
+      "margin-bottom": "8px",
+      "margin-left": "16px",
+      "margin": "8px 16px",
+      "padding-top": "4px",
+      "padding-right": "4px",
+      "padding-bottom": "4px",
+      "padding-left": "4px",
+      "padding": "4px",
+      "border-top-width": "8px",
+      "border-right-width": "8px",
+      "border-bottom-width": "8px",
+      "border-left-width": "8px",
+      "border-width": "8px",
+      "width": "176px",
+      "height": "64px"
+    }
+  },
+  "mcp": {
+    "node": 12,
+    "parent": 9,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      132,
+      204,
+      600,
+      264
+    ],
+    "computed": {
+      "fontSize": 24,
+      "color": [
+        0.20000000298023224,
+        0.3333333432674408,
+        0.46666666865348816,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "relative",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "zIndex": 2,
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        200,
+        88
+      ],
+      "margin": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "contentSize": [
+        176,
+        64
+      ]
+    },
+    "paintOrder": 5,
+    "hitTestOrder": 5,
+    "background": [
+      0.8156862854957581,
+      0.8784313797950745,
+      0.9411764740943909,
+      1
+    ],
+    "accessibility": {
+      "role": "staticText",
+      "order": 1,
+      "hasName": true,
+      "enabled": true,
+      "screenTitle": false,
+      "backTarget": false
+    },
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 10,
+        "property": "display",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 26,
+        "property": "box-sizing",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 3,
+        "property": "position",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 56,
+        "property": "pointer-events",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 57,
+        "property": "opacity",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 2,
+        "column": 42,
+        "important": false,
+        "from": 9,
+        "depth": 1
+      },
+      {
+        "file": "App.css",
+        "property": "font-size",
+        "line": 2,
+        "column": 25,
+        "important": false,
+        "from": 9,
+        "depth": 1
+      }
+    ],
+    "resolvedStyle": {
+      "display": "block",
+      "box-sizing": "content-box",
+      "position": "relative",
+      "visibility": "visible",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "pointer-events": "auto",
+      "z-index": "2",
+      "overflow": "hidden",
+      "opacity": "1",
+      "font-size": "24px",
+      "color": "rgb(51, 85, 119)",
+      "background-color": "rgb(208, 224, 240)",
+      "margin-top": "8px",
+      "margin-right": "16px",
+      "margin-bottom": "8px",
+      "margin-left": "16px",
+      "margin": "8px 16px",
+      "padding-top": "4px",
+      "padding-right": "4px",
+      "padding-bottom": "4px",
+      "padding-left": "4px",
+      "padding": "4px",
+      "border-top-width": "8px",
+      "border-right-width": "8px",
+      "border-bottom-width": "8px",
+      "border-left-width": "8px",
+      "border-width": "8px",
+      "width": "176px",
+      "height": "64px"
+    }
+  },
+  "oracle": null,
+  "stale": true
+}

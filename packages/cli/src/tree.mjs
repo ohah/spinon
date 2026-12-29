@@ -1,3 +1,4 @@
+import keywords from './inspect-keywords.json' with {type:'json'};
 import {decodeScheduler} from './inspect-scheduler.mjs';
 import {applyControls} from './inspect-controls.mjs';
 
@@ -51,8 +52,15 @@ const overflow = ['visible','hidden','clip','scroll','auto'];
 const allowed = (value, choices) => value === null || choices.includes(value);
 const rgba = color => vector(color,4) && color.every(c=>c>=0 && c<=1);
 
+function validStyleCodes(codes) {
+  if (!tuple(codes,keywords.length+1)) return false;
+  const weight = codes.at(-1);
+  return (weight === null || (Number.isFinite(weight) && weight>=1 && weight<=1000)) &&
+    keywords.every(([,values],i)=>codes[i] === null || (natural(codes[i]) && codes[i]<values.length));
+}
+
 function decodeDetails(raw) {
-  if (!tuple(raw,12) && !tuple(raw,13)) return null;
+  if (!tuple(raw,12) && !tuple(raw,13) && !tuple(raw,14)) return null;
   const [box,fontSize,color,display,boxSizing,position,opacity,visibility,overflowX,overflowY,zIndex,pointerEvents] = raw;
   if (!Number.isFinite(fontSize) || fontSize<0 || (color !== null && !rgba(color)) ||
       !allowed(display,['none','contents','block','inline','inline-block','flex','inline-flex','grid','inline-grid','list-item','flow-root']) ||
@@ -90,7 +98,11 @@ function decodeNodes(rows, web) {
       const details = decodeDetails(row[6]);
       if (!details || tag === '#text') return null;
       Object.assign(entry,details);
-      if (row[6].length === 13) {
+      if (row[6].length === 14) {
+        if (!validStyleCodes(row[6][13])) return null;
+        entry.styleCodes = row[6][13];
+      }
+      if (row[6].length === 13 || (row[6].length === 14 && row[6][12] !== null)) {
         const match = row[6][12];
         if ((!tuple(match,2) && !tuple(match,3)) || !natural(match[0]) || !match[0] || match[0]>32 ||
             !natural(match[1]) || match[1]>=2**match[0] || (match.length===3 &&

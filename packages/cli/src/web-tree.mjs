@@ -54,7 +54,7 @@ export function pickDocument(identity) {
 }
 
 // 텍스트와 입력값은 읽지 않는다. 원본 위치는 지정한 속성의 숫자만 전송한다.
-export async function observeDocument(endpoint, identity) {
+export async function observeDocument(endpoint, identity, keywords) {
   const response = await fetch(endpoint,{method:'POST',body:'open'}).catch(()=>null);
   if (!response?.ok) return;
   const page = await response.text();
@@ -142,7 +142,13 @@ export async function observeDocument(endpoint, identity) {
         if (row.length === 5) row.push(null);
         const data = details(style,layout);
         const rules = picked && el.contains(picked) && matched(el);
-        if (rules) data.push(rules);
+        const codes = keywords.map(([name,choices])=>{
+          const index = choices.indexOf(style.getPropertyValue(name));
+          return index < 0 ? null : index;
+        });
+        const weight = Number(style.fontWeight);
+        codes.push(weight>=1 && weight<=1000 ? weight : null);
+        data.push(rules || null,codes);
         row.push(data);
       }
       rows.push(row);
@@ -156,6 +162,10 @@ export async function observeDocument(endpoint, identity) {
     if (picked && root.contains(picked) && ids.has(picked)) packet.push(ids.get(picked));
     else picked = undefined;
     let body = JSON.stringify(packet);
+    if (body.length > 65536) {
+      for (const row of rows) if (row.length === 7) row[6].length = row[6][12] === null ? 12 : 13;
+      body = JSON.stringify(packet);
+    }
     if (body.length > 65536) {
       for (const row of rows) if (row.length === 7) row.length = row[5] === null ? 5 : 6;
       body = JSON.stringify(packet);

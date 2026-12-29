@@ -55,4 +55,5 @@ node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-andro
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-ios-tap-counters-2026-12-29 ios
 node packages/cli/scripts/burst/verify-frames.mjs spec/internal/evidence/s08-tap-frames-2026-12-29
 node packages/cli/scripts/button-name/transitions/verify.mjs spec/internal/evidence/s08-android-accessibility-transitions-2026-12-29
+node packages/cli/scripts/verify-resolved-style.mjs spec/internal/evidence/x13-inspect-keywords-2026-12-29 --extended
 printf '\n저장소 회귀 검사를 마쳤습니다. 새 기기 실행과 출시 적합성 판정은 별도입니다.\n'

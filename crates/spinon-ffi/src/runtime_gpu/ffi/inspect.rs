@@ -151,13 +151,13 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
                         .attributes()
                         .keys()
                         .any(|a| a.namespace().is_none() && a.local_name() == "style")
-                    && let Some(array) = values.as_array_mut()
                 {
                     let (count, matched, inactive) = rules;
-                    array.push(match inactive {
+                    // 열세 번째 칸은 이전 보고와 같은 규칙 비트다.
+                    values[12] = match inactive {
                         Some(bits) => json!([count, matched, bits]),
                         None => json!([count, matched]),
-                    });
+                    };
                 }
                 values
             });
@@ -207,6 +207,17 @@ fn inspect(host: &RuntimeGpuHost, point: Option<[f32; 2]>) -> Option<CString> {
 
 fn encode(mut data: serde_json::Value) -> Option<CString> {
     let mut encoded = serde_json::to_vec(&data).ok()?;
+    // 새 키워드 때문에 기존 규칙과 대기열, 컨트롤이 사라지지 않게 한다.
+    if encoded.len() > 65_456 {
+        for row in data[5].as_array_mut()? {
+            if let Some(detail) = row.get_mut(6).and_then(serde_json::Value::as_array_mut)
+                && detail.len() == 14
+            {
+                detail.truncate(if detail[12].is_null() { 12 } else { 13 });
+            }
+        }
+        encoded = serde_json::to_vec(&data).ok()?;
+    }
     // 대기열, 컨트롤 순으로 덜어 내고 기존 8칸까지 유지한다.
     while encoded.len() > 65_456 && data.as_array()?.len() > 8 {
         data.as_array_mut()?.pop();

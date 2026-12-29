@@ -1,0 +1,23 @@
+[
+  ["cursor",["auto","default","pointer","text","none","wait","help","crosshair","move","progress","not-allowed","grab","grabbing"]],
+  ["isolation",["auto","isolate"]],
+  ["direction",["ltr","rtl"]],
+  ["writing-mode",["horizontal-tb","vertical-rl","vertical-lr"]],
+  ["text-align",["start","end","center","left","right","justify"]],
+  ["text-transform",["none","uppercase","lowercase","capitalize","full-width","full-size-kana"]],
+  ["text-overflow",["clip","ellipsis"]],
+  ["word-break",["normal","keep-all","break-all","break-word"]],
+  ["line-break",["auto","loose","normal","strict","anywhere"]],
+  ["overflow-wrap",["normal","anywhere","break-word"]],
+  ["white-space-collapse",["collapse","preserve","preserve-breaks","preserve-spaces","break-spaces"]],
+  ["text-wrap-mode",["wrap","nowrap"]],
+  ["text-decoration-style",["solid","dashed","dotted","double","wavy"]],
+  ["font-style",["normal","italic","oblique"]],
+  ["flex-direction",["row","row-reverse","column","column-reverse"]],
+  ["flex-wrap",["nowrap","wrap","wrap-reverse"]],
+  ["object-fit",["fill","contain","cover","none","scale-down"]],
+  ["border-top-style",["none","hidden","solid","dotted","dashed","double","groove","ridge","inset","outset"]],
+  ["border-right-style",["none","hidden","solid","dotted","dashed","double","groove","ridge","inset","outset"]],
+  ["border-bottom-style",["none","hidden","solid","dotted","dashed","double","groove","ridge","inset","outset"]],
+  ["border-left-style",["none","hidden","solid","dotted","dashed","double","groove","ridge","inset","outset"]]
+]

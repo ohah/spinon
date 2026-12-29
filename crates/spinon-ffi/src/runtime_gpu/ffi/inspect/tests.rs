@@ -94,3 +94,40 @@ fn keep_the_old_tree_when_adding_controls_would_exceed_the_packet_limit() {
     data[5][0][4] = json!("x".repeat(65_456));
     assert!(encode(data).is_none());
 }
+
+#[test]
+fn shed_keywords_before_rules_controls_or_scheduler() {
+    let details = json!([
+        null, 16, null, "block", null, "static", null, "visible", null, null, null, "auto"
+    ]);
+    let mut packet = json!([
+        1,
+        1,
+        1,
+        [10, 10],
+        [0, 0],
+        [
+            [1, 0, "main", false, null, null, details],
+            [2, 1, "button", false, null, 4, details]
+        ],
+        2,
+        [1, 0, 0, 0, 0, 1],
+        [[2, 9]],
+        [true, {}]
+    ]);
+    packet[5][1][6].as_array_mut().unwrap().push(json!([2, 1]));
+    // 외부 봉투를 위한 여백 직전까지 채운다.
+    let bytes = 65_456 - serde_json::to_vec(&packet).unwrap().len();
+    packet[9][1] = json!("p".repeat(bytes));
+    let original = packet.clone();
+    packet[5][0][6].as_array_mut().unwrap().push(json!(null));
+    for row in packet[5].as_array_mut().unwrap() {
+        row[6].as_array_mut().unwrap().push(json!(vec![0; 22]));
+    }
+    let reduced = encode(packet).unwrap();
+    assert_eq!(reduced.as_bytes().len(), 65_456);
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(reduced.as_bytes()).unwrap(),
+        original
+    );
+}

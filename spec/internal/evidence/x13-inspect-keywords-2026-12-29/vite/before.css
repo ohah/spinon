@@ -1,0 +1,11 @@
+body { margin: 0; }
+.panel { padding: 28px; font-size: 20px; color: #335577; }
+p { margin: 0; line-height: 32px; }
+.title { display: block; box-sizing: border-box; width: 240px; height: 80px;
+  position: relative; z-index: 2; visibility: visible; pointer-events: auto;
+  overflow: hidden; padding: 4px 12px 8px 16px; margin: 4px 12px 8px -4px;
+  border: 8px solid #112244; background-color: #d0e0f0; opacity: 0.75;
+  cursor: pointer; isolation: isolate; font-weight: 700; font-style: italic;
+  text-align: center; text-transform: uppercase; text-overflow: ellipsis; word-break: break-all;
+  overflow-wrap: anywhere; white-space: pre; text-decoration-style: dashed;
+  flex-direction: column; flex-wrap: wrap; object-fit: contain; border-style: solid dashed dotted solid; }

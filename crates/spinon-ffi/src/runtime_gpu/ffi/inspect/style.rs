@@ -57,6 +57,14 @@ pub(super) fn details(
             .map(String::as_str)
             .filter(|value| allowed.contains(value))
     };
+    let mut codes: Vec<Value> = ComputedElementStyle::CSSOM_KEYWORDS
+        .iter()
+        .map(|&(name, allowed)| {
+            let value = style.properties.get(name).map(String::as_str);
+            json!(allowed.iter().position(|&v| Some(v) == value))
+        })
+        .collect();
+    codes.push(json!(style.cssom_font_weight()));
     json!([
         model,
         style.font_size_css_px,
@@ -84,6 +92,8 @@ pub(super) fn details(
         style.layout_overflow_x.map(overflow),
         style.layout_overflow_y.map(overflow),
         z,
-        keyword("pointer-events", &["auto", "none"]),
+        style.cssom_pointer_events(),
+        null,
+        codes,
     ])
 }

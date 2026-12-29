@@ -106,92 +106,10 @@ fn overflow(value: ComputedCssOverflow) -> &'static str {
 // CSSOM에서 읽는 문자열은 계산된 키워드와 단위 없는 숫자로 제한한다.
 // 커서 이미지 주소와 임의의 넘침 표식을 JS에 넘기지 않는다.
 fn add_style_keywords(data: &mut Value, style: &ComputedElementStyle) {
-    let border = &[
-        "none", "hidden", "solid", "dotted", "dashed", "double", "groove", "ridge", "inset",
-        "outset",
-    ];
-    let properties: &[(&str, &[&str])] = &[
-        ("pointer-events", &["auto", "none"]),
-        (
-            "cursor",
-            &[
-                "auto",
-                "default",
-                "pointer",
-                "text",
-                "none",
-                "wait",
-                "help",
-                "crosshair",
-                "move",
-                "progress",
-                "not-allowed",
-                "grab",
-                "grabbing",
-            ],
-        ),
-        ("isolation", &["auto", "isolate"]),
-        ("direction", &["ltr", "rtl"]),
-        (
-            "writing-mode",
-            &["horizontal-tb", "vertical-rl", "vertical-lr"],
-        ),
-        (
-            "text-align",
-            &["start", "end", "center", "left", "right", "justify"],
-        ),
-        (
-            "text-transform",
-            &[
-                "none",
-                "uppercase",
-                "lowercase",
-                "capitalize",
-                "full-width",
-                "full-size-kana",
-            ],
-        ),
-        ("text-overflow", &["clip", "ellipsis"]),
-        (
-            "word-break",
-            &["normal", "keep-all", "break-all", "break-word"],
-        ),
-        (
-            "line-break",
-            &["auto", "loose", "normal", "strict", "anywhere"],
-        ),
-        ("overflow-wrap", &["normal", "anywhere", "break-word"]),
-        (
-            "white-space-collapse",
-            &[
-                "collapse",
-                "preserve",
-                "preserve-breaks",
-                "preserve-spaces",
-                "break-spaces",
-            ],
-        ),
-        ("text-wrap-mode", &["wrap", "nowrap"]),
-        (
-            "text-decoration-style",
-            &["solid", "dashed", "dotted", "double", "wavy"],
-        ),
-        ("font-style", &["normal", "italic", "oblique"]),
-        (
-            "flex-direction",
-            &["row", "row-reverse", "column", "column-reverse"],
-        ),
-        ("flex-wrap", &["nowrap", "wrap", "wrap-reverse"]),
-        (
-            "object-fit",
-            &["fill", "contain", "cover", "none", "scale-down"],
-        ),
-        ("border-top-style", border),
-        ("border-right-style", border),
-        ("border-bottom-style", border),
-        ("border-left-style", border),
-    ];
-    for &(name, allowed) in properties {
+    if let Some(value) = style.cssom_pointer_events() {
+        data["pointer-events"] = json!(value);
+    }
+    for &(name, allowed) in ComputedElementStyle::CSSOM_KEYWORDS {
         if let Some(value) = style.properties.get(name)
             && allowed.contains(&value.as_str())
         {
@@ -204,12 +122,7 @@ fn add_style_keywords(data: &mut Value, style: &ComputedElementStyle) {
             ComputedCssZIndex::Integer(value) => json!(value.to_string()),
         };
     }
-    if let Some(weight) = style
-        .properties
-        .get("font-weight")
-        .and_then(|v| v.parse::<f32>().ok())
-        && (1.0..=1000.0).contains(&weight)
-    {
+    if let Some(weight) = style.cssom_font_weight() {
         data["font-weight"] = json!(weight.to_string());
     }
 }

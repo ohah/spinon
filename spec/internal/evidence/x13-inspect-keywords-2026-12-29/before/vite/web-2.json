@@ -1,0 +1,393 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "generation": 2,
+  "node": {
+    "node": 5,
+    "parent": 2,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      44,
+      68,
+      200,
+      88
+    ],
+    "computed": {
+      "fontSize": 24,
+      "color": [
+        0.2,
+        0.3333333333333333,
+        0.4666666666666667,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "relative",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "zIndex": 2,
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        200,
+        88
+      ],
+      "margin": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "contentSize": [
+        176,
+        64
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0.8156862745098039,
+      0.8784313725490196,
+      0.9411764705882353,
+      1
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 10,
+        "property": "display",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 26,
+        "property": "box-sizing",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 3,
+        "property": "position",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 56,
+        "property": "pointer-events",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 57,
+        "property": "opacity",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 2,
+        "column": 42,
+        "important": false,
+        "from": 2,
+        "depth": 1
+      },
+      {
+        "file": "App.css",
+        "property": "font-size",
+        "line": 2,
+        "column": 25,
+        "important": false,
+        "from": 2,
+        "depth": 1
+      }
+    ],
+    "resolvedStyle": {
+      "display": "block",
+      "box-sizing": "content-box",
+      "position": "relative",
+      "visibility": "visible",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "pointer-events": "auto",
+      "z-index": "2",
+      "overflow": "hidden",
+      "opacity": "1",
+      "font-size": "24px",
+      "color": "rgb(51, 85, 119)",
+      "background-color": "rgb(208, 224, 240)",
+      "margin-top": "8px",
+      "margin-right": "16px",
+      "margin-bottom": "8px",
+      "margin-left": "16px",
+      "margin": "8px 16px",
+      "padding-top": "4px",
+      "padding-right": "4px",
+      "padding-bottom": "4px",
+      "padding-left": "4px",
+      "padding": "4px",
+      "border-top-width": "8px",
+      "border-right-width": "8px",
+      "border-bottom-width": "8px",
+      "border-left-width": "8px",
+      "border-width": "8px",
+      "width": "176px",
+      "height": "64px"
+    }
+  },
+  "mcp": {
+    "node": 5,
+    "parent": 2,
+    "tag": "p",
+    "role": "paragraph",
+    "disabled": false,
+    "bounds": [
+      44,
+      68,
+      200,
+      88
+    ],
+    "computed": {
+      "fontSize": 24,
+      "color": [
+        0.2,
+        0.3333333333333333,
+        0.4666666666666667,
+        1
+      ],
+      "display": "block",
+      "boxSizing": "content-box",
+      "position": "relative",
+      "opacity": 1,
+      "visibility": "visible",
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "zIndex": 2,
+      "pointerEvents": "auto"
+    },
+    "boxModel": {
+      "borderSize": [
+        200,
+        88
+      ],
+      "margin": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "padding": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "contentSize": [
+        176,
+        64
+      ]
+    },
+    "paintOrder": null,
+    "hitTestOrder": null,
+    "background": [
+      0.8156862745098039,
+      0.8784313725490196,
+      0.9411764705882353,
+      1
+    ],
+    "location": {
+      "file": "App.jsx",
+      "line": 4,
+      "column": 5
+    },
+    "declarations": [
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 10,
+        "property": "display",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 4,
+        "column": 26,
+        "property": "box-sizing",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 3,
+        "property": "position",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 5,
+        "column": 56,
+        "property": "pointer-events",
+        "important": false,
+        "status": "winner"
+      },
+      {
+        "file": "App.css",
+        "line": 7,
+        "column": 57,
+        "property": "opacity",
+        "important": false,
+        "status": "winner"
+      }
+    ],
+    "inherited": [
+      {
+        "file": "App.css",
+        "property": "color",
+        "line": 2,
+        "column": 42,
+        "important": false,
+        "from": 2,
+        "depth": 1
+      },
+      {
+        "file": "App.css",
+        "property": "font-size",
+        "line": 2,
+        "column": 25,
+        "important": false,
+        "from": 2,
+        "depth": 1
+      }
+    ],
+    "resolvedStyle": {
+      "display": "block",
+      "box-sizing": "content-box",
+      "position": "relative",
+      "visibility": "visible",
+      "overflow-x": "hidden",
+      "overflow-y": "hidden",
+      "pointer-events": "auto",
+      "z-index": "2",
+      "overflow": "hidden",
+      "opacity": "1",
+      "font-size": "24px",
+      "color": "rgb(51, 85, 119)",
+      "background-color": "rgb(208, 224, 240)",
+      "margin-top": "8px",
+      "margin-right": "16px",
+      "margin-bottom": "8px",
+      "margin-left": "16px",
+      "margin": "8px 16px",
+      "padding-top": "4px",
+      "padding-right": "4px",
+      "padding-bottom": "4px",
+      "padding-left": "4px",
+      "padding": "4px",
+      "border-top-width": "8px",
+      "border-right-width": "8px",
+      "border-bottom-width": "8px",
+      "border-left-width": "8px",
+      "border-width": "8px",
+      "width": "176px",
+      "height": "64px"
+    }
+  },
+  "oracle": {
+    "background-color": "rgb(208, 224, 240)",
+    "border-bottom-style": "dotted",
+    "border-bottom-width": "8px",
+    "border-left-style": "solid",
+    "border-left-width": "8px",
+    "border-right-style": "solid",
+    "border-right-width": "8px",
+    "border-style": "dotted solid",
+    "border-top-style": "dotted",
+    "border-top-width": "8px",
+    "border-width": "8px",
+    "box-sizing": "content-box",
+    "color": "rgb(51, 85, 119)",
+    "cursor": "auto",
+    "direction": "ltr",
+    "display": "block",
+    "flex-direction": "row",
+    "flex-wrap": "nowrap",
+    "font-size": "24px",
+    "font-style": "normal",
+    "font-weight": "400",
+    "height": "64px",
+    "isolation": "auto",
+    "line-break": "auto",
+    "margin": "8px 16px",
+    "margin-bottom": "8px",
+    "margin-left": "16px",
+    "margin-right": "16px",
+    "margin-top": "8px",
+    "object-fit": "cover",
+    "opacity": "1",
+    "overflow": "hidden",
+    "overflow-wrap": "normal",
+    "overflow-x": "hidden",
+    "overflow-y": "hidden",
+    "padding": "4px",
+    "padding-bottom": "4px",
+    "padding-left": "4px",
+    "padding-right": "4px",
+    "padding-top": "4px",
+    "pointer-events": "auto",
+    "position": "relative",
+    "text-align": "start",
+    "text-decoration-style": "solid",
+    "text-overflow": "clip",
+    "text-transform": "none",
+    "text-wrap-mode": "wrap",
+    "visibility": "visible",
+    "white-space-collapse": "collapse",
+    "width": "176px",
+    "word-break": "normal",
+    "writing-mode": "horizontal-tb",
+    "z-index": "2"
+  },
+  "stale": true
+}

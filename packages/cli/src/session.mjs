@@ -120,11 +120,12 @@ export function query(command, options={}) {
     const key = options.selected ? String(scene.selected) : options.node;
     const selected = key ? nodes.filter(n=>String(n.node)===key) : nodes;
     demand(selected.length,'STALE','현재 화면에 해당 노드가 없습니다.');
-    if (options.styles) {
-      const node=selected[0];
-      return {...summary(s),...scene,nodes:[{...node,resolvedStyle:resolvedStyle(node)}]};
-    }
-    return {...summary(s),...scene,nodes:selected};
+    const results = selected.map(node=>{
+      const {styleCodes,...visible} = node;
+      if (options.styles) visible.resolvedStyle = resolvedStyle(visible,styleCodes);
+      return visible;
+    });
+    return {...summary(s),...scene,nodes:results};
   }
   demand(!options.node || String(s.tree.node) === options.node,'STALE','현재 화면에 해당 노드가 없습니다.');
   return {...summary(s),nodes:[options.styles?{...s.tree,resolvedStyle:null}:s.tree]};
