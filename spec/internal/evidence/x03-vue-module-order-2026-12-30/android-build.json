@@ -1,0 +1,54 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p0e00c7cafe2d3b55"
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "android",
+    "mode": "production",
+    "framework": "vue",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "execution": "spinon-js-runtime",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:31:23.666Z",
+    "buildMs": 73
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p0a1fd5c59ab362cd"
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "ios",
+    "mode": "production",
+    "framework": "vue",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "execution": "spinon-js-runtime",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:31:29.505Z",
+    "buildMs": 69
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "수량 선택",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 86,
+      "x": 24,
+      "width": 354,
+      "height": 32
+    }
+  },
+  {
+    "label": "선택 원본 1",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 154,
+      "x": 24,
+      "width": 240,
+      "height": 80
+    }
+  }
+]

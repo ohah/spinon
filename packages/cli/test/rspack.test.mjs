@@ -32,6 +32,8 @@ test('경로·대상을 바꿔도 단일 Rspack 산출물과 JSX 위치가 일�
       const two=await compile(b,platform==='web'?'web':'android',mode,'rspack');
       assert.deepEqual(one.report.files,two.report.files);
       assert.equal(one.report.bundler,'rspack');
+      assert.deepEqual(one.report.modules,one.report.modules.toSorted());
+      assert.deepEqual(two.report.modules,one.report.modules);
       assert.equal(one.report.files.length,platform==='web'?3:2);
       assert.equal(one.report.modules.some(s=>s.startsWith('vendor/react-dom/')),platform==='web');
       assert.equal(one.report.modules.some(s=>s.startsWith('vendor/react-reconciler/')),platform!=='web');

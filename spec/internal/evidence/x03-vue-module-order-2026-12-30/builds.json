@@ -1,0 +1,850 @@
+[
+  {
+    "revision": "before",
+    "platform": "web",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 478810,
+        "sha256": "32b77fc945e32b72cc06727bf5ddf2bec02b0d0ce8ff88bc4973c450cfc55925"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 560069,
+        "sha256": "d3134bbed01dbcd13f53c6935ed3f42f48cc147ba4c62402b9a46768eb761ff8"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/web-touch.mjs",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/touch.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "web",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 478810,
+        "sha256": "46de192a75d4a8af4906e8e38ffbc1a16c0c417466c87e10ed1a3218f01d652f"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 560070,
+        "sha256": "96a6246aac0c54f124c800df59af9e00ea64d3c0748873232551fab50a8b4cb5"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/touch.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "web",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 413487,
+        "sha256": "34186e77964759108178cf97a071ad2cfc052b80b1115a2284ce8de31334814d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 552651,
+        "sha256": "7d428818b89d6138598cd7f767ed12ed14b25cf3778128b2b5c70d6370475676"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/web-touch.mjs",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/touch.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "web",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 413487,
+        "sha256": "709935dacb8d98cd902932bf4ee9b7185aa046ca61736cc13e1e34c11d36528c"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 552652,
+        "sha256": "9b8c9d2e7e0711bcf1662083ddb945526466d5823b990ec3674fbd6422183b71"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/touch.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "android",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "android",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "076692dcb6d218226520ec1a15931bebe5b21056a8b3e42337756f7990ca3720"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497091,
+        "sha256": "4a9a72eaa21d33cbd321bccc0ae6487bf3106a376bfbe1c5fc20d7d8efa8d6d5"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "android",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "android",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "0a3030623d90df810fe57b169613d413302a0737dd8b102313f3ac2ca2b2f8fe"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491083,
+        "sha256": "6e0340e7ed6d51de4d28ca9249fd55a0a345c282745b4db3d8ab0b116417c297"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "ios",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "ios",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "076692dcb6d218226520ec1a15931bebe5b21056a8b3e42337756f7990ca3720"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497091,
+        "sha256": "4a9a72eaa21d33cbd321bccc0ae6487bf3106a376bfbe1c5fc20d7d8efa8d6d5"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "ios",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "before",
+    "platform": "ios",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "0a3030623d90df810fe57b169613d413302a0737dd8b102313f3ac2ca2b2f8fe"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491083,
+        "sha256": "6e0340e7ed6d51de4d28ca9249fd55a0a345c282745b4db3d8ab0b116417c297"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "spinon/entry.jsx",
+      "App.vue",
+      "부분/Panel.vue",
+      "부분/value.js",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "web",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 478810,
+        "sha256": "32b77fc945e32b72cc06727bf5ddf2bec02b0d0ce8ff88bc4973c450cfc55925"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 560069,
+        "sha256": "d3134bbed01dbcd13f53c6935ed3f42f48cc147ba4c62402b9a46768eb761ff8"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "web",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 478810,
+        "sha256": "32b77fc945e32b72cc06727bf5ddf2bec02b0d0ce8ff88bc4973c450cfc55925"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 560069,
+        "sha256": "d3134bbed01dbcd13f53c6935ed3f42f48cc147ba4c62402b9a46768eb761ff8"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "web",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 413487,
+        "sha256": "34186e77964759108178cf97a071ad2cfc052b80b1115a2284ce8de31334814d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 552651,
+        "sha256": "7d428818b89d6138598cd7f767ed12ed14b25cf3778128b2b5c70d6370475676"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "web",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 413487,
+        "sha256": "34186e77964759108178cf97a071ad2cfc052b80b1115a2284ce8de31334814d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 552651,
+        "sha256": "7d428818b89d6138598cd7f767ed12ed14b25cf3778128b2b5c70d6370475676"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "android",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "android",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "android",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "android",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "ios",
+    "mode": "development",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "ios",
+    "mode": "development",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 408475,
+        "sha256": "b38d318b8337871f3092bd03a6e022106a0e5b6028ab99fcbc78e49adf7b0ef7"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 497090,
+        "sha256": "5616c5f25020092597e03ffb1d43ec0aef1e06dfeba87ac0334144093318e98f"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "ios",
+    "mode": "production",
+    "order": "a",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  },
+  {
+    "revision": "after",
+    "platform": "ios",
+    "mode": "production",
+    "order": "z",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 362494,
+        "sha256": "770f4c5fe784401b4e165f48dc8ae835a115f930aeabfeba9d81660aed1dcb85"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 491082,
+        "sha256": "3859adbac02a90c288a574191cd9953bbd0234f6e1746e5d3fedad8a7d31de69"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 378,
+        "sha256": "bb75cf01027f7f274089a36b36056373a6603de56dd03173a7bfd52586b51020"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "spinon/vue/document.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "diagnostics": []
+  }
+]

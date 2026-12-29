@@ -1,0 +1,4 @@
+- main
+  - paragraph
+    - StaticText "수량 선택"
+  - button "선택 원본 0" [ref=e1]

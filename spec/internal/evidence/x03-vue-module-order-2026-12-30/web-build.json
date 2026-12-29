@@ -1,0 +1,53 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "web",
+    "mode": "production",
+    "framework": "vue",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 413487,
+        "sha256": "34186e77964759108178cf97a071ad2cfc052b80b1115a2284ce8de31334814d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 552651,
+        "sha256": "7d428818b89d6138598cd7f767ed12ed14b25cf3778128b2b5c70d6370475676"
+      },
+      {
+        "name": "index.html",
+        "bytes": 410,
+        "sha256": "bab67b2b7c7958d1e3855e8c563202a60e20c860efc7db421cebe2c32bb5eb46"
+      }
+    ],
+    "modules": [
+      "App.vue",
+      "spinon/entry.jsx",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/@vue/reactivity/dist/reactivity.esm-bundler.js",
+      "vendor/@vue/runtime-core/dist/runtime-core.esm-bundler.js",
+      "vendor/@vue/runtime-dom/dist/runtime-dom.esm-bundler.js",
+      "vendor/@vue/shared/dist/shared.esm-bundler.js",
+      "부분/Panel.vue",
+      "부분/value.js"
+    ],
+    "execution": "browser",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:31:23.271Z",
+    "buildMs": 82
+  }
+}

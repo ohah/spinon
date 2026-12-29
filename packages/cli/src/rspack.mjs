@@ -8,6 +8,7 @@ import { demand, Diagnostic, host, documentHost, virtualList, localWebView } fro
 
 const require = createRequire(import.meta.url);
 const loader = fileURLToPath(new URL('./rspack-source.cjs',import.meta.url));
+const componentLoader = require.resolve('./rspack-component.cjs');
 const name = 'SpinonSingleBundle';
 
 export class SpinonRspackPlugin {
@@ -21,6 +22,15 @@ export class SpinonRspackPlugin {
     const virtual = new rspack.experiments.VirtualModulesPlugin({[this.entry]:this.source});
     virtual.apply(compiler);
     if (this.component) compiler.hooks.normalModuleFactory.tap(name,factory=>{
+      // Rspack은 모듈 선언을 식별자 순서로 출력한다. Vue 런타임과 로더의 설치 위치가
+      // 순서를 바꾸지 않게 로더 해석이 끝난 뒤 식별자에만 고정된 패키지 이름을 쓴다.
+      if (this.component.framework==='vue') {
+        factory.hooks.afterResolve.tap(name,({createData})=>{
+          if (createData && createData.request===componentLoader+'!'+createData.resource) {
+            createData.request='@spinon/cli/rspack-component.cjs!'+createData.resource;
+          }
+        });
+      }
       // 컴파일러가 쓰는 패키지만 고정한다. 앱의 다른 의존성은 앱 폴더에서 찾는다.
       factory.hooks.beforeResolve.tap(name,request=>{
         if (/^(?:vue|@vue\/runtime-(?:core|dom)|@spinon\/(?:vue|svelte|router|platform)|svelte)(?:\/|$)/.test(request.request)) {
@@ -92,7 +102,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
         {test:/\/vue-router\/dist\/devtools-[\w-]+\.mjs$/,enforce:'pre',loader},
       ] : []),
       ...(component ? [{test:component.framework==='vue' ? /\.vue$/ : /\.svelte$/,
-        type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-component.cjs',import.meta.url))}] : []),
+        type:'javascript/auto',loader:componentLoader}] : []),
       ...(png ? [{test:/\.png$/i,type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-png.cjs',import.meta.url))}]
         : renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
       {test:/\.[cm]?[jt]sx?$/,exclude:/node_modules/,enforce:'pre',loader},
@@ -121,10 +131,10 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       });
     }
     const files=plugin.files;
-    if (graph) return {files,moduleIds:plugin.resources.sort()};
+    if (graph) return {files,moduleIds:plugin.resources};
     demand(files && Object.keys(files).length===2 && files['app.js'] && files['app.js.map'],
       'BUILD','Rspack은 단일 JS 번들과 소스맵만 허용합니다.');
-    return {code:files['app.js'],map:files['app.js.map'],moduleIds:plugin.resources.sort()};
+    return {code:files['app.js'],map:files['app.js.map'],moduleIds:plugin.resources};
   }
   return {config,read};
 }

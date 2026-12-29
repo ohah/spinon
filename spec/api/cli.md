@@ -317,6 +317,8 @@ bun run spinon dev --project sample --platform ios --bundler rspack --json
 ```
 
 - [구현](../../packages/cli/src/rspack.mjs)은 가상 진입점, React 자동 JSX 변환과 실행 환경 검사를 사용한다. Rspack 설정 파일과 .swcrc는 실행하지 않는다. 첫 개발 조합은 웹의 React DOM, Android 에뮬레이터·iOS 시뮬레이터의 React Reconciler와 숫자 버튼 호스트다. 터치·접근성 및 앱 수명은 공통이다.
+- Rspack은 Vue 컴포넌트의 로더를 찾은 다음 정렬에 쓰는 모듈 식별자에서 로더의 설치 경로를 고정 이름으로 바꾼다. 같은 파일 이름을 가진 하위 컴포넌트가 합쳐지지 않도록 요청한 파일 경로는 유지한다. Rspack의 단일 번들 보고서에서 modules는 앱·내장 모듈·외부 패키지의 표시 이름을 기준으로 정렬한다. 실행 순서는 이 목록에서 알 수 없다.
+- [두 설치 위치의 비교](../internal/evidence/x03-vue-module-order-2026-12-30/README.md)는 같은 도구와 의존성 파일을 사용한다. 다른 버전이나 임의의 패키지 해석 규칙까지 같은 결과를 보장하지 않는다. 개발용 그래프는 내용이 같아도 생성할 때마다 snapshotId를 새로 발급한다.
 - report.json과 build 출력은 bundler를 포함한다. profile의 scope와 각 빌드의 bundler도 vite 또는 rspack이다. app.js와 외부 app.js.map, 웹의 index.html, 모바일의 전용 시험 앱이라는 파일 계약은 같다. 컴파일러가 달라지면 생성 코드와 해시도 달라질 수 있다. buildMs는 네이티브 패키징 시간을 제외한 JS 빌드 경과 시간이다.
 - 잘못된 번들러는 USAGE(2), 변환 실패와 별도 청크·에셋은 BUILD(6)다. Rspack의 컴파일러 경고도 현재 단일 번들 계약에서는 빌드 실패로 처리한다. 앱의 host-warning은 별도로 제공한다. 원본 위치를 확정할 수 없으면 행·열은 null이다. 사용자 설정, 프레임워크 교체, 일반 청크 그래프는 지원하지 않는다.
 

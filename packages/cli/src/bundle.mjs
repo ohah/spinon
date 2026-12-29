@@ -70,6 +70,12 @@ export const nameFor = (file, base) => {
   return local.replace(/^(\.\.\/)+/, '');
 };
 
+export function moduleNames(chunk,directory,bundler,sharedModules=[]) {
+  // Rspack이 모은 절대 경로는 설치 위치에 따라 순서가 바뀐다. 보고서의 이름으로 정렬한다.
+  const modules = [...sharedModules,...chunk.moduleIds.map(id=>nameFor(id,directory))];
+  return bundler==='rspack' ? modules.sort() : modules;
+}
+
 // 같은 진입점을 웹에서는 React DOM, 모바일에서는 Rust 문서를 소유하는 호스트에 연결한다.
 export function spinonPlugin(directory, mobile, renderer, part) {
   return {
@@ -227,7 +233,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
 
   function finish(chunk) {
     if (boundary.failure) throw boundary.failure;
-    const modules = [...(part?.modules || []), ...chunk.moduleIds.map(id => nameFor(id,directory))];
+    const modules = moduleNames(chunk,directory,bundler,part?.modules);
     demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');

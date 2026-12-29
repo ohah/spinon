@@ -1,0 +1,86 @@
+[
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.LinearLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.view.SurfaceView",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 128,
+      "width": 1080,
+      "height": 2209
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "수량 선택",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 191,
+      "width": 954,
+      "height": 84
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "선택 원본 2",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 370,
+      "width": 630,
+      "height": 210
+    }
+  }
+]

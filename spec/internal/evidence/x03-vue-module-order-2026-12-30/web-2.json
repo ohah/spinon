@@ -1,0 +1,39 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 196,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "수량 선택선택 원본 2",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1232,
+      "x": 24,
+      "y": 24
+    },
+    "label": "수량 선택",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 80,
+      "width": 240,
+      "x": 24,
+      "y": 92
+    },
+    "label": "선택 원본 2",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

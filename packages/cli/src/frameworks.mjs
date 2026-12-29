@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { join, relative, isAbsolute } from 'node:path';
 import { build } from 'vite';
-import { appShell, nameFor, touchEntry } from './bundle.mjs';
+import { appShell, moduleNames, nameFor, touchEntry } from './bundle.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { demand, Diagnostic, projectRoot } from './common.mjs';
 
@@ -131,7 +131,7 @@ export async function compileFramework(directory,platform,mode,framework,bundler
     throw new Diagnostic('BUILD','컴포넌트와 import 경로를 확인하세요.',problem ??
       {file:null,reason:String(error.message).replaceAll(directory+'/','').split('\n')[0].slice(0,180)});
   }
-  const modules = chunk.moduleIds.map(id=>nameFor(id,directory));
+  const modules = moduleNames(chunk,directory,bundler);
   demand(modules.includes(file) && !modules.some(id=>id.includes('react-reconciler/')) &&
     modules.includes('spinon/renderer.mjs')===mobile,
     'BUILD','프레임워크별 호스트 구성이 맞지 않습니다.');

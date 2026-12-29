@@ -1,0 +1,179 @@
+[
+  {
+    "bundler": "rspack",
+    "layout": "before",
+    "snapshotId": "local:73269e17-d327-40ff-98de-4069601ec6d7",
+    "apk": "424dd20af6cbc96183c3a081222253d8aa1cb53f9188a61979aa99991b3cc21c",
+    "payload": {
+      "manifest": "cc6bb45dbccb317615b7672e2792a27d72fd105912761edc022c0089468f6e05",
+      "objects": [
+        {
+          "id": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+          "sizeBytes": 886
+        },
+        {
+          "id": "sha256:5a976768897ea6a4ff54e6c350615215612d12128a2457d27e40cf8145d0a9d5",
+          "sizeBytes": 457014
+        },
+        {
+          "id": "sha256:aac8b74cc9a0ffe3174a0281962646f6c8d83fcf0acc4acc06ad53831ef09afd",
+          "sizeBytes": 88
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "0.js.map": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412",
+        "app.js.map": "aca79d05c2b4eaf40596f8aea4ab9d6b38b5484ae044ea96e6e192e265f07d84",
+        "chunk-2.js.map": "aba8c84721ffe4a9f1c6084b92d83f352462b41add7208ce383e16601bc8bfe9"
+      }
+    }
+  },
+  {
+    "bundler": "rspack",
+    "layout": "local",
+    "snapshotId": "local:ae0d359a-aad7-4e6f-8ee5-cade40893f67",
+    "apk": "c17671fbdc31f3c638a47d35993772156f60180ff460294a04593a5fbdec91fd",
+    "payload": {
+      "manifest": "cc6bb45dbccb317615b7672e2792a27d72fd105912761edc022c0089468f6e05",
+      "objects": [
+        {
+          "id": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+          "sizeBytes": 886
+        },
+        {
+          "id": "sha256:5a976768897ea6a4ff54e6c350615215612d12128a2457d27e40cf8145d0a9d5",
+          "sizeBytes": 457014
+        },
+        {
+          "id": "sha256:aac8b74cc9a0ffe3174a0281962646f6c8d83fcf0acc4acc06ad53831ef09afd",
+          "sizeBytes": 88
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "0.js.map": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412",
+        "app.js.map": "aca79d05c2b4eaf40596f8aea4ab9d6b38b5484ae044ea96e6e192e265f07d84",
+        "chunk-2.js.map": "aba8c84721ffe4a9f1c6084b92d83f352462b41add7208ce383e16601bc8bfe9"
+      }
+    }
+  },
+  {
+    "bundler": "rspack",
+    "layout": "linked",
+    "snapshotId": "local:9aee4b36-30b9-4eca-b9d1-fffa15d97b75",
+    "apk": "a80544d6a6e434e977a8a4aa305487efe8bec7f0ca9b0dd9f81a4b12e57a22a4",
+    "payload": {
+      "manifest": "cc6bb45dbccb317615b7672e2792a27d72fd105912761edc022c0089468f6e05",
+      "objects": [
+        {
+          "id": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+          "sizeBytes": 886
+        },
+        {
+          "id": "sha256:5a976768897ea6a4ff54e6c350615215612d12128a2457d27e40cf8145d0a9d5",
+          "sizeBytes": 457014
+        },
+        {
+          "id": "sha256:aac8b74cc9a0ffe3174a0281962646f6c8d83fcf0acc4acc06ad53831ef09afd",
+          "sizeBytes": 88
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "0.js.map": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412",
+        "app.js.map": "aca79d05c2b4eaf40596f8aea4ab9d6b38b5484ae044ea96e6e192e265f07d84",
+        "chunk-2.js.map": "aba8c84721ffe4a9f1c6084b92d83f352462b41add7208ce383e16601bc8bfe9"
+      }
+    }
+  },
+  {
+    "bundler": "vite",
+    "layout": "before",
+    "snapshotId": "local:5a149dbc-b59b-4996-b9f0-b502fc54f996",
+    "apk": "2ada2e6f8213fc4094f6d569f3fc95dc35c1d6e214de05c4379138dd3fb08032",
+    "payload": {
+      "manifest": "64f077bdbf2a0bad94adbb8a6db2a1f15a70b4a65f6e167f16d41682c7ea2e6f",
+      "objects": [
+        {
+          "id": "sha256:22904410fd8db0df1bbb76cdd6889a6596d062c5ef5546a8f4e9dd5119c19c2b",
+          "sizeBytes": 375042
+        },
+        {
+          "id": "sha256:4681ed5b35f27fadf52152e0056879be8c7e5505e78df4d8054fd45634d15526",
+          "sizeBytes": 85
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "app.js.map": "febdd477d1245daf8e1e31062d52d022dcabc0cf09a05d0746c298dc2a70bb9b",
+        "chunk-kwYJf8I5.js.map": "c9ac102a3e3724209339803a76da2180dc3c6c70cb3cd350523c8cc4ee2346fc"
+      }
+    }
+  },
+  {
+    "bundler": "vite",
+    "layout": "local",
+    "snapshotId": "local:2b672eaa-7afd-4124-a77a-11a5eb59c393",
+    "apk": "4172670c95d5b2c89f86aac24e0c6d613b469b3774d41b0973b9f3939309c908",
+    "payload": {
+      "manifest": "64f077bdbf2a0bad94adbb8a6db2a1f15a70b4a65f6e167f16d41682c7ea2e6f",
+      "objects": [
+        {
+          "id": "sha256:22904410fd8db0df1bbb76cdd6889a6596d062c5ef5546a8f4e9dd5119c19c2b",
+          "sizeBytes": 375042
+        },
+        {
+          "id": "sha256:4681ed5b35f27fadf52152e0056879be8c7e5505e78df4d8054fd45634d15526",
+          "sizeBytes": 85
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "app.js.map": "febdd477d1245daf8e1e31062d52d022dcabc0cf09a05d0746c298dc2a70bb9b",
+        "chunk-kwYJf8I5.js.map": "c9ac102a3e3724209339803a76da2180dc3c6c70cb3cd350523c8cc4ee2346fc"
+      }
+    }
+  },
+  {
+    "bundler": "vite",
+    "layout": "linked",
+    "snapshotId": "local:5af31f6f-80cd-4ef6-b9d6-f1eec7a4f3c0",
+    "apk": "75b380e18d844e4207bec4e877f38e3816a7c966175eb0767e10b4503fbb7938",
+    "payload": {
+      "manifest": "64f077bdbf2a0bad94adbb8a6db2a1f15a70b4a65f6e167f16d41682c7ea2e6f",
+      "objects": [
+        {
+          "id": "sha256:22904410fd8db0df1bbb76cdd6889a6596d062c5ef5546a8f4e9dd5119c19c2b",
+          "sizeBytes": 375042
+        },
+        {
+          "id": "sha256:4681ed5b35f27fadf52152e0056879be8c7e5505e78df4d8054fd45634d15526",
+          "sizeBytes": 85
+        },
+        {
+          "id": "sha256:6e30dce8d6f0c4b666d01f69ba08bb73a93ed6288ba51c7f519cd53ef1b0c603",
+          "sizeBytes": 295
+        }
+      ],
+      "maps": {
+        "app.js.map": "febdd477d1245daf8e1e31062d52d022dcabc0cf09a05d0746c298dc2a70bb9b",
+        "chunk-kwYJf8I5.js.map": "c9ac102a3e3724209339803a76da2180dc3c6c70cb3cd350523c8cc4ee2346fc"
+      }
+    }
+  }
+]
