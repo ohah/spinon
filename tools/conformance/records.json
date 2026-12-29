@@ -178,5 +178,13 @@
   "spec/internal/evidence/j10-descendants-2026-12-29": {
     "files": 50,
     "sha256": "a3e873b1bcbff950e6c57b054f19c7e4df796240cdf02b6452b86f93f5533fe1"
+  },
+  "spec/internal/evidence/s08-tap-frames-2026-12-29": {
+    "files": 50,
+    "sha256": "17af40409cccbc174d43d51d1b382b2ca12a5f383f9d23700bcbdfe1d04b62b2"
+  },
+  "spec/internal/evidence/s08-android-accessibility-transitions-2026-12-29": {
+    "files": 63,
+    "sha256": "919940c1990030f4a185701cd6e04bafa97c881235508190522d5ee93d11b9fe"
   }
 }

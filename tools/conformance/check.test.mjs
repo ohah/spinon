@@ -51,13 +51,19 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(saved.code,0);
   assert.equal(saved.reproduced,true);
   assert.equal(saved.conformant,false);
-  assert.deepEqual(saved.counts,{pass:27,fail:3,partial:3,blocked:5,na:1});
+  assert.deepEqual(saved.counts,{pass:28,fail:3,partial:2,blocked:5,na:1});
   assert.deepEqual(saved.rows.map(r=>r.id),catalog.map(r=>r.id));
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),2917);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),52);
+  const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
+  assert.equal(input.checks,9);
+  assert.deepEqual(input.results,{web:'fail',android:'partial',ios:'partial'});
+  const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
+  assert.equal(names.checks,3);
+  assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3030);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),54);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -71,6 +77,12 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   for(const item of catalog.flatMap(s=>s.paths))copy(item);
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
   rmSync(missing);
+  const last=id=>join(dir,catalog.find(r=>r.id===id).paths.at(-1));
+  rmSync(join(last('SC-INPUT-001'),'off/android/run.json'));
+  const index=join(last('SC-A11Y-001'),'index.json');
+  const raw=readFileSync(index);
+  raw[0]^=1;
+  writeFileSync(index,raw);
   // 실제 CLI 검사기는 원본 경로에서 읽되, 임시 경로에 표면 검사기를 넣지 않아 실행 실패를 유도한다.
   symlinkSync(join(root,'packages'),join(dir,'packages'),'dir');
   const result=check(dir,'--strict');
@@ -78,9 +90,11 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(result.reproduced,false);
   assert.equal(result.conformant,null);
   const failed=result.rows.filter(r=>r.error);
-  assert.deepEqual(failed.map(x=>x.id),['SC-CSS-001','SC-LIFE-001']);
+  assert.deepEqual(failed.map(x=>x.id),['SC-CSS-001','SC-INPUT-001','SC-LIFE-001','SC-A11Y-001']);
   assert.equal(failed[0].error,'기록 수 또는 해시 불일치');
-  assert.equal(failed[1].error,'검사기 실패');
+  assert.equal(failed[1].error,'기록 수 또는 해시 불일치');
+  assert.equal(failed[2].error,'검사기 실패');
+  assert.equal(failed[3].error,'기록 수 또는 해시 불일치');
   assert.ok(failed.every(x=>!x.results));
   assert.equal(result.rows.at(-1).checks,5);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});

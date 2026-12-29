@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-matrix-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-transitions-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -127,7 +127,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** `<button aria-label="Continue">Continue</button>` 한 개를 렌더하고 browser accessibility tree, Android accessibility node, iOS accessibility element를 각각 조사한다. 보조 기술/플랫폼 accessibility action으로 한 번 활성화한다.
 - **기대:** 각 target이 role `button`, accessible name `Continue`, 활성 상태를 노출하고 action은 동일 UI node의 handler를 정확히 한 번 활성화한다. 시각 tap과 accessibility action 중복 전달은 없어야 한다.
 - **negative control:** hidden/removed button은 접근성 tree와 action 대상에서 사라지고, 빈 accessible name은 대체 값을 임의로 만들지 말고 계약된 진단/계산 규칙을 따른다.
-- **플랫폼 상태:** 웹의 접근성 트리와 Tab·Enter, Android 17 ARM64 AVD의 ACTION_CLICK, iOS 26.2 Simulator의 accessibilityActivate에서 [고정 단계](../plan/s08-button-name.md)를 통과했다. [초기 실패와 42단계](internal/evidence/s08-button-name-2026-12-28/README.md)에서 Android 전환 최초 조회의 혼합 상태를 별도로 기록했다. [갱신 순서를 바꾼 뒤의 비교](internal/evidence/s08-android-accessibility-transitions-2026-12-29/README.md)에서 처음 읽은 이름의 불일치가 일반 검사 56단계 중 15건에서 0건으로 줄었다. 모든 기기에서의 즉시 일관성이나 화면 읽기 보조 기술의 발화는 미검증이다.
+- **플랫폼 상태:** 웹의 접근성 트리와 Tab·Enter, Android 17 ARM64 AVD의 ACTION_CLICK, iOS 26.2 Simulator의 accessibilityActivate에서 [고정 단계](../plan/s08-button-name.md)를 통과했다. [초기 실패와 42단계](internal/evidence/s08-button-name-2026-12-28/README.md)에서 Android 전환 최초 조회의 혼합 상태를 별도로 기록했다. [갱신 순서를 바꾼 뒤의 비교](internal/evidence/s08-android-accessibility-transitions-2026-12-29/README.md)에서 처음 읽은 이름의 불일치가 일반 검사 56단계 중 15건에서 0건으로 줄었다. 수정 전 기록도 함께 검사하되 [Android 고정 입력의 판정](internal/evidence/s08-catalog-transitions-2026-12-29/README.md)은 갱신 순서를 바꾼 뒤의 최초 및 후속 조회, 호출 수와 제거된 버튼 실행 거절에 한정한다. 모든 기기에서의 즉시 일관성이나 화면 읽기 보조 기술의 발화는 미검증이다.
 
 ## 미정 계약 등록부
 
@@ -191,5 +191,7 @@ bun run test:conformance:dom --verify "$out"
 버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
 
 ## 버전·변경 이력
+
+2026-12-29 · [접근성 전환과 연속 탭](internal/evidence/s08-catalog-transitions-2026-12-29/README.md)의 지문과 비교기를 추가했다. SC-A11Y-001의 Android 판정은 수정 후 고정 입력에서 통과다. SC-INPUT-001은 취소와 대상 교체 중의 프레임 추적이 남아 모바일 두 플랫폼 모두 부분 검증이다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.
