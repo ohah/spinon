@@ -15,9 +15,49 @@
     "files": 47,
     "sha256": "a1e279f868b72fea789559f8f8d6c5d7184a3ab876341ed988d6763c45f0389b"
   },
+  "spec/internal/evidence/e07-touch-2026-12-29": {
+    "files": 50,
+    "sha256": "c9ce062038d5fbc728556535ea8d9cca89540524ffa10248da8b52fe8c3078a6"
+  },
+  "spec/internal/evidence/e07-burst-touch-2026-12-29": {
+    "files": 50,
+    "sha256": "0699ea00fda80448eec979fcf5cbdadaae3be6b54666aadf877ad617e4716b3d"
+  },
+  "spec/internal/evidence/s08-tap-frames-2026-12-29": {
+    "files": 50,
+    "sha256": "17af40409cccbc174d43d51d1b382b2ca12a5f383f9d23700bcbdfe1d04b62b2"
+  },
+  "spec/internal/evidence/s08-replaced-frame-2026-12-29": {
+    "files": 44,
+    "sha256": "2fbd633a528f909f7fc772c3dd7c8a2549278f1919d64129a3e51c3914241da9"
+  },
+  "spec/internal/evidence/s08-ios-cancel-2026-12-29": {
+    "files": 13,
+    "sha256": "f6c25de0f6a2f79c9f88b082cdb20248e238d8988ac33fccfbabadd5628e85cb"
+  },
   "spec/internal/evidence/s08-async-2026-12-28": {
     "files": 130,
     "sha256": "a1b2d4e063c72f875d5e86918856e1ef8ad2599b23916b78f78cbed7b0360a5e"
+  },
+  "spec/internal/evidence/u02-async-2026-12-28": {
+    "files": 114,
+    "sha256": "7fcb1d0876a6b7ba67ed4d16f99bf13f92916c3199fb7e13b580492c95425cdd"
+  },
+  "spec/internal/evidence/u04-async-2026-12-29": {
+    "files": 114,
+    "sha256": "2e1d1e23d93af57600a6a6b0da58760a57119a262acb129bd083f5c9ee9fde82"
+  },
+  "spec/internal/evidence/d01-async-2026-12-29": {
+    "files": 114,
+    "sha256": "f497eb62bada60f8c0498153825f71e358617b1093c13d27e513ad765586220b"
+  },
+  "spec/internal/evidence/j11-data-async-2026-12-29": {
+    "files": 114,
+    "sha256": "8fbd805d63c586cd7ba38f0ee05c4793e9009fc8103765a6672ee6276943f828"
+  },
+  "spec/internal/evidence/u06-input-async-2026-12-29": {
+    "files": 114,
+    "sha256": "2939f1a9b2f30e0a1216c1dcd5bc80c597784454ed947d7b8574bec6f8783672"
   },
   "spec/internal/evidence/s08-css-diagnostic-2026-12-28": {
     "files": 3,
@@ -31,25 +71,13 @@
     "files": 52,
     "sha256": "80168f3a915f2e6bc4e14f999c8392dd3504c03ba0882ad1b5b94a3df5ed426e"
   },
+  "spec/internal/evidence/s08-android-accessibility-transitions-2026-12-29": {
+    "files": 63,
+    "sha256": "919940c1990030f4a185701cd6e04bafa97c881235508190522d5ee93d11b9fe"
+  },
   "spec/internal/evidence/x16-html-matrix-2026-12-28": {
     "files": 79,
     "sha256": "db3741955440bb32524236640b43f935f503886b521e2358c93ed26718416057"
-  },
-  "spec/internal/evidence/u02-async-2026-12-28": {
-    "files": 114,
-    "sha256": "7fcb1d0876a6b7ba67ed4d16f99bf13f92916c3199fb7e13b580492c95425cdd"
-  },
-  "spec/internal/evidence/u04-async-2026-12-29": {
-    "files": 114,
-    "sha256": "2e1d1e23d93af57600a6a6b0da58760a57119a262acb129bd083f5c9ee9fde82"
-  },
-  "spec/internal/evidence/e07-touch-2026-12-29": {
-    "files": 50,
-    "sha256": "c9ce062038d5fbc728556535ea8d9cca89540524ffa10248da8b52fe8c3078a6"
-  },
-  "spec/internal/evidence/e07-burst-touch-2026-12-29": {
-    "files": 50,
-    "sha256": "0699ea00fda80448eec979fcf5cbdadaae3be6b54666aadf877ad617e4716b3d"
   },
   "spec/internal/evidence/j10-node-order-2026-12-28": {
     "files": 69,
@@ -63,9 +91,33 @@
     "files": 49,
     "sha256": "006c252c3988ac86083d6d0ab7fde4614ba57e337957ffe4be518145e4d3392d"
   },
+  "spec/internal/evidence/j10-clone-2026-12-29": {
+    "files": 44,
+    "sha256": "f3ff660bd92b50806ca55fb29473be729525e944ad67ebdf88381bd1943dc4f4"
+  },
+  "spec/internal/evidence/j10-document-nodes-2026-12-29": {
+    "files": 44,
+    "sha256": "c72312728257e157a037f3cf05ae8e58782f4938c0105040efe83204a0dfdf1f"
+  },
+  "spec/internal/evidence/j10-children-2026-12-29": {
+    "files": 52,
+    "sha256": "580169c0a1d168662fb2984f8324b5c3440b4c3116a0a11e4c4b7eee346909a1"
+  },
+  "spec/internal/evidence/j10-adjacent-2026-12-29": {
+    "files": 50,
+    "sha256": "f971a153fb712c4a22e2abf3a581252ae89c5f90808d1aa8794936dd40825d85"
+  },
+  "spec/internal/evidence/j10-attribute-order-2026-12-29": {
+    "files": 44,
+    "sha256": "8eb05418b75d8d5e879a04c863dfe548317a0ac9c001e099275cd4e11c93c924"
+  },
   "spec/internal/evidence/j11-dom-collections-2026-12-28": {
     "files": 57,
     "sha256": "bc8d7f33d793fd03f0b14971b16f4f6381f4363582ef345883ea59a3c7c39eac"
+  },
+  "spec/internal/evidence/j10-descendants-2026-12-29": {
+    "files": 50,
+    "sha256": "a3e873b1bcbff950e6c57b054f19c7e4df796240cdf02b6452b86f93f5533fe1"
   },
   "spec/internal/evidence/j11-class-list-2026-12-28": {
     "files": 57,
@@ -79,17 +131,21 @@
     "files": 67,
     "sha256": "5c9f2df15a60fa04989e5a870b56672547e1fcf1ab6ccda526e030292dbe97c0"
   },
+  "spec/internal/evidence/j11-data-attributes-2026-12-29": {
+    "files": 50,
+    "sha256": "ec978c879d9a2432ba7d97caf7dd4a89599a4b0ae0a20fb1872a7f27677ca630"
+  },
   "spec/internal/evidence/j12-dom-events-2026-12-28": {
     "files": 60,
     "sha256": "3b6f615d42f316ef2694e4d8644ae9126a56357f60220b04f1518694fe0d077c"
   },
+  "spec/internal/evidence/j12-custom-event-2026-12-29": {
+    "files": 44,
+    "sha256": "ca59093251aeb9a143288fb4718055dca6e4091994e5629381cd65801d58985c"
+  },
   "spec/internal/evidence/j12-input-events-2026-12-29": {
     "files": 44,
     "sha256": "039718f8af84717ef160ce3bcad293c905512708711a1200f819bd966a9c8ccc"
-  },
-  "spec/internal/evidence/j10-clone-2026-12-29": {
-    "files": 44,
-    "sha256": "f3ff660bd92b50806ca55fb29473be729525e944ad67ebdf88381bd1943dc4f4"
   },
   "spec/internal/evidence/c29-inline-style-2026-12-29": {
     "files": 56,
@@ -98,14 +154,6 @@
   "spec/internal/evidence/c29-resolved-box-2026-12-29": {
     "files": 52,
     "sha256": "2920735b54dea43f1bf835eba7f7b357bed46b966c3ee376acc81e4969754bf9"
-  },
-  "spec/internal/evidence/d01-async-2026-12-29": {
-    "files": 114,
-    "sha256": "f497eb62bada60f8c0498153825f71e358617b1093c13d27e513ad765586220b"
-  },
-  "spec/internal/evidence/j10-children-2026-12-29": {
-    "files": 52,
-    "sha256": "580169c0a1d168662fb2984f8324b5c3440b4c3116a0a11e4c4b7eee346909a1"
   },
   "spec/internal/evidence/c21-size-2026-12-29": {
     "files": 48,
@@ -123,34 +171,6 @@
     "files": 50,
     "sha256": "7ef83d27c052959ab8d43b27a8036c347b7dd6f674ed788c81062c9b3d2e5419"
   },
-  "spec/internal/evidence/j12-viewport-margin-2026-12-29": {
-    "files": 208,
-    "sha256": "6921b2c1d4f3ac104d2483f0f358a3910b955f8d098fd2ada2e926fc9ec41d86"
-  },
-  "spec/internal/evidence/j12-device-pixels-2026-12-29": {
-    "files": 57,
-    "sha256": "f97985acba01d9dc286a4ae165f240084f9b0640f9d6e0c147a08386d5993168"
-  },
-  "spec/internal/evidence/j11-data-async-2026-12-29": {
-    "files": 114,
-    "sha256": "8fbd805d63c586cd7ba38f0ee05c4793e9009fc8103765a6672ee6276943f828"
-  },
-  "spec/internal/evidence/u06-input-async-2026-12-29": {
-    "files": 114,
-    "sha256": "2939f1a9b2f30e0a1216c1dcd5bc80c597784454ed947d7b8574bec6f8783672"
-  },
-  "spec/internal/evidence/j10-attribute-order-2026-12-29": {
-    "files": 44,
-    "sha256": "8eb05418b75d8d5e879a04c863dfe548317a0ac9c001e099275cd4e11c93c924"
-  },
-  "spec/internal/evidence/j11-data-attributes-2026-12-29": {
-    "files": 50,
-    "sha256": "ec978c879d9a2432ba7d97caf7dd4a89599a4b0ae0a20fb1872a7f27677ca630"
-  },
-  "spec/internal/evidence/j12-observer-root-2026-12-29": {
-    "files": 52,
-    "sha256": "b9f8a1a07474db3ff13006d4092ab221893356b54b7c367db2fe94c4f0dc727b"
-  },
   "spec/internal/evidence/c21-size-contained-height-2026-12-29": {
     "files": 48,
     "sha256": "7d922d95498b372cb5fb81ce486512eb58eb6157e003f9ea3cfc208e52198c55"
@@ -158,26 +178,6 @@
   "spec/internal/evidence/c21-flex-containers-2026-12-29": {
     "files": 48,
     "sha256": "7ea76086e53edadc8a94c990fa236189491e172b8e3e9135f06b86859224f703"
-  },
-  "spec/internal/evidence/c29-computed-keywords-2026-12-29": {
-    "files": 48,
-    "sha256": "2cc11ed0366ef2292ddad59cef2e25e6b1b074cf2010d597bf6d15ff5c866507"
-  },
-  "spec/internal/evidence/j12-scroll-margin-2026-12-29": {
-    "files": 48,
-    "sha256": "5962eab3798d7ba7685b2f44faf4c4edcea823e328dfdc058bb9b87479d41b4b"
-  },
-  "spec/internal/evidence/c13-document-clip-2026-12-29": {
-    "files": 52,
-    "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
-  },
-  "spec/internal/evidence/j10-adjacent-2026-12-29": {
-    "files": 50,
-    "sha256": "f971a153fb712c4a22e2abf3a581252ae89c5f90808d1aa8794936dd40825d85"
-  },
-  "spec/internal/evidence/j10-descendants-2026-12-29": {
-    "files": 50,
-    "sha256": "a3e873b1bcbff950e6c57b054f19c7e4df796240cdf02b6452b86f93f5533fe1"
   },
   "spec/internal/evidence/c21-column-containers-2026-12-29": {
     "files": 49,
@@ -187,16 +187,40 @@
     "files": 50,
     "sha256": "d6edd068999383b5e53f48402ee7e6a6f613ba1aa37e82e697291ff0ccef9003"
   },
+  "spec/internal/evidence/c29-computed-display-2026-12-29": {
+    "files": 48,
+    "sha256": "d3f8b030224c7bca568ffdd2c68977a2053d886780b1f404224782a47dc1e42b"
+  },
+  "spec/internal/evidence/c29-computed-keywords-2026-12-29": {
+    "files": 48,
+    "sha256": "2cc11ed0366ef2292ddad59cef2e25e6b1b074cf2010d597bf6d15ff5c866507"
+  },
+  "spec/internal/evidence/j12-viewport-margin-2026-12-29": {
+    "files": 208,
+    "sha256": "6921b2c1d4f3ac104d2483f0f358a3910b955f8d098fd2ada2e926fc9ec41d86"
+  },
+  "spec/internal/evidence/j12-device-pixels-2026-12-29": {
+    "files": 57,
+    "sha256": "f97985acba01d9dc286a4ae165f240084f9b0640f9d6e0c147a08386d5993168"
+  },
+  "spec/internal/evidence/j12-observer-options-2026-12-29": {
+    "files": 49,
+    "sha256": "cc52e0cd76ab3210aa9c6412ff27faac723104c81aa545a9eb9619250c6db255"
+  },
   "spec/internal/evidence/j12-resize-batches-2026-12-29": {
     "files": 55,
     "sha256": "a200dba1b3d8e02321a20411ac8098e0b9e4799645a43d76b91e83831fffdb0c"
   },
-  "spec/internal/evidence/s08-tap-frames-2026-12-29": {
-    "files": 50,
-    "sha256": "17af40409cccbc174d43d51d1b382b2ca12a5f383f9d23700bcbdfe1d04b62b2"
+  "spec/internal/evidence/j12-observer-root-2026-12-29": {
+    "files": 52,
+    "sha256": "b9f8a1a07474db3ff13006d4092ab221893356b54b7c367db2fe94c4f0dc727b"
   },
-  "spec/internal/evidence/s08-android-accessibility-transitions-2026-12-29": {
-    "files": 63,
-    "sha256": "919940c1990030f4a185701cd6e04bafa97c881235508190522d5ee93d11b9fe"
+  "spec/internal/evidence/j12-scroll-margin-2026-12-29": {
+    "files": 48,
+    "sha256": "5962eab3798d7ba7685b2f44faf4c4edcea823e328dfdc058bb9b87479d41b4b"
+  },
+  "spec/internal/evidence/c13-document-clip-2026-12-29": {
+    "files": 52,
+    "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
   }
 }

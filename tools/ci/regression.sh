@@ -38,7 +38,8 @@ node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/s08-re
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-nodes-2026-12-29 owners
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-custom-event-2026-12-29 custom
-node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-observer-delivery-2026-12-29
+node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-observer-options-2026-12-29
+node tools/conformance/dom.mjs --verify-delivery spec/internal/evidence/x16-dom-observer-delivery-2026-12-29
 proof=spec/internal/evidence/d06-devices-2026-12-29
 node tools/ci/devices.mjs --verify "$proof"
 node "$proof/verify.mjs"

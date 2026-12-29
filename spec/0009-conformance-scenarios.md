@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-transitions-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-observer-options-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -162,7 +162,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12, C21, C29 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [첫 묶음](internal/evidence/x16-dom-matrix-2026-12-29/README.md) · [확장 계획](../plan/x16-dom-style.md) · [구조 복제와 CSSOM을 포함한 결과](internal/evidence/x16-dom-style-2026-12-29/README.md) · [일괄 편집과 상자 조건 계획](../plan/x16-dom-containers.md) · [14종 결과](internal/evidence/x16-dom-containers-2026-12-29/README.md) · [상자와 관찰자 계획](../plan/x16-dom-observers.md) · [19종 결과](internal/evidence/x16-dom-observers-2026-12-29/README.md)
 
-Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 29종 788행 × 번들러 2개 × 플랫폼 3개, 모두 174개 앱이다. [삽입과 자손 검색을 포함한 비교](../plan/x16-dom-collections.md)와 [실행 기록](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 함께 확인한다.
+Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 36종 954행 × 번들러 2개 × 플랫폼 3개, 모두 216개 앱이다. [문서 안의 복사와 분리, 사용자 정의 이벤트, 표시 유형과 교차 임계값](../plan/x16-dom-observer-options.md)과 [실행 기록](internal/evidence/x16-dom-observer-options-2026-12-29/README.md)을 함께 확인한다.
 
 ```sh
 bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"
@@ -171,12 +171,12 @@ bun run test:conformance:dom --verify "$out"
 
 - --run은 build 아래에 각 앱을 빌드하고 records에 브라우저 입력 결과·앱별 빌드 기록·초기 상태·두 차례의 관찰값과 화면을 복사한다. 수집 중 잘못된 입력이나 불일치가 생기면 해당 단계에서 중지한다. 전부 성공한 뒤에만 matrix.json을 쓴다.
 - --verify는 지정한 결과의 records와 matrix.json을 다시 검사한다. 두 모드 모두 현재의 앱 소스, 보존한 Chrome 기대값과 비교한다. 파일 지문은 실행 후 바뀐 파일을 구별하는 데 사용한다. 이 동작은 외부의 기록 출처를 인증하지 않는다.
-- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify의 입력 29종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
+- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify-collections는 [요소 삽입과 자손 검색](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 포함한 29종 788행을 검사한다. --verify-delivery는 [세로축과 Grid, 크기 관찰 취소](internal/evidence/x16-dom-observer-delivery-2026-12-29/README.md)를 포함한 32종 856행을 검사한다. --verify의 입력 36종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
 - test:conformance는 위와 별도로 저장소의 시나리오별 고정 자료를 재검사한다. 다섯 시나리오의 웹·모바일 판정은 각 입력과 배율의 관찰 범위에만 유효하다. 한 시나리오에서 자료나 비교기 하나가 실패하면 해당 행에 성공을 기록하지 않고 다음 행을 검사한다.
 
 ### SC-DOM-001 · 문서 노드와 텍스트 편집
 
-버전 `0.1.0-draft` · X16, J10 · [0007](0007-dom-compatibility.md). [관계와 순서](internal/evidence/j10-node-order-2026-12-28/README.md) 25행, [텍스트 대입](internal/evidence/j10-text-content-2026-12-28/README.md) 23행, [자식 교체와 편집](internal/evidence/j10-dom-editing-2026-12-29/README.md) 38행, [분리 복제와 동등성](internal/evidence/j10-clone-2026-12-29/README.md) 31행, [문자열과 노드의 일괄 편집](internal/evidence/j10-children-2026-12-29/README.md) 34행, [요소 안팎의 삽입](internal/evidence/j10-adjacent-2026-12-29/README.md) 31행, [속성의 순서와 토글](internal/evidence/j10-attribute-order-2026-12-29/README.md) 25행이다. 분리·이동·재삽입, 잘못된 인수, 실패 후 자식 목록과 문자열을 대조한다. 전체 DOM이나 자동 회수의 완료 판정은 포함하지 않는다.
+버전 `0.1.0-draft` · X16, J10 · [0007](0007-dom-compatibility.md). [관계와 순서](internal/evidence/j10-node-order-2026-12-28/README.md) 25행, [텍스트 대입](internal/evidence/j10-text-content-2026-12-28/README.md) 23행, [자식 교체와 편집](internal/evidence/j10-dom-editing-2026-12-29/README.md) 38행, [분리 복제와 동등성](internal/evidence/j10-clone-2026-12-29/README.md) 31행, [문서 안의 복사와 분리](internal/evidence/j10-document-nodes-2026-12-29/README.md) 23행, [문자열과 노드의 일괄 편집](internal/evidence/j10-children-2026-12-29/README.md) 34행, [요소 안팎의 삽입](internal/evidence/j10-adjacent-2026-12-29/README.md) 31행, [속성의 순서와 토글](internal/evidence/j10-attribute-order-2026-12-29/README.md) 25행이다. 분리·이동·재삽입, 잘못된 인수, 실패 후 자식 목록과 문자열을 대조한다. 전체 DOM이나 자동 회수의 완료 판정은 포함하지 않는다.
 
 ### SC-QUERY-001 · 목록·선택자와 상자 조회
 
@@ -184,17 +184,21 @@ bun run test:conformance:dom --verify "$out"
 
 ### SC-EVENT-001 · JS 전파와 합성 입력
 
-버전 `0.1.0-draft` · X16, J12 · [0002](0002-ui-tree-events.md). [리스너 전파](internal/evidence/j12-dom-events-2026-12-28/README.md) 18행, [키보드와 포인터](internal/evidence/j12-input-events-2026-12-29/README.md) 37행이다. 등록 해제·취소·중첩·재전송과 프로퍼티 변환을 대조한다. 묶음 입력은 루프백의 보안 컨텍스트에서 얻는다. 실제 OS 키·포인터와 교체 도중의 탭 판정은 별개다.
+버전 `0.1.0-draft` · X16, J12 · [0002](0002-ui-tree-events.md). [리스너 전파](internal/evidence/j12-dom-events-2026-12-28/README.md) 18행, [사용자 정의 이벤트](internal/evidence/j12-custom-event-2026-12-29/README.md) 26행, [키보드와 포인터](internal/evidence/j12-input-events-2026-12-29/README.md) 37행이다. 등록 해제·취소·중첩·재전송과 프로퍼티 변환을 대조한다. 묶음 입력은 루프백의 보안 컨텍스트에서 얻는다. 실제 OS 키·포인터와 교체 도중의 탭 판정은 별개다.
 
 ### SC-CSSOM-001 · 인라인 선언과 계산값
 
-버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
+버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. [Flex 세로축](internal/evidence/c21-column-containers-2026-12-29/README.md)과 [Grid](internal/evidence/c21-grid-containers-2026-12-29/README.md)로 배분한 크기는 각 18행에서 확인한다. [표시 유형](internal/evidence/c29-computed-display-2026-12-29/README.md)은 19행에서 부모와 배치에 따른 변화를 대조한다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
 
 ### SC-OBSERVE-001 · 뷰포트 여백과 기기 픽셀 크기
 
-버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
+버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. [크기 관찰의 취소와 재등록](internal/evidence/j12-resize-batches-2026-12-29/README.md)은 32행에서 같은 전달 차례에 남은 알림을 확인한다. [교차 관찰 옵션](internal/evidence/j12-observer-options-2026-12-29/README.md) 30행에서 임계값과 비율의 단정밀도 변환을 비교한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
 
 ## 버전·변경 이력
+
+2026-12-29 · SC-DOM-001, SC-EVENT-001, SC-CSSOM-001, SC-OBSERVE-001에 [네 입력](internal/evidence/x16-dom-observer-options-2026-12-29/matrix.json)을 추가했다. SC-INPUT-001은 이동 후 재입력과 교체 시점의 기각, iOS에서 UIKit 취소와 시험용 중복 종료까지 검사한다. 모든 취소의 프레임과 Android에서의 중복 종료 검사는 남아 있다.
+
+2026-12-29 · SC-CSSOM-001과 SC-OBSERVE-001에 [세 가지 입력](internal/evidence/x16-dom-observer-delivery-2026-12-29/matrix.json)을 추가했다.
 
 2026-12-29 · [접근성 전환과 연속 탭](internal/evidence/s08-catalog-transitions-2026-12-29/README.md)의 지문과 비교기를 추가했다. SC-A11Y-001의 Android 판정은 수정 후 고정 입력에서 통과다. SC-INPUT-001은 취소와 대상 교체 중의 프레임 추적이 남아 모바일 두 플랫폼 모두 부분 검증이다.
 

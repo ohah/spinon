@@ -1,0 +1,393 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "initial-margin",
+      [
+        "2px 3px 4px 5px",
+        "2px 3px 4px 5px",
+        "2px 3px 4px 5px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "4px",
+        "4px",
+        "4px"
+      ],
+      [
+        "5px",
+        "5px",
+        "5px"
+      ]
+    ],
+    [
+      "initial-padding",
+      [
+        "3px 7px",
+        "3px 7px",
+        "3px 7px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "7px",
+        "7px",
+        "7px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "7px",
+        "7px",
+        "7px"
+      ]
+    ],
+    [
+      "initial-border",
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ]
+    ],
+    [
+      "initial-background",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)"
+    ],
+    [
+      "initial-opacity",
+      "0.75",
+      "0.75",
+      "0.75",
+      "visible"
+    ],
+    [
+      "initial-overflow",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    [
+      "initial-inline",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "initial-same",
+      true,
+      true,
+      "128px",
+      "58px"
+    ],
+    [
+      "write",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError"
+    ],
+    [
+      "receiver",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "detached",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "updated-margin",
+      [
+        "4px 6px 8px",
+        "4px 6px 8px",
+        "4px 6px 8px"
+      ],
+      [
+        "4px",
+        "4px",
+        "4px"
+      ],
+      [
+        "6px",
+        "6px",
+        "6px"
+      ],
+      [
+        "8px",
+        "8px",
+        "8px"
+      ],
+      [
+        "6px",
+        "6px",
+        "6px"
+      ]
+    ],
+    [
+      "updated-padding",
+      [
+        "8px 7px 6px 5px",
+        "8px 7px 6px 5px",
+        "8px 7px 6px 5px"
+      ],
+      [
+        "8px",
+        "8px",
+        "8px"
+      ],
+      [
+        "7px",
+        "7px",
+        "7px"
+      ],
+      [
+        "6px",
+        "6px",
+        "6px"
+      ],
+      [
+        "5px",
+        "5px",
+        "5px"
+      ]
+    ],
+    [
+      "updated-border",
+      [
+        "1px 3px",
+        "1px 3px",
+        "1px 3px"
+      ],
+      [
+        "1px",
+        "1px",
+        "1px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "1px",
+        "1px",
+        "1px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ]
+    ],
+    [
+      "updated-background",
+      "rgba(23, 45, 67, 0)",
+      "rgba(23, 45, 67, 0)",
+      "rgba(23, 45, 67, 0)",
+      "rgb(18, 52, 86)"
+    ],
+    [
+      "updated-opacity",
+      "1",
+      "1",
+      "1",
+      "visible"
+    ],
+    [
+      "updated-overflow",
+      "visible",
+      "visible",
+      "visible",
+      "visible",
+      "visible",
+      "visible",
+      "visible"
+    ],
+    [
+      "updated-inline",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "updated-same",
+      true,
+      true,
+      "96px",
+      "46px"
+    ],
+    [
+      "restored-margin",
+      [
+        "2px 3px 4px 5px",
+        "2px 3px 4px 5px",
+        "2px 3px 4px 5px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "4px",
+        "4px",
+        "4px"
+      ],
+      [
+        "5px",
+        "5px",
+        "5px"
+      ]
+    ],
+    [
+      "restored-padding",
+      [
+        "3px 7px",
+        "3px 7px",
+        "3px 7px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "7px",
+        "7px",
+        "7px"
+      ],
+      [
+        "3px",
+        "3px",
+        "3px"
+      ],
+      [
+        "7px",
+        "7px",
+        "7px"
+      ]
+    ],
+    [
+      "restored-border",
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ],
+      [
+        "2px",
+        "2px",
+        "2px"
+      ]
+    ],
+    [
+      "restored-background",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)",
+      "rgb(18, 52, 86)"
+    ],
+    [
+      "restored-opacity",
+      "0.75",
+      "0.75",
+      "0.75",
+      "visible"
+    ],
+    [
+      "restored-overflow",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden",
+      "hidden"
+    ],
+    [
+      "restored-inline",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "restored-same",
+      true,
+      true,
+      "128px",
+      "58px"
+    ]
+  ],
+  "scale": 1
+}

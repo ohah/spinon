@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
-import {attributeCases,cases,clipCases,collectionCases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
+import {attributeCases,cases,clipCases,collectionCases,containerCases,deliveryCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -57,13 +57,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.checks,9);
+  assert.equal(input.checks,11);
   assert.deepEqual(input.results,{web:'fail',android:'partial',ios:'partial'});
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3184);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),57);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3426);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),63);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -78,7 +78,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
   rmSync(missing);
   const last=id=>join(dir,catalog.find(r=>r.id===id).paths.at(-1));
-  rmSync(join(last('SC-INPUT-001'),'off/android/run.json'));
+  rmSync(join(last('SC-INPUT-001'),'vite/run.json'));
   const index=join(last('SC-A11Y-001'),'index.json');
   const raw=readFileSync(index);
   raw[0]^=1;
@@ -96,16 +96,20 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[2].error,'검사기 실패');
   assert.equal(failed[3].error,'기록 수 또는 해시 불일치');
   assert.ok(failed.every(x=>!x.results));
-  assert.equal(result.rows.at(-1).checks,6);
+  assert.equal(result.rows.at(-1).checks,7);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
 });
 
 test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
-  assert.equal(cases.length,32);
+  assert.equal(cases.length,36);
+  assert.equal(deliveryCases.length,32);
+  assert.equal(deliveryCases.reduce((n,c)=>n+c.count,0),856);
+  assert.equal(parse(['--verify-delivery','out']).mode,'--verify-delivery');
+  assert.deepEqual(cases.filter(c=>!deliveryCases.includes(c)).map(c=>c.name),['owners','custom','displays','precision']);
   assert.equal(collectionCases.length,29);
   assert.equal(collectionCases.reduce((n,c)=>n+c.count,0),788);
   assert.equal(parse(['--verify-collections','out']).mode,'--verify-collections');
-  assert.deepEqual(cases.filter(c=>!collectionCases.includes(c)).map(c=>c.name),['containercolumn','containergrid','batches']);
+  assert.deepEqual(deliveryCases.filter(c=>!collectionCases.includes(c)).map(c=>c.name),['containercolumn','containergrid','batches']);
   assert.equal(clipCases.length,27);
   assert.equal(clipCases.reduce((n,c)=>n+c.count,0),731);
   assert.equal(parse(['--verify-clips','out']).mode,'--verify-clips');
@@ -132,13 +136,13 @@ test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수�
     ['order','text','editing','collections','tokens','selectors','layout','events','inputs']);
   assert.equal(originalCases.reduce((n,c)=>n+c.count,0),234);
   assert.equal(parse(['--verify-original','out']).mode,'--verify-original');
-  assert.equal(new Set(cases.map(c=>c.name)).size,32);
-  assert.equal(cases.reduce((n,c)=>n+c.count,0),856);
+  assert.equal(new Set(cases.map(c=>c.name)).size,36);
+  assert.equal(cases.reduce((n,c)=>n+c.count,0),954);
   const args=['--run','out','emulator-5554','00000000-0000-0000-0000-000000000000','sock'];
   assert.equal(parse(args).mode,'--run');
   assert.equal(parse(['--verify','out']).mode,'--verify');
   for(const invalid of [
-    [],['--verify-collections','out','--run'],['--verify-clips','out','--run'],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
+    [],['--verify-delivery','out','--run'],['--verify-collections','out','--run'],['--verify-clips','out','--run'],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
     args.with(0,'--verify'),args.with(1,''),args.with(2,'physical'),args.with(3,'--help'),
     args.with(4,''),[...args,'../../other.mjs'],
   ])assert.throws(()=>parse(invalid));
@@ -166,7 +170,7 @@ test('스타일과 상자, 관찰자와 사용자 데이터는 세 배율 모두
   const dir=workspace(t);
   const counts={
     inline:27,computed:27,indices:27,keywords:28,containers:18,containerbox:18,containerflow:18,
-    containerauto:18,containerflex:18,containercolumn:18,containergrid:18,batches:32,
+    containerauto:18,containerflex:18,containercolumn:18,containergrid:18,batches:32,displays:19,precision:30,
     margins:42,pixels:21,roots:37,dataset:24,scrollmargin:42,scrollclip:42,
   };
   for(const [name,count] of Object.entries(counts)){
@@ -181,5 +185,21 @@ test('스타일과 상자, 관찰자와 사용자 데이터는 세 배율 모두
     assert.throws(()=>verifyCase(out,item),new RegExp(name+' rspack chrome-2'));
     rmSync(join(out,'vite/chrome-3.json'));
     assert.throws(()=>verifyCase(out,item),assert.AssertionError);
+  }
+});
+
+test('문서와 저장소 검사가 현재 입력 수와 보관본 검사를 가리킨다',()=>{
+  const spec=readFileSync(join(root,'spec/0009-conformance-scenarios.md'),'utf8');
+  const ci=readFileSync(join(root,'tools/ci/regression.sh'),'utf8');
+  const count=cases.reduce((n,c)=>n+c.count,0);
+  assert.ok(spec.includes(`입력 ${cases.length}종 ${count}행`));
+  assert.ok(spec.includes(`모두 ${cases.length*6}개 앱`));
+  const line=ci.split('\n').find(row=>row.startsWith('node tools/conformance/dom.mjs --verify '));
+  const path=line.split(' ').at(-1);
+  assert.ok(path.startsWith('spec/internal/evidence/'));
+  assert.ok(spec.includes(path.slice(5)+'/strict.json'));
+  assert.ok(spec.includes(path.slice(5)+'/README.md'));
+  for(const name of ['delivery','collections','clips','attributes','observers','containers','style','original']){
+    assert.ok(spec.includes('--verify-'+name));
   }
 });
