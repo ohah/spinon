@@ -7,6 +7,7 @@ import { compile } from 'svelte/compiler';
 const variants = {
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
   mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
+  enter:'<script>let mode=$state("send");export function change(v){mode=v}</script><input value="A73" enterkeyhint={mode}/>',
   data:'<script>let label=$state("처음");export function change(v){label=v}</script><p data-user-id={label}>자료</p>',
   reservedData:'<p data-spinon-source="42">자료</p>',
   dir:'<script>let dir=$state("RTL");export function change(v){dir=v}</script><p {dir}>글</p>',
@@ -221,6 +222,20 @@ test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다
   view.change('numeric');
   await root.flush();
   assert.deepEqual(batches[1],[{...op,value:'numeric'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
+});
+
+test('같은 입력에서 Enter 키 표시만 설정하고 변경·제거한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.enter);
+  const op=batches[0].find(v=>v.name==='enterkeyhint');
+  assert.equal(op.value,'send');
+  view.change('next');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'next'}]);
   view.change(null);
   await root.flush();
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);

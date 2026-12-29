@@ -1,0 +1,19 @@
+{
+  "revision": 3,
+  "generation": 1,
+  "source": "gpu-submit",
+  "frame": 5,
+  "submitUs": 27758,
+  "count": 13,
+  "sceneKey": {
+    "generation": 1,
+    "document": 12,
+    "render": 4,
+    "style": 0,
+    "environment": 0,
+    "intrinsicSize": 0,
+    "scroll": 0,
+    "sequence": 6
+  },
+  "prior": "STALE"
+}

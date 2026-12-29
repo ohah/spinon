@@ -49,7 +49,7 @@ bun run test:conformance --strict --json
 node --test tools/conformance/check.test.mjs
 ```
 
-[명령](../tools/conformance/check.mjs)은 카탈로그 ID 순서와 [고정 파일 목록의 해시](../tools/conformance/records.json)를 확인한다. `--json`에서는 stdout의 객체 하나에 버전과 mode, strict, reproduced, conformant, counts, rows를 쓴다. rows의 paths는 원본 폴더다. 재검사 성공 행에는 파일 수 files, 비교기 수 checks와 각 플랫폼의 results, 해당 범위 scope가 들어간다. 플랫폼 결과는 고정한 기록의 명세 판정이다. 새 기기나 다른 버전에 대한 판정으로 사용하지 않는다. 비동기 순서는 [최초 기록](internal/evidence/s08-async-2026-12-28/README.md), [사용자 속성 변경](internal/evidence/u02-async-2026-12-28/README.md), [문단 방향 추가](internal/evidence/u04-async-2026-12-29/README.md), [로컬 안내문 추가](internal/evidence/d01-async-2026-12-29/README.md)의 동작을 각각 재검사하고, [이름 검색 추가 후 실행](internal/evidence/j10-names-async-2026-12-29/README.md)의 번들은 현재 소스와 다시 대조한다.
+[명령](../tools/conformance/check.mjs)은 카탈로그 ID 순서와 [고정 파일 목록의 해시](../tools/conformance/records.json)를 확인한다. `--json`에서는 stdout의 객체 하나에 버전과 mode, strict, reproduced, conformant, counts, rows를 쓴다. rows의 paths는 원본 폴더다. 재검사 성공 행에는 파일 수 files, 비교기 수 checks와 각 플랫폼의 results, 해당 범위 scope가 들어간다. 플랫폼 결과는 고정한 기록의 명세 판정이다. 새 기기나 다른 버전에 대한 판정으로 사용하지 않는다. 비동기 순서는 [최초 기록](internal/evidence/s08-async-2026-12-28/README.md), [사용자 속성 변경](internal/evidence/u02-async-2026-12-28/README.md), [문단 방향 추가](internal/evidence/u04-async-2026-12-29/README.md), [로컬 안내문 추가](internal/evidence/d01-async-2026-12-29/README.md)의 동작을 각각 재검사하고, [이름 검색 추가 후 실행](internal/evidence/j10-names-async-2026-12-29/README.md)의 저장 자료를 확인한다. [Enter 키 힌트 추가 뒤 실행](internal/evidence/u06-enter-async-2026-12-29/README.md)의 번들은 현재 소스와 다시 대조한다.
 
 | 값 | 판정 범위 |
 |---|---|
@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-grid-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/u06-enter-key-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -107,7 +107,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** 하나의 handler에서 시작 marker, 노드 text 변경 commit, 같은 handler의 즉시 조회, 종료 marker, `queueMicrotask` marker를 기록하고 frame marker를 별도 수집한다.
 - **기대:** 동기 commit/조회가 계약으로 채택될 경우 `handler-start → committed-value-read → handler-end → microtask`가 보존되고, GPU/frame 완료는 handler 완료를 동기 차단하지 않는다. 각 trace에는 document/style/environment/frame revision을 함께 저장한다.
 - **negative control:** stale snapshot, callback 취소, session close 후 callback, commit 실패는 이전 문서 상태를 보존하며 잘못된 완료·표시 marker를 만들지 않아야 한다.
-- **플랫폼 상태:** Chrome 159, Android 17 AVD와 iOS 26.2 Simulator의 [개발 앱 30단계와 별도 V8 검사](internal/evidence/s08-async-2026-12-28/README.md)에서 [제안 순서](../plan/s08-async.md)를 관찰했다. [사용자 데이터 속성 변경 뒤 30단계](internal/evidence/j11-data-async-2026-12-29/README.md)에서도 같은 순서를 확인했다. [키보드 힌트 변경 뒤 30단계](internal/evidence/u06-input-async-2026-12-29/README.md)와 [이름 검색 추가 뒤 30단계](internal/evidence/j10-names-async-2026-12-29/README.md)에서도 순서를 확인했다. rAF와 모바일의 제출 보고를 구별한다. OS 표시 완료 시점과 공개 commit·microtask checkpoint·frame completion 지원 계약이 미정이므로 공식 판정은 차단이다.
+- **플랫폼 상태:** Chrome 159, Android 17 AVD와 iOS 26.2 Simulator의 [개발 앱 30단계와 별도 V8 검사](internal/evidence/s08-async-2026-12-28/README.md)에서 [제안 순서](../plan/s08-async.md)를 관찰했다. [사용자 데이터 속성 변경 뒤 30단계](internal/evidence/j11-data-async-2026-12-29/README.md)에서도 같은 순서를 확인했다. [키보드 힌트 변경 뒤 30단계](internal/evidence/u06-input-async-2026-12-29/README.md), [이름 검색 추가 뒤 30단계](internal/evidence/j10-names-async-2026-12-29/README.md)와 [Enter 키 힌트 추가 뒤 30단계](internal/evidence/u06-enter-async-2026-12-29/README.md)에서도 순서를 확인했다. rAF와 모바일의 제출 보고를 구별한다. OS 표시 완료 시점과 공개 commit·microtask checkpoint·frame completion 지원 계약이 미정이므로 공식 판정은 차단이다.
 
 ### SC-DIAG-001 · 미지원 CSS의 위치와 이유
 

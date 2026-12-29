@@ -587,7 +587,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         });
     }
 
-    private void keyboardHint(EditText editor, String mode) {
+    private void keyboardHint(EditText editor, String mode, String enterKeyHint) {
         if (BaseInputConnection.getComposingSpanStart(editor.getText()) >= 0) return;
         int type = InputType.TYPE_CLASS_TEXT;
         int action = EditorInfo.IME_ACTION_UNSPECIFIED;
@@ -598,6 +598,16 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             case "email": type |= InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; break;
             case "url": type |= InputType.TYPE_TEXT_VARIATION_URI; break;
             case "search": action = EditorInfo.IME_ACTION_SEARCH; break;
+        }
+        // 입력 종류는 그대로 두고 명시한 Enter 키 요청을 우선한다.
+        switch (enterKeyHint) {
+            case "enter": action = EditorInfo.IME_ACTION_NONE; break;
+            case "done": action = EditorInfo.IME_ACTION_DONE; break;
+            case "go": action = EditorInfo.IME_ACTION_GO; break;
+            case "next": action = EditorInfo.IME_ACTION_NEXT; break;
+            case "previous": action = EditorInfo.IME_ACTION_PREVIOUS; break;
+            case "search": action = EditorInfo.IME_ACTION_SEARCH; break;
+            case "send": action = EditorInfo.IME_ACTION_SEND; break;
         }
         if (editor.getInputType() == type && editor.getImeOptions() == action) return;
         // 기존 문자열, 선택과 텍스트용 키 리스너를 유지한 채 IME에 힌트만 바꿔 보낸다.
@@ -811,7 +821,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
-                keyboardHint(editor, c.optString("inputMode"));
+                keyboardHint(editor, c.optString("inputMode"), c.optString("enterKeyHint"));
                 String value = c.getString("value");
                 if (!TextUtils.equals(value,editor.getText()) &&
                         BaseInputConnection.getComposingSpanStart(editor.getText()) < 0) {

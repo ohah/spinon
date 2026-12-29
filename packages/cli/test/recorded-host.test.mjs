@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+import test from 'node:test';
+import {recordedHost} from '../scripts/burst/recorded-host.mjs';
+
+const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
+
+test('지정한 기록과 플랫폼이 모두 맞을 때만 당시의 호스트 지문을 쓴다',()=>{
+  const first=join(base,'e05-android-tap-counters-2026-12-29/weighted-vite');
+  const later=join(base,'s08-android-cancel-2026-12-29/repeat/vite');
+  const ios=join(base,'s08-ios-cancel-2026-12-29/rspack');
+  const live='current-source';
+  const pins=[recordedHost(first,'android',live),recordedHost(later,'android',live),recordedHost(ios,'ios',live)];
+  for(const pin of pins)assert.match(pin,/^[0-9a-f]{64}$/);
+  assert.equal(new Set(pins).size,3);
+  for(const [path,platform] of [[first,'ios'],[later,'ios'],[ios,'android'],
+    [later+'-copy','android'],[join(first,'next'),'android'],
+    [join(base,'copy','s08-ios-cancel-2026-12-29/rspack'),'ios'],
+    [join(base,'s08-android-cancel-2026-12-29/initial/vite'),'android']]){
+    assert.equal(recordedHost(path,platform,live),live);
+  }
+});

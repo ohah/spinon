@@ -12,7 +12,7 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원과 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 입력 종류, 조합 중 변환과 선택 영역 |
+| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 입력 종류, 조합 중 변환과 선택 영역 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
@@ -29,6 +29,17 @@
 ```
 
 [플랫폼별 비교](../internal/evidence/u06-keyboard-2026-12-29/README.md)에서 웹은 브라우저 속성, Android는 입력기 설정과 화면, iOS는 입력값과 별도 검증 앱의 키보드 설정을 확인했다. 키보드 표시는 기기와 언어 설정에 따라 달라진다.
+
+## Enter 키 표시
+
+2026-12-29 추가. 한 줄 입력에 enter, done, go, next, previous, search, send 중 하나를 지정할 수 있다. React는 enterKeyHint, Vue와 Svelte는 enterkeyhint를 쓴다. 예를 들어 아래 입력은 이메일 주소용 키보드에서 보내기 키를 요청한다.
+
+```jsx
+<input type="text" inputMode="email" enterKeyHint="send" value={address}
+  onChange={event => setAddress(event.target.value)} />
+```
+
+이 힌트를 처음 사용하는 모바일 앱은 네이티브 편집기를 포함해 [다시 빌드](../0004-runtime-build.md)해야 한다. 이전 호스트에 JS만 교체해도 이 동작이 생기지 않는다. 속성을 제거하면 입력 모드의 기본값으로 돌아간다. 이 설정만으로 앱이 메시지를 보내거나 새 화면으로 이동하지 않는다. iOS에서 previous는 기본 Return으로 표시를 요청한다. 키가 보이지 않는 키보드도 있다. [플랫폼별 동작과 오류](../internal/0109-document-controls.md#enter-키-표시) · [실행 예제](../../packages/cli/scripts/keyboard/Enter.jsx)
 
 ## 속성과 이벤트
 

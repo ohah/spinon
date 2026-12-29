@@ -3,10 +3,17 @@ import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 
-const root=resolve(process.argv[2]);
-const hints=[null,'NUMERIC','decimal','tel','email','url','search','text','numeric',null];
-const types=[1,2,0x2002,3,0x21,0x11,1,1,2,1];
-const keyboards=[0,4,8,5,7,3,10,0,4,0];
+const args=process.argv.slice(2);
+const enter=args[0]==='--enter';
+if(enter)args.shift();
+assert.equal(args.length,1);
+const root=resolve(args[0]);
+const enterHints=[null,'DONE','go','next','previous','enter','send',null,'search',null];
+const actions=[3,6,2,5,7,1,4,3,3,6];
+const returns=[0,9,1,4,0,0,7,0,6,0];
+const hints=enter?[...Array(8).fill('search'),'email',null]:[null,'NUMERIC','decimal','tel','email','url','search','text','numeric',null];
+const types=enter?[...Array(8).fill(1),0x21,1]:[1,2,0x2002,3,0x21,0x11,1,1,2,1];
+const keyboards=enter?[...Array(8).fill(10),7,0]:[0,4,8,5,7,3,10,0,4,0];
 function check(bundler,platform,probe=false){
   const dir=probe?join(root,'field'):join(root,bundler,platform);
   const read=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
@@ -20,13 +27,15 @@ function check(bundler,platform,probe=false){
     assert.ok(file.bytes>0);
   }
   for(const name of ['App.jsx','App.css']){
-    assert.equal(build.source[name],digest(readFileSync(new URL(name,import.meta.url))));
+    assert.equal(build.source[name],digest(readFileSync(new URL(enter&&name==='App.jsx'?'Enter.jsx':name,import.meta.url))));
   }
   for(const [i,attr] of hints.entries()){
     const {input,status,next,png,dom,editor}=read(i);
     const value=i===0?'':i===1?'73':'A73';
-    assert.equal(status.label,i+' '+(attr||'default')+' '+(value||'-'));
-    assert.equal(input.label,probe?'Code '+keyboards[i]:'Code');
+    const hint=enterHints[i];
+    assert.equal(status.label,i+' '+((enter?hint:attr)||'default')+' '+(value||'-'));
+    const label=enter?'Code '+keyboards[i]+' '+returns[i]:'Code '+keyboards[i];
+    assert.equal(input.label,probe?label:'Code');
     assert.equal(input.value,value);
     assert.ok(input.enabled&&input.frame.width>0&&input.frame.height>0);
     assert.equal(next.label,'Next');
@@ -36,17 +45,19 @@ function check(bundler,platform,probe=false){
     assert.equal(digest(bytes),png);
     if(platform==='web'){
       assert.equal(input.tag,'input');
-      assert.deepEqual(dom,{attr,mode:attr?.toLowerCase()??'',same:true,focused:true});
+      const expected={attr,mode:attr?.toLowerCase()??'',same:true,focused:true};
+      if(enter)expected.enter={hint:hint?.toLowerCase()??'',attr:hint};
+      assert.deepEqual(dom,expected);
     }else if(platform==='android'){
       assert.equal(input.role,'android.widget.EditText');
       assert.equal(input.focused,true);
       assert.ok(Number.isSafeInteger(editor.type));
       assert.equal(editor.type&0xffff,types[i]);
-      assert.equal(editor.action,attr==='search'?3:6);
+      assert.equal(editor.action,enter?actions[i]:attr==='search'?3:6);
       assert.equal(editor.shown,true);
     }else assert.equal(input.role,'AXTextField');
   }
 }
 for(const b of ['vite','rspack'])for(const p of ['web','android','ios'])check(b,p);
 check('vite','ios',true);
-console.log('키보드 힌트 · 앱 6개 60단계 · iOS 별도 편집기 검사 10단계');
+console.log(enter?'Enter 키 표시':'키보드 힌트','· 앱 6개 60단계 · iOS 별도 편집기 검사 10단계');

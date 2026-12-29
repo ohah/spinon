@@ -22,6 +22,12 @@ fn input_mode(value: &str) -> Option<&'static str> {
     .find(|mode| value.eq_ignore_ascii_case(mode))
 }
 
+fn enter_key_hint(value: &str) -> Option<&'static str> {
+    ["enter", "done", "go", "next", "previous", "search", "send"]
+        .into_iter()
+        .find(|hint| value.eq_ignore_ascii_case(hint))
+}
+
 // 상자와 각 조상의 창을 따로 화면으로 옮긴다. 안쪽의 이동량은 바깥 창에 적용하지 않는다.
 fn clipped_frame(
     [mut x, mut y, width, height]: [f32; 4],
@@ -160,10 +166,13 @@ pub(super) fn controls(
         let mut control = json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h});
-        if kind == "input"
-            && let Some(mode) = attr("inputmode").as_deref().and_then(input_mode)
-        {
-            control["inputMode"] = json!(mode);
+        if kind == "input" {
+            if let Some(mode) = attr("inputmode").as_deref().and_then(input_mode) {
+                control["inputMode"] = json!(mode);
+            }
+            if let Some(hint) = attr("enterkeyhint").as_deref().and_then(enter_key_hint) {
+                control["enterKeyHint"] = json!(hint);
+            }
         }
         out.push(control);
     }
@@ -399,7 +408,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
 
 #[cfg(test)]
 mod tests {
-    use super::{CssClip, clipped_frame, input_mode};
+    use super::{CssClip, clipped_frame, enter_key_hint, input_mode};
     use spinon_render::CssAxisClip;
 
     #[test]
@@ -411,6 +420,16 @@ mod tests {
         }
         for unsupported in ["", "none", "number", "tel ", "ſearch", "text\0"] {
             assert_eq!(input_mode(unsupported), None);
+        }
+    }
+
+    #[test]
+    fn enter_key_hint_accepts_only_seven_ascii_keywords() {
+        for hint in ["enter", "done", "go", "next", "previous", "search", "send"] {
+            assert_eq!(enter_key_hint(&hint.to_ascii_uppercase()), Some(hint));
+        }
+        for unsupported in ["", "return", "next ", " go", "ſend", "send\0", "text"] {
+            assert_eq!(enter_key_hint(unsupported), None);
         }
     }
 

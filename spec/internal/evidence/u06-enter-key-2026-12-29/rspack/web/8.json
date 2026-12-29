@@ -1,0 +1,51 @@
+{
+  "input": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 64
+    },
+    "label": "Code",
+    "parent": "div",
+    "tag": "input",
+    "value": "A73"
+  },
+  "next": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 128
+    },
+    "label": "Next",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  "status": {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1224,
+      "x": 28,
+      "y": 192
+    },
+    "label": "8 search A73",
+    "parent": "div",
+    "tag": "p"
+  },
+  "dom": {
+    "attr": "email",
+    "focused": true,
+    "mode": "email",
+    "same": true,
+    "enter": {
+      "attr": "search",
+      "hint": "search"
+    }
+  },
+  "png": "17f7fd5231e5d0d76e21ed5e1d3799c2a87ccd38dc147b863c65f81e17f43e81"
+}

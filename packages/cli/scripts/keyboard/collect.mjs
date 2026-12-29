@@ -9,7 +9,10 @@ import {browser,mobile} from '../record-host.mjs';
 import {digest} from '../../src/graph-files.mjs';
 import {simctl} from '../../src/common.mjs';
 
-const [path,bundler,platform,id,socket]=process.argv.slice(2);
+const args=process.argv.slice(2);
+const enter=args[0]==='--enter';
+if(enter)args.shift();
+const [path,bundler,platform,id,socket]=args;
 assert.ok(path&&['vite','rspack'].includes(bundler)&&['web','android','ios'].includes(platform));
 const web=platform==='web',android=platform==='android';
 if(android)assert.match(id,/^emulator-\d+$/);
@@ -25,7 +28,7 @@ const save=(name,data)=>writeFileSync(join(root,name+'.json'),JSON.stringify(dat
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 const source={};
 for(const name of ['App.jsx','App.css']){
-  const bytes=readFileSync(new URL(name,import.meta.url));
+  const bytes=readFileSync(new URL(enter&&name==='App.jsx'?'Enter.jsx':name,import.meta.url));
   writeFileSync(join(app,name),bytes);
   source[name]=digest(bytes);
 }
@@ -70,6 +73,7 @@ try {
     }
     if(web){
       state.dom=host.evaluate('(()=>{const el=document.querySelector("input");return {same:el===window.firstField,focused:document.activeElement===el,mode:el.inputMode,attr:el.getAttribute("inputmode")}})()');
+      if(enter)state.dom.enter=host.evaluate('(()=>{const el=document.querySelector("input");return {hint:el.enterKeyHint,attr:el.getAttribute("enterkeyhint")}})()');
     }else if(android)state.editor=editor(device.app);
     const file=join(root,i+'.png');
     host.capture(file);

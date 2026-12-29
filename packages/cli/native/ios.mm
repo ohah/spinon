@@ -32,6 +32,16 @@
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event { return nil; }
 @end
 
+static UIReturnKeyType enterKeyHint(NSString *hint) {
+  if ([hint isEqualToString:@"done"]) return UIReturnKeyDone;
+  if ([hint isEqualToString:@"go"]) return UIReturnKeyGo;
+  if ([hint isEqualToString:@"next"]) return UIReturnKeyNext;
+  if ([hint isEqualToString:@"search"]) return UIReturnKeySearch;
+  if ([hint isEqualToString:@"send"]) return UIReturnKeySend;
+  // 이전 항목 키는 없으므로 previous도 기본 Return으로 복원한다.
+  return UIReturnKeyDefault;
+}
+
 static UIKeyboardType keyboardHint(NSString *mode) {
   if ([mode isEqualToString:@"numeric"]) return UIKeyboardTypeNumberPad;
   if ([mode isEqualToString:@"decimal"]) return UIKeyboardTypeDecimalPad;
@@ -500,8 +510,10 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       if (!field.markedTextRange) {
         if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
         UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
-        if (field.keyboardType != keyboard) {
+        UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);
+        if (field.keyboardType != keyboard || field.returnKeyType != action) {
           field.keyboardType = keyboard;
+          field.returnKeyType = action;
           if (field.isFirstResponder) [field reloadInputViews];
         }
       }

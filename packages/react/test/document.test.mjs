@@ -505,3 +505,27 @@ test('입력과 버튼의 name은 대소문자와 빈 문자열을 보존하고 
     assert.deepEqual(batches,[]);
   }
 });
+
+test('Enter 키 표시만 바꿀 때 검색 모드와 입력값을 건드리지 않는다',()=>{
+  const {root,batches}=fixture();
+  const show=attrs=>root.render(h('input',{type:'text',value:'A73',inputMode:'search',...attrs}));
+  show({enterKeyHint:'DONE'});
+  const op=batches[0].find(v=>v.name==='enterkeyhint');
+  assert.equal(op.value,'DONE');
+  assert.ok(batches[0].some(v=>v.name==='inputmode'&&v.value==='search'&&v.node===op.node));
+  for(const hint of ['go','next','previous','search','send','enter']){
+    show({enterkeyhint:hint});
+    assert.deepEqual(batches.at(-1),[{...op,value:hint}]);
+  }
+  show({enterKeyHint:null});
+  assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+  for(const [tag,props] of [
+    ['input',{enterkeyhint:'go',enterKeyHint:'next'}],['div',{enterkeyhint:'go'}],
+    ...[false,123,{},'return','', ' enter','ſend','Go ', 'go\n'].map(enterKeyHint=>['input',{enterKeyHint}]),
+  ]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h(tag,props)),TypeError);
+    assert.deepEqual(f.batches,[]);
+  }
+});

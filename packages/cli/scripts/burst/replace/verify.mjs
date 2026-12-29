@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {recordedHost} from '../recorded-host.mjs';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../../src/graph-files.mjs';
 
@@ -10,7 +11,7 @@ const hashes=(prefix,names)=>Object.fromEntries(names.map(name=>
   [name,digest(readFileSync(new URL(prefix+name,import.meta.url)))]));
 const sources=hashes('./',['spinon.json','App.css','App.jsx']);
 
-function inspect(run,bundler,profile,platform){
+function inspect(folder,run,bundler,profile,platform){
   const pan=profile==='pan',cancel=profile==='cancel',replaced=profile==='replace';
   assert(pan||replaced||cancel);
   assert(['android','ios'].includes(platform));
@@ -25,6 +26,8 @@ function inspect(run,bundler,profile,platform){
   assert.deepEqual(run.sources,sources);
   const specific=platform==='ios'?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java'];
   const expectedSources=hashes('../../../native/',[...specific,'app.h','tap_frames.h']);
+  const [main]=specific;
+  expectedSources[main]=recordedHost(folder,platform,expectedSources[main]);
   if(cancel)Object.assign(expectedSources,hashes('../cancel/',[platform==='ios'?'Touch.mm':'CancelTestSurface.java']));
   assert.deepEqual(run.hostSources,expectedSources);
   const first=steps[0],changed=steps.at(-3);
@@ -120,7 +123,7 @@ function inspect(run,bundler,profile,platform){
 
 export function verifyReplacement(folder,bundler,profile,platform){
   const run=JSON.parse(readFileSync(join(folder,'run.json')));
-  inspect(run,bundler,profile,platform);
+  inspect(folder,run,bundler,profile,platform);
   for(const step of run.steps){
     const png=readFileSync(join(folder,step.action+'.png'));
     assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
@@ -162,7 +165,7 @@ export function verifyReplacement(folder,bundler,profile,platform){
   for(const mutate of changes){
     const copy=structuredClone(run);
     mutate(copy.steps);
-    assert.throws(()=>inspect(copy,bundler,profile,platform),assert.AssertionError);
+    assert.throws(()=>inspect(folder,copy,bundler,profile,platform),assert.AssertionError);
   }
   let controls=changes.length;
   if(profile==='cancel'&&platform==='android'){
@@ -172,7 +175,7 @@ export function verifyReplacement(folder,bundler,profile,platform){
     ]){
       const copy=structuredClone(run);
       mutate(copy.published);
-      assert.throws(()=>inspect(copy,bundler,profile,platform),assert.AssertionError);
+      assert.throws(()=>inspect(folder,copy,bundler,profile,platform),assert.AssertionError);
       controls++;
     }
   }

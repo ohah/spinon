@@ -1,0 +1,23 @@
+--- a/packages/cli/native/ios.mm
++++ b/packages/cli/native/ios.mm
+@@ -517,6 +517,9 @@
+           if (field.isFirstResponder) [field reloadInputViews];
+         }
+       }
++      // 검증 사본에서만 실제 입력기의 종류와 Return 표시를 확인한다.
++      field.accessibilityLabel = [NSString stringWithFormat:@"%@ %ld %ld",
++          control[@"label"], (long)field.keyboardType, (long)field.returnKeyType];
+       if (CGRectIntersectsRect(frame, self.bounds)) [items addObject:field];
+     } else if ([kind isEqualToString:@"ul"] && CGRectIntersectsRect(frame, self.bounds)) {
+       CGRect visible = CGRectIntersection(self.bounds, frame);
+--- a/packages/cli/scripts/keyboard/collect.mjs
++++ b/packages/cli/scripts/keyboard/collect.mjs
+@@ -53,7 +53,7 @@
+     for(let attempt=0;attempt<15;attempt++){
+       await sleep(attempt?350:640);
+       const rows=host.observe('Keyboard',{focus:true});
+-      const input=rows.find(row=>row.label==='Code');
++      const input=rows.find(row=>/^Code [0-9]+ [0-9]+$/.test(row.label));
+       const next=rows.find(row=>row.label==='Next');
+       const status=rows.find(row=>row.label?.startsWith(prefix));
+       if(input&&next&&status)return {input,next,status};

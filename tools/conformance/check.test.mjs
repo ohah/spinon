@@ -69,8 +69,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3829);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),71);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3943);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),72);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{

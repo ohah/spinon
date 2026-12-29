@@ -1,0 +1,51 @@
+{
+  "input": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 64
+    },
+    "label": "Code",
+    "parent": "div",
+    "tag": "input",
+    "value": ""
+  },
+  "next": {
+    "enabled": true,
+    "frame": {
+      "height": 52,
+      "width": 264,
+      "x": 28,
+      "y": 128
+    },
+    "label": "Next",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  "status": {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1224,
+      "x": 28,
+      "y": 192
+    },
+    "label": "0 default -",
+    "parent": "div",
+    "tag": "p"
+  },
+  "dom": {
+    "attr": "search",
+    "focused": true,
+    "mode": "search",
+    "same": true,
+    "enter": {
+      "attr": null,
+      "hint": ""
+    }
+  },
+  "png": "d43df4c8b9a394f1f27f7e32519549bd01e653af81918169af3ab749792a28a0"
+}

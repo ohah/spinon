@@ -27,7 +27,7 @@ export const catalog=[
       [cli+'burst/cancel/verify.mjs',cancellation],[cli+'burst/cancel/verify.mjs','--android',androidCancel],
       [cli+'burst/cancel/verify.mjs','--android',androidCancel+'/repeat']]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
-    ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29','j11-data-async-2026-12-29','u06-input-async-2026-12-29','j10-names-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
+    ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29','j11-data-async-2026-12-29','u06-input-async-2026-12-29','j10-names-async-2026-12-29','u06-enter-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
       [cli+'async/verify.mjs',dir,...(i===runs.length-1?[]:['--records-only'])])),
   make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
     [cli+'check-css-diagnostics.mjs',d,'--verify']]),

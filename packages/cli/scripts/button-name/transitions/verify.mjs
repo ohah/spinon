@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {recordedHost} from '../../burst/recorded-host.mjs';
 import {verifyFrames} from '../../burst/verify-frames.mjs';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,7 +19,7 @@ const inputs=[
 const hash=p=>digest(readFileSync(join(root,p)));
 assert.deepEqual(index.inputs,Object.fromEntries(inputs.map(p=>[p,hash(p)])));
 assert.equal(index.before,'500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e635db6af0');
-assert.equal(index.after,hash('packages/cli/native/SpinonActivity.java'));
+assert.equal(index.after,recordedHost(dir,'android',hash('packages/cli/native/SpinonActivity.java')));
 assert.notEqual(index.after,index.before);
 const expected=['Continue',null,null,'Fallback','Space','','Named'];
 const stages=['before','after'];

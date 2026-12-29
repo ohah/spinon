@@ -1,0 +1,86 @@
+[
+  {
+    "file": "vite/web/1.json",
+    "field": "dom/enter/attr",
+    "trial": "done",
+    "exit": 1
+  },
+  {
+    "file": "rspack/web/7.json",
+    "field": "dom/enter/hint",
+    "trial": "send",
+    "exit": 1
+  },
+  {
+    "file": "vite/web/1.json",
+    "field": "dom/focused",
+    "trial": false,
+    "exit": 1
+  },
+  {
+    "file": "rspack/web/3.json",
+    "field": "dom/mode",
+    "trial": "url",
+    "exit": 1
+  },
+  {
+    "file": "vite/android/5.json",
+    "field": "editor/action",
+    "trial": 3,
+    "exit": 1
+  },
+  {
+    "file": "rspack/android/7.json",
+    "field": "editor/action",
+    "trial": 4,
+    "exit": 1
+  },
+  {
+    "file": "vite/android/8.json",
+    "field": "editor/type",
+    "trial": 1,
+    "exit": 1
+  },
+  {
+    "file": "rspack/android/1.json",
+    "field": "editor/shown",
+    "trial": false,
+    "exit": 1
+  },
+  {
+    "file": "vite/ios/1.json",
+    "field": "input/value",
+    "trial": "",
+    "exit": 1
+  },
+  {
+    "file": "rspack/ios/9.json",
+    "field": "status/label",
+    "trial": "9 default -",
+    "exit": 1
+  },
+  {
+    "file": "field/4.json",
+    "field": "input/label",
+    "trial": "Code 10 4",
+    "exit": 1
+  },
+  {
+    "file": "field/9.json",
+    "field": "input/label",
+    "trial": "Code 7 6",
+    "exit": 1
+  },
+  {
+    "file": "vite/web/build.json",
+    "field": "source/App.jsx",
+    "trial": "0000000000000000000000000000000000000000000000000000000000000000",
+    "exit": 1
+  },
+  {
+    "file": "rspack/android/6.json",
+    "field": "png",
+    "trial": "0000000000000000000000000000000000000000000000000000000000000000",
+    "exit": 1
+  }
+]

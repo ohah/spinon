@@ -67,6 +67,10 @@
     "files": 114,
     "sha256": "f0241f81ad731a4182b88888f80b67bd82b4b95e6342023b6bb3a286fe09f8e5"
   },
+  "spec/internal/evidence/u06-enter-async-2026-12-29": {
+    "files": 114,
+    "sha256": "d7a48390fbfa637f85db9b27a7a566c38cf1beb909ff314d564079ce55cd0edd"
+  },
   "spec/internal/evidence/s08-css-diagnostic-2026-12-28": {
     "files": 3,
     "sha256": "9b2e1039d8037b8572ac2c5426f0a2d04df1c38d83ac56453f348162a827b8fc"

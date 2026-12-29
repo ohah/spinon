@@ -98,6 +98,15 @@ export function attributes(type, props, sourceAttribute) {
       attrs.set('inputmode', value);
       continue;
     }
+    if (type === 'input' && (key === 'enterKeyHint' || key === 'enterkeyhint')) {
+      if (value == null) continue;
+      if (attrs.has('enterkeyhint') || typeof value !== 'string' ||
+          !/^(enter|done|go|next|previous|search|send)$/i.test(value)) {
+        throw new TypeError('enterkeyhint에는 지원하는 Enter 키 힌트 하나가 필요합니다');
+      }
+      attrs.set('enterkeyhint', value);
+      continue;
+    }
     if (key === 'onChange' && type === 'input') {
       if (value != null && typeof value !== 'function') throw new TypeError('onChange는 함수여야 합니다');
       change = value ?? null;

@@ -1,0 +1,47 @@
+{
+  "input": {
+    "role": "android.widget.EditText",
+    "label": "Code",
+    "value": "A73",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 296,
+      "width": 693,
+      "height": 137
+    },
+    "focused": true
+  },
+  "next": {
+    "role": "android.widget.Button",
+    "label": "Next",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 464,
+      "width": 693,
+      "height": 137
+    },
+    "focused": false
+  },
+  "status": {
+    "role": "android.widget.TextView",
+    "label": "2 go A73",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 74,
+      "y": 632,
+      "width": 932,
+      "height": 95
+    },
+    "focused": false
+  },
+  "editor": {
+    "type": 2097153,
+    "action": 2,
+    "shown": true
+  },
+  "png": "79ae54a954f0503e1af1f034810d5961d4e86ab33e4235db6e44e8bf6bd29bf5"
+}

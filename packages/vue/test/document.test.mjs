@@ -197,6 +197,21 @@ test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다
   root.unmount();
 });
 
+test('같은 입력에서 Enter 키 표시만 설정하고 변경·제거한다',async()=>{
+  const {root,batches}=fixture();
+  const mode=ref('send');
+  root.mount({render:()=>h('input',{enterkeyhint:mode.value,value:'A73'})});
+  const op=batches[0].find(v=>v.name==='enterkeyhint');
+  assert.equal(op.value,'send');
+  mode.value='next';
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'next'}]);
+  mode.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  root.unmount();
+});
+
 test('입력과 버튼의 name 변경과 제거만 전달한다',async()=>{
   const {root,batches}=fixture();
   const name=ref('가');

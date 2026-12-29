@@ -1,0 +1,42 @@
+// 수집 당시 호스트와 현재 호스트를 구분한다. 저장소의 지정된 기록 외에는 현재 소스를 검사한다.
+import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const evidence=fileURLToPath(new URL('../../../../spec/internal/evidence/',import.meta.url));
+// 7623dbb7e 직전 Android와 68e0ffd2f의 Android 및 iOS 호스트를 각각 대조했다.
+const originalAndroid='500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e635db6af0';
+const android='98dfc15a374fe64200d91235876dfc41a8a3b376072358307910f97dc3574931';
+const ios='086b381fe4235b1fb495c0633b84495cb0ad0bd7bf7d2d33f80ecd74d7fdeaa8';
+const records=new Map();
+function add(platform,hash,...path){
+  records.set(join(evidence,...path),{platform,hash});
+}
+const transitions='s08-android-accessibility-transitions-2026-12-29';
+add('android',android,transitions);
+for(const platform of ['android','ios']){
+  const current=platform==='ios'?ios:android;
+  const previous=platform==='ios'?ios:originalAndroid;
+  const frames='s08-tap-frames-2026-12-29';
+  const cancel='s08-'+platform+'-cancel-2026-12-29';
+  add(platform,previous,frames,'off',platform);
+  for(const bundler of ['vite','rspack']){
+    for(const profile of ['strict','weighted']){
+      const key=profile+'-'+bundler;
+      add(platform,previous,'e05-'+platform+'-tap-counters-2026-12-29',key);
+      add(platform,previous,frames,platform,key);
+    }
+    for(const profile of ['replace','pan']){
+      add(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);
+    }
+    add(platform,current,cancel,bundler);
+    if(platform==='android'){
+      add(platform,current,cancel,'repeat',bundler);
+      add(platform,current,transitions,'neighbors',bundler,'frames');
+    }
+  }
+}
+
+export function recordedHost(folder,platform,sourceHash){
+  const record=records.get(resolve(folder));
+  return record?.platform===platform?record.hash:sourceHash;
+}

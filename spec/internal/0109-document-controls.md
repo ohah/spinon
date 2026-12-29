@@ -34,6 +34,27 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 | url | URI | URL |
 | search | 일반 문자열과 검색 키 | WebSearch |
 
+## Enter 키 표시
+
+2026-12-29 추가 · [사용 예](../api/html-observations.md#enter-키-표시) · [비교 범위](../../plan/u06-enter-key.md)
+
+- 모바일 한 줄 입력에는 enterKeyHint 또는 enterkeyhint 중 한 이름으로 문자열을 지정한다. [HTML 키워드](https://html.spec.whatwg.org/multipage/interaction.html#attr-enterkeyhint) 일곱 가지의 ASCII 대소문자를 구분하지 않는다. 두 이름에 모두 값을 주거나 지원하지 않는 요소, 빈 문자열, 앞뒤 공백, 알 수 없는 값, 비문자열을 사용하면 렌더러가 TypeError로 거부한다. null과 undefined는 생략이다. 웹은 브라우저 규칙을 따른다.
+- 문서에는 원문을 저장한다. [컨트롤 조회](#네이티브-경계)는 input에 알려진 값이 있을 때만 JSON의 enterKeyHint에 정규화한 소문자 문자열을 보낸다. 렌더러를 거치지 않은 속성도 대조한다. 유효한 값이 없으면 입력 모드의 기존 기본 동작을 사용한다.
+- Android의 [EditorInfo](https://developer.android.com/reference/android/view/inputmethod/EditorInfo)는 명시한 힌트를 inputMode의 검색 동작보다 우선한다. 생략하면 검색 모드는 IME_ACTION_SEARCH, 나머지는 IME_ACTION_UNSPECIFIED를 지정한다. OS가 실제 입력기에 보내는 동작은 다를 수 있다.
+- iOS의 [UIReturnKeyType](https://developer.apple.com/documentation/uikit/uireturnkeytype)에는 previous 전용 값이 없다. 이전 항목, enter와 생략은 기본 Return을 쓴다. keyboardType은 독립적으로 결정한다. 숫자 키보드처럼 Return이 없는 배열도 있다.
+
+| 속성 | Android IME_ACTION | iOS UIReturnKey |
+| --- | --- | --- |
+| enter | NONE | Default |
+| done | DONE | Done |
+| go | GO | Go |
+| next | NEXT | Next |
+| previous | PREVIOUS | Default |
+| search | SEARCH | Search |
+| send | SEND | Send |
+
+같은 편집기의 입력 모드와 Enter 키 요청이 함께 달라져도 한 번만 입력기를 갱신한다. Android의 조합 범위와 iOS의 markedTextRange가 있는 동안은 갱신을 보류하고 조합이 끝난 뒤 다음 컨트롤 갱신에서 적용한다. 새 제출 이벤트나 앱이 구현한 포커스 이동은 없다. Android는 플랫폼의 편집기 동작을 따르고 iOS에서는 기존처럼 Return 처리 시 포커스를 해제한다. 키보드의 실제 글자·아이콘과 입력기별 동작은 보장하지 않는다.
+
 ## 선택과 화면 이동
 
 [한 줄 입력 예제](../../packages/cli/examples/form/App.jsx)에서 7356을 쓰고 왼쪽으로 한 칸 옮겨 지우면 736이다. Shift와 왼쪽 키로 가운데 한 글자를 선택한 뒤 8을 입력하면 786이다. 선택만 바꿀 때 문서 값과 그 아래 GPU 출력은 유지된다. 선택 범위와 키보드 초점은 OS가 관리한다. 모바일 JS가 DOM의 selectionStart나 selectionEnd를 읽는 API는 제공하지 않는다.
