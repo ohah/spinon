@@ -46,6 +46,7 @@ node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/s08-re
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-nodes-2026-12-29 owners
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-names-2026-12-29 names
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-aria-reflection-2026-12-29 aria
+node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-2026-12-29 namespaces
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-lines-2026-12-29 containerline
 node packages/cli/scripts/dom/verify-grid-lines.mjs --verify spec/internal/evidence/c21-grid-lines-2026-12-29/lines.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-repeat-2026-12-29 containerrepeat

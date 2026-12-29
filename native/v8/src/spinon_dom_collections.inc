@@ -221,11 +221,13 @@ R"SPINONJS(
     const cache = owner.deref();
     if (cache && cache.get(key) === ref) cache.delete(key);
   });
-  function searchList(parent, name, kind) {
+  function searchList(parent, name, kind, namespace = null) {
     let cache = searches.get(parent);
     if (!cache) searches.set(parent, cache = new Map());
     // 일치 조건이 같더라도 철자나 공백이 다른 요청은 별도 목록이다.
-    const key = kind + name;
+    // 이름에 구분 문자가 들어가도 서로 다른 두 인자가 같은 키가 되지 않게 한다.
+    const key = kind === "s" ? "s" + (namespace === null ? "-" : namespace.length) + ":" +
+      (namespace ?? "") + name : kind + name;
     const existing = cache.get(key)?.deref();
     if (existing) return existing;
     let list;
@@ -236,6 +238,10 @@ R"SPINONJS(
         return attr.exists && attr.text === name;
       }};
       list = liveNodes(() => elementCount(source), index => elementAt(source, index));
+    } else if (kind === "s") {
+      list = elementList(parent, id =>
+        (namespace === "*" || (read(query.elementName, id).text || null) === namespace) &&
+        (name === "*" || read(query.elementName, id, 1).text === name));
     } else {
       list = elementList(parent, kind === "c" ? classesFilter(name) : tagFilter(name));
     }
@@ -290,6 +296,12 @@ R"SPINONJS(
         parent(this);
         requireArguments(arguments.length, 1, "getElementsByTagName");
         return searchList(this, toDOMString(name), "t");
+      },
+      getElementsByTagNameNS(namespace, localName) {
+        parent(this);
+        requireArguments(arguments.length, 2, "getElementsByTagNameNS");
+        const space = namespace == null ? null : toDOMString(namespace) || null;
+        return searchList(this, toDOMString(localName), "s", space);
       },
       getElementsByClassName(names) {
         parent(this);

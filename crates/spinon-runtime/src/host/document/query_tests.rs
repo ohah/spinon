@@ -394,3 +394,49 @@ fn inline_style_candidates_are_read_only_through_buffer_growth_and_rejection() {
 
 #[path = "query/structure_tests.rs"]
 mod structure_tests;
+
+#[test]
+fn element_name_query_retains_namespace_and_case_without_partial_writes() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    bridge
+        .commit(&[
+            DocumentBatchOperation::CreateElement {
+                id: 41,
+                namespace: HTML_NAMESPACE.to_owned(),
+                name: "div".to_owned(),
+            },
+            DocumentBatchOperation::CreateElement {
+                id: 42,
+                namespace: "urn:한글".to_owned(),
+                name: "mixedCase".to_owned(),
+            },
+            DocumentBatchOperation::CreateText {
+                id: 43,
+                data: vec![0x73],
+            },
+        ])
+        .unwrap();
+    for (id, field, expected) in [
+        (41, 0, HTML_NAMESPACE),
+        (41, 1, "div"),
+        (42, 0, "urn:한글"),
+        (42, 1, "mixedCase"),
+    ] {
+        let mut short = [0xeeee; 2];
+        let (status, size) = query(&mut bridge, QUERY_ELEMENT_NAME, id, field, &[], &mut short);
+        assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+        assert_eq!(size.output_length, expected.encode_utf16().count());
+        assert_eq!(short, [0xeeee; 2]);
+        let mut output = vec![0; size.output_length];
+        let (status, ready) = query(&mut bridge, QUERY_ELEMENT_NAME, id, field, &[], &mut output);
+        assert_eq!(status, CALLBACK_OK);
+        assert_eq!(ready.exists, 1);
+        assert_eq!(String::from_utf16(&output).unwrap(), expected);
+    }
+    for (id, field) in [(0, 0), (43, 0), (44, 1), (41, -1), (42, 2)] {
+        assert_eq!(
+            query(&mut bridge, QUERY_ELEMENT_NAME, id, field, &[], &mut []).0,
+            CALLBACK_REJECTED
+        );
+    }
+}

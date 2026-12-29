@@ -7,7 +7,7 @@ import { readFacade } from "./read-facade.ts";
 const assert = new Assert({ strict: true, skipPrototype: true });
 
 // 읽기 전용 원본에 대해 façade가 보내는 변경 묶음을 기록한다. 실제 반영은 모바일 V8에서 확인한다.
-function fixture(values: string[], depth = 1, attribute?: string, key = "title") {
+function fixture(values: string[], depth = 1, attribute?: string, key = "title", foreign = 0) {
   let reservations = 0, reject = false;
   const wrappers = new Map<number, object>();
   const batches: unknown[][] = [];
@@ -37,6 +37,11 @@ function fixture(values: string[], depth = 1, attribute?: string, key = "title")
           case 8: return value(100000 + reservations++);
           case 13: return { text: JSON.stringify(attribute === undefined ? ["div"] : ["div", key]) };
           case 14: return value(200000);
+          case 15: {
+            if (id > depth || ![0,1].includes(index)) throw Error("요소 이름 조회 오류");
+            const fields = id === foreign ? ["urn:한글", "mixedCase"] : ["http://www.w3.org/1999/xhtml", "div"];
+            return { exists: true, text: fields[index] };
+          }
           default: throw Error("허용하지 않은 문서 조회");
         }
       },
@@ -413,4 +418,26 @@ test("접근성 속성은 호스트에서 읽고 제출 실패 뒤에 임의의 
     [{ type: "setAttribute", node: 1, name: "role", value: "link" }],
   ]);
   assert.strictEqual(f.reserved(), 0);
+});
+
+test("이름공간 검색은 요소의 저장된 이름을 그대로 읽고 필요한 래퍼만 생성한다", () => {
+  const f = fixture(["끝"], 12000, undefined, "title", 9000);
+  const list = f.document.getElementsByTagNameNS("*", "*");
+  assert.strictEqual(list.length, 12000);
+  assert.strictEqual(f.root.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "div").length, 11998);
+  assert.strictEqual(f.root.getElementsByTagNameNS("urn:한글", "mixedcase").length, 0);
+  assert.strictEqual(f.wrappers.size, 1);
+  const found = f.root.getElementsByTagNameNS("urn:한글", "mixedCase");
+  assert.strictEqual(found.length, 1);
+  assert.strictEqual(found[0].namespaceURI, "urn:한글");
+  assert.strictEqual(found[0].localName, "mixedCase");
+  assert.strictEqual(found[0].prefix, null);
+  for (const field of ["localName", "namespaceURI", "prefix"]) {
+    const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(found[0]), field)!;
+    assert.strictEqual(descriptor.enumerable, true);
+    assert.strictEqual(descriptor.set, undefined);
+  }
+  assert.strictEqual(f.wrappers.size, 2);
+  assert.strictEqual(f.reserved(), 0);
+  assert.deepStrictEqual(f.batches, []);
 });

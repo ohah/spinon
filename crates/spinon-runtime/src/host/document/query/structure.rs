@@ -8,6 +8,27 @@ fn lookup(bridge: &HostDocumentBridge, id: i32) -> Result<HostNodeHandle, String
         .ok_or_else(|| "알 수 없는 노드 연결 키입니다".to_owned())
 }
 
+// nodeName은 HTML 태그를 대문자로 변환하므로 이름공간 검색에는 저장된 이름을 쓴다.
+pub(super) fn element_name(
+    bridge: &HostDocumentBridge,
+    id: i32,
+    field: i32,
+) -> Result<Vec<u16>, String> {
+    let node = bridge
+        .document
+        .node(lookup(bridge, id)?)
+        .ok_or("요소를 찾지 못했습니다")?;
+    let HostNodeKind::Element(element) = node.kind() else {
+        return Err("요소 이름이 없는 노드입니다".to_owned());
+    };
+    let value = match field {
+        0 => element.namespace(),
+        1 => element.local_name(),
+        _ => return Err("요소 이름 조회 방식이 잘못되었습니다".to_owned()),
+    };
+    Ok(value.encode_utf16().collect())
+}
+
 // 속성의 등록 순서와 요소의 포커스·선택 상태는 노드 동등성에 포함되지 않는다.
 pub(super) fn equal(bridge: &HostDocumentBridge, left: i32, right: i32) -> Result<bool, String> {
     let doc = &bridge.document;

@@ -15,6 +15,7 @@ R"SPINONJS(
     equal: 12,
     copyNames: 13,
     copyIds: 14,
+    elementName: 15,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -439,7 +440,18 @@ R"SPINONJS(
   class Element extends Node {
     get localName() {
       requireNodeType(this, 1, "Element");
-      return read(query.nodeInfo, nodeId(this)).text.toLowerCase();
+      return read(query.elementName, nodeId(this), 1).text;
+    }
+
+    get namespaceURI() {
+      requireNodeType(this, 1, "Element");
+      return read(query.elementName, nodeId(this)).text || null;
+    }
+
+    get prefix() {
+      requireNodeType(this, 1, "Element");
+      // 현재 HostDocument 요소는 별도 접두사를 저장하지 않는다.
+      return null;
     }
 
     get tagName() {
@@ -548,6 +560,11 @@ R"SPINONJS(
       fail("InvalidStateError", "같은 문서 노드에 다른 wrapper가 등록되어 있습니다");
     }
     return node;
+  }
+
+  // Web IDL의 요소 이름 속성은 읽기 전용이며 프로토타입에서 열거된다.
+  for (const field of ["localName", "namespaceURI", "prefix"]) {
+    Object.defineProperty(Element.prototype, field, {enumerable: true});
   }
 
   class Document extends Node {

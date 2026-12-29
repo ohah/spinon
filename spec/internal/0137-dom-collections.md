@@ -41,6 +41,26 @@ console.log(labels.length, spans.length) // 0 1
 - 같은 수신자와 메서드에서 문자열로 바꾼 인수가 완전히 일치하면 아직 보관 중인 목록을 다시 받는다. 일치할 수 있는 태그가 같아도 검색어의 대소문자가 다르면 다른 목록이다. 잘못된 수신자, 누락 인수와 Symbol은 TypeError다. 사용자 문자열 변환 중 발생한 변경과 예외는 그대로 반영한다.
 - 모바일은 순회 중 노드 번호만 쌓고, 결과를 꺼낼 때 해당 노드의 래퍼를 얻는다. 목록은 기준 요소를 유지하고 검색 캐시는 목록을 약하게 참조한다. 같은 검색어로 새 목록을 만든 뒤 이전 정리 통지가 와도 새 항목을 지우지 않는다. 정리 시점은 보장하지 않는다. 길이와 인덱스를 매번 읽으며 큰 문서에서 전체 반복은 자손 수의 제곱에 비례할 수 있다. 별도 네임스페이스·호환 모드의 이름 처리와 실기기 성능은 검증하지 않았다.
 
+## 이름공간과 로컬 이름
+
+2026-12-29 추가 · 0.1.0-draft · [대조 계획](../../plan/j10-namespace.md) · [HTML 요소 검색 기록](evidence/j10-namespace-2026-12-29/README.md)
+
+```js
+const root = document.createElement('div')
+const child = document.createElement('sPaN')
+const spans = root.getElementsByTagNameNS(child.namespaceURI, 'span')
+root.append(child)
+console.log(child.localName, child.tagName, child.prefix) // span SPAN null
+console.log(spans[0] === child, root.getElementsByTagNameNS('*', 'SPAN').length) // true 0
+child.remove()
+console.log(spans.length) // 0
+```
+
+- Element의 namespaceURI는 요소 이름공간을 반환하고 빈 값은 null로 읽는다. createElement로 만든 요소의 값은 http://www.w3.org/1999/xhtml이다. prefix는 현재 접두사를 저장하지 않으므로 null이다. localName은 원래 저장한 로컬 이름이다. 세 속성은 읽기 전용이다.
+- [Document와 Element의 getElementsByTagNameNS](../../native/v8/src/spinon_dom_collections.inc)는 두 인자를 순서대로 변환한다. 이름공간의 null, undefined와 빈 문자열은 이름공간이 없는 경우를 찾는다. 로컬 이름은 문자열로 바꾼다. 두 조건 모두 대소문자를 구별한다. 각 인자에서 별표 하나는 해당 조건을 제한하지 않는다. 인수 누락·잘못된 수신자·Symbol은 TypeError다.
+- 결과는 현재 문서 순서의 라이브 HTMLCollection이다. Document에서는 루트 요소를 포함하며 Element에서는 자기 자신을 빼고 자손만 찾는다. 같은 수신자에 정규화한 두 인자로 다시 조회하면 보관 중인 같은 목록을 받는다. 이 동작은 [DOM 기준](https://dom.spec.whatwg.org/#concept-getelementsbytagnamens)이 허용하는 선택이다. 일반 태그 검색과 목록 캐시를 구분한다.
+- [내부 조회](../../crates/spinon-runtime/src/host/document/query/structure.rs) 15번은 요소 연결 키와 필드 번호를 받는다. 0은 이름공간이고 1은 로컬 이름이다. HTML의 대문자 태그 이름에서 역변환하지 않는다. 존재하지 않는 키·Text·다른 필드 번호는 거절한다. 저장된 이름을 읽는 기능이며 createElementNS, 이름공간이 있는 속성, SVG 렌더링은 포함하지 않는다.
+
 ## 문서에서 이름으로 찾기
 
 0.1.0-draft · J10 · [계획과 비교 기준](../../plan/j10-document-names.md) · [실행 근거](evidence/j10-document-names-2026-12-29/README.md)

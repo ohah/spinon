@@ -270,6 +270,9 @@ test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤�
           pendingNodeIds.add(nextId);
           return { exists: true, value: nextId, text: "" };
         }
+        if (kind === 15 && nodes.get(nodeId) === "element") {
+          return { exists: true, text: index === 0 ? "http://www.w3.org/1999/xhtml" : elementNames.get(nodeId)! };
+        }
         if (kind === 1) {
           const type = nodes.get(nodeId);
           if (type === undefined) throw new TypeError("없는 노드");

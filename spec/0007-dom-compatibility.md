@@ -51,6 +51,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | 항목 | 현재 제안 경계 |
 | --- | --- |
 | `childNodes`, `children`, `NodeList`, `HTMLCollection` | [비공개 라이브 컬렉션](internal/0137-dom-collections.md)에서 순번·이름·반복을 지원한다. 문서의 [getElementsByName](internal/0137-dom-collections.md#문서에서-이름으로-찾기)은 라이브 NodeList를 반환한다. 선택자 검색은 [정적 목록](internal/0140-selectors.md)을 반환한다. |
+| `namespaceURI`, `prefix`, `localName`, `getElementsByTagNameNS()` | HTML 요소의 [이름공간과 로컬 이름](internal/0137-dom-collections.md#이름공간과-로컬-이름)을 읽고 자손을 검색한다. 외부 요소 생성과 이름공간 속성 API는 별도다. |
 | `role`, `ariaLabel` 등 | [문자열 프로퍼티 44개](internal/0159-dom-aria.md)에서 DOM 속성의 읽기·변경·삭제를 제공한다. OS의 지원 역할과 발화는 별도다. |
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |
 | `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
