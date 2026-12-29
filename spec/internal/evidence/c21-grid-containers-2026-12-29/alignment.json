@@ -1,0 +1,126 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "rows": [
+    {
+      "child": "",
+      "parent": "",
+      "sizes": [
+        [
+          224,
+          208
+        ],
+        [
+          48,
+          176
+        ]
+      ]
+    },
+    {
+      "child": "justify-self:start",
+      "parent": "",
+      "sizes": [
+        [
+          32,
+          208
+        ],
+        [
+          0,
+          176
+        ]
+      ]
+    },
+    {
+      "child": "align-self:start",
+      "parent": "",
+      "sizes": [
+        [
+          224,
+          32
+        ],
+        [
+          48,
+          0
+        ]
+      ]
+    },
+    {
+      "child": "margin:auto",
+      "parent": "",
+      "sizes": [
+        [
+          32,
+          32
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "child": "",
+      "parent": "align-items:start",
+      "sizes": [
+        [
+          224,
+          32
+        ],
+        [
+          48,
+          0
+        ]
+      ]
+    },
+    {
+      "child": "",
+      "parent": "justify-items:center",
+      "sizes": [
+        [
+          32,
+          208
+        ],
+        [
+          0,
+          176
+        ]
+      ]
+    },
+    {
+      "child": "margin:4px",
+      "parent": "",
+      "sizes": [
+        [
+          216,
+          200
+        ],
+        [
+          46,
+          168
+        ]
+      ]
+    },
+    {
+      "child": "height:120px",
+      "parent": "align-items:start",
+      "sizes": [
+        [
+          224,
+          120
+        ],
+        [
+          48,
+          88
+        ]
+      ]
+    }
+  ]
+}

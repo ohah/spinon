@@ -1,4 +1,4 @@
-//! 같은 문서의 가로 Flex 배분과 자손의 조건이 일치할 때만 결과를 반환한다.
+//! 같은 문서의 Flex·Grid 배분과 자손의 조건이 일치할 때만 결과를 반환한다.
 
 use super::{RuntimeCalculation, WorkRequest, failed_calculation, layout_failure};
 use spinon_core::NodeId;
@@ -18,7 +18,7 @@ fn measure(result: &RuntimeCalculation) -> Result<BTreeMap<NodeId, [f32; 2]>, No
         .iter()
         .flat_map(|root| root.styles.elements.iter())
     {
-        if !style.block_kind.needs_flex_measurement() {
+        if !style.block_kind.needs_container_measurement() {
             continue;
         }
         let id = style.node_id;
@@ -41,8 +41,14 @@ fn measure(result: &RuntimeCalculation) -> Result<BTreeMap<NodeId, [f32; 2]>, No
             return Err(id);
         }
         let height = if style.layout_dimensions.height == spinon_style::ComputedCssDimension::Auto
-            && style.block_kind != spinon_style::ComputedBlockKind::FlexColumnSize
-        {
+            && !matches!(
+                style.block_kind,
+                spinon_style::ComputedBlockKind::FlexColumnSize
+                    | spinon_style::ComputedBlockKind::GridContainerItem {
+                        both_axes: true,
+                        ..
+                    }
+            ) {
             0.
         } else {
             height.max(0.)
@@ -52,11 +58,26 @@ fn measure(result: &RuntimeCalculation) -> Result<BTreeMap<NodeId, [f32; 2]>, No
     Ok(sizes)
 }
 
-fn failure(id: Option<NodeId>) -> RuntimeCalculation {
+fn failure(result: &RuntimeCalculation, id: Option<NodeId>) -> RuntimeCalculation {
+    let grid = result
+        .roots
+        .iter()
+        .flat_map(|r| r.styles.elements.iter())
+        .any(|s| {
+            id.is_none_or(|node| node == s.node_id)
+                && matches!(
+                    s.block_kind,
+                    spinon_style::ComputedBlockKind::GridContainerItem { .. }
+                )
+        });
     failed_calculation(
-        "같은 문서의 Flex 기준 상자 크기를 확정할 수 없습니다".into(),
+        "같은 문서의 배치에서 기준 상자 크기를 확정할 수 없습니다".into(),
         layout_failure(
-            "unresolved_flex_container",
+            if grid {
+                "unresolved_grid_container"
+            } else {
+                "unresolved_flex_container"
+            },
             id.map(NodeId::get),
             Some("container-type".into()),
         ),
@@ -75,13 +96,13 @@ pub(super) fn resolve(
         }
         let next = match measure(&result) {
             Ok(next) => next,
-            Err(id) => return Ok(failure(Some(id))),
+            Err(id) => return Ok(failure(&result, Some(id))),
         };
         if next == *sizes {
             return Ok(result);
         }
         if pass == MAX_PASSES {
-            return Ok(failure(None));
+            return Ok(failure(&result, None));
         }
         sizes = Arc::new(next);
         // 앞선 변경의 스타일이나 첫 측정에서 확정되지 않은 자손을 재사용하지 않는다.

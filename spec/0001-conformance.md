@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+C21 [명시한 Grid 영역과 크기 기준](../plan/c21-grid-containers.md)은 배치 전 미정인 상자와 배치한 내용 크기 및 자손의 계산을 구별한다.
+
 J12 [크기 관찰 묶음의 변경](../plan/j12-resize-batches.md)은 앞선 콜백이 바꾼 다른 관찰자의 전달 대상과 재등록을 Chrome과 비교한다.
 
 D08 [고지 원문 보관](../plan/d08-notice-snapshot.md)은 저장소의 다섯 원본과 초안 사이트가 제공하는 파일을 비교한다.

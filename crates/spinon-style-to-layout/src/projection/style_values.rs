@@ -536,7 +536,8 @@ pub(super) fn project_styles(
                 | ComputedBlockKind::FlexSize
                 | ComputedBlockKind::FlexInlineSize
                 | ComputedBlockKind::FlexColumnSize
-                | ComputedBlockKind::FlexColumnInlineSize => LayoutBlockKind::FlowRoot,
+                | ComputedBlockKind::FlexColumnInlineSize
+                | ComputedBlockKind::GridContainerItem { .. } => LayoutBlockKind::FlowRoot,
                 ComputedBlockKind::WebkitBox => LayoutBlockKind::WebkitBox,
             },
             overflow_x: if projects_overflow {
@@ -911,6 +912,21 @@ pub(super) fn project_styles(
                 LayoutBorder::default()
             },
         };
+        if let ComputedBlockKind::GridContainerItem {
+            empty_width,
+            empty_height,
+            ..
+        } = element.block_kind
+        {
+            // 자동 여백이나 정렬로 늘어나지 않는 격리 축은 자손의 크기를 사용하지 않는다.
+            // 선호 크기는 auto로 유지하고, 명시한 최소 크기와 가장자리는 그대로 둔다.
+            if empty_width {
+                style.max_width = LayoutDimension::Fixed(0.);
+            }
+            if empty_height {
+                style.max_height = LayoutDimension::Fixed(0.);
+            }
+        }
         if element.block_kind.needs_flex_measurement() {
             // 주축을 격리하는 경우에만 자식 내용의 최소 크기와 기준 길이 기여분을 뺀다.
             let axis = match element.block_kind {

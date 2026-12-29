@@ -568,12 +568,22 @@ pub enum ComputedBlockKind {
     FlexColumnSize,
     /// 세로 Flex 항목에서 자식의 높이는 유지하고 너비만 격리하는 블록입니다.
     FlexColumnInlineSize,
+    /// 고정 트랙에서 배치한 항목입니다. 늘어나지 않는 격리 축은 빈 내용으로 크기를 계산합니다.
+    GridContainerItem {
+        both_axes: bool,
+        empty_width: bool,
+        empty_height: bool,
+    },
     /// 줄 수를 정하지 않은 `display:-webkit-box`. 글만 담을 수 있으며 `FlowRoot`처럼 배치한다.
     WebkitBox,
 }
 
 impl ComputedBlockKind {
     /// 현재 배치의 실제 내용 크기가 있어야 자식의 스타일을 확정할 수 있습니다.
+    pub fn needs_container_measurement(self) -> bool {
+        self.needs_flex_measurement() || matches!(self, Self::GridContainerItem { .. })
+    }
+
     pub fn needs_flex_measurement(self) -> bool {
         matches!(
             self,

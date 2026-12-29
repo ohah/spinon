@@ -760,7 +760,7 @@ fn compute_root(
     }
     .map_err(|error| error.to_string())?;
     let view = if calculation_profile == RuntimeCalculationProfile::RootHtmlDefaultRender {
-        view.with_flex_measurements(Arc::clone(sizes))
+        view.with_container_measurements(Arc::clone(sizes))
     } else {
         view
     };
@@ -851,7 +851,7 @@ fn compute_root(
                 .styles
                 .elements
                 .iter()
-                .any(|style| style.block_kind.needs_flex_measurement())
+                .any(|style| style.block_kind.needs_container_measurement())
         });
     let dirty_root_ids = request
         .invalidation

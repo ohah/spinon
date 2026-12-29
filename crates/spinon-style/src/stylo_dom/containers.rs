@@ -1,4 +1,4 @@
-//! 일반 블록의 계산값과 같은 문서의 Flex 배치에서 얻은 내용 크기로만 기준 상자를 등록한다.
+//! 일반 블록의 계산값과 같은 문서의 Flex·Grid 배치에서 얻은 내용 크기로만 기준 상자를 등록한다.
 
 use app_units::Au;
 use euclid::default::Size2D;
@@ -127,6 +127,92 @@ fn content_size(
     (px.is_finite() && (0.0..=1_000_000.).contains(&px)).then(|| Au::from_f32_px(px))
 }
 
+// 자동 배치와 내재 트랙은 자손의 크기와 서로 영향을 주므로 별도 검증이 필요하다.
+fn fixed_axis(
+    tracks: style::values::computed::GridTemplateComponent,
+    start: style::values::computed::GridLine,
+    end: style::values::computed::GridLine,
+) -> bool {
+    use style::values::{
+        computed::{GridTemplateComponent, TrackBreadth, TrackSize, length_percentage::Unpacked},
+        generics::grid::TrackListValue,
+    };
+    let GridTemplateComponent::TrackList(list) = tracks else {
+        return false;
+    };
+    if start.is_span
+        || end.is_span
+        || !start.ident.0.as_str().is_empty()
+        || !end.ident.0.as_str().is_empty()
+        || start.line_num < 1
+        || end.line_num <= start.line_num
+        || (end.line_num - 1) as usize > list.values.len()
+    {
+        return false;
+    }
+    list.values.iter().all(|track| {
+        matches!(
+            track,
+            TrackListValue::TrackSize(TrackSize::Breadth(TrackBreadth::Breadth(value)))
+                if matches!(value.unpack(), Unpacked::Length(_))
+        )
+    })
+}
+
+fn explicit_grid(parent: &ComputedValues, item: &ComputedValues) -> bool {
+    fixed_axis(
+        parent.clone_grid_template_columns(),
+        item.clone_grid_column_start(),
+        item.clone_grid_column_end(),
+    ) && fixed_axis(
+        parent.clone_grid_template_rows(),
+        item.clone_grid_row_start(),
+        item.clone_grid_row_end(),
+    )
+}
+
+fn grid_item_kind(
+    parent: &ComputedValues,
+    item: &ComputedValues,
+    output: &ComputedElementStyle,
+    both_axes: bool,
+) -> ComputedBlockKind {
+    use style::values::specified::align::AlignFlags;
+    let empty = |dimension, first, last, own: AlignFlags, inherited: AlignFlags| {
+        if dimension != Dimension::Auto {
+            return false;
+        }
+        let align = if own.value() == AlignFlags::AUTO {
+            inherited.value()
+        } else {
+            own.value()
+        };
+        first == Space::Auto
+            || last == Space::Auto
+            || !matches!(align, AlignFlags::NORMAL | AlignFlags::STRETCH)
+    };
+    let margin = output.layout_spacing.margin;
+    let justify = parent.clone_justify_items().computed.0;
+    ComputedBlockKind::GridContainerItem {
+        both_axes,
+        empty_width: empty(
+            output.layout_dimensions.width,
+            margin.left,
+            margin.right,
+            item.clone_justify_self().0,
+            justify.0,
+        ),
+        empty_height: both_axes
+            && empty(
+                output.layout_dimensions.height,
+                margin.top,
+                margin.bottom,
+                item.clone_align_self().0,
+                parent.clone_align_items().0,
+            ),
+    }
+}
+
 impl<'a> Containers<'a> {
     pub(super) fn enter(
         &mut self,
@@ -144,11 +230,12 @@ impl<'a> Containers<'a> {
             value: "기준 상자는 가로 쓰기의 일반 블록이며 조회 축의 내용 크기가 확정되어야 합니다"
                 .into(),
         };
-        let flex_item = parent.is_some_and(|p| p.clone_display() == Display::Flex)
+        let measured_item = parent
+            .is_some_and(|p| matches!(p.clone_display(), Display::Flex | Display::Grid))
             && kind != ContainerType::NORMAL;
         if style.writing_mode.is_vertical()
             || style.clone_display() != Display::Block
-            || !flex_item && parent.is_some_and(|p| p.clone_display() != Display::Block)
+            || !measured_item && parent.is_some_and(|p| p.clone_display() != Display::Block)
             || element.is_html_image()
             || style.get_box().clone_float().is_floating()
         {
@@ -158,9 +245,9 @@ impl<'a> Containers<'a> {
                 Err(invalid())
             };
         }
-        if flex_item {
+        if measured_item {
             use style::properties::longhands::flex_direction::computed_value::T as Direction;
-            let sizes = element.view.flex_sizes.as_ref().ok_or_else(invalid)?;
+            let sizes = element.view.container_sizes.as_ref().ok_or_else(invalid)?;
             let parent = parent.ok_or_else(invalid)?;
             if parent.writing_mode.is_vertical()
                 || !matches!(
@@ -171,15 +258,24 @@ impl<'a> Containers<'a> {
             {
                 return Err(invalid());
             }
+            let grid = parent.clone_display() == Display::Grid;
+            if grid && !explicit_grid(parent, style) {
+                return Err(invalid());
+            }
             let column = matches!(
                 parent.clone_flex_direction(),
                 Direction::Column | Direction::ColumnReverse
             );
-            output.block_kind = match (column, kind) {
-                (true, ContainerType::SIZE) => ComputedBlockKind::FlexColumnSize,
-                (true, ContainerType::INLINE_SIZE) => ComputedBlockKind::FlexColumnInlineSize,
-                (false, ContainerType::INLINE_SIZE) => ComputedBlockKind::FlexInlineSize,
-                (false, ContainerType::SIZE)
+            output.block_kind = match (grid, column, kind) {
+                (true, _, ContainerType::SIZE | ContainerType::INLINE_SIZE) => {
+                    grid_item_kind(parent, style, output, kind == ContainerType::SIZE)
+                }
+                (false, true, ContainerType::SIZE) => ComputedBlockKind::FlexColumnSize,
+                (false, true, ContainerType::INLINE_SIZE) => {
+                    ComputedBlockKind::FlexColumnInlineSize
+                }
+                (false, false, ContainerType::INLINE_SIZE) => ComputedBlockKind::FlexInlineSize,
+                (false, false, ContainerType::SIZE)
                     if output.layout_dimensions.height != Dimension::Auto =>
                 {
                     ComputedBlockKind::FlexSize
@@ -198,8 +294,15 @@ impl<'a> Containers<'a> {
                 return Err(invalid());
             }
             let height = (output.layout_dimensions.height != Dimension::Auto
-                || output.block_kind == ComputedBlockKind::FlexColumnSize)
-                .then(|| Au::from_f32_px(height));
+                || matches!(
+                    output.block_kind,
+                    ComputedBlockKind::FlexColumnSize
+                        | ComputedBlockKind::GridContainerItem {
+                            both_axes: true,
+                            ..
+                        }
+                ))
+            .then(|| Au::from_f32_px(height));
             let size = QuerySize::new(Some(Au::from_f32_px(width)), height);
             return self.register(element, style, size, invalid);
         }

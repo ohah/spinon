@@ -305,3 +305,133 @@ body {margin:0}
         assert_eq!((frame.width, frame.height), (width, 80.));
     }
 }
+
+const GRID_INPUT: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+.box {display:grid; width:272px; grid-template-columns:40px 224px; grid-template-rows:208px; gap:8px}
+.rail {grid-row:1 / 2; grid-column:1 / 2}
+.tile {display:block; grid-row:1 / 2; grid-column:2 / 3; container:tile / size; box-sizing:border-box; padding:8px; border:8px solid}
+.one {width:25cqw; height:100cqh}
+.two {width:25cqi; height:50cqb}
+.tall {width:8px; height:220px}
+.badge {width:35px; height:12px}
+@container tile (width >= 160px) and (height >= 160px) {.badge {width:72px}}
+</style></head><body><div class="box"><div class="rail"></div><div class="tile"><div class="one"></div><div class="two"></div><div class="tall"></div><div class="badge"></div></div></div></body></html>"#;
+
+#[test]
+fn measured_grid_tracks_follow_placement_and_changes_in_the_same_layout() {
+    let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    for (a, b, row, style, x, w, h) in [
+        (40., 224., 208., "", 48., 192., 176.),
+        (80., 184., 168., "", 88., 152., 136.),
+        (40.5, 223.5, 207.5, "", 48.5, 191.5, 175.5),
+        (40., 32., 32., "", 48., 0., 0.),
+        (40., 224., 208., "grid-column:1/3", 0., 240., 176.),
+        (80., 184., 168., "grid-column:1/3", 0., 240., 136.),
+        (40., 224., 208., "width:144px;height:120px", 48., 112., 88.),
+        (80., 184., 168., "width:144px;height:120px", 88., 112., 88.),
+        (40., 224., 208., "", 48., 192., 176.),
+    ] {
+        change(
+            &mut doc,
+            ids[0],
+            &format!("grid-template-columns:{a}px {b}px;grid-template-rows:{row}px"),
+        );
+        change(&mut doc, ids[2], style);
+        let layout = publish(&warm, &doc, 320.);
+        let (cold, _control) = worker(true);
+        let fresh = publish(&cold, &doc, 320.);
+        assert_eq!(layout.frames, fresh.frames);
+        assert_eq!(layout.used_box_edges, fresh.used_box_edges);
+        let rect = |index: usize| {
+            let id = doc.handle(ids[index]).unwrap().id().get();
+            let f = layout.frames.iter().find(|f| f.node_id == id).unwrap();
+            (f.x, f.y, f.width, f.height)
+        };
+        assert_eq!(rect(2), (x, 0., w + 32., h + 32.));
+        assert_eq!(rect(3), (x + 16., 16., w / 4., h));
+        assert_eq!(rect(4), (x + 16., 16. + h, w / 4., h / 2.));
+        assert_eq!(rect(5), (x + 16., 16. + 1.5 * h, 8., 220.));
+        assert_eq!(rect(6).2, if w >= 160. && h >= 160. { 72. } else { 35. });
+    }
+}
+
+#[test]
+fn measured_grid_inline_size_exposes_only_width_and_skips_unmeasured_zero() {
+    let html = GRID_INPUT
+        .replace("tile / size", "tile / inline-size")
+        .replace(
+            "</style>",
+            "@container tile (width:0px) {.one {filter:blur(1px)}} </style>",
+        );
+    let doc = HostDocumentBridge::new_with_root_html(&html).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    let layout = publish(&warm, &doc, 320.);
+    let id = doc.handle(ids[3]).unwrap().id().get();
+    let f = layout.frames.iter().find(|f| f.node_id == id).unwrap();
+    assert_eq!((f.width, f.height), (48., 480.));
+}
+
+#[test]
+fn measured_grid_rejects_implicit_and_intrinsic_tracks() {
+    for (index, style) in [
+        (2, "grid-column:2 / 4"),
+        (2, "grid-row:auto"),
+        (0, "grid-template-columns:40px max-content"),
+        (0, "grid-template-rows:auto"),
+    ] {
+        let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();
+        let ids = divs(&doc);
+        change(&mut doc, ids[index], style);
+        let (warm, _seen) = worker(false);
+        let handle = warm.handle();
+        handle
+            .set_environment(320., 480., 1., CssMediaEnvironment::MOBILE)
+            .unwrap();
+        handle
+            .register_document_snapshot(Arc::new(doc.snapshot()))
+            .unwrap();
+        let result = handle.wait_for_layout_snapshot(Duration::from_secs(8));
+        assert!(result.completed.is_none(), "{style}");
+        let failure = result.error.unwrap();
+        assert_eq!(failure.code, "unsupported_computed_value");
+        assert!(
+            failure
+                .property
+                .as_deref()
+                .is_some_and(|message| message.starts_with("container-type:")),
+            "{style} {failure:?}"
+        );
+    }
+}
+
+#[test]
+fn measured_grid_accounts_for_alignment_and_auto_margins() {
+    let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    for (parent, child, w, h) in [
+        ("", "", 224., 208.),
+        ("", "justify-self:start", 32., 208.),
+        ("", "align-self:start", 224., 32.),
+        ("", "margin:auto", 32., 32.),
+        ("align-items:start", "", 224., 32.),
+        ("justify-items:center", "", 32., 208.),
+        ("", "margin:4px", 216., 200.),
+        ("align-items:start", "height:120px", 224., 120.),
+    ] {
+        change(&mut doc, ids[0], parent);
+        change(&mut doc, ids[2], child);
+        let layout = publish(&warm, &doc, 320.);
+        let dimensions = |index: usize| {
+            let id = doc.handle(ids[index]).unwrap().id().get();
+            let f = layout.frames.iter().find(|f| f.node_id == id).unwrap();
+            (f.width, f.height)
+        };
+        assert_eq!(dimensions(2), (w, h), "{parent} {child}");
+        assert_eq!(dimensions(3), ((w - 32.) / 4., h - 32.), "{parent} {child}");
+    }
+}
