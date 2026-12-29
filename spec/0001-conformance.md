@@ -119,6 +119,8 @@ J12 [스크롤 여백 비교](../plan/j12-scroll-margin.md)는 관찰자별로 �
 
 X13 [형제와 요소 종류에 따른 선언 대조](../plan/x13-structural-selectors.md)는 순방향과 역방향 조건이 선택한 선언을 실제 앱에서 확인한다.
 
+E07 [Android 스레드 표본](../plan/e07-android-threads.md)은 세 장시간 실행의 전체 스레드 수와 ID, 이름, 구간 중앙값을 대조한다.
+
 E07 [동작 중 바뀐 문단](../plan/e07-moving-content.md)은 같은 버튼을 누른 동안의 연속 제출 수와 잠깐 다른 대상이었던 경우를 대조한다.
 
 E07 [Android 개발 장면 읽기](../plan/e07-android-tree.md)는 회전으로 사라진 제출과 읽기·통신 실패를 분리한다.
