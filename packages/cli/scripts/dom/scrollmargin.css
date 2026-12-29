@@ -1,0 +1,13 @@
+body { margin: 0; }
+.page { padding: 0 0 16px; }
+p { margin:0; line-height:32px; font-size:18px; }
+button { display:block; width:220px; height:56px; }
+#box { display:block; width:128px; height:96px; border:8px solid #283c58; margin-left:0; overflow:hidden; }
+#inner { width:96px; height:64px; margin-left:0; background:#378e68; overflow:hidden; }
+#one { width:120px; height:80px; margin-left:-32px; background:#a15228; }
+#two { width:0; height:0; }
+#three { display:none; }
+#four { width:8px; height:8px; }
+#box.next { margin-left:32px; overflow:visible; }
+#box.next #inner { overflow:visible; }
+#box.next #one { margin-left:32px; }

@@ -31,7 +31,7 @@ function stop() {
 
 - 가로쓰기의 단일 블록에 대해 content-box가 기본이고 border-box와 device-pixel-content-box도 선택할 수 있다. 선택한 크기가 바뀔 때 contentRect, contentBoxSize, borderBoxSize, devicePixelContentBoxSize를 함께 제공한다. contentRect의 원점은 왼쪽·위 패딩이다. 테두리의 기기 픽셀 정렬과 내부 정밀도에 따라 브라우저와 소수부가 다를 수 있다.
 - 기본 루트의 교차 영역은 여백을 적용한 뷰포트, 사각형 잘림 영역과 테두리 상자의 교집합이다. 임계값은 기본 0이고 오름차순으로 정렬한다. 최초, 임계 구간 변경, 교차 여부 변경 시 알린다. 경계만 맞닿으면 교차하되 양의 면적을 가진 상자의 교차 비율은 0이다. time은 해당 프레임 시각이다. 표시하지 않는 요소와 분리된 요소는 교차하지 않는다.
-- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 0 이외의 스크롤 여백·가시성 추적·지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
+- 잘못된 대상·콜백·상자 이름과 유한하지 않은 임계값은 TypeError, 0~1을 벗어난 값은 RangeError다. 가시성 추적·0 이외의 지연은 NotSupportedError로 거부한다. 관찰자와 대상의 쌍 512개, 관찰자별 임계값 256개, 대기 교차 항목 1,024개를 넘기면 QuotaExceededError다. 작업 예약이 실패하면 해당 묶음의 마지막 전송값을 바꾸지 않는다.
 - 변환·다단·여러 조각, 둥근 잘림, 세로쓰기와 가시 픽셀은 범위 밖이다. 지원하는 사각형이 없거나 둥근 잘림이 감지된 교차 대상에는 알림을 생략할 수 있다. 실기기와 장시간 작업량은 확인하지 않았다.
 
 ## 중첩 창의 교차
@@ -102,3 +102,19 @@ observer.observe(document.getElementById('last'))
 - root를 생략하거나 null을 넣으면 뷰포트를 기준으로 한다. 앱의 document도 같은 영역을 쓰며 root를 읽으면 지정한 객체가 돌아온다. 다른 객체나 텍스트 노드는 TypeError로 거부한다. HTML 요소를 지정하면 그 자손과의 교차를 관찰한다. 루트 자신, 다른 가지의 요소, 연결이 끊긴 대상은 교차하지 않으며 세 사각형이 모두 0이다.
 - 가로쓰기의 단일 일반 블록에서 overflow로 잘리는 루트는 테두리를 제외한 패딩 상자, 그 외에는 테두리 상자를 사용한다. 그 영역에 rootMargin을 적용한 다음 루트와 대상 사이의 사각형 창을 축별로 겹친다. 루트 바깥의 스크롤 창과 화면은 교차율에 넣지 않는다. 따라서 실제 화면 밖의 요소도 지정한 목록 안에서는 교차할 수 있다.
 - 한 번의 검사에서 같은 요소의 좌표와 부모를 재사용한다. 다른 제출 장면의 결과가 섞이면 알림과 임계값 변경을 보류한다. 이전 알림 소비와 재시도는 [기존 순서](#시점)를 따른다. 대상과 중간 상자가 절대 또는 고정 위치인 경우, 지원하지 않는 상자나 둥근 잘림은 교차 관찰을 보류한다. 변환, 다른 문서, 한 축만 잘리는 루트와 실제 합성 후 가시성은 검증하지 않았다.
+
+## 스크롤 여백
+
+```js
+const watch = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) prepare(entry.target)
+  }
+}, {root: list, scrollMargin: '8px 4px', threshold: [0, 0.5]})
+watch.observe(item)
+```
+
+- `scrollMargin`의 네 방향, 부호, 수치 제한과 예외는 [뷰포트 여백](#뷰포트-여백)과 같다. 네 값이 모두 0이면 단위와 무관하게 `0px 0px 0px 0px`를 읽는다.
+- 뷰포트 또는 문서에는 항상 적용한다. 요소 루트와 그 아래의 중간 창은 계산된 overflow가 hidden, auto, scroll인 경우에 해당 창의 패딩 상자를 늘리거나 줄인다. visible에는 적용하지 않는다. 창마다 따로 적용한 뒤 교집합을 구한다. 각 창의 너비와 높이가 해당 축의 백분율 기준이다.
+- 루트는 rootMargin을 먼저 반영하고 그 결과에 scrollMargin을 적용한다. rootBounds는 rootMargin까지만 반영한다. 대상의 원래 상자, 다른 관찰자의 상태와 실제 스크롤 위치는 바꾸지 않는다. 예제의 위·아래 여백은 8 CSS px, 좌우는 4 CSS px이다.
+- [모바일 대조](evidence/j12-scroll-margin-2026-12-29/README.md)는 hidden과 visible의 일반 블록에 한정한다. clip을 포함하는 문서의 모바일 장면 제출, 둥근 잘림, 실제 스크롤 중의 중간 프레임과 실기기는 검증 범위 밖이다.

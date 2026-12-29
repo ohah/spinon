@@ -128,8 +128,7 @@ R"SPINONJS(
         if (options?.trackVisibility || options?.delay)
           fail("NotSupportedError", "가시성 추적과 지연은 지원하지 않습니다");
         const margins = parseMargin(options?.rootMargin);
-        if (parseMargin(options?.scrollMargin).some(m => m.value !== 0))
-          fail("NotSupportedError", "스크롤 여백은 0만 지원합니다");
+        const scroll = parseMargin(options?.scrollMargin);
         const input = options?.threshold;
         const values = [];
         if (typeof input === "object" && input && typeof input[Symbol.iterator] === "function") {
@@ -144,10 +143,15 @@ R"SPINONJS(
         create(this, callback, false, Object.freeze(values.sort((a,b) => a-b)));
         const data = state(this, false);
         data.margins = margins;
+        data.scroll = scroll.some(m => m.value !== 0) ? scroll : null;
         data.root = root;
       }
       get root() { return state(this, false).root; }
       get rootMargin() { return marginText(state(this, false).margins); }
+      get scrollMargin() {
+        const scroll = state(this, false).scroll;
+        return scroll ? marginText(scroll) : "0px 0px 0px 0px";
+      }
       get thresholds() { return state(this, false).thresholds; }
       observe(target) { watch(state(this, false), target); }
       unobserve(target) { remove(state(this, false), arguments); }
@@ -155,13 +159,14 @@ R"SPINONJS(
       takeRecords() { return consume(state(this, false)); }
     }
     class IntersectionObserverEntry {
-      constructor(key, target, time, rect, viewport, hidden, clip) {
+      constructor(key, target, time, rect, viewport, hidden, clip, bounds) {
         if (key !== constructionKey) throw new TypeError("직접 생성할 수 없습니다");
         this.target = target;
         this.time = time;
         this.boundingClientRect = rect;
-        this.rootBounds = viewport;
-        // 조상 창을 넓히지 않는다. null은 해당 축을 제한하는 창이 없다는 뜻이다.
+        // scrollMargin은 교차 판정에만 적용하고 rootBounds에는 포함하지 않는다.
+        this.rootBounds = bounds;
+        // null은 해당 축을 제한하는 창이 없다는 뜻이다.
         const left = Math.max(viewport.left, clip?.[0] ?? viewport.left);
         const top = Math.max(viewport.top, clip?.[1] ?? viewport.top);
         const right = Math.min(viewport.right, clip?.[2] ?? viewport.right);
@@ -202,7 +207,7 @@ R"SPINONJS(
       }
       const scopes = new Map();
       for (const data of list) {
-        const local = data.root && data.root !== document;
+        const local = data.scroll || (data.root && data.root !== document);
         const bounds = local && new Map();
         if (local) scopes.set(data, bounds);
         for (const target of data.targets.keys()) {
@@ -223,22 +228,36 @@ R"SPINONJS(
       const horizontal = clips("x"), vertical = clips("y");
       return {horizontal,vertical, x:x+l, y:y+t, width:Math.max(0,w-l-r), height:Math.max(0,h-t-b)};
     }
+    function scrollBox(box, margins, scale) {
+      return rootRect(margins, [box.width,box.height], scale, box.x,box.y);
+    }
+    function scrollable(value) {
+      return ["x","y"].some(axis => ["auto","scroll","hidden"].includes(value["overflow-"+axis]));
+    }
     function elementScope(data, target, sample, parent) {
-      const root = data.root;
+      const root = data.root ?? document;
       if (root === target) return {outside:true};
       const path = [];
       for (let node = parent(target); node !== root; node = parent(node)) {
         if (!node || node === document) return {outside:true};
         path.push(node);
       }
-      const value = sample(root);
+      const implicit = root === document;
+      const value = sample(implicit ? target : root);
       if (!value || value.clipped) return null;
       if (!value.stamp || value.display === "none" || value.display === "contents") return {outside:true};
       if (!value.rect) return null;
-      const padding = clipBox(value);
-      const [x,y,width,height] = padding.horizontal || padding.vertical ?
-        [padding.x,padding.y,padding.width,padding.height] : value.rect;
-      const viewport = rootRect(data.margins, [width,height], value.scale, x,y);
+      let viewport;
+      if (implicit) {
+        viewport = rootRect(data.margins, value.viewport, value.scale);
+      } else {
+        const padding = clipBox(value);
+        const [x,y,width,height] = padding.horizontal || padding.vertical ?
+          [padding.x,padding.y,padding.width,padding.height] : value.rect;
+        viewport = rootRect(data.margins, [width,height], value.scale, x,y);
+      }
+      const intersection = data.scroll && (implicit || scrollable(value)) ?
+        scrollBox(viewport, data.scroll, value.scale) : viewport;
       const clip = [null,null,null,null];
       for (const node of path) {
         const mid = sample(node);
@@ -246,17 +265,18 @@ R"SPINONJS(
         if (!mid.stamp || mid.display === "none") return {outside:true};
         if (mid.display === "contents") continue;
         if (!mid.rect) return null;
-        const box = clipBox(mid);
-        if (box.horizontal) {
+        const padding = clipBox(mid);
+        const box = data.scroll && scrollable(mid) ? scrollBox(padding, data.scroll, mid.scale) : padding;
+        if (padding.horizontal) {
           clip[0] = Math.max(clip[0] ?? box.x, box.x);
           clip[2] = Math.min(clip[2] ?? Infinity, box.x + box.width);
         }
-        if (box.vertical) {
+        if (padding.vertical) {
           clip[1] = Math.max(clip[1] ?? box.y, box.y);
           clip[3] = Math.min(clip[3] ?? Infinity, box.y + box.height);
         }
       }
-      return {viewport, clip};
+      return {viewport, intersection, clip};
     }
     function collect(data, target, record, value, time, scope) {
       if (scope === null || (!scope?.outside && !value?.rect)) return;
@@ -276,8 +296,8 @@ R"SPINONJS(
       if (!hidden && (value.clipped || (scope && ["fixed","absolute"].includes(value.position)))) return;
       const viewport = hidden ? new DOMRectReadOnly() :
         scope?.viewport ?? rootRect(data.margins, value.viewport, value.scale);
-      const entry = new IntersectionObserverEntry(constructionKey, target, time, border, viewport, hidden,
-        scope ? scope.clip : value.clip);
+      const entry = new IntersectionObserverEntry(constructionKey, target, time, border,
+        scope?.intersection ?? viewport, hidden, scope ? scope.clip : value.clip, viewport);
       const index = data.thresholds.findIndex(v => v > entry.intersectionRatio);
       if (record.index === index && record.crossing === entry.isIntersecting) return;
       record.index = index;

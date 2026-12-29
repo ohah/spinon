@@ -956,3 +956,42 @@ test("지정 루트의 안쪽 경계와 여백은 바깥 창을 무시하고 같
   frame(6);
   expect(local.takeRecords()[0].isIntersecting).toBe(true);
 });
+
+test("스크롤 여백은 각 창에 적용하고 보고하는 루트 경계는 그대로 둔다", () => {
+  const {context, first, second, values, frame} = observerSession();
+  Object.assign(values[0], {rect:[8,8,96,64], "overflow-x":"hidden","overflow-y":"hidden"});
+  Object.assign(values[1], {rect:[-24,8,120,80], clip:[8,8,104,72]});
+  const watch = (root: Element | Document | null, scrollMargin: string, rootMargin = "0px") => {
+    const observer = new context.IntersectionObserver(() => {}, {root,scrollMargin,rootMargin,threshold:[0,0.5,0.75,1]});
+    observer.observe(second);
+    return observer;
+  };
+  const local = watch(first,"8px","4px"), doc = watch(context.document,"16px");
+  const none = watch(null,"0%"), shrink = watch(first,"-8px");
+  expect(local.scrollMargin).toBe("8px 8px 8px 8px");
+  expect(none.scrollMargin).toBe("0px 0px 0px 0px");
+  expect(() => watch(first,"1000001px")).toThrow();
+  expect(() => watch(first,"auto")).toThrow();
+  const getter=Object.getOwnPropertyDescriptor(context.IntersectionObserver.prototype,"scrollMargin")!.get!;
+  expect(() => getter.call({})).toThrow();
+  values[0].stamp = "대기";
+  frame(1);
+  expect(doc.takeRecords()).toEqual([]);
+  values[0].stamp = "1";
+  frame(2);
+  const [entry]=local.takeRecords();
+  expect([entry.rootBounds!.x,entry.rootBounds!.width]).toEqual([4,104]);
+  expect([entry.intersectionRect.x,entry.intersectionRect.width]).toEqual([-4,100]);
+  const [view]=doc.takeRecords();
+  expect(view.intersectionRect.x).toBe(-8);
+  expect(view.rootBounds!.x).toBe(0);
+  expect(none.takeRecords()[0].intersectionRect.x).toBe(8);
+  expect(shrink.takeRecords()[0].intersectionRatio).toBeCloseTo(0.4);
+  Object.assign(values[0], {"overflow-x":"clip","overflow-y":"clip"});
+  frame(3);
+  expect(doc.takeRecords()[0].intersectionRect.x).toBe(8);
+  doc.disconnect();
+  local.disconnect();
+  none.disconnect();
+  shrink.disconnect();
+});

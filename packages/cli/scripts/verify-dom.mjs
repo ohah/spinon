@@ -6,10 +6,10 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,pixels:21,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,margins:42,roots:37};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,pixels:21,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,margins:42,roots:37,scrollmargin:42};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
-const nested=isContainerInput(kind)||kind==='margins'||kind==='roots';
+const nested=isContainerInput(kind)||kind==='margins'||kind==='roots'||kind==='scrollmargin';
 const source=fixture((isContainerInput(kind)?'containers':kind)+'.js');
 const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
