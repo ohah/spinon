@@ -585,7 +585,7 @@ walk(step);</code></pre>
 - `hidden`인 Flex 항목은 최소 내용 크기보다 작아질 수 있다. baseline 정렬에서 글자의 기준선이 상자 밖에 있으면 상자의 가장자리를 기준선으로 쓴다.
 - `hidden`은 글자, 안쪽 블록과 이미지를 테두리 안쪽에서 자르고 잘린 곳에서는 입력을 받지 않는다. 여러 겹이면 모든 범위가 겹치는 부분만 보인다. 상자 자신의 배경과 테두리는 그대로 보인다.
 - `html`의 `overflow`는 화면에 적용한다. `html`이 `visible`이면 `body`의 값도 화면에 적용하므로 `body`는 내용을 자르지 않는다. 둘 다 `hidden`이면 `body`가 직접 자른다.
-- Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`은 지원하지 않는 값으로 보고한다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
+- Grid 컨테이너와 항목의 `hidden`도 같은 방법으로 자른다. `clip`은 [별도 규칙](#스크롤하지-않고-자르기)을 따른다. [Chrome과 모바일 비교](evidence/overflow-box-size/README.md)와 [계산 방법](0009-layout-engine.md#넘친-내용과-크기)을 참고한다.
 
 ### 화면보다 긴 문서
 
@@ -606,6 +606,17 @@ HTML이 화면보다 길면 손가락으로 끌거나 던져서 아래쪽을 본
 - Android는 휠로도 움직인다. Android의 스크롤 막대, `scroll` 이벤트와 `scrollTo()`는 아직 없다.
 
 [스크롤 범위 305가지, 스크롤한 화면 60가지의 픽셀과 입력](evidence/root-html-page-scroll/README.md)을 Chrome과 비교했다.
+
+### 스크롤하지 않고 자르기
+
+```css
+.preview { width: 96px; height: 64px; overflow: clip; }
+.strip { overflow-x: clip; overflow-y: visible; }
+```
+
+- 일반 문서에서 clip은 패딩의 바깥을 잘라 그림과 입력을 제한한다. 상자 자신의 테두리는 유지한다. 예제의 strip은 가로로만 자르므로 아래로 넘친 내용은 바깥 스크롤 범위에 들어간다.
+- clip과 visible만 쓰는 상자는 스크롤 창을 만들지 않는다. 안쪽 sticky 요소가 붙을 기준이나 바깥 스크롤을 막는 경계가 되지 않는다. Flex 항목의 자동 최소 크기는 내용에 따라 달라질 수 있다. 뷰포트에 전파된 clip은 해당 축의 손가락 스크롤을 막는다.
+- overflow, overflow-x, overflow-y에 clip을 지정한 선언은 @supports에서 참이다. [기본 경계 대조](evidence/c13-document-clip-2026-12-29/README.md)는 기본 overflow-clip-margin에 한한다. 별도 여백·시각 상자 지정, 복합 변환, 둥근 테두리를 한 축에서 자르는 경우의 전체 일치와 스크립트 스크롤은 보장하지 않는다.
 
 ### 문서 안의 스크롤 상자
 

@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::overflow::is_scroll_container;
 use super::{HostDocumentSnapshot, HostNodeHandle, NodeId, StyleRenderError};
 use spinon_layout::{LayoutFrame, LayoutOutput, LayoutTextSnapshot, LayoutUsedBoxEdges};
 use spinon_render::RuntimePage;
@@ -24,6 +25,8 @@ struct Item {
     transform: Option<CssPlaneTransform>,
     /// 넘친 부분을 자르는 상자이면 그 안쪽의 범위
     scrolled: Option<ScrolledArea>,
+    /// 스크롤 창을 만들지 않고 자를 축입니다.
+    clip_axes: [bool; 2],
     /// 흐름을 따라 놓인 마지막 자식
     last_child: Option<LastChild>,
 }
@@ -86,10 +89,14 @@ pub(super) fn scroll_extents(
                 frame.x + frame.width,
                 frame.y + frame.height,
             ];
-            let clips = style.is_some_and(|style| {
+            let local = style.filter(|style| {
                 [style.layout_overflow_x, style.layout_overflow_y]
                     != [Some(ComputedCssOverflow::Visible); 2]
                     && !overflow_applies_to_viewport(document, root, root_style, node)
+            });
+            let clip_axes = local.map_or([false; 2], |style| {
+                [style.layout_overflow_x, style.layout_overflow_y]
+                    .map(|axis| axis == Some(ComputedCssOverflow::Clip))
             });
             let is_absolute = position == Some(ComputedCssPosition::Absolute) || is_held;
             let container = match position {
@@ -100,7 +107,7 @@ pub(super) fn scroll_extents(
             };
             let mut scrolled = None;
             let mut whole = area;
-            if let Some(style) = style.filter(|_| clips) {
+            if let Some(style) = local.filter(|style| is_scroll_container(style)) {
                 scrolled = Some(ScrolledArea::new(node, style, area, layout)?);
             } else if style.is_some() {
                 whole = with_texts(node, area, layout)?;
@@ -121,6 +128,7 @@ pub(super) fn scroll_extents(
                 area: (!is_own_fixed).then_some(whole),
                 transform: transform_of(style, area),
                 scrolled,
+                clip_axes,
                 last_child: None,
             });
             let holds = style.is_some_and(|style| style.holds_fixed(root.id()));
@@ -199,6 +207,23 @@ pub(super) fn scroll_extents(
         let Some(mut area) = items[index].area.take() else {
             continue;
         };
+        // 자식과 글자를 모두 모은 뒤 잘린 축만 자기 테두리의 범위로 되돌립니다.
+        // 반대 축은 넘친 내용까지 바깥 스크롤 범위에 들어갑니다.
+        let [clip_x, clip_y] = items[index].clip_axes;
+        if clip_x || clip_y {
+            let frame = layout
+                .frames
+                .get(&node)
+                .ok_or(StyleRenderError::MissingLayoutFrame(node))?;
+            if clip_x {
+                area[0] = frame.x;
+                area[2] = frame.x + frame.width;
+            }
+            if clip_y {
+                area[1] = frame.y;
+                area[3] = frame.y + frame.height;
+            }
+        }
         if let Some(transform) = items[index].transform {
             area = moved_area(transform, area);
         }
@@ -303,9 +328,7 @@ impl BlockFlow<'_> {
         let Some(style) = style else {
             return (own, true);
         };
-        let is_flow = style.block_kind == ComputedBlockKind::Flow
-            && [style.layout_overflow_x, style.layout_overflow_y]
-                == [Some(ComputedCssOverflow::Visible); 2];
+        let is_flow = style.block_kind == ComputedBlockKind::Flow && !is_scroll_container(style);
         let is_auto = style.properties.get("height").map(String::as_str) == Some("auto");
         let is_flat = edges.padding.bottom == 0.0 && edges.border.bottom == 0.0;
         let texts = layout
@@ -536,7 +559,7 @@ fn text_areas<'a>(
     visible.filter(|area| area[0] < area[2] && area[1] < area[3])
 }
 
-/// 손가락으로 움직일 수 있는 축입니다. 화면에 적용되는 `overflow`가 `hidden`인 축은 움직이지 않습니다.
+/// 손가락으로 움직일 수 있는 축입니다. 화면에 적용되는 `overflow`가 `hidden`이나 `clip`인 축은 움직이지 않습니다.
 fn scrollable_axes(
     document: &HostDocumentSnapshot,
     root: HostNodeHandle,
@@ -552,7 +575,10 @@ fn scrollable_axes(
         {
             let overflow = [style.layout_overflow_x, style.layout_overflow_y];
             for (axis, overflow) in axes.iter_mut().zip(overflow) {
-                *axis &= overflow != Some(ComputedCssOverflow::Hidden);
+                *axis &= !matches!(
+                    overflow,
+                    Some(ComputedCssOverflow::Hidden | ComputedCssOverflow::Clip)
+                );
             }
         }
     }

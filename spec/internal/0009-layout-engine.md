@@ -113,6 +113,8 @@ C14.3 내부 candidate는 보이는 연결 HTML namespace `img` leaf의 intrinsi
 
 ### 넘친 내용과 크기
 
+- [기본 문서의 clip](0081-c04-12-root-html-default-runtime.md#스크롤하지-않고-자르기)은 Taffy의 Clip으로 전달합니다. clip과 visible만 있는 상자는 글자와 자식의 범위를 합친 뒤, 잘린 축의 바깥 범위만 자기 테두리 위치로 되돌립니다. 스크롤 범위와 달리 실제 그림·입력은 패딩 상자까지입니다.
+
 - 기본 HTML 화면의 `overflow` 값을 레이아웃 입력에 넣습니다. Taffy는 `hidden`인 Flex 항목의 자동 최소 크기를 0으로 두고, 상자 밖에 있는 기준선을 상자의 가장자리로 옮깁니다. `hidden`인 블록과 자식의 여백은 겹치지 않습니다.
 - `overflow_applies_to_viewport`는 화면에 적용되는 `html`과 `body`의 값을 가려냅니다. 이 요소는 레이아웃에서 `visible`로 계산합니다. [CSS Overflow 규격의 전파 규칙](https://drafts.csswg.org/css-overflow-3/#overflow-propagation)을 따르며, 그리기 단계도 같은 함수를 사용합니다.
 - 바깥 크기를 내용으로 정할 때 가로 Flex는 숨기는 항목의 내용 너비를 사용합니다. 늘어나지 않는 항목은 `flex-basis`를 넘지 않고, 줄어들지 않는 항목은 그보다 작아지지 않습니다. 세로 Flex에서는 `flex-basis`에 최소·최대 높이를 적용합니다.

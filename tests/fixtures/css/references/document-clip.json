@@ -1,0 +1,535 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "points": [
+    [
+      3,
+      8
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      43,
+      35
+    ],
+    [
+      44,
+      8
+    ],
+    [
+      8,
+      36
+    ],
+    [
+      48,
+      42
+    ]
+  ],
+  "rows": [
+    {
+      "axes": [
+        "clip",
+        "clip"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip"
+    },
+    {
+      "axes": [
+        "clip",
+        "visible"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        34
+      ],
+      "overflow": "clip visible"
+    },
+    {
+      "axes": [
+        "visible",
+        "clip"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        0
+      ],
+      "overflow": "visible clip"
+    },
+    {
+      "axes": [
+        "visible",
+        "visible"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        34
+      ],
+      "overflow": "visible"
+    },
+    {
+      "axes": [
+        "hidden",
+        "hidden"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "hidden"
+    },
+    {
+      "axes": [
+        "clip",
+        "auto"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip auto"
+    },
+    {
+      "axes": [
+        "scroll",
+        "clip"
+      ],
+      "display": "block",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "scroll clip"
+    },
+    {
+      "axes": [
+        "clip",
+        "clip"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip"
+    },
+    {
+      "axes": [
+        "clip",
+        "visible"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        34
+      ],
+      "overflow": "clip visible"
+    },
+    {
+      "axes": [
+        "visible",
+        "clip"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        0
+      ],
+      "overflow": "visible clip"
+    },
+    {
+      "axes": [
+        "visible",
+        "visible"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        34
+      ],
+      "overflow": "visible"
+    },
+    {
+      "axes": [
+        "hidden",
+        "hidden"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "hidden"
+    },
+    {
+      "axes": [
+        "clip",
+        "auto"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip auto"
+    },
+    {
+      "axes": [
+        "scroll",
+        "clip"
+      ],
+      "display": "flex",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "scroll clip"
+    },
+    {
+      "axes": [
+        "clip",
+        "clip"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip"
+    },
+    {
+      "axes": [
+        "clip",
+        "visible"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        0,
+        34
+      ],
+      "overflow": "clip visible"
+    },
+    {
+      "axes": [
+        "visible",
+        "clip"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        0
+      ],
+      "overflow": "visible clip"
+    },
+    {
+      "axes": [
+        "visible",
+        "visible"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "outer": [
+        44,
+        34
+      ],
+      "overflow": "visible"
+    },
+    {
+      "axes": [
+        "hidden",
+        "hidden"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "hidden"
+    },
+    {
+      "axes": [
+        "clip",
+        "auto"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        0,
+        48
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "clip auto"
+    },
+    {
+      "axes": [
+        "scroll",
+        "clip"
+      ],
+      "display": "grid",
+      "hits": [
+        false,
+        true,
+        true,
+        false,
+        false,
+        false
+      ],
+      "offset": [
+        60,
+        0
+      ],
+      "outer": [
+        0,
+        0
+      ],
+      "overflow": "scroll clip"
+    }
+  ]
+}

@@ -268,7 +268,7 @@ fn values_with_the_same_result_are_accepted() {
         ("#a::-webkit-scrollbar-thumb{display:none}", Some("-thumb")),
         ("#a{scrollbar-width:thin}", Some("scrollbar-width")),
         ("#a{touch-action:none}", Some("touch-action")),
-        ("#a{overflow:clip}", Some("overflow-x")),
+        ("#a{overflow:clip}", None),
         ("#a{scroll-snap-type:x mandatory}", Some("scroll-snap-type")),
     ] {
         let html = format!(

@@ -117,4 +117,4 @@ watch.observe(item)
 - `scrollMargin`의 네 방향, 부호, 수치 제한과 예외는 [뷰포트 여백](#뷰포트-여백)과 같다. 네 값이 모두 0이면 단위와 무관하게 `0px 0px 0px 0px`를 읽는다.
 - 뷰포트 또는 문서에는 항상 적용한다. 요소 루트와 그 아래의 중간 창은 계산된 overflow가 hidden, auto, scroll인 경우에 해당 창의 패딩 상자를 늘리거나 줄인다. visible에는 적용하지 않는다. 창마다 따로 적용한 뒤 교집합을 구한다. 각 창의 너비와 높이가 해당 축의 백분율 기준이다.
 - 루트는 rootMargin을 먼저 반영하고 그 결과에 scrollMargin을 적용한다. rootBounds는 rootMargin까지만 반영한다. 대상의 원래 상자, 다른 관찰자의 상태와 실제 스크롤 위치는 바꾸지 않는다. 예제의 위·아래 여백은 8 CSS px, 좌우는 4 CSS px이다.
-- [모바일 대조](evidence/j12-scroll-margin-2026-12-29/README.md)는 hidden과 visible의 일반 블록에 한정한다. clip을 포함하는 문서의 모바일 장면 제출, 둥근 잘림, 실제 스크롤 중의 중간 프레임과 실기기는 검증 범위 밖이다.
+- [모바일 대조](evidence/j12-scroll-margin-2026-12-29/README.md)는 hidden과 visible의 일반 블록에 한정한다. [후속 문서 렌더링 대조](evidence/c13-document-clip-2026-12-29/README.md)에서 clip으로 바뀐 창은 자르면서 여백으로 늘리지 않는지 확인했다. 둥근 잘림, 실제 스크롤 중의 중간 프레임과 실기기는 검증 범위 밖이다.

@@ -178,7 +178,7 @@ impl RootHtmlOverflowClips {
                     // 스크롤하지 않는 상자도 안에 있는 상자가 붙는 기준이 되고, 바깥이 움직이는 것을 막을 수 있다.
                     let is_listed =
                         has_sticky || is_scrollable != [false; 2] || is_contained != [false; 2];
-                    if is_listed && own != CssClip::unconstrained() {
+                    if is_listed && is_scroll_container(style) {
                         let kind = MoverKind::Scroll {
                             port: padding_box(node, layout)?,
                             is_scrollable,
@@ -377,6 +377,22 @@ fn list_index(count: usize) -> Result<u32, StyleRenderError> {
     u32::try_from(count).map_err(|_| StyleRenderError::PaintOrderOverflow)
 }
 
+/// clip은 내용을 자르지만 sticky나 스크롤 연쇄의 기준을 만들지 않습니다.
+pub(super) fn is_scroll_container(style: &ComputedElementStyle) -> bool {
+    [style.layout_overflow_x, style.layout_overflow_y]
+        .into_iter()
+        .any(|axis| {
+            matches!(
+                axis,
+                Some(
+                    ComputedCssOverflow::Hidden
+                        | ComputedCssOverflow::Scroll
+                        | ComputedCssOverflow::Auto
+                )
+            )
+        })
+}
+
 /// 사용자가 손가락으로 움직일 수 있는 축입니다.
 fn scrollable_axes(style: &ComputedElementStyle) -> [bool; 2] {
     [style.layout_overflow_x, style.layout_overflow_y].map(|overflow| {
@@ -434,6 +450,12 @@ fn rounded_clip(
     };
     let frame = CssRect::new(frame.x, frame.y, frame.width, frame.height)
         .map_err(|_| StyleRenderError::InvalidFrame(node))?;
+    // 한 축만 자를 때 다른 축을 둥근 사각형 안에 가두지 않습니다.
+    if [style.layout_overflow_x, style.layout_overflow_y]
+        .contains(&Some(ComputedCssOverflow::Visible))
+    {
+        return Ok(None);
+    }
     let radii = super::border::corner_radii(style, frame)?;
     if radii.is_zero() {
         return Ok(None);
@@ -452,13 +474,11 @@ fn own_clip(
     let hidden = |value: Option<ComputedCssOverflow>, property| match value {
         Some(ComputedCssOverflow::Visible) => Ok(false),
         Some(
-            ComputedCssOverflow::Hidden | ComputedCssOverflow::Scroll | ComputedCssOverflow::Auto,
+            ComputedCssOverflow::Hidden
+            | ComputedCssOverflow::Scroll
+            | ComputedCssOverflow::Auto
+            | ComputedCssOverflow::Clip,
         ) => Ok(true),
-        Some(value) => Err(StyleRenderError::UnsupportedComputedValue {
-            node,
-            property,
-            value: format!("{value:?}"),
-        }),
         None => Err(StyleRenderError::MissingComputedProperty { node, property }),
     };
     let x = hidden(style.layout_overflow_x, "overflow-x")?;

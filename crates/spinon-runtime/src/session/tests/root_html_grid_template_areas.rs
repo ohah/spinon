@@ -644,7 +644,11 @@ fn c11_1_invalid_area_declaration_uses_css_cascade_fallback() {
 fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
     let responsive = SOURCE.replace(
         "  </style>",
-        "  @media (max-width: 500px) { [data-area=\"header\"] { overflow: clip; } }\n  </style>",
+        concat!(
+            "  @media (max-width: 500px) { [data-area=\"header\"] { overflow: clip; } }\n",
+            "  @media (max-width: 400px) { [data-area=\"header\"] { scrollbar-width: thin; } }\n",
+            "  </style>",
+        ),
     );
     let (session, initial) = run(&responsive);
     assert_eq!(
@@ -658,6 +662,21 @@ fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
 
     let mut media = spinon_style::CssMediaEnvironment::MOBILE;
     media.color_scheme = spinon_style::CssColorScheme::Light;
+    let clipped_environment = session
+        .set_root_html_environment(460.0, 844.0, 1.0, media)
+        .expect("the clipped viewport should update the environment revision");
+    let clipped = session.wait_for_layout_snapshot(Duration::from_secs(5));
+    assert_eq!(clipped.state, crate::session::RuntimeLayoutState::Ready);
+    let current = clipped
+        .completed
+        .expect("the clipped scene should complete");
+    assert!(current.render_snapshot.is_some());
+    assert_eq!(
+        current.key.environment_revision,
+        clipped_environment.environment_revision.get()
+    );
+    assert!(current.key.environment_revision > initial_key.environment_revision);
+
     let narrow_environment = session
         .set_root_html_environment(390.0, 844.0, 1.0, media)
         .expect("narrow viewport should update the environment revision");
@@ -665,12 +684,12 @@ fn c11_1_failed_new_environment_does_not_retain_a_stale_named_area_scene() {
     assert_eq!(
         narrow.state,
         crate::session::RuntimeLayoutState::Failed,
-        "the media-query overflow value is not supported: {narrow:?}"
+        "the media-query scrollbar width is not supported: {narrow:?}"
     );
     assert!(
         narrow.requested.is_some_and(|key| {
             key.environment_revision == narrow_environment.environment_revision.get()
-                && key.environment_revision > initial_key.environment_revision
+                && key.environment_revision > current.key.environment_revision
         }),
         "the failed result must identify the newer environment revision: {narrow:?}"
     );

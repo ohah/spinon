@@ -99,8 +99,6 @@ const SAME_RESULT: &[(&str, &[&str])] = &[
 const UNDRAWN: &[(&str, &[&str])] = &[
     ("display", &["contents", "inline-table", "table"]),
     ("height", &["stretch"]),
-    ("overflow-x", &["clip"]),
-    ("overflow-y", &["clip"]),
     ("width", &["stretch"]),
 ];
 

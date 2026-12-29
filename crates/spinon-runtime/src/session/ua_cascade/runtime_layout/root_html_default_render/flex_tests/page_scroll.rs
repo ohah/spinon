@@ -33,7 +33,7 @@ fn pages_scroll_as_far_as_in_chrome() {
     assert!(wrong.is_empty(), "{}가지가 다름\n{list}", wrong.len());
 }
 
-/// Chrome에서 휠을 굴려 움직이는 축을 확인한 여덟 가지다. `html`이 `visible`이면 `body`의 값이 화면에 적용된다.
+/// 기존 hidden 조합 여덟 가지와 clip의 화면 전파를 구분한다. `html`이 `visible`이면 `body`의 값이 화면에 적용된다.
 #[test]
 fn hidden_axes_of_the_page_do_not_follow_the_finger() {
     for (html, body, expected) in [
@@ -45,6 +45,10 @@ fn hidden_axes_of_the_page_do_not_follow_the_finger() {
         ("overflow-x:hidden", "overflow:hidden", [false, true]),
         ("", "overflow-y:hidden", [true, false]),
         ("overflow-y:hidden", "", [true, false]),
+        ("overflow:clip", "", [false, false]),
+        ("", "overflow:clip", [false, false]),
+        ("overflow-x:clip", "", [false, true]),
+        ("", "overflow-y:clip", [true, false]),
     ] {
         let source = format!(
             r#"<!doctype html><html style="{html}"><head></head><body style="margin:0;{body}"><p style="margin:0;width:900px;height:1200px"></p></body></html>"#
