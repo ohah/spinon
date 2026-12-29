@@ -255,6 +255,10 @@
     "files": 52,
     "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
   },
+  "spec/internal/evidence/u06-input-range-2026-12-30": {
+    "files": 225,
+    "sha256": "2a7265102abb5ff3ace41f88ea3aa089aec3ad3a892ab11d04f7d2d9feeb5a70"
+  },
   "spec/internal/evidence/u06-keyboard-2026-12-29": {
     "files": 152,
     "sha256": "a3f05a6f4d049804ab5b9dfd164edd746e567eeecd810b991b947247f12d4f89"

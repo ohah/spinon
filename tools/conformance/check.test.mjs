@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,6);
-  assert.equal(keys.files,1369);
-  assert.equal(keys.checks,9);
+  assert.equal(keys.paths.length,7);
+  assert.equal(keys.files,1594);
+  assert.equal(keys.checks,10);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,82);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7033);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),111);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,83);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7258);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),112);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -181,12 +181,12 @@ test('입력의 순서와 실제 선택, 조합 범위, 제출 번호와 앱 원
 test('읽기 전용을 잠그고 풀 때 앱·편집기·실행 파일과 조합 회귀를 각각 확인한다',t=>{
   const row=catalog.find(r=>r.id==='SC-KEYBOARD-001');
   const path='spec/internal/evidence/u06-readonly-2026-12-30';
-  assert.equal(row.paths.at(-1),path);
+  assert.ok(row.paths.includes(path));
   const dir=workspace(t);
   cpSync(join(root,path),dir,{recursive:true});
   const original=fingerprint(dir);
   assert.equal(original.files,198);
-  const [origin,history]=row.commands.slice(-2);
+  const [origin,history]=row.commands.filter(([,dir])=>dir===path||dir===path+'/composition');
   assert.deepEqual(origin,['packages/cli/scripts/readonly/verify.mjs',path]);
   assert.deepEqual(history,['packages/cli/scripts/composition/verify.mjs',path+'/composition','--current']);
   const app=[...origin,'--recorded-readonly'];
@@ -228,6 +228,57 @@ test('읽기 전용을 잠그고 풀 때 앱·편집기·실행 파일과 조합
   assert.deepEqual(fingerprint(dir),original);
   run(app,0);
   run(composition,0);
+});
+
+test('앱에서 지정한 선택과 사용자가 이동한 범위, 조합 종료 뒤 실제 편집을 구분한다',t=>{
+  const row=catalog.find(r=>r.id==='SC-KEYBOARD-001');
+  const path='spec/internal/evidence/u06-input-range-2026-12-30';
+  const script='packages/cli/scripts/input-range/verify.mjs';
+  assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
+  assert.ok(row.paths.includes(path));
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,225);
+  function run(status){
+    const result=spawnSync(process.execPath,[join(root,script),dir],
+      {cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  run(0);
+  const field=r=>r.rows.find(x=>x.label==='Code');
+  for(const [relative,change] of [
+    ['buttons/web-rspack/ranges',r=>r[5].selected[2]='forward'],
+    ['buttons/web-vite/1',r=>r.field[2]=2],
+    ['focused/web-vite/2',r=>r.field[1]=2],
+    ['before-android/missing',r=>r.rows.find(x=>x.label==='Missing').label='Requested 1 3'],
+    ['buttons/ios-vite/middle',r=>r.rows.find(x=>x.label==='Requested 1 3').label='Missing'],
+    ['focused/ios-rspack/edit1',r=>field(r).value='a💙7bc'],
+    ['focused/android-vite/edit2',r=>field(r).focused=false],
+    ['editor-android/mark',r=>r.field.start=-1],
+    ['editor-ios/finish',r=>r.field.anchor=4],
+    ['editor-ios/finish',r=>r.sample.caret=3],
+    ['editor-android/refresh',r=>r.field.caret=0],
+    ['editor-android/repeat',r=>r.field.anchor=0],
+    ['editor-ios/repeat',r=>r.field.caret=0],
+    ['editor-ios/build',r=>r.hashes.source='0'.repeat(64)],
+    ['payload',r=>r['focused/android-vite'].editor=r['editor-android'].editor],
+    ['payload',r=>r['buttons/ios-vite'].files[0].sha256='0'.repeat(64)],
+    ['focused/android-rspack/edit3',r=>r.png='0'.repeat(64)],
+  ]){
+    const file=join(dir,relative+'.json'),bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    try{
+      assert.notDeepEqual(fingerprint(dir),original);
+      run(1);
+    }finally{writeFileSync(file,bytes);}
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(0);
 });
 
 test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 내용 검사에서 거부한다',t=>{

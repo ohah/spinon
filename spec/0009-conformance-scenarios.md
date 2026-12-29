@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-attribute-names-2026-12-30/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-input-range-2026-12-30/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -177,6 +177,7 @@ node --test tools/conformance/check.test.mjs
 - 모바일 [조합 종료](internal/evidence/u06-composition-end-2026-12-29/README.md)는 값과 힌트를 뒤로 미룬 뒤 글자를 더 입력하지 않아도 마지막 앱 응답을 적용한다. 한을 K로 바꾸는 예에서 변경 전 Android의 한 잔류와 iOS의 세 번째 편집, 변경 후 편집 두 번과 K 표시를 각각 확인한다. 종료와 함께 새 글자를 추가한 경우와 입력란을 교체한 경우도 검사한다.
 - [제어 값과 선택](internal/evidence/u06-selection-2026-12-29/README.md)은 입력값이 같을 때의 선택 유지와 변환 후 커서, 모바일 조합 종료와 후속 입력을 비교한다. 웹은 완성된 한을 입력한다. 모바일은 검증용 사본에 연결한 OS 편집기와 별도로 일반 앱을 확인한다. [원본과 재검사](internal/evidence/x16-selection-2026-12-29/README.md)에서 현재 호스트와 변경 전의 호스트를 구별한다.
 - [읽기 전용 입력](internal/evidence/u06-readonly-2026-12-30/README.md)은 두 번들러에서 활성 상태와 사용자 편집 차단, 앱이 보낸 값과 제한 해제 후 재입력을 확인한다. 모바일 편집기에서는 조합과 잠금, 늦은 편집 요청을 따로 검사한다. [재검사](internal/evidence/x16-readonly-2026-12-30/README.md)는 기존 선택 자료와 새 편집기의 조합 회귀를 각각 수집한 호스트에 대조한다.
+- [앱이 지정하는 한 줄 선택](internal/evidence/u06-input-range-2026-12-30/README.md)은 두 번들러의 일반 앱에서 입력란에 포커스가 있는 동안 이모지 교체와 커서 이동, 문자열 끝까지 교체한 결과를 확인한다. 버튼의 요청 표시는 호출 여부만 확인한다. 두 OS 편집기에서는 조합이 끝난 뒤 마지막 범위를 적용하고 사용자가 옮긴 선택은 같은 범위를 다시 요청할 때까지 유지해야 한다. Android의 역방향과 iOS의 문서 순서는 [별도로 판정한다](internal/0109-document-controls.md#앱에서-선택-범위-지정).
 - [재검사 계획](../plan/x16-composition-end.md)에 따라 [기존 키보드와 조합 기록](internal/evidence/x16-composition-end-2026-12-29/README.md)을 함께 확인한다. 웹의 조합 종료 시점, 실기기, 다른 언어의 키 표시, 키에 해당하는 제출과 화면 이동은 이 시나리오에 포함하지 않는다. 별도 복사본에서 저장한 화면을 바꾸고 해당 행의 통과 판정이 사라지는지도 확인한다.
 
 ## DOM 앱 일괄 검사
@@ -244,5 +245,7 @@ bun run test:conformance:dom --verify "$out"
 2026-12-30 · [웹 입력과 브라우저 표시 대조](internal/evidence/x16-web-presentation-2026-12-30/README.md)를 추가했다. SC-INPUT-001의 웹 부분 판정을 유지한다.
 
 2026-12-30 · [읽기 전용 입력과 조합 회귀](internal/evidence/x16-readonly-2026-12-30/README.md)를 SC-KEYBOARD-001에 추가했다. 세 플랫폼의 기존 판정을 유지한다.
+
+2026-12-30 · [앱에서 선택 범위를 지정한 기록](internal/evidence/x16-input-range-2026-12-30/README.md)을 SC-KEYBOARD-001에 추가했다. 이전의 조합 종료 및 읽기 전용 입력도 각각 수집 당시의 호스트로 확인한다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

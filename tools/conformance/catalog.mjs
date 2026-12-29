@@ -43,16 +43,17 @@ export const catalog=[
       ...both('button-name/check.mjs',d),...both('button-name/check.mjs',current),[cli+'button-name/transitions/verify.mjs',changes]]),
   make('HTML',['pass','pass','pass'],'아홉 요소의 출석 기록 앱에서 저장과 초기화 5단계',
     ['x16-html-matrix'],d=>[[cli+'check-html.mjs',d,'--verify']]),
-  make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기',
-    ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29','u06-selection-2026-12-29','u06-composition-end-2026-12-29','u06-readonly-2026-12-30'],
-    (mode,enter,screen,selection,composition,locked)=>[
+  make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기, 앱에서 직접 지정한 범위의 교체와 조합 뒤 적용 및 재요청',
+    ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29','u06-selection-2026-12-29','u06-composition-end-2026-12-29','u06-readonly-2026-12-30','u06-input-range-2026-12-30'],
+    (mode,enter,screen,selection,composition,locked,range)=>[
       [cli+'keyboard/verify.mjs',mode],[cli+'keyboard/verify.mjs','--enter',enter],
       [cli+'keyboard/verify.mjs','--field',screen],[cli+'keyboard/screen.mjs',screen],
       [cli+'selection/verify.mjs',selection],
       [cli+'composition/verify.mjs',join(selection,'composition')],
       [cli+'composition/verify.mjs',composition],
       [cli+'readonly/verify.mjs',locked],
-      [cli+'composition/verify.mjs',join(locked,'composition'),'--current']]),
+      [cli+'composition/verify.mjs',join(locked,'composition'),'--current'],
+      [cli+'input-range/verify.mjs',range]]),
   ...groups.map(({id,scope,cases})=>{
     const paths=cases.map(([, ,record])=>proof(record));
     const commands=cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind]);
