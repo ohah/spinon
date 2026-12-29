@@ -53,4 +53,5 @@ node packages/cli/scripts/lifecycle/verify-threads.mjs
 node packages/cli/scripts/burst/verify-pressure.mjs spec/internal/evidence/e05-android-inputs-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-android-tap-counters-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-ios-tap-counters-2026-12-29 ios
+node packages/cli/scripts/burst/verify-frames.mjs spec/internal/evidence/s08-tap-frames-2026-12-29
 printf '\n저장소 회귀 검사를 마쳤습니다. 새 기기 실행과 출시 적합성 판정은 별도입니다.\n'

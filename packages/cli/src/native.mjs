@@ -66,6 +66,8 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
       ? 'static constexpr const char *kExternalLinks[] = {'+allowed.map(v=>JSON.stringify(v)).join(',')+'};\n'
       : '';
     writeFileSync(env.SPINON_CLI_RENDERER, destinations + (ota ? literal('kOtaPolicy',ota) : '') + literal('kRenderer',code) + (linkScheme ? literal('kLinkScheme',linkScheme) : '') + (storageId ? literal('kStorageId',storageId) : '') + (graphTarget ? literal('kGraphTarget',graphTarget) : '') + (network ? literal('kNetworkOrigin',network) : '') + (document ? literal('kShell',shell) : '') +
+      (document && dev && !pick && !graphTarget && !ota && process.env.SPINON_CLI_FRAME_PROBE === '1'
+        ? '#define SPINON_CLI_FRAME_PROBE 1\n' : '') +
       (document && dev ? 'static constexpr bool kPick = '+(pick === true)+';\n' : ''));
     const commands = [
       ['cargo',['build','--locked','--release','--target',targets[platform],'-p','spinon-ffi','--features',document ? (dev ? 'cli-document-preview' : 'c04-runtime-gpu') + (weighted ? ',weighted-app-scheduler' : '') + (network ? ',network-host' : '') + (storageId ? ',settings-host' : '') + (ota ? ',ota-preview' : graphTarget ? ',embedded-graph' : '') : 's05-counter-app-fixture-test']],

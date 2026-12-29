@@ -262,7 +262,12 @@ impl RuntimeGpuHost {
         Ok((host, report))
     }
 
-    fn tap(&self, point: [f32; 2], timeout: u64) -> Result<String, (i32, String)> {
+    fn tap(
+        &self,
+        point: [f32; 2],
+        timeout: u64,
+        selected: impl FnOnce(u64, spinon_render::RuntimeRenderKey, Option<spinon_core::NodeId>),
+    ) -> Result<String, (i32, String)> {
         if timeout == 0 || point.iter().any(|v| !v.is_finite() || *v < 0.0) {
             return Err((
                 ERR_ARGUMENT,
@@ -274,6 +279,8 @@ impl RuntimeGpuHost {
             .presentation
             .take_tap(point)
             .map_err(|e| (ERR_STALE, e.to_owned()))?;
+        // take_tap은 소비한 장면에서 checked_add(1)한 다음 순번을 반환한다.
+        selected(sequence - 1, key, node);
         let report = if let Some(node) = node {
             let response = self
                 .session

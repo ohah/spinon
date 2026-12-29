@@ -13,6 +13,9 @@
 #include <utility>
 #ifdef SPINON_CLI_PREVIEW
 #include "document_preview.h"
+#ifdef SPINON_CLI_FRAME_PROBE
+#include "tap_frames.h"
+#endif
 #include <chrono>
 #endif
 
@@ -22,6 +25,9 @@ struct AppHost {
   char report[16384] = {};
   SpinonRuntimeGpuHost *host = nullptr;
   bool mounted = false;
+#ifdef SPINON_CLI_FRAME_PROBE
+  spinon_preview::TapFrames frames;
+#endif
 #ifdef SPINON_PLATFORM_EVENTS
   // JS를 처음 실행하기 전에 최신 값을 설치한다. 이후에는 바뀐 값만 보낸다.
   std::string platformState, delivered;
@@ -319,15 +325,25 @@ struct AppHost {
     }
 #endif
     if (!mounted) return false;
+#ifdef SPINON_CLI_FRAME_PROBE
+    spinon_preview::TapFrames::Input input{{}, from, to};
+    auto send = [&] {
+      input.choice = spinon_runtime_gpu_host_tap_with_selection(host, x, y, timeout, report, sizeof(report));
+      return input.choice.status;
+    };
+    auto submit = [&] { return draw(false, &input); };
+#else
     auto send = [&] { return spinon_runtime_gpu_host_tap(host, x, y, timeout, report, sizeof(report)); };
+    auto submit = [&] { return draw(); };
+#endif
     int status = send();
-    if (status != -13) return !status && draw();
+    if (status != -13) return !status && submit();
     // V8이 JS 호출 전에 대상 불일치를 확정한 경우만 새로 그린다.
     // 접근성 동작과 바뀐 버튼은 다시 활성화하지 않는다.
     if (refreshDocument() != 1) return false;
     if (!touch || !sameButton(from, to, x, y)) return true;
     status = send();
-    return status == -13 ? refreshDocument() == 1 : !status && draw();
+    return status == -13 ? refreshDocument() == 1 : !status && submit();
   }
 
   bool sameButton(uint64_t from, uint64_t to, float x, float y) {
@@ -413,7 +429,11 @@ struct AppHost {
   }
 #endif
 
+#ifdef SPINON_CLI_FRAME_PROBE
+  bool draw(bool fromScroll = false, const spinon_preview::TapFrames::Input *input = nullptr) {
+#else
   bool draw(bool fromScroll = false) {
+#endif
 #ifdef SPINON_CLI_PREVIEW
     const auto start = std::chrono::steady_clock::now();
 #endif
@@ -437,6 +457,9 @@ struct AppHost {
     submitUs = std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count();
     spinon_preview::DocumentTree(tree, submitUs);
     spinon_runtime_gpu_controls_free(tree);
+#ifdef SPINON_CLI_FRAME_PROBE
+    if (ok) frames.submitted(frame, input);
+#endif
 #endif
     return ok;
   }

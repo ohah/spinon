@@ -431,6 +431,15 @@ char *spinon_runtime_gpu_host_link_at(SpinonRuntimeGpuHost *host, float x_px, fl
    카메라 권한 2, 파일 선택 3을 반환합니다. 나머지는 0이며 OS 실행 권한은 별도로 확인합니다. */
 int32_t spinon_runtime_gpu_host_platform_action_at(SpinonRuntimeGpuHost *host, float x_px, float y_px);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
+/* cli-document-inspect 전용. 일반 탭과 같은 호출에서 소비한 장면을 돌려줍니다.
+   status는 tap의 반환 코드와 같습니다. sequence가 0이면 소비한 장면이 없고,
+   node가 0이면 대상이 없습니다. 선택 이후에도 전달 또는 배치가 실패할 수 있습니다. */
+typedef struct SpinonTapSelection {
+    int32_t status;
+    uint64_t sequence, generation, document, render, node;
+} SpinonTapSelection;
+SpinonTapSelection spinon_runtime_gpu_host_tap_with_selection(SpinonRuntimeGpuHost *host,
+    float x, float y, uint64_t timeout_ms, char *output, size_t output_capacity);
 /* cli-document-inspect 전용. 반납에는 아래의 controls_free를 한 번 사용합니다. */
 char *spinon_runtime_gpu_host_inspect(SpinonRuntimeGpuHost *host);
 /* 직전 제출 장면의 표면 좌표(물리 픽셀)에서 선택만 한다. 해제 방식은 inspect와 같다. */

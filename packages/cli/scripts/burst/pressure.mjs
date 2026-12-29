@@ -89,6 +89,20 @@ function sendTaps(buttons,batch) {
   return [Number(ms)];
 }
 
+function frameSample(host,app,data) {
+  let raw;
+  if (ios) {
+    const root=execFileSync('xcrun',[...simctl,'get_app_container',id,app,'data'],
+      {encoding:'utf8',timeout:10000}).trim();
+    raw=readFileSync(join(root,'Documents','trace.txt.frames'),'utf8');
+  } else {
+    raw=host.android('run-as',app,'head','-c','4097','files/trace.txt.frames');
+  }
+  assert(Buffer.byteLength(raw)<=4096);
+  const buttons=data.nodes.filter(n=>n.tag==='button').map(n=>n.node);
+  return {buttons,trace:JSON.parse(raw)};
+}
+
 function readTaps(host,app,pid) {
   if (ios) {
     const container=execFileSync('xcrun',[...simctl,'get_app_container',id,app,'data'],
@@ -136,6 +150,7 @@ try {
     const {pid,frame,revision,source,sceneKey,scheduler}=data;
     step.scene={pid,frame,revision,source,sceneKey,scheduler};
     step.ui=readTaps(host,app,pid);
+    if(env.SPINON_CLI_FRAME_PROBE==='1')step.frames=frameSample(host,app,data);
     save();
     host.capture(join(root,index+'.png'));
     console.log(profile,bundler,index,result.labels[0],scheduler?.policy,scheduler?.commands.presented.accepted);

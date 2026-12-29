@@ -46,6 +46,10 @@ if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')){
     '376d51a6fbe9f29d6f8bcb325dbab015d228e8e414bcf8440d451585217bf28b';
 }
 // 이전 수집에는 보류 입력의 별도 헤더가 없었다.
+if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')||archived('e07-moving-content-2026-12-29/gesture')){
+  // 이 자료는 개발용 제출 기록을 추가하기 전에 얻었다.
+  source['../../native/app.h']='163d47bc4ac96a0a416de8b7eb6975674831206f8dc6172897ea004304066f02';
+}
 if(!previous&&!early&&!localPage){
   const header='../../native/ios_taps.h';
   source[header]=digest(readFileSync(new URL(header,import.meta.url)));

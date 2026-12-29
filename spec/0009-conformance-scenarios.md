@@ -91,6 +91,12 @@ node --test tools/conformance/check.test.mjs
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
 - **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 모바일의 개별 입력별 프레임 ID와 iOS의 강제 취소·중복 종료는 미검증이다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
+#### 연속 탭의 선택과 표면 제출
+
+[개발 앱 비교](internal/evidence/s08-tap-frames-2026-12-29/README.md)는 두 번들러에서 버튼이 교체되지 않는 경우를 검사한다. 표면을 제출할 때 받은 세대와 프레임 번호, 탭 시작과 전달 때의 컨트롤 순번, 입력을 위해 소비한 장면의 순번과 문서 세대·버전, 렌더 트리 버전과 선택 노드를 대조한다. 같은 장면을 다시 조회해 대상을 정하지 않는다. 첫 제출에는 선택 정보가 없다.
+
+개발용 단일 문서에서 SPINON_CLI_FRAME_PROBE를 1로 지정한 경우에만 수집한다. 선택 모드와 그래프 앱에는 적용하지 않는다. 호스트별 첫 16회 뒤에는 초과 여부만 남긴다. 이 기록은 성공한 표면 제출에 한정한다. 전달 전 거절, 재시도 전 대상, 제스처 취소와 OS의 최종 표시 시각은 별도 증거가 필요하다.
+
 ### SC-ASYNC-001 · handler·commit·microtask·표시 순서
 
 - **계약:** [0002](0002-ui-tree-events.md), [0003](0003-web-surface.md), `0.1.0-draft`; 실행-loop oracle는 고정된 JS engine과 public host contract가 정해진 뒤 선택한다.

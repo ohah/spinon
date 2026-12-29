@@ -26,6 +26,8 @@ mod preview;
 #[cfg(feature = "settings-host")]
 mod settings;
 mod surface;
+#[cfg(feature = "cli-document-inspect")]
+mod tap_probe;
 
 const ERR_ARGUMENT: i32 = -1;
 const ERR_OUTPUT: i32 = -3;
@@ -298,7 +300,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_tap(
         return ERR_ARGUMENT;
     };
     write_host_coded_result(
-        host.tap([x_px, y_px], layout_timeout_millis),
+        host.tap([x_px, y_px], layout_timeout_millis, |_, _, _| {}),
         output,
         output_capacity,
     )
