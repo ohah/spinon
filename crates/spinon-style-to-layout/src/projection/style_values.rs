@@ -531,9 +531,10 @@ pub(super) fn project_styles(
             holds_fixed: element.holds_fixed(root.id()),
             block_kind: match element.block_kind {
                 ComputedBlockKind::Flow => LayoutBlockKind::Flow,
-                ComputedBlockKind::FlowRoot | ComputedBlockKind::SizeContained => {
-                    LayoutBlockKind::FlowRoot
-                }
+                ComputedBlockKind::FlowRoot
+                | ComputedBlockKind::SizeContained
+                | ComputedBlockKind::FlexSize
+                | ComputedBlockKind::FlexInlineSize => LayoutBlockKind::FlowRoot,
                 ComputedBlockKind::WebkitBox => LayoutBlockKind::WebkitBox,
             },
             overflow_x: if projects_overflow {
@@ -908,6 +909,15 @@ pub(super) fn project_styles(
                 LayoutBorder::default()
             },
         };
+        if element.block_kind.needs_flex_measurement() {
+            // 가로 크기 격리로 인해 자식의 긴 내용은 항목의 자동 최소 너비와 기준 길이에 기여하지 않는다.
+            if style.min_width == LayoutDimension::Auto {
+                style.min_width = LayoutDimension::Fixed(0.);
+            }
+            if style.flex_basis == LayoutDimension::Auto && style.width == LayoutDimension::Auto {
+                style.flex_basis = LayoutDimension::Fixed(0.);
+            }
+        }
         if options.aspect_ratio_minmax_node == Some(node)
             && content_box_ratio_owner
             && css_box_sizing == LayoutBoxSizing::BorderBox

@@ -1,0 +1,159 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 312,
+      "width": 304,
+      "x": 0,
+      "y": 0
+    },
+    "label": "문서 확인일치 18 · 2회검사",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 160,
+      "width": 256,
+      "x": 16,
+      "y": 16
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 40,
+      "width": 40,
+      "x": 16,
+      "y": 16
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 128,
+      "width": 208,
+      "x": 64,
+      "y": 16
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 24,
+      "width": 176,
+      "x": 80,
+      "y": 32
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 24,
+      "width": 88,
+      "x": 80,
+      "y": 56
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 8,
+      "width": 220,
+      "x": 80,
+      "y": 80
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 12,
+      "width": 72,
+      "x": 80,
+      "y": 88
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 272,
+      "x": 16,
+      "y": 176
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 272,
+      "x": 16,
+      "y": 176
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 272,
+      "x": 16,
+      "y": 176
+    },
+    "label": "문서 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 272,
+      "x": 16,
+      "y": 208
+    },
+    "label": "일치 18 · 2회",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 16,
+      "y": 240
+    },
+    "label": "검사",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

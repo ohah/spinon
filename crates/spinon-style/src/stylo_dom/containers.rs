@@ -1,4 +1,4 @@
-//! 현재 cascade에서 자식 배치와 무관하게 결정된 기준 상자만 노출한다.
+//! 일반 블록의 계산값과 같은 문서의 Flex 배치에서 얻은 내용 크기로만 기준 상자를 등록한다.
 
 use app_units::Au;
 use euclid::default::Size2D;
@@ -11,8 +11,9 @@ use style::{
 use super::{
     StyloElement,
     cascade::{
-        ComputedCssDimension as Dimension, ComputedCssMaxSize as MaxSize, ComputedCssPosition,
-        ComputedCssSpacingValue as Space, ComputedElementStyle, CssCascadeError,
+        ComputedBlockKind, ComputedCssDimension as Dimension, ComputedCssMaxSize as MaxSize,
+        ComputedCssPosition, ComputedCssSpacingValue as Space, ComputedElementStyle,
+        CssCascadeError,
     },
 };
 
@@ -130,21 +131,24 @@ impl<'a> Containers<'a> {
     pub(super) fn enter(
         &mut self,
         element: StyloElement<'a>,
-        output: &ComputedElementStyle,
+        output: &mut ComputedElementStyle,
         style: &Arc<ComputedValues>,
         parent: Option<&ComputedValues>,
         containing_block: QuerySize,
     ) -> Result<QuerySize, CssCascadeError> {
         let kind = style.clone_container_type();
+        let node = output.node_id;
         let invalid = || CssCascadeError::UnsupportedComputedProperty {
-            node: output.node_id,
+            node,
             property: "container-type",
             value: "기준 상자는 가로 쓰기의 일반 블록이며 조회 축의 내용 크기가 확정되어야 합니다"
                 .into(),
         };
+        let flex_item = parent.is_some_and(|p| p.clone_display() == Display::Flex)
+            && kind != ContainerType::NORMAL;
         if style.writing_mode.is_vertical()
             || style.clone_display() != Display::Block
-            || parent.is_some_and(|p| p.clone_display() != Display::Block)
+            || !flex_item && parent.is_some_and(|p| p.clone_display() != Display::Block)
             || element.is_html_image()
             || style.get_box().clone_float().is_floating()
         {
@@ -153,6 +157,47 @@ impl<'a> Containers<'a> {
             } else {
                 Err(invalid())
             };
+        }
+        if flex_item {
+            use style::properties::longhands::flex_direction::computed_value::T as Direction;
+            let sizes = element.view.flex_sizes.as_ref().ok_or_else(invalid)?;
+            if !parent.is_some_and(|p| {
+                !p.writing_mode.is_vertical()
+                    && matches!(
+                        p.clone_flex_direction(),
+                        Direction::Row | Direction::RowReverse
+                    )
+            }) || !matches!(
+                output.layout_position,
+                ComputedCssPosition::Static | ComputedCssPosition::Relative
+            ) || output.layout_aspect_ratio.is_some()
+            {
+                return Err(invalid());
+            }
+            output.block_kind = if kind == ContainerType::INLINE_SIZE {
+                ComputedBlockKind::FlexInlineSize
+            } else if kind == ContainerType::SIZE
+                && output.layout_dimensions.height != Dimension::Auto
+            {
+                ComputedBlockKind::FlexSize
+            } else {
+                return Err(invalid());
+            };
+            let Some(&[width, height]) = sizes.get(&node) else {
+                // 측정 대기를 실제 0px로 등록하면 (width:0px) 조건이 잠깐 활성화된다.
+                self.expose(element, style, QuerySize::default(), invalid)?;
+                return Ok(QuerySize::new(Some(Au(0)), Some(Au(0))));
+            };
+            if ![width, height]
+                .into_iter()
+                .all(|px| (0.0..=1_000_000.).contains(&px))
+            {
+                return Err(invalid());
+            }
+            let height = (output.layout_dimensions.height != Dimension::Auto)
+                .then(|| Au::from_f32_px(height));
+            let size = QuerySize::new(Some(Au::from_f32_px(width)), height);
+            return self.register(element, style, size, invalid);
         }
         // 절대·고정 위치의 포함 블록은 DOM 부모의 내용 영역과 다를 수 있다.
         let basis = match output.layout_position {
@@ -168,35 +213,62 @@ impl<'a> Containers<'a> {
         if kind == ContainerType::NORMAL {
             return Ok(size);
         }
+        if kind == ContainerType::SIZE
+            && output.layout_dimensions.height == Dimension::Auto
+            && output.layout_aspect_ratio.is_none()
+            && matches!(
+                output.layout_position,
+                ComputedCssPosition::Static | ComputedCssPosition::Relative
+            )
+        {
+            // 최소 높이가 적용돼도 자동 높이의 세로 조건은 0이고 비율 기준은 비어 있다.
+            self.register(
+                element,
+                style,
+                QuerySize::new(size.width, Some(Au(0))),
+                invalid,
+            )?;
+            return Ok(size);
+        }
+        self.register(element, style, size, invalid)
+    }
+
+    fn register(
+        &mut self,
+        element: StyloElement<'a>,
+        style: &Arc<ComputedValues>,
+        size: QuerySize,
+        invalid: impl Fn() -> CssCascadeError + Copy,
+    ) -> Result<QuerySize, CssCascadeError> {
+        let kind = style.clone_container_type();
         let width = size.width.ok_or_else(invalid)?;
         let height = if kind == ContainerType::SIZE {
-            // 크기를 격리한 블록의 자동 높이는 자식이 비어 있을 때를 기준으로 조회한다.
-            // 최소 높이로 실제 상자가 커져도 이 값은 자식의 비율 높이 기준이 아니다.
-            if output.layout_dimensions.height == Dimension::Auto
-                && output.layout_aspect_ratio.is_none()
-                && matches!(
-                    output.layout_position,
-                    ComputedCssPosition::Static | ComputedCssPosition::Relative
-                )
-            {
-                Some(Au(0))
-            } else {
-                Some(size.height.ok_or_else(invalid)?)
-            }
+            Some(size.height.ok_or_else(invalid)?)
         } else if kind == ContainerType::INLINE_SIZE {
             None
         } else {
             return Err(invalid());
         };
+        self.expose(element, style, QuerySize::new(Some(width), height), invalid)?;
+        Ok(size)
+    }
+
+    fn expose(
+        &mut self,
+        element: StyloElement<'a>,
+        style: &Arc<ComputedValues>,
+        query: QuerySize,
+        invalid: impl FnOnce() -> CssCascadeError,
+    ) -> Result<(), CssCascadeError> {
         let data = element.data();
         if data.data_present.get() {
             return Err(invalid());
         }
         self.active.push(element);
         data.style_data.borrow_mut().styles.primary = Some(style.clone());
-        data.query_size.set(Size2D::new(Some(width), height));
+        data.query_size.set(query);
         data.data_present.set(true);
-        Ok(size)
+        Ok(())
     }
 }
 

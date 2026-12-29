@@ -661,7 +661,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     .as_ref()
                     .is_some_and(|plan| plan.context_nodes.contains(&node_id))
                 {
-                    let output = reuse_plan
+                    let mut output = reuse_plan
                         .as_ref()
                         .and_then(|plan| plan.old_styles.get(&node_id))
                         .expect("context ancestor style output must exist")
@@ -676,7 +676,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                     {
                         block_size = containers.enter(
                             element,
-                            &output,
+                            &mut output,
                             &computed,
                             parent_style.as_deref(),
                             parent_size,
@@ -725,7 +725,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         initial_only.check(&computed, node_id)?;
                         block_size = containers.enter(
                             element,
-                            &output,
+                            &mut output,
                             &computed,
                             parent_style.as_deref(),
                             parent_size,

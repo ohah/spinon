@@ -370,8 +370,42 @@ fn compute_request_with_profile(
     )
 }
 
+mod flex_containers;
+
 pub(super) fn compute_request_with_profile_and_render_builder<F>(
     request: &WorkRequest,
+    profile: RuntimeCalculationProfile,
+    render_snapshot_builder: &mut F,
+    resources: &mut super::RenderResources,
+) -> Result<RuntimeCalculation, String>
+where
+    F: FnMut(
+        &spinon_core::HostDocumentSnapshot,
+        HostNodeHandle,
+        &spinon_style_to_layout::StyleLayoutOutput,
+        spinon_style_to_render::CurrentLayoutInputs,
+    ) -> Result<
+        spinon_render::RuntimeRenderSnapshot,
+        spinon_style_to_render::StyleRenderError,
+    >,
+{
+    if profile == RuntimeCalculationProfile::RootHtmlDefaultRender {
+        return flex_containers::resolve(request, |request, sizes| {
+            compute_pass(request, sizes, profile, render_snapshot_builder, resources)
+        });
+    }
+    compute_pass(
+        request,
+        &Default::default(),
+        profile,
+        render_snapshot_builder,
+        resources,
+    )
+}
+
+fn compute_pass<F>(
+    request: &WorkRequest,
+    sizes: &flex_containers::Sizes,
     profile: RuntimeCalculationProfile,
     render_snapshot_builder: &mut F,
     resources: &mut super::RenderResources,
@@ -420,7 +454,7 @@ where
                 }
                 let cascade_started = Instant::now();
                 let (computed_root, view, reuse_stats) =
-                    match compute_root(request, root, profile, &author_stylesheets) {
+                    match compute_root(request, root, profile, &author_stylesheets, sizes) {
                         Ok(computed) => computed,
                         Err(RootFailure::Other(message)) => return Err(message),
                         Err(RootFailure::UnsupportedStyle(message, failure)) => {
@@ -681,6 +715,7 @@ fn compute_root(
     root: HostNodeHandle,
     calculation_profile: RuntimeCalculationProfile,
     author_stylesheets: &[spinon_style::StylesheetSource],
+    sizes: &flex_containers::Sizes,
 ) -> Result<
     (
         RuntimeUaCascadeRoot,
@@ -724,6 +759,11 @@ fn compute_root(
         StyloDocumentView::new_html_runtime_mount_shared(Arc::clone(&request.snapshot), root)
     }
     .map_err(|error| error.to_string())?;
+    let view = if calculation_profile == RuntimeCalculationProfile::RootHtmlDefaultRender {
+        view.with_flex_measurements(Arc::clone(sizes))
+    } else {
+        view
+    };
     let profile = match calculation_profile {
         RuntimeCalculationProfile::FlexLayout => {
             ComputedStyleProfile::RuntimeFlexCustomPropertiesV1
@@ -805,7 +845,14 @@ fn compute_root(
         .as_deref()
         .filter(|_| reuse_previous_styles)
         .and_then(|roots| (roots.len() == 1).then_some(&roots[0]))
-        .filter(|cached| cached.root_node_id == root.id().get());
+        .filter(|cached| cached.root_node_id == root.id().get())
+        .filter(|cached| {
+            !cached
+                .styles
+                .elements
+                .iter()
+                .any(|style| style.block_kind.needs_flex_measurement())
+        });
     let dirty_root_ids = request
         .invalidation
         .as_ref()

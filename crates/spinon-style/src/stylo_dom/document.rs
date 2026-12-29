@@ -60,6 +60,7 @@ pub struct StyloDocumentView {
     synthetic_body: Option<StyloElementData>,
     shared_lock: SharedRwLock,
     document_base_url: Url,
+    pub(super) flex_sizes: Option<Arc<BTreeMap<NodeId, [f32; 2]>>>,
 }
 
 impl StyloDocumentView {
@@ -377,7 +378,15 @@ impl StyloDocumentView {
                 .then(|| StyloElementData::synthetic_html("body")),
             shared_lock,
             document_base_url,
+            flex_sizes: None,
         })
+    }
+
+    /// 같은 문서의 배치와 스타일을 함께 확정하는 실행기에서만 사용합니다.
+    /// 빈 표로 시작해 측정값과 최종 배치가 일치할 때까지 중간 결과를 제출하지 않습니다.
+    pub fn with_flex_measurements(mut self, sizes: Arc<BTreeMap<NodeId, [f32; 2]>>) -> Self {
+        self.flex_sizes = Some(sizes);
+        self
     }
 
     /// 이 view의 가상 Document node를 반환합니다.

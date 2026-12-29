@@ -560,8 +560,19 @@ pub enum ComputedBlockKind {
     FlowRoot,
     /// `container-type:size`인 블록입니다. 자식의 내용이 자동 높이에 기여하지 않습니다.
     SizeContained,
+    /// 가로 Flex 항목에서 배치 후의 두 축을 조회하는 블록입니다.
+    FlexSize,
+    /// 가로 Flex 항목에서 배치 후의 너비를 조회하는 블록입니다.
+    FlexInlineSize,
     /// 줄 수를 정하지 않은 `display:-webkit-box`. 글만 담을 수 있으며 `FlowRoot`처럼 배치한다.
     WebkitBox,
+}
+
+impl ComputedBlockKind {
+    /// 현재 배치의 실제 내용 크기가 있어야 자식의 스타일을 확정할 수 있습니다.
+    pub fn needs_flex_measurement(self) -> bool {
+        matches!(self, Self::FlexSize | Self::FlexInlineSize)
+    }
 }
 
 /// `::before`나 `::after`가 요소의 내용 앞뒤에 덧붙이는 상자입니다.

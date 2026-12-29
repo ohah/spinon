@@ -155,3 +155,69 @@ fn partial_layout_drops_a_computation_superseded_before_publication() {
     publish(&worker, &doc, 320.);
     assert_eq!(next().reused_frames, 1);
 }
+
+#[test]
+fn measured_flex_items_use_the_current_content_box_after_sibling_edits() {
+    const INPUT: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+.row {display:flex; width:256px; height:160px; gap:8px}
+.rail {flex:0 0 40px; height:40px}
+.tile {display:block; container:tile / size; flex:1 1 0px; height:80%; box-sizing:border-box; padding:8px; border:8px solid}
+.unit {width:100cqw; height:25cqb}
+.wide {width:220px; height:8px}
+.badge {width:35px; height:12px}
+@container tile (width >= 160px) {.badge {width:72px}}
+</style></head><body><div class="row"><div class="rail"></div><div class="tile"><div class="unit"></div><div class="wide"></div><div class="badge"></div></div></div></body></html>"#;
+    let mut doc = HostDocumentBridge::new_with_root_html(INPUT).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    for (rail, width, badge) in [
+        ("", 176., 72.),
+        ("flex-basis:80px", 136., 35.),
+        ("display:none", 224., 72.),
+        ("flex-basis:216px", 0., 35.),
+        ("flex-basis:40.5px", 175.5, 72.),
+        ("flex-basis:40px", 176., 72.),
+    ] {
+        if !rail.is_empty() {
+            change(&mut doc, ids[1], rail);
+        }
+        let layout = publish(&warm, &doc, 320.);
+        let (cold, _control) = worker(true);
+        let fresh = publish(&cold, &doc, 320.);
+        assert_eq!(layout.frames, fresh.frames);
+        assert_eq!(layout.used_box_edges, fresh.used_box_edges);
+        let frame = |i: usize| {
+            let id = doc.handle(ids[i]).unwrap().id().get();
+            layout.frames.iter().find(|f| f.node_id == id).unwrap()
+        };
+        assert_eq!((frame(2).width, frame(2).height), (width + 32., 128.));
+        assert_eq!((frame(3).width, frame(3).height), (width, 24.));
+        assert_eq!(frame(4).width, 220.);
+        assert_eq!(frame(5).width, badge);
+    }
+}
+
+#[test]
+fn measured_flex_items_do_not_activate_a_zero_query_before_the_first_measurement() {
+    const INPUT: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+.row {display:flex; width:240px; height:160px}
+.tile {display:block;container:card / inline-size;flex:auto}
+.nested {display:flex; width:50cqi}
+.inner {display:block;container-type:inline-size;flex:1}
+.unit {width:50cqw; height:10cqh}
+@container card (width:0px) {.unit {filter:blur(1px)}}
+@container card (width >= 200px) {.nested {width:75cqw}}
+</style></head><body><div class="row"><div class="tile"><div class="nested"><div class="inner"><div class="unit"></div></div></div></div></div></body></html>"#;
+    let mut doc = HostDocumentBridge::new_with_root_html(INPUT).unwrap();
+    let ids = divs(&doc);
+    let (warm, _seen) = worker(false);
+    for (width, expected) in [(240, 90.), (160, 40.), (240, 90.)] {
+        change(&mut doc, ids[0], &format!("width:{width}px"));
+        let layout = publish(&warm, &doc, 320.);
+        let id = doc.handle(ids[4]).unwrap().id().get();
+        let frame = layout.frames.iter().find(|f| f.node_id == id).unwrap();
+        assert_eq!((frame.width, frame.height), (expected, 48.));
+    }
+}
