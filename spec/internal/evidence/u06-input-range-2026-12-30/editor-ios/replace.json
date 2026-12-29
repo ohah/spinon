@@ -1,0 +1,119 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 1,
+    "caret": 1,
+    "ready": true,
+    "original": true,
+    "revision": 3,
+    "type": 0,
+    "value": "a한bc",
+    "action": 0,
+    "app": "a한bc",
+    "step": "replace",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 1,
+    "caret": 1,
+    "ready": true,
+    "original": true,
+    "revision": 3,
+    "type": 0,
+    "value": "a한bc",
+    "action": 0,
+    "app": "a한bc",
+    "step": "replace",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Selection",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "a한bc",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 2 a한bc 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Checked",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 262,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Repeat",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 326,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "b2e75c7d9cb84adbefbb66e38010a17206c4c85cb0a6d7a352b8a496b40c517d"
+}

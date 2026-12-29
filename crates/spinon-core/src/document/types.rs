@@ -209,9 +209,24 @@ pub struct HostElement {
     pub(super) attributes: BTreeMap<AttributeName, DomString>,
     pub(super) attribute_order: Vec<AttributeName>,
     pub(super) states: BTreeSet<ElementState>,
+    pub(super) selection: Option<Box<SelectionRequest>>,
+}
+
+/// 사용자가 움직인 선택을 다시 덮어쓰지 않도록 요청 당시의 문서 번호를 보관합니다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct SelectionRequest {
+    pub revision: DocumentRevision,
+    pub start: u32,
+    pub end: u32,
+    pub backward: bool,
 }
 
 impl HostElement {
+    /// 편집기가 현재 갖고 있는 선택은 별도로 관리합니다.
+    pub fn selection_request(&self) -> Option<SelectionRequest> {
+        self.selection.as_deref().copied()
+    }
+
     pub fn namespace(&self) -> &str {
         &self.namespace
     }
@@ -308,6 +323,13 @@ pub enum DocumentOperation {
     RemoveAttribute {
         node: HostNodeHandle,
         name: AttributeName,
+    },
+    /// 한 줄 텍스트 입력에 UTF-16 단위의 선택을 요청합니다.
+    SetSelectionRange {
+        node: HostNodeHandle,
+        start: u32,
+        end: u32,
+        backward: bool,
     },
     SetElementState {
         node: HostNodeHandle,

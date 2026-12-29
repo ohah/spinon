@@ -14,6 +14,7 @@ pub use document::{
     DocumentGeneration, DocumentOperation, DocumentReceipt, DocumentRevision, DomString,
     ElementState, GeneratedBox, GeneratedPlace, HostDocument, HostDocumentSnapshot, HostElement,
     HostNode, HostNodeHandle, HostNodeKind, HostParent, OwnerId, RenderTreeRevision,
+    SelectionRequest,
 };
 pub use error::{CommitError, CommitErrorKind};
 pub use id::{

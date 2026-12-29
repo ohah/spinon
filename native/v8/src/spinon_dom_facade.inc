@@ -564,13 +564,43 @@ R"SPINONJS(
     }
   }
 
+  // 선택은 HTML 속성을 만들지 않는다. 렌더러가 소유한 입력에도 같은 한 건을 보낸다.
+  class HTMLInputElement extends Element {
+    setSelectionRange(start, end, direction = "none") {
+      requireNodeType(this, 1, "HTMLInputElement");
+      const id = nodeId(this);
+      if (read(query.elementName, id, 1).text !== "input") {
+        throw new TypeError("HTMLInputElement 객체가 필요합니다");
+      }
+      requireArguments(arguments.length, 2, "setSelectionRange");
+      // 인수 변환으로 값이나 종류가 바뀔 수 있다. 변환이 끝난 다음 코어가 길이를 읽는다.
+      const first = start >>> 0;
+      const last = end >>> 0;
+      const requested = toDOMString(direction);
+      const kind = exactAttributeValue(this, "type");
+      if (kind !== null && asciiLower(kind) !== "text") {
+        fail("InvalidStateError", "한 줄 텍스트 입력에서만 선택 범위를 지정할 수 있습니다");
+      }
+      // ABI의 양수 범위는 한 입력에 허용하는 최대 문자열 길이보다 크다.
+      commit([{type: "setSelectionRange", node: id, start: Math.min(first, 0x7fffffff),
+        end: Math.min(last, 0x7fffffff), direction: requested === "backward" ? "backward" : "forward"}]);
+    }
+  }
+  Object.defineProperty(HTMLInputElement.prototype, "setSelectionRange", {enumerable: true});
+  Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,
+    {value: "HTMLInputElement", configurable: true});
+
+  function elementWrapper(name, id) {
+    return name === "input" ? new HTMLInputElement(constructionKey, id) : new Element(constructionKey, id);
+  }
+
   function wrap(id) {
     if (id === 0) return document;
     const cached = getNodeWrapper(id);
     if (cached !== undefined) return cached;
     const info = read(query.nodeInfo, id);
     const node = info.value === 1
-      ? new Element(constructionKey, id)
+      ? elementWrapper(info.text === "INPUT" ? read(query.elementName, id, 1).text : "", id)
       : new Text(constructionKey, id);
     if (!registerNodeWrapper(id, node)) {
       fail("InvalidStateError", "같은 문서 노드에 다른 wrapper가 등록되어 있습니다");
@@ -585,7 +615,7 @@ R"SPINONJS(
 
   function createHtmlElement(name) {
     const id = read(query.nextId, 0).value;
-    const node = new Element(constructionKey, id);
+    const node = elementWrapper(name, id);
     if (!registerNodeWrapper(id, node)) {
       fail("InvalidStateError", "새 요소 wrapper를 등록하지 못했습니다");
     }
@@ -739,6 +769,11 @@ R"SPINONJS(
   Object.defineProperty(globalThis, "Document", {
     configurable: true,
     value: Document,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "HTMLInputElement", {
+    configurable: true,
+    value: HTMLInputElement,
     writable: true,
   });
   Object.defineProperty(globalThis, "Element", {

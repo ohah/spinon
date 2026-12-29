@@ -20,7 +20,7 @@ impl HostDocument {
 
         let mut roots = self.root_children.clone();
         let mut nodes = self.nodes.clone();
-        let mut candidate = Candidate::new(&mut roots, &mut nodes);
+        let mut candidate = Candidate::new(&mut roots, &mut nodes, batch.base_revision);
         let mut created = Vec::new();
 
         for (index, operation) in batch.operations.iter().enumerate() {
@@ -374,7 +374,11 @@ fn unwinding_restores_roots_and_nodes() {
     check(&mut doc, [element(a), append(Root, a)]).unwrap();
     let original = copy(&doc);
     let stopped = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let mut candidate = Candidate::new(&mut doc.root_children, &mut doc.nodes);
+        let mut candidate = Candidate::new(
+            &mut doc.root_children,
+            &mut doc.nodes,
+            doc.document_revision,
+        );
         candidate.roots_mut().clear();
         candidate.node_mut(&a.id()).unwrap().parent = None;
         panic!("변경 중 중단");

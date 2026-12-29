@@ -9,6 +9,8 @@ mod types;
 mod candidate_tests;
 #[cfg(test)]
 mod collection_tests;
+#[cfg(test)]
+mod selection_tests;
 
 #[cfg(test)]
 mod generated_tests;
@@ -27,6 +29,7 @@ pub use types::{
     AttributeName, DocumentChangeBatch, DocumentError, DocumentErrorKind, DocumentGeneration,
     DocumentOperation, DocumentReceipt, DocumentRevision, DomString, ElementState, HostElement,
     HostNode, HostNodeHandle, HostNodeKind, HostParent, OwnerId, RenderTreeRevision,
+    SelectionRequest,
 };
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -123,7 +126,11 @@ impl HostDocument {
             return Ok(self.receipt(false));
         }
 
-        let mut candidate = Candidate::new(&mut self.root_children, &mut self.nodes);
+        let mut candidate = Candidate::new(
+            &mut self.root_children,
+            &mut self.nodes,
+            batch.base_revision,
+        );
         let mut created = Vec::new();
 
         for (index, operation) in batch.operations.iter().enumerate() {

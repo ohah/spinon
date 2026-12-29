@@ -1,0 +1,59 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "phase": "buttons",
+  "platform": "web",
+  "report": {
+    "schemaVersion": 1,
+    "platform": "web",
+    "mode": "production",
+    "bundler": "vite",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 500385,
+        "sha256": "89adc73784b83757900c161c560427fec61b4f4cae265d3442f46ccb3619575c"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 856497,
+        "sha256": "29e52dbbc916238243a5a75c72033e2d9e897793e23ecf33eb3f073fb784d74e"
+      },
+      {
+        "name": "index.html",
+        "bytes": 687,
+        "sha256": "51365c1eef8a21c19267f25bdbe8f97a5626670ca6012004992de603e7439c1e"
+      }
+    ],
+    "modules": [
+      "rolldown/runtime.js",
+      "spinon/touch.mjs",
+      "spinon/web-touch.mjs",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/jsx-runtime.js",
+      "App.jsx",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js",
+      "vendor/react-dom/cjs/react-dom.production.js",
+      "vendor/react-dom/index.js",
+      "vendor/react-dom/cjs/react-dom-client.production.js",
+      "vendor/react-dom/client.js",
+      "spinon/entry.jsx"
+    ],
+    "execution": "browser",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:45:33.260Z",
+    "buildMs": 181
+  }
+}

@@ -56,6 +56,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 @interface SpinonField : UITextField
 @property(nonatomic, copy) NSString *markedValue;
 @property(nonatomic, copy) NSDictionary *pendingControl;
+@property(nonatomic, copy) NSString *selectionRevision;
 @property(nonatomic) NSUInteger pendingEpoch;
 @property(nonatomic) BOOL finishPosted;
 @property(nonatomic) BOOL spinonReadOnly;
@@ -667,6 +668,22 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     field.text = control[@"value"];
     UITextPosition *end = field.endOfDocument;
     field.selectedTextRange = [field textRangeFromPosition:end toPosition:end];
+  }
+  // UIKit은 범위의 양 끝을 문서 순서로 받는다. 재표시 때 이전 선택을 재적용하지 않는다.
+  NSDictionary *selection = control[@"selection"];
+  NSString *revision = selection[@"revision"];
+  if (revision.length && ![field.selectionRevision isEqualToString:revision]) {
+    NSInteger start = [selection[@"start"] integerValue], end = [selection[@"end"] integerValue];
+    if (start >= 0 && start <= end && end <= (NSInteger)field.text.length) {
+      UITextPosition *zero = field.beginningOfDocument;
+      UITextPosition *first = [field positionFromPosition:zero offset:start];
+      UITextPosition *last = [field positionFromPosition:zero offset:end];
+      UITextRange *range = first && last ? [field textRangeFromPosition:first toPosition:last] : nil;
+      if (range) {
+        field.selectionRevision = revision;
+        field.selectedTextRange = range;
+      }
+    }
   }
   UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
   UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);

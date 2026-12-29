@@ -56,7 +56,7 @@ R"SPINONJS(
         if (op.type === "append") op.parent += start;
       }
     }
-    const copy = element ? new Element(constructionKey, start) : new Text(constructionKey, start);
+    const copy = element ? elementWrapper(operations[0].name, start) : new Text(constructionKey, start);
     if (!registerNodeWrapper(start, copy)) {
       fail("InvalidStateError", "복제된 노드의 객체를 등록할 수 없습니다");
     }

@@ -75,7 +75,17 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 응답이 다르면 [HTML의 value 대입](https://html.spec.whatwg.org/multipage/input.html#dom-input-value)에 맞춰 선택을 해제하고 새 문자열 끝에 커서를 둔다. 새 값이 비어 있으면 위치는 0이다. 길이가 같은 치환에도 적용한다. 예를 들어 a💙c의 끝은 UTF-16 기준 4다.
 - [조합 중](#조합-종료)에는 적용을 보류한다. 조합이 끝나면 마지막 유효 응답으로 같은 비교를 한다. 새 입력이 있거나 편집기가 교체되었으면 이전 응답을 적용하지 않는다. 커서 이동 자체는 앱에 편집을 보내지 않는다.
 - [Android](../../packages/cli/native/SpinonActivity.java)는 EditText에 값을 쓴 뒤 실제 길이로 선택을 설정한다. [iOS](../../packages/cli/native/ios.mm)는 UITextField에 값을 쓴 뒤 문서 끝의 길이 0인 범위를 사용한다. 이 동작은 입력란에 포커스를 요청하지 않는다.
-- 한 줄 제어 입력에서 확인한 동작이다. 앱에서 선택 위치를 임의로 지정하거나 모바일 JS가 selectionStart를 읽는 API는 제공하지 않는다. 원문과 변환 결과의 글자별 대응 관계를 추정하지 않는다. 다중 행, 실기기 키보드별 조합 순서와 보조 기술의 발화는 별도다.
+- 한 줄 제어 입력에서 확인한 동작이다. [앱의 선택 요청](#앱에서-선택-범위-지정)은 값 응답과 구분한다. 모바일 JS가 selectionStart를 읽는 API는 제공하지 않는다. 원문과 변환 결과의 글자별 대응 관계를 추정하지 않는다. 다중 행, 실기기 키보드별 조합 순서와 보조 기술의 발화는 별도다.
+
+## 앱에서 선택 범위 지정
+
+2026-12-30 추가 · 0.1.0-draft · [사전 비교](../../plan/u06-input-range.md) · [호출 예제](../api/html-observations.md#앱에서-선택-범위-지정) · [두 번들러와 두 편집기](evidence/u06-input-range-2026-12-30/README.md)
+
+- [모바일 문서](../../native/v8/src/spinon_dom_facade.inc)는 input을 만들거나 다시 찾거나 복제할 때 HTMLInputElement를 반환한다. setSelectionRange(start, end, direction)는 수신 객체, 인수 개수, 시작·끝·방향 변환 순으로 처리한다. 위치는 unsigned long으로 변환한다. 변환 중 사용자 코드가 값을 바꿀 수 있으므로 변환 뒤의 값을 쓴다. 반환값은 undefined다.
+- [V8 변경 경계](../../native/v8/include/spinon_v8.h)에서 kind 9는 DOM이 한 건으로 보낸 경우만 허용한다. node_id는 외부 노드 키, parent_id와 before_id는 음수가 아닌 UTF-16 시작·끝 위치다. 방향은 name에 forward 또는 backward로 보낸다. JS는 32비트 부호 있는 정수의 상한으로 먼저 줄인다. 문서가 허용하는 입력 길이는 이보다 작다.
+- [편집 요청 처리](../../crates/spinon-runtime/src/host/document/callback.rs)는 현재 노드 소유자의 선택 명령 하나만 만든다. 렌더러가 소유한 입력에도 적용할 수 있다. 다른 변경과 섞거나 알 수 없는 키, 잘못된 방향 또는 다른 요소를 지정하면 거부한다. [코어](../../crates/spinon-core/src/document/mutation.rs)는 문자열 길이에 맞춰 범위를 줄이고, 요청 전 문서 번호를 함께 저장한다. 같은 위치를 다시 요청해도 번호가 달라진다. 일반 DOM 속성과 복제 목록에는 선택이 나타나지 않는다.
+- [편집기 정보](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)의 selection에는 revision의 10진 문자열과 start, end, backward를 넣는다. [Android](../../packages/cli/native/SpinonActivity.java)와 [iOS](../../packages/cli/native/ios.mm)는 같은 편집기에 적용한 번호를 기억한다. 사용자가 선택을 옮긴 뒤 다른 문단이 바뀌어도 같은 번호를 다시 적용하지 않는다. 새 편집기에서는 현재 노드의 요청을 읽는다. 다른 노드의 요청을 복사하지 않는다.
+- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. 표시한 선택을 JS로 동기 조회하는 기능과 select·selectionchange 이벤트, 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
 
 ## 선택과 화면 이동
 

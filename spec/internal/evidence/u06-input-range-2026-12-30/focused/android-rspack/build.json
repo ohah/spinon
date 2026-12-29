@@ -1,0 +1,61 @@
+{
+  "phase": "focused",
+  "platform": "android",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p0e50a5298b8853a3"
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "android",
+    "mode": "production",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 461035,
+        "sha256": "35d7dbd25aafa468c878a686e0294684f650e15125ac5b653c7d391fb230fe3f"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 549782,
+        "sha256": "f076d48dc3c6d52e16672e4704e8a273139b888b2188fd15166e76215eab243b"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "modules": [
+      "App.jsx",
+      "spinon/document.mjs",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+      "vendor/react-reconciler/cjs/react-reconciler.production.js",
+      "vendor/react-reconciler/constants.js",
+      "vendor/react-reconciler/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ],
+    "execution": "spinon-js-runtime",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:55:41.035Z",
+    "buildMs": 46
+  },
+  "binary": "ac9a22125f417cb8d0d27f92be13db66523e3fc6dd5163d149c0fd266eaa9e4a"
+}

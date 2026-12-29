@@ -25,6 +25,7 @@ enum {
 typedef void (*SpinonNodeCallback)(void *user_data, int32_t node_id, const char *tag);
 typedef void (*SpinonTextCallback)(void *user_data, const char *text);
 typedef struct SpinonDocumentOperation {
+  // 종류 9는 단일 선택 요청이다. parent_id와 before_id는 시작·끝 위치, name은 방향이다.
   int32_t kind;
   int32_t node_id;
   int32_t parent_id;

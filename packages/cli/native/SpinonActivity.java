@@ -618,27 +618,36 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (editor.isFocused()) getSystemService(InputMethodManager.class).restartInput(editor);
     }
 
-    private void applyInput(DocumentField editor, String value, String mode, String action) {
+    private void applyInput(DocumentField editor, String value, String mode, String action, JSONObject selection) {
         if (!editor.readOnly) keyboardHint(editor, mode, action);
         if (!TextUtils.equals(value, editor.getText())) {
             // 앱이 값을 바꿨을 때만 HTML 입력처럼 선택을 풀고 새 문자열 끝으로 옮긴다.
             editor.setText(value);
             editor.setSelection(editor.length());
         }
+        // 같은 장면을 다시 받아도 사용자가 옮긴 선택은 되감지 않는다.
+        if (selection == null) return;
+        String revision = selection.optString("revision");
+        if (revision.isEmpty() || revision.equals(editor.selectionRevision)) return;
+        int start = selection.optInt("start", -1), end = selection.optInt("end", -1);
+        if (start < 0 || end < start || end > editor.length()) return;
+        editor.selectionRevision = revision;
+        if (selection.optBoolean("backward")) editor.setSelection(end, start);
+        else editor.setSelection(start, end);
     }
 
     private void clearPendingInput(Editable text) {
         for (PendingInput pending : text.getSpans(0, text.length(), PendingInput.class)) text.removeSpan(pending);
     }
 
-    private void syncInput(DocumentField editor, long node, String value, String mode, String action) {
+    private void syncInput(DocumentField editor, long node, String value, String mode, String action, JSONObject selection) {
         Editable text = editor.getText();
         clearPendingInput(text);
         if (BaseInputConnection.getComposingSpanStart(text) < 0) {
-            applyInput(editor, value, mode, action);
+            applyInput(editor, value, mode, action, selection);
             return;
         }
-        PendingInput pending = new PendingInput(editor, node, value, mode, action);
+        PendingInput pending = new PendingInput(editor, node, value, mode, action, selection);
         text.setSpan(pending, 0, text.length(), Spanned.SPAN_INCLUSIVE_INCLUSIVE);
     }
 
@@ -648,9 +657,11 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         private final DocumentField editor;
         private final long node, token = epoch;
         private final String original, value, mode, action;
+        private final JSONObject selection;
         private boolean posted;
 
-        PendingInput(DocumentField editor, long node, String value, String mode, String action) {
+        PendingInput(DocumentField editor, long node, String value, String mode, String action, JSONObject selection) {
+            this.selection = selection;
             this.editor = editor;
             this.node = node;
             original = editor.getText().toString();
@@ -671,7 +682,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 if (epoch != token || !ready || elements.get(node) != editor || editor.getText() != text ||
                         !editor.isAttachedToWindow() || !TextUtils.equals(original, text)) return;
                 syncing = true;
-                try { applyInput(editor, value, mode, action); }
+                try { applyInput(editor, value, mode, action, selection); }
                 finally { syncing = false; }
             });
         }
@@ -682,6 +693,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         private final android.text.method.KeyListener original;
         private final android.text.InputFilter[] filters;
         private boolean readOnly;
+        private String selectionRevision;
 
         DocumentField(boolean pick) {
             super(SpinonActivity.this);
@@ -933,7 +945,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (view instanceof DocumentField editor) {
                 editor.lockEditing(c.optBoolean("readOnly"));
                 editor.setHint(c.getString("placeholder"));
-                syncInput(editor, node, c.getString("value"), c.optString("inputMode"), c.optString("enterKeyHint"));
+                syncInput(editor, node, c.getString("value"), c.optString("inputMode"),
+                        c.optString("enterKeyHint"), c.optJSONObject("selection"));
             }
             FrameLayout.LayoutParams bounds = new FrameLayout.LayoutParams(right - left, bottom - top);
             bounds.leftMargin = left;

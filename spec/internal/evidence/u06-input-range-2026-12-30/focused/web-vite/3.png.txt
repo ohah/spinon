@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Selection"
+  - textbox "Code" [ref=e2]: a27bc
+    - StaticText "a27bc"
+  - paragraph
+    - StaticText "State 3 a27bc 1"

@@ -5,13 +5,15 @@ import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 import {fixture} from './fixture.mjs';
 import {fileURLToPath} from 'node:url';
-import {beforeSelection,recordedEditor} from '../burst/recorded-host.mjs';
+import {beforeRange,beforeSelection,recordedEditor} from '../burst/recorded-host.mjs';
 
 const root=resolve(process.argv[2]);
 const mode=process.argv[3];
-assert.ok(process.argv.length===3||process.argv.length===4&&['--current','--recorded'].includes(mode));
+assert.ok(process.argv.length===3||process.argv.length===4&&['--current','--recorded','--recorded-readonly'].includes(mode));
 const selection=fileURLToPath(new URL('../../../../spec/internal/evidence/u06-selection-2026-12-29/composition',import.meta.url));
-const current=mode==='--current'||(!mode&&root===selection);
+const readOnlyCopy=mode==='--recorded-readonly';
+const reference=readOnlyCopy?join(beforeRange,'composition'):root;
+const current=readOnlyCopy||mode==='--current'||(!mode&&root===selection);
 const archived=fileURLToPath(new URL('../../../../spec/internal/evidence/u06-composition-end-2026-12-29',import.meta.url));
 const recorded=mode==='--recorded'||(!mode&&root===archived);
 const archivedFixtures={
@@ -37,7 +39,7 @@ function build(folder,platform,kind,before){
   const name=android?'SpinonActivity.java':'ios.mm';
   const now=fixture(platform,local('../../native/'+name).toString()).hashes;
   const expected=before?{...original[platform],driver:now.driver}:recorded?
-    {source:beforeSelection[platform],driver:now.driver,fixture:archivedFixtures[platform]}:recordedEditor(root,platform,now,false);
+    {source:beforeSelection[platform],driver:now.driver,fixture:archivedFixtures[platform]}:recordedEditor(reference,platform,now,false);
   assert.deepEqual(hashes,marked?expected:{source:expected.source});
   assert.match(binary,/^[0-9a-f]{64}$/);
   const key=[platform,marked,before].join('/');

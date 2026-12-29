@@ -141,5 +141,6 @@ fn anonymous_element() -> HostElement {
         attributes: BTreeMap::new(),
         attribute_order: Vec::new(),
         states: BTreeSet::new(),
+        selection: None,
     }
 }

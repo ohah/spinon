@@ -7,6 +7,107 @@ use std::ffi::c_char;
 const HTML: &str = "http://www.w3.org/1999/xhtml";
 
 #[test]
+fn selection_can_target_renderer_input_but_cannot_mix_in_a_dom_write() {
+    use super::DocumentBatchOperation as Op;
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    bridge
+        .commit_renderer(&[
+            Op::CreateElement {
+                id: 42,
+                namespace: HTML.into(),
+                name: "input".into(),
+            },
+            Op::SetAttribute {
+                node: 42,
+                name: "value".into(),
+                value: "a💙bc".encode_utf16().collect(),
+            },
+            Op::Append {
+                parent: 0,
+                node: 42,
+            },
+        ])
+        .unwrap();
+    let direction: Vec<_> = "backward".encode_utf16().collect();
+    let op = SpinonDocumentOperation {
+        kind: 9,
+        node_id: 42,
+        parent_id: 1,
+        before_id: 3,
+        name: direction.as_ptr(),
+        name_length: direction.len(),
+        ..Default::default()
+    };
+    let submit = |bridge: &mut HostDocumentBridge, writer, ops: &[SpinonDocumentOperation]| {
+        let mut receipt = SpinonDocumentReceipt::default();
+        let mut error = [0 as c_char; 256];
+        // 명령 배열과 방향 UTF-16 버퍼를 호출이 끝날 때까지 유지한다.
+        let status = unsafe {
+            commit_callback(
+                std::ptr::from_mut(bridge).cast(),
+                writer,
+                ops.as_ptr(),
+                ops.len(),
+                &mut receipt,
+                error.as_mut_ptr(),
+                error.len(),
+            )
+        };
+        (status, receipt)
+    };
+    let (status, receipt) = submit(&mut bridge, 0, &[op]);
+    assert_eq!((status, receipt.node_count, receipt.changed), (0, 1, 1));
+    let before = bridge.snapshot();
+    let handle = bridge.handle(42).unwrap();
+    let spinon_core::HostNodeKind::Element(input) = before.node(handle).unwrap().kind() else {
+        panic!()
+    };
+    let request = input.selection_request().unwrap();
+    assert_eq!((request.start, request.end, request.backward), (1, 3, true));
+    assert_eq!(input.attributes().len(), 1);
+    let change = SpinonDocumentOperation {
+        kind: OP_SET_ATTRIBUTE,
+        name_length: 1,
+        ..op
+    };
+    for (writer, ops) in [
+        (1, vec![op]),
+        (0, vec![change]),
+        (0, vec![op, change]),
+        (0, vec![change, op]),
+        (0, vec![SpinonDocumentOperation { node_id: 1, ..op }]),
+        (
+            0,
+            vec![SpinonDocumentOperation {
+                parent_id: -1,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![SpinonDocumentOperation {
+                before_id: -1,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![SpinonDocumentOperation {
+                name_length: 1,
+                ..op
+            }],
+        ),
+    ] {
+        assert_eq!(submit(&mut bridge, writer, &ops).0, -2);
+        assert_eq!(bridge.snapshot(), before);
+    }
+    let (status, next) = submit(&mut bridge, 0, &[op]);
+    assert_eq!(status, 0);
+    assert_eq!(next.document_revision, receipt.document_revision + 1);
+    assert_eq!(next.render_tree_revision, receipt.render_tree_revision + 1);
+}
+
+#[test]
 fn ffi_callback_decodes_utf16_and_writes_a_complete_receipt() {
     let mut bridge = HostDocumentBridge::new().unwrap();
     let namespace = HTML.encode_utf16().collect::<Vec<_>>();

@@ -5,9 +5,12 @@ import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 import {fixture} from '../composition/fixture.mjs';
 import {steps} from './driver.mjs';
+import {beforeRange,readOnlyInputs,readOnlyEditor} from '../burst/recorded-host.mjs';
 
-assert.equal(process.argv.length,3);
+const recordedCopy=process.argv[3]==='--recorded-readonly';
+assert.ok(process.argv.length===3||process.argv.length===4&&recordedCopy);
 const root=resolve(process.argv[2]);
+const reference=recordedCopy?beforeRange:root;
 const local=name=>readFileSync(new URL(name,import.meta.url));
 const hash=name=>digest(local(name));
 const inputs={'App.jsx':hash('App.jsx'),'App.css':hash('../keyboard/App.css'),
@@ -85,12 +88,12 @@ for(const p of ['web','android','ios'])for(const b of ['vite','rspack']){
   const run=JSON.parse(read('result.json'));
   checkBundle(run,p,b,run.inputs.binary);
   const expected={...inputs};
-  if(p!=='web')Object.assign(expected,{
+  if(p!=='web')Object.assign(expected,readOnlyInputs(reference,p,{
     host:hash(main(p)),binary:run.inputs.binary,
     controls:hash('../../../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs'),
     dispatch:hash('../../../../crates/spinon-runtime/src/host/document.rs'),
     renderer:hash('../../../renderer/src/document.mjs'),
-  });
+  }));
   assert.deepEqual(run.inputs,expected);
   assert.equal(run.frames.length,6);
   for(const [i,step] of run.frames.entries()){
@@ -145,7 +148,7 @@ for(const p of ['android','ios']){
   const {binary,...hashes}=build.hashes;
   checkBundle(build,p,'vite',binary,true);
   assert.deepEqual(build.inputs,{'App.jsx':inputs['App.jsx'],'App.css':inputs['App.css']});
-  assert.deepEqual(hashes,fixture(p,local(main(p)).toString(),'readonly').hashes);
+  assert.deepEqual(hashes,readOnlyEditor(reference,p,fixture(p,local(main(p)).toString(),'readonly').hashes,false));
   assert.notEqual(binary,JSON.parse(readFileSync(join(root,p+'-vite','result.json'))).inputs.binary);
   for(const [i,step] of steps.entries()){
     const row=JSON.parse(read(step+'.json'));

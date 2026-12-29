@@ -1,0 +1,13 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Selection"
+  - textbox "Code" [ref=e2]: a한bc
+    - StaticText "a한bc"
+  - paragraph
+    - StaticText "State 1 a한bc 1"
+  - paragraph
+    - StaticText "Requested 1 3"
+  - button "Middle" [ref=e3]
+  - button "Reverse" [ref=e4]
+  - button "Tail" [ref=e5]
+  - button "Tick" [ref=e6]

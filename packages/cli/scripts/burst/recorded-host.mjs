@@ -17,7 +17,30 @@ const editable=Object.freeze({
   android:'1b3d245447f2788b4ddc1283b3c06e06f8daedd23fea50b22f18b528ec5ffee9',
   ios:'c7f1bb4bba36bdcc298b73e20b2772bb7580005e4b3da9358a451f9f8d9109e2',
 });
+// caca78c09의 원본과 검사에서 명시한 보관 사본만 당시 호스트로 대조한다.
+export const beforeRange=join(evidence,'u06-readonly-2026-12-30');
+const previousInput=Object.freeze({
+  android:'d385815f87d07eb8d81154177a2785f771f1b36267e34edc8b9983e2f2bcd013',
+  ios:'ec422a17ade10158ff4fad54f42e63842a5c59ea2216bdba7d2214a2990da724',
+});
+export function readOnlyInputs(root,platform,live){
+  if(resolve(root)!==beforeRange)return live;
+  return {...live,host:previousInput[platform],
+    controls:'d539fd304686e8402823bfad066d23614897887b45a3a83210731f278a087c70'};
+}
+export function readOnlyEditor(root,platform,live,composition){
+  if(resolve(root)!==(composition?join(beforeRange,'composition'):beforeRange))return live;
+  const fixture=composition?{
+    android:'e74fbbdb9d86c23bafedc6bae0ebc857d7398978f5d6bed56fc3084fa610f9ef',
+    ios:'5a658439ea1c7fc589f05f23927f1c2d6d94ea945c2a8b9030d8b19e154e2252',
+  }:{
+    android:'6b25819602b88987b2de0c1f9a90f3fcea251562e3dcf3adc935a6628ca51b29',
+    ios:'0efd65068f4856d9fd030360f7128702e99df12faafd974718c4ab750fe13277',
+  };
+  return {source:previousInput[platform],driver:live.driver,fixture:fixture[platform]};
+}
 export function recordedEditor(root,platform,now,selection,recordedCopy=false){
+  if(!selection&&resolve(root)===join(beforeRange,'composition'))return readOnlyEditor(root,platform,now,true);
   const target=join(evidence,'u06-selection-2026-12-29',selection?'':'composition');
   if(!recordedCopy&&resolve(root)!==target)return now;
   const fixture=selection?{

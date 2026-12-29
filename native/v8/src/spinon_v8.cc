@@ -405,6 +405,15 @@ bool ParseDocumentOperation(v8::Isolate *isolate,
                             &operation->value_utf16)) {
       return false;
     }
+  } else if (type == "setSelectionRange") {
+    operation->raw.kind = 9;
+    if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
+        !ReadRequiredInt32(isolate, context, object, "start", &operation->raw.parent_id) ||
+        !ReadRequiredInt32(isolate, context, object, "end", &operation->raw.before_id) ||
+        !ReadRequiredString(isolate, context, object, "direction", 8,
+                            &operation->name_utf16)) {
+      return false;
+    }
   } else if (type == "removeAttribute") {
     operation->raw.kind = 8;
     if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||

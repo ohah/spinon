@@ -1,0 +1,61 @@
+{
+  "phase": "before",
+  "platform": "ios",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pba8749a393aaf2a8"
+  },
+  "report": {
+    "schemaVersion": 1,
+    "platform": "ios",
+    "mode": "production",
+    "bundler": "rspack",
+    "renderer": "document",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 461672,
+        "sha256": "d2b23b2b6cc7d19d4c0b4f6634d39d8b3a4cad959aeb16d5bce60d9a4086cb0c"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 549959,
+        "sha256": "8b5017340d998a7c3cbc117631649f8b14676737510e2e9be54b3945517a788c"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "modules": [
+      "App.jsx",
+      "spinon/document.mjs",
+      "spinon/entry.jsx",
+      "spinon/renderer.mjs",
+      "vendor/react-reconciler/cjs/react-reconciler-constants.production.js",
+      "vendor/react-reconciler/cjs/react-reconciler.production.js",
+      "vendor/react-reconciler/constants.js",
+      "vendor/react-reconciler/index.js",
+      "vendor/react/cjs/react-jsx-runtime.production.js",
+      "vendor/react/cjs/react.production.js",
+      "vendor/react/index.js",
+      "vendor/react/jsx-runtime.js",
+      "vendor/scheduler/cjs/scheduler.production.js",
+      "vendor/scheduler/index.js"
+    ],
+    "execution": "spinon-js-runtime",
+    "diagnostics": [],
+    "finishedAt": "2026-12-29T20:50:45.029Z",
+    "buildMs": 50
+  },
+  "binary": "3510f69cbf7213a57ffa341b42ea647d8e5d5dab9b6403a059fe5b6b32c41e27"
+}

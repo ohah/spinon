@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {digest} from '../../src/graph-files.mjs';
 import {readOnlyDriver} from '../readonly/driver.mjs';
+import {inputSteps} from '../input-range/steps.mjs';
 import {selectionDriver} from '../selection/driver.mjs';
 
 export function fixture(platform,source,selection=false){
   const android=platform==='android';
   assert.ok(android||platform==='ios');
   const template=readFileSync(new URL(android?'editor.java.txt':'editor.mm.txt',import.meta.url),'utf8');
-  const driver=selection==='readonly'?readOnlyDriver(platform,template):selection?selectionDriver(platform,template):template;
+  const driver=selection==='readonly'?readOnlyDriver(platform,template):selection?selectionDriver(platform,template,selection==='range'?inputSteps:undefined):template;
   const replace=(input,needle,change)=>{
     assert.equal(input.split(needle).length,2);
     return input.replace(needle,()=>change);

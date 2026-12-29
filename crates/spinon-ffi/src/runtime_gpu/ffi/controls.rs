@@ -173,6 +173,12 @@ pub(super) fn controls(
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h});
         if kind == "input" {
+            if let Some(request) = element.selection_request() {
+                control["selection"] = json!({
+                    "revision":request.revision.get().to_string(),
+                    "start":request.start, "end":request.end, "backward":request.backward
+                });
+            }
             if attr("readonly").is_some() {
                 control["readOnly"] = json!(true);
             }

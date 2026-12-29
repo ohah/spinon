@@ -1,4 +1,4 @@
-use super::{HostNode, NodeId, mutation::connected_path};
+use super::{DocumentRevision, HostNode, NodeId, mutation::connected_path};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// 단일 커밋이 문서를 독점한다. 같은 노드를 여러 번 바꿔도 최초 상태만 보관한다.
@@ -8,12 +8,14 @@ pub(super) struct Candidate<'a> {
     old_roots: Option<Vec<NodeId>>,
     before: BTreeMap<NodeId, Option<HostNode>>,
     accepted: bool,
+    pub(super) base_revision: DocumentRevision,
 }
 
 impl<'a> Candidate<'a> {
     pub(super) fn new(
         roots: &'a mut Vec<NodeId>,
         nodes: &'a mut BTreeMap<NodeId, HostNode>,
+        base_revision: DocumentRevision,
     ) -> Self {
         Self {
             roots,
@@ -21,6 +23,7 @@ impl<'a> Candidate<'a> {
             old_roots: None,
             before: BTreeMap::new(),
             accepted: false,
+            base_revision,
         }
     }
 

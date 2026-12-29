@@ -186,9 +186,11 @@ test('읽기 전용을 잠그고 풀 때 앱·편집기·실행 파일과 조합
   cpSync(join(root,path),dir,{recursive:true});
   const original=fingerprint(dir);
   assert.equal(original.files,198);
-  const [app,composition]=row.commands.slice(-2);
-  assert.deepEqual(app,['packages/cli/scripts/readonly/verify.mjs',path]);
-  assert.deepEqual(composition,['packages/cli/scripts/composition/verify.mjs',path+'/composition','--current']);
+  const [origin,history]=row.commands.slice(-2);
+  assert.deepEqual(origin,['packages/cli/scripts/readonly/verify.mjs',path]);
+  assert.deepEqual(history,['packages/cli/scripts/composition/verify.mjs',path+'/composition','--current']);
+  const app=[...origin,'--recorded-readonly'];
+  const composition=[history[0],history[1],'--recorded-readonly'];
   function run([script,where,...args],status){
     const result=spawnSync(process.execPath,[join(root,script),dir+where.slice(path.length),...args],
       {cwd:root,encoding:'utf8',timeout:30000});
@@ -196,9 +198,15 @@ test('읽기 전용을 잠그고 풀 때 앱·편집기·실행 파일과 조합
     assert.equal(result.status,status,result.stderr);
     if(status)assert.match(result.stderr,/ERR_ASSERTION/);
   }
+  run(origin,1);
+  run(history,1);
   run(app,0);
   run(composition,0);
   for(const [target,relative,change] of [
+    [app,'android-vite/result',r=>r.inputs.host='0'.repeat(64)],
+    [app,'ios-rspack/result',r=>r.inputs.controls='0'.repeat(64)],
+    [app,'editor-ios/build',r=>r.hashes.fixture='0'.repeat(64)],
+    [composition,'composition/after/marked/android/build',r=>r.hashes.source='0'.repeat(64)],
     [app,'web-vite/result',r=>r.frames[0].field.locked=false],
     [app,'android-rspack/result',r=>r.frames[3].after.find(x=>x.label==='Code').value='B7373'],
     [app,'ios-vite/result',r=>r.frames[5].after.find(x=>x.label==='Code').value='B73'],

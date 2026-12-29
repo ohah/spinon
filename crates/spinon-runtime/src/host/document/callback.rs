@@ -20,6 +20,7 @@ pub(crate) const OP_REMOVE: i32 = 5;
 pub(crate) const OP_SET_TEXT: i32 = 6;
 pub(crate) const OP_SET_ATTRIBUTE: i32 = 7;
 pub(crate) const OP_REMOVE_ATTRIBUTE: i32 = 8;
+const OP_SELECTION: i32 = 9;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -238,6 +239,43 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
     }
 }
 
+// DOM에서 온 단일 선택 요청만 노드 소유자 이름으로 실행한다. 일반 묶음과 섞지 않는다.
+unsafe fn select_input(
+    bridge: &mut HostDocumentBridge,
+    operation: &SpinonDocumentOperation,
+) -> Result<SpinonDocumentReceipt, String> {
+    use spinon_core::{DocumentChangeBatch, DocumentOperation};
+    let node = bridge
+        .handle(operation.node_id)
+        .ok_or("선택할 노드를 찾지 못했습니다")?;
+    let owner = bridge
+        .document
+        .node(node)
+        .ok_or("선택할 입력이 사라졌습니다")?
+        .owner();
+    let start = u32::try_from(operation.parent_id).map_err(|_| "잘못된 선택 시작 위치입니다")?;
+    let end = u32::try_from(operation.before_id).map_err(|_| "잘못된 선택 끝 위치입니다")?;
+    let direction =
+        unsafe { read_name(operation.name, operation.name_length, "선택 방향", &mut 0) }?;
+    let backward = match direction.as_str() {
+        "backward" => true,
+        "forward" => false,
+        _ => return Err("잘못된 선택 방향입니다".into()),
+    };
+    let mut batch = DocumentChangeBatch::new(owner, bridge.document.document_revision());
+    batch.push(DocumentOperation::SetSelectionRange {
+        node,
+        start,
+        end,
+        backward,
+    });
+    let mut receipt =
+        SpinonDocumentReceipt::from(bridge.document.commit(batch).map_err(|e| e.to_string())?);
+    bridge.verified_scan = None;
+    receipt.node_count = bridge.node_count();
+    Ok(receipt)
+}
+
 pub(crate) unsafe extern "C" fn commit_callback(
     user_data: *mut c_void,
     writer: i32,
@@ -256,8 +294,11 @@ pub(crate) unsafe extern "C" fn commit_callback(
         return CALLBACK_INVALID;
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
-        let decoded = unsafe { decode_operations(operations, count) }?;
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
+        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_SELECTION {
+            return unsafe { select_input(bridge, &*operations) };
+        }
+        let decoded = unsafe { decode_operations(operations, count) }?;
         match writer {
             0 => bridge.commit(&decoded),
             1 => bridge.commit_renderer(&decoded),

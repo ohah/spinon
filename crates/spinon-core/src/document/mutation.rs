@@ -6,7 +6,7 @@ use super::{
     ParentRef,
     types::{
         DocumentError, DocumentErrorKind, DocumentGeneration, DocumentOperation, HostElement,
-        HostNode, HostNodeHandle, HostNodeKind, HostParent, OwnerId, valid_name,
+        HostNode, HostNodeHandle, HostNodeKind, HostParent, OwnerId, SelectionRequest, valid_name,
     },
 };
 
@@ -51,6 +51,7 @@ pub(super) fn apply_operation(
                         attributes: BTreeMap::new(),
                         attribute_order: Vec::new(),
                         states: BTreeSet::new(),
+                        selection: None,
                     }),
                 },
             );
@@ -110,6 +111,13 @@ pub(super) fn apply_operation(
             check_owner(target, owner).map_err(at)?;
             match &mut target.kind {
                 HostNodeKind::Element(element) => {
+                    if element.selection.is_some()
+                        && name.namespace().is_none()
+                        && matches!(name.local_name(), "type" | "value")
+                        && element.attribute(name) != Some(value)
+                    {
+                        element.selection = None;
+                    }
                     match element.attributes.get_mut(name) {
                         Some(current) => {
                             if current != value {
@@ -136,11 +144,59 @@ pub(super) fn apply_operation(
                 HostNodeKind::Element(element) => {
                     if element.attributes.remove(name).is_some() {
                         element.attribute_order.retain(|key| key != name);
+                        if name.namespace().is_none()
+                            && matches!(name.local_name(), "type" | "value")
+                        {
+                            element.selection = None;
+                        }
                     }
                     Ok(())
                 }
                 HostNodeKind::Text(_) => Err(at(DocumentErrorKind::WrongNodeKind(id))),
             }
+        }
+        DocumentOperation::SetSelectionRange {
+            node,
+            start,
+            end,
+            backward,
+        } => {
+            let id = check_generation(*node, generation).map_err(at)?;
+            let revision = candidate.base_revision;
+            let target = candidate
+                .node_mut(&id)
+                .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
+            check_owner(target, owner).map_err(at)?;
+            let HostNodeKind::Element(element) = &mut target.kind else {
+                return Err(at(DocumentErrorKind::WrongNodeKind(id)));
+            };
+            if element.namespace() != "http://www.w3.org/1999/xhtml"
+                || element.local_name() != "input"
+            {
+                return Err(at(DocumentErrorKind::WrongNodeKind(id)));
+            }
+            let mut length = 0;
+            for (name, value) in element.attributes() {
+                if name.namespace().is_some() {
+                    continue;
+                }
+                match name.local_name() {
+                    "type" if !value.to_string_lossy().eq_ignore_ascii_case("text") => {
+                        return Err(at(DocumentErrorKind::WrongNodeKind(id)));
+                    }
+                    "value" => length = u32::try_from(value.code_units().len()).unwrap_or(u32::MAX),
+                    _ => {}
+                }
+            }
+            let end = (*end).min(length);
+            let start = (*start).min(end);
+            element.selection = Some(Box::new(SelectionRequest {
+                revision,
+                start,
+                end,
+                backward: *backward && start < end,
+            }));
+            Ok(())
         }
         DocumentOperation::SetElementState {
             node,

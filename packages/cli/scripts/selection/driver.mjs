@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {steps} from './steps.mjs';
 
-export function selectionDriver(platform,driver){
+export function selectionDriver(platform,driver,sequence=steps){
   const android=platform==='android';
   const start=android?'if (step.equals("first")) {':'NSString *input = @{';
   const stop=android?'testStep = step;':'_testStep = step;';
@@ -10,7 +10,7 @@ export function selectionDriver(platform,driver){
   assert.ok(begin>=0&&end>begin);
   assert.equal(begin,driver.lastIndexOf(start));
   assert.equal(end,driver.lastIndexOf(stop));
-  const commands=steps.map(({step,range,insert})=>{
+  const commands=sequence.map(({step,range,insert})=>{
     const lines=[];
     assert.match(step,/^[a-z]+$/);
     if(android){

@@ -4,9 +4,28 @@ import {recordInputs,verifyMatrix} from '../scripts/html-results.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
+import {readOnlyEditor,readOnlyInputs,recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
+
+test('읽기 전용 구현 당시의 파일은 그 기록에서만 대조한다',()=>{
+  const root=join(base,'u06-readonly-2026-12-30');
+  const comp=join(root,'composition');
+  const live={source:'now',fixture:'now',driver:'same',controls:'live',host:'live'};
+  for(const p of ['android','ios']){
+    const editor=readOnlyEditor(root,p,live,false);
+    const inputs=readOnlyInputs(root,p,live);
+    assert.match(editor.source,/^[0-9a-f]{64}$/);
+    assert.equal(editor.source,inputs.host);
+    assert.match(inputs.controls,/^[0-9a-f]{64}$/);
+    assert.equal(editor.driver,live.driver);
+    assert.notEqual(editor.fixture,readOnlyEditor(comp,p,live,true).fixture);
+    assert.equal(readOnlyInputs(root+'-copy',p,live),live);
+    assert.equal(readOnlyEditor(comp,p,live,false),live);
+    assert.equal(readOnlyEditor(root,p,live,true),live);
+    assert.equal(readOnlyEditor(comp+'-copy',p,live,true),live);
+  }
+});
 
 test('지정한 기록과 플랫폼이 모두 맞을 때만 당시의 호스트 지문을 쓴다',()=>{
   const first=join(base,'e05-android-tap-counters-2026-12-29/weighted-vite');

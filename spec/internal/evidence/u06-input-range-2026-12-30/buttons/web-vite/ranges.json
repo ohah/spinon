@@ -1,0 +1,4122 @@
+[
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "abcd"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      3,
+      "backward"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      4,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      3,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "a💙c"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "backward"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "backward"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      2,
+      2,
+      "forward"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "backward"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      2,
+      2,
+      "backward"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      1,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      1,
+      2,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": "한글"
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "backward"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "detached",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [],
+    "context": "detached",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "backward"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "blurred",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [],
+    "context": "blurred",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "forward"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "focused",
+    "error": null,
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [],
+    "context": "focused",
+    "error": "TypeError",
+    "events": [],
+    "focused": true,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "backward"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "readOnly",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [],
+    "context": "readOnly",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      3
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      3,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      4
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      20
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      2,
+      3,
+      "backward"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "backward"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      0,
+      1,
+      "foo"
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      -1,
+      1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1,
+      -1
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1.6,
+      3.7
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      null,
+      null
+    ],
+    "context": "disabled",
+    "error": null,
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [
+      1
+    ],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  },
+  {
+    "args": [],
+    "context": "disabled",
+    "error": "TypeError",
+    "events": [],
+    "focused": false,
+    "selected": [
+      0,
+      0,
+      "none"
+    ],
+    "value": ""
+  }
+]
