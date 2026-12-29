@@ -249,12 +249,15 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 [화면 조건](../internal/0117-source-locations.md#화면-조건)이 거짓인 선언은 status가 inactive다. 조건이 맞고 선택자가 다르면 unmatched다. [두 너비 기준 비교](../internal/evidence/x19-media-2026-12-28/README.md)를 참조한다.
 
+2026-12-29 추가. inspect node와 inspect selected의 선택 인자 --styles는 해당 노드의 [CSS 값](../internal/0113-document-inspect.md#요소별-css-값)을 resolvedStyle로 반환한다. 예제의 NODE는 표시한 노드의 번호다. 입력값·태그의 원문·CSS 원문을 조회하지 않는다. 조사 가능한 요소여도 값이 없으면 해당 속성은 빠진다. 상세 정보가 없는 노드의 resolvedStyle은 null이다.
+
 실행 중인 dev와 같은 계정에서 sessions의 session과 revision을 읽는다. tree로 확인한 node 번호를 같은 revision과 함께 사용한다.
 
 ```sh
 node packages/cli/src/main.mjs sessions --project packages/cli/examples/form --json
 node packages/cli/src/main.mjs inspect tree --session "$SESSION" --revision "$REVISION" --json
 node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revision "$REVISION" --json
+node packages/cli/src/main.mjs inspect node "$NODE" --session "$SESSION" --revision "$REVISION" --styles --json
 ```
 
 [개발 문서 조사](../internal/0113-document-inspect.md)는 main 아래의 구조·역할·범위와 단색 배경을 반환한다. source가 dom이면 브라우저 CSS 픽셀, gpu-submit이면 기기 표면 물리 픽셀로 bounds를 해석한다. 모바일은 그리기와 터치 판정 순서 및 제출 호출 시간도 보고한다. 이전 화면 번호·없는 노드·조회할 장면이 없을 때는 STALE(8)이다.

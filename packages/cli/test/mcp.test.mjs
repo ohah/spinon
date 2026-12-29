@@ -94,7 +94,13 @@ test('stdio의 프로젝트 경계·결과·수명과 허용하지 않는 동작
   const args={session,revision:'1',node:'1'};
   const r=await request(client,'inspect_node',args);
   assert.deepEqual(r,cli('inspect','node','1','--session',session,'--revision','1'));
+  const style=await request(client,'inspect_node',{...args,styles:true});
+  assert.deepEqual(style,cli('inspect','node','1','--session',session,'--revision','1','--styles'));
+  assert.equal(style.data.nodes[0].resolvedStyle,null);
+  assert.deepEqual(r,await request(client,'inspect_node',{...args,styles:false}));
   const bad=async(name,args)=>assert.equal((await client.callTool({name,arguments:args})).isError,true);
+  await bad('inspect_node',{...args,styles:'true'});
+  await bad('inspect_tree',{session,revision:'1',styles:true});
   await bad('get_logs',{session:foreign});
   await bad('get_logs',{session,limit:101});
   await bad('get_logs',{session,project:b});

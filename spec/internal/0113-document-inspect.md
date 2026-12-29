@@ -4,6 +4,15 @@
 
 [개발 명령](../api/cli.md#문서-트리-조회) · [MCP](../api/mcp.md) · [세 플랫폼 실행 기록](evidence/x13-document-tree-2026-12-28/README.md)
 
+## 요소별 CSS 값
+
+2026-12-29 추가 · [계획](../../plan/x13-resolved-style.md) · [비교 기록](evidence/x13-resolved-style-2026-12-29/README.md) · [구현](../../packages/cli/src/inspect-style.mjs)
+
+- [CLI](../api/cli.md#문서-트리-조회)의 inspect node와 inspect selected에서 --styles를 지정하거나 [MCP](../api/mcp.md)에서 styles를 true로 지정하면 nodes[0].resolvedStyle에 값이 담긴다. 예를 들어 메서드 inspect_node에 `{"session":"1234567890abcdef12345678","revision":"2","node":"4","styles":true}`를 전달한다. 세션과 변경 번호, 선택한 노드의 기존 검사를 통과해야 한다. 종료·변경 뒤에는 STALE이다. CLI의 inspect tree에 --styles를 사용하면 USAGE다.
+- [세션 조회](../../packages/cli/src/session.mjs)에서 요청한 노드 하나의 값을 직렬화한다. 기존 앱과 조사 프로토콜을 유지한다. 새 모바일 문서 앱은 기존 두 칸에 계산된 visibility와 z-index를 보낸다. 이전 버전에서 해당 값이 누락되면 키를 생략한다. 저장된 자료를 읽기만 하며 입력을 실행하거나 다른 스레드의 계산을 기다리지 않는다. 상세가 없으면 null이다. 대표적인 예는 텍스트 노드와 숫자 버튼 앱, 전송 상한으로 스타일을 생략한 장면이다.
+- 값은 CSS 이름과 문자열이다. display, position, visibility, pointer-events, z-index, opacity, box-sizing, font-size, color, background-color, overflow와 두 축, width, height, margin, padding, border-width와 각각의 네 방향이다. 계산값이나 사용할 상자 정보가 없으면 속성을 생략한다. 사방의 축약형은 같은 값이 반복되는 경우 표준 순서로 줄인다. 길이는 유효 숫자 여섯 자리의 CSS 픽셀, 색은 8비트 RGB와 필요한 경우 소수점 이하 세 자리까지의 알파다.
+- 너비와 높이는 상자 모델의 테두리 또는 내용 크기에서 가져온다. 변환되거나 잘린 화면 사각형, 화면 배율을 적용한 물리 픽셀 크기를 사용하지 않는다. 모바일 배경은 제출된 상자의 단색 페인트가 있을 때에 한정한다. 글꼴 파일·CSS 변수·이미지 주소·전체 스타일시트, 브라우저 모든 CSS 계산값과 실제 합성 결과는 대상 밖이다.
+
 ## 공통
 
 - dev의 같은 프로젝트·기기·세션에서 가장 최근에 수신해 검증한 장면을 조회한다. [세션](../../packages/cli/src/session.mjs)의 revision은 보고를 받아들일 때마다 증가한다. 한 번의 입력이 여러 제출을 만들 수 있고, 폴링 사이의 모든 제출을 기록하지 않는다. document-frame 이벤트는 노드 수와 출처·순번 등 요약만 담는다. 세션에는 최신 배열 한 개만 보관한다.

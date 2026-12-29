@@ -331,3 +331,26 @@ fn stacking_profile_accepts_only_declared_inline_values_and_rejects_other_at_rul
         );
     }
 }
+
+#[test]
+fn document_styles_keep_computed_stacking_data_for_inspection() {
+    let doc = fixture(
+        "display:block;visibility:hidden",
+        "display:block;position:relative;z-index:-3",
+    );
+    let snapshot = super::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+        &doc.view,
+        &[],
+        viewport(),
+        Default::default(),
+    )
+    .unwrap();
+    let parent = style_for(&snapshot, doc.root);
+    let child = style_for(&snapshot, doc.child);
+    assert_eq!(parent.stacking_z_index, Some(ComputedCssZIndex::Auto));
+    assert_eq!(child.stacking_z_index, Some(ComputedCssZIndex::Integer(-3)));
+    assert_eq!(
+        child.stacking_visibility,
+        Some(ComputedCssVisibility::Hidden)
+    );
+}

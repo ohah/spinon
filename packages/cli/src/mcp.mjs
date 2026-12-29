@@ -60,9 +60,9 @@ async function serve(directory) {
   tool('list_sessions','sessions','프로젝트 내 활성 세션 조회',{platform:platform.optional()},
     args=>query('sessions',{...args,...scope}));
   for (const [name,command,description,extra] of [
-    ['inspect_selected','inspect','선택 모드에서 누른 화면 요소',{revision}],
+    ['inspect_selected','inspect','선택 모드에서 누른 화면 요소와 선택적 CSS 값',{revision,styles:z.boolean().optional()}],
     ['inspect_tree','inspect','지정한 화면의 노드 목록',{revision}],
-    ['inspect_node','inspect','지정한 화면의 단일 노드',{revision,node:z.string().regex(/^[1-9][0-9]{0,15}$/)}],
+    ['inspect_node','inspect','지정한 화면의 단일 노드와 선택적 CSS 값',{revision,styles:z.boolean().optional(),node:z.string().regex(/^[1-9][0-9]{0,15}$/)}],
     ['get_logs','logs','세션의 최근 개발 이벤트',{limit:z.number().int().min(1).max(100).optional()}],
     ['get_profile','profile','세션의 최근 JS 빌드 시간과 크기',{}],
   ]) {

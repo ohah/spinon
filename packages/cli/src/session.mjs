@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync, readFileSync, writeFileSync
 import { ruleTable, explainRules, inheritedRules } from './css-rules.mjs';
 import { resolveLocations } from './source-locations.mjs';
 import { demand } from './common.mjs';
+import { resolvedStyle } from './inspect-style.mjs';
 
 function storage(create=false) {
   const path = join(tmpdir(),'spinon-sessions-'+process.getuid());
@@ -113,13 +114,18 @@ export function query(command, options={}) {
   if (command === 'profile') return {...summary(s),scope:s.builds.at(-1)?.bundler ?? 'vite',builds:s.builds};
   demand(s.tree && s.tree.generation === s.generation,'STALE','확인된 화면이 없습니다.');
   demand(!options.selected || s.tree.selected,'STALE','dev --pick에서 화면 요소를 먼저 선택하세요.');
+  demand(!options.styles || options.node || options.selected,'USAGE','스타일은 한 요소만 조회할 수 있습니다.');
   if (s.tree.nodes) {
     const {nodes,...scene} = s.tree;
     const key = options.selected ? String(scene.selected) : options.node;
     const selected = key ? nodes.filter(n=>String(n.node)===key) : nodes;
     demand(selected.length,'STALE','현재 화면에 해당 노드가 없습니다.');
+    if (options.styles) {
+      const node=selected[0];
+      return {...summary(s),...scene,nodes:[{...node,resolvedStyle:resolvedStyle(node)}]};
+    }
     return {...summary(s),...scene,nodes:selected};
   }
   demand(!options.node || String(s.tree.node) === options.node,'STALE','현재 화면에 해당 노드가 없습니다.');
-  return {...summary(s),nodes:[s.tree]};
+  return {...summary(s),nodes:[options.styles?{...s.tree,resolvedStyle:null}:s.tree]};
 }

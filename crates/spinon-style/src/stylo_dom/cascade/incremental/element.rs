@@ -110,41 +110,28 @@ pub(super) fn computed_element_output(
             }
         });
     let fixed_containing_block_effects = fixed_containing_block_effects(computed);
-    let stacking_z_index = matches!(
-        profile,
-        ComputedStyleProfile::RuntimeBlockFlexStackingV1
-            | ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
-            | ComputedStyleProfile::C19BoxPaintOpacityV1
-            | ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
-    )
-    .then(|| match computed.clone_z_index() {
-        style::values::computed::ZIndex::Auto => ComputedCssZIndex::Auto,
-        style::values::computed::ZIndex::Integer(value) => ComputedCssZIndex::Integer(value),
-    });
-    let stacking_opacity = matches!(
+    let has_stacking = matches!(
         profile,
         ComputedStyleProfile::RuntimeBlockFlexStackingV1
             | ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
             | ComputedStyleProfile::C19BoxPaintOpacityV1
             | ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
             | ComputedStyleProfile::RuntimeRootHtmlTextPaintV1
-    )
-    .then(|| {
-        let opacity = computed.clone_opacity();
-        ComputedCssOpacity::new(opacity).ok_or(CssCascadeError::UnsupportedComputedOpacity {
-            node: node_id,
-            value: opacity,
+    );
+    let stacking_z_index = has_stacking.then(|| match computed.clone_z_index() {
+        style::values::computed::ZIndex::Auto => ComputedCssZIndex::Auto,
+        style::values::computed::ZIndex::Integer(value) => ComputedCssZIndex::Integer(value),
+    });
+    let stacking_opacity = has_stacking
+        .then(|| {
+            let opacity = computed.clone_opacity();
+            ComputedCssOpacity::new(opacity).ok_or(CssCascadeError::UnsupportedComputedOpacity {
+                node: node_id,
+                value: opacity,
+            })
         })
-    })
-    .transpose()?;
-    let stacking_visibility = matches!(
-        profile,
-        ComputedStyleProfile::RuntimeBlockFlexStackingV1
-            | ComputedStyleProfile::RuntimeBlockFlexOverflowClipV1
-            | ComputedStyleProfile::C19BoxPaintOpacityV1
-            | ComputedStyleProfile::RuntimeBlockFlexScrollGestureV1
-    )
-    .then(|| match computed.clone_visibility() {
+        .transpose()?;
+    let stacking_visibility = has_stacking.then(|| match computed.clone_visibility() {
         style::properties::longhands::visibility::computed_value::T::Visible => {
             ComputedCssVisibility::Visible
         }

@@ -14,7 +14,8 @@ import { mobileInput } from './record-host.mjs';
 const [output,android,ios,socket,bundler='vite',option]=process.argv.slice(2);
 const inherited=option==='--inherited';
 const media=option==='--media';
-assert.ok(inherited || media || !option);
+const styles=option==='--styles';
+assert.ok(inherited || media || styles || !option);
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
 assert.ok(output && socket && process.env.SPINON_SIM_DEVICE_SET && ['vite','rspack'].includes(bundler));
@@ -33,7 +34,15 @@ writeFileSync(join(app,'App.jsx'),[
   inherited?'  </div></div>':'  </div>',
   '}',
 ].join('\n'));
-const before=media ? [
+const before=styles ? [
+  'body { margin: 0; }',
+  '.panel { padding: 28px; font-size: 20px; color: #335577; }',
+  'p { margin: 0; line-height: 32px; }',
+  '.title { display: block; box-sizing: border-box; width: 240px; height: 80px;',
+  '  position: relative; z-index: 2; visibility: visible; pointer-events: auto;',
+  '  overflow: hidden; padding: 4px 12px 8px 16px; margin: 4px 12px 8px -4px;',
+  '  border: 8px solid #112244; background-color: #d0e0f0; opacity: 0.75; }',
+].join('\n')+'\n' : media ? [
   'body { margin: 0; }',
   '.panel { padding: 28px; }',
   'p { margin: 0; line-height: 48px; color: #335577; font-size: 20px; }',
@@ -71,7 +80,9 @@ const before=media ? [
   '.lead ~ .title { font-size: 25px; }',
   'div.panel .title { font-size: 30px; }',
 ].join('\n')+'\n';
-const after=media ? before.replace('700px','100px').replace('699px','99px') :
+const after=styles ? before.replace('border-box','content-box').replace('240px','176px').replace('80px','64px')
+  .replace('4px 12px 8px -4px','8px 16px').replace('4px 12px 8px 16px','4px')
+  .replace('0.75','1').replace('20px','24px') : media ? before.replace('700px','100px').replace('699px','99px') :
   inherited ? before+'.panel { color: #0088aa; }\n.title { font-size: 26px; }\n' : before.replace(' !important','');
 writeFileSync(join(root,'before.css'),before);
 writeFileSync(join(root,'after.css'),after);
@@ -121,8 +132,9 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       return data;
     };
     await client.connect(new StdioClientTransport({command:process.execPath,args:[server,app],env:options.env}));
-    const call=async revision=>{
-      const result=await client.callTool({name:'inspect_selected',arguments:{session,revision:String(revision)}});
+    const call=async (revision,node)=>{
+      const result=await client.callTool({name:node?'inspect_node':'inspect_selected',
+        arguments:{session,revision:String(revision),...(styles&&{styles:true}),...(node&&{node:String(node)})}});
       assert.deepEqual(result.structuredContent,JSON.parse(result.content[0].text));
       return result.structuredContent;
     };
@@ -146,6 +158,36 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       }
       const data=await until('pick',()=>inspect('selected').data);
       const mcp=await call(data.revision);
+      if(styles){
+        const revision=String(data.revision);
+        const flags=['--styles','--revision',revision];
+        const id=data.nodes[0].node;
+        const selected=inspect('selected',...flags).data;
+        const item=inspect('node',String(id),...flags).data;
+        const single=await call(data.revision,id);
+        assert.ok(!Object.hasOwn(data.nodes[0],'resolvedStyle'));
+        assert.deepEqual(item,selected);
+        assert.deepEqual(mcp.data,selected);
+        assert.deepEqual(single.data,item);
+        const [picked]=selected.nodes;
+        const oracle=web?JSON.parse(agent('eval',`(()=>{
+          const style=getComputedStyle(document.querySelector('#target'));
+          const names=['display','box-sizing','width','height','font-size','position','visibility','pointer-events',
+            'color','background-color','opacity','z-index','overflow','overflow-x','overflow-y','margin','padding','border-width'];
+          for(const side of ['top','right','bottom','left'])names.push('margin-'+side,'padding-'+side,'border-'+side+'-width');
+          return Object.fromEntries(names.map(key=>[key,style.getPropertyValue(key)]));
+        })()`)):null;
+        save(name,{platform,bundler,generation,node:picked,mcp:single.data.nodes[0],oracle,stale:!!previous});
+        if (web) agent('screenshot',join(root,name+'.png'));
+        else host.capture(join(root,name+'.png'));
+        assert.equal(selected.generation,generation);
+        assert.equal(picked.tag,'p');
+        assert.doesNotMatch(JSON.stringify(picked),/target|missing|\.title|조사 대상|ruleMatch/);
+        if(web)assert.deepEqual(picked.resolvedStyle,oracle);
+        previous=data.revision;
+        console.log(platform,generation,picked.resolvedStyle?.width,picked.resolvedStyle?.height);
+        continue;
+      }
       const [node]=data.nodes;
       const oracle=web?JSON.parse(agent('eval',`(()=>{
         const e=document.querySelector('#target'),style=getComputedStyle(e);
