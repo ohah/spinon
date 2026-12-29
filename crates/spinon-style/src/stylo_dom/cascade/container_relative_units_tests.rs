@@ -251,7 +251,7 @@ fn container_failed_or_hidden_ancestor_does_not_leave_stale_data() {
         "#outer {width:auto}",
         "#outer {width:50%}",
         "#outer {max-width:75%}",
-        "#outer {height:auto}",
+        "#outer {height:auto;aspect-ratio:2}",
         "#outer {box-sizing:border-box;padding-left:2%}",
         "#outer {display:flex}",
         "@container style(--active: true) { #target {width:40px} }",
@@ -423,4 +423,31 @@ fn only_the_full_document_starts_with_the_viewport_as_its_containing_block() {
             "{extra}"
         );
     }
+}
+
+#[test]
+fn size_contained_auto_height_has_a_zero_query_and_no_percentage_basis() {
+    use super::ComputedCssDimension::LengthPx;
+    let (view, id) = nested();
+    for (height, width, expected) in [
+        ("auto", 24., 0.),
+        ("50%", 40., 24.),
+        ("0px", 40., 24.),
+        ("auto", 24., 0.),
+    ] {
+        let css = format!(
+            "{NESTED}
+            #inner{{container:tile / size;box-sizing:border-box;padding:8px;border:8px solid;
+                height:{height};min-height:80px}}
+            #target{{height:50cqb;width:40px}}
+            @container tile (height:0px){{#target{{width:24px}}}}"
+        );
+        let d = layout(&view, id, &css).unwrap();
+        assert_eq!(d.width, LengthPx(width), "{height}");
+        assert_eq!(d.height, LengthPx(expected), "{height}");
+    }
+    let css = format!("{NESTED} #outer{{height:auto;min-height:60px}} #target{{height:100cqh}}");
+    assert_eq!(layout(&view, id, &css).unwrap().height, LengthPx(0.));
+    let child = format!("{css} #inner{{container-type:size;height:50%}}");
+    assert!(layout(&view, id, &child).is_err());
 }

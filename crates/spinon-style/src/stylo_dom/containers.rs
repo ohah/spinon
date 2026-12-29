@@ -170,7 +170,19 @@ impl<'a> Containers<'a> {
         }
         let width = size.width.ok_or_else(invalid)?;
         let height = if kind == ContainerType::SIZE {
-            Some(size.height.ok_or_else(invalid)?)
+            // 크기를 격리한 블록의 자동 높이는 자식이 비어 있을 때를 기준으로 조회한다.
+            // 최소 높이로 실제 상자가 커져도 이 값은 자식의 비율 높이 기준이 아니다.
+            if output.layout_dimensions.height == Dimension::Auto
+                && output.layout_aspect_ratio.is_none()
+                && matches!(
+                    output.layout_position,
+                    ComputedCssPosition::Static | ComputedCssPosition::Relative
+                )
+            {
+                Some(Au(0))
+            } else {
+                Some(size.height.ok_or_else(invalid)?)
+            }
         } else if kind == ContainerType::INLINE_SIZE {
             None
         } else {

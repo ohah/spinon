@@ -1,0 +1,15 @@
+body { margin: 0; }
+.page { display: block; width: 272px; padding: 16px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; container: card / size; width: 240px; height: 192px; padding: 8px; background-color: #eef2ff; }
+#inner { display: block; container: tile / size; box-sizing: border-box; height: auto; min-height: 80px;
+  padding: 8px; border: 8px solid #22344a; background-color: #bbe6cc; }
+#box.next #inner { height: 50%; }
+#one { display: block; width: 100cqw; height: 50cqh; background-color: #a15228; }
+#two { width: 50cqi; height: 50%; background-color: #d19a39; }
+#three { width: 16px; height: 60px; background-color: #226f46; }
+#four { width: 35px; height: 12px; background-color: #5167bf; }
+@container tile (height: 0px) { #one { background-color: #913b72; } }
+@container (height >= 64px) { #four { width: 72px; } }
+@container card (height: 192px) { #three { width: 20px; } }

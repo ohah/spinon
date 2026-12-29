@@ -362,6 +362,13 @@ pub(super) fn computed_element_output(
         block_kind: match (is_text_column, is_flow_root) {
             (true, _) => ComputedBlockKind::WebkitBox,
             (false, true) => ComputedBlockKind::FlowRoot,
+            (false, false)
+                if is_root_html
+                    && computed.clone_container_type()
+                        == style::values::computed::ContainerType::SIZE =>
+            {
+                ComputedBlockKind::SizeContained
+            }
             (false, false) => ComputedBlockKind::Flow,
         },
         max_lines,

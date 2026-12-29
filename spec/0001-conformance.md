@@ -45,6 +45,8 @@ J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS �
 
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.
 
+C21·C06.6b [크기가 격리된 블록의 자동 높이](../plan/c21-size-contained-height.md)는 자식이 넘칠 때의 실제 크기, 세로 조건과 단위를 비교한다.
+
 C21·C06.6b [일반 블록을 거친 크기 계산](../plan/c21-block-ancestors.md)은 비율 기준과 컨테이너 단위의 조회 대상을 구별해 Chrome과 비교한다.
 
 J12 [교차 관찰 시 뷰포트 여백](../plan/j12-viewport-margin.md)은 같은 대상의 뷰포트 여백과 조상 잘림을 분리해 Chrome과 비교한다.

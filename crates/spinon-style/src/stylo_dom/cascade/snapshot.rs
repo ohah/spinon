@@ -558,6 +558,8 @@ pub enum ComputedBlockKind {
     Flow,
     /// `display:flow-root`
     FlowRoot,
+    /// `container-type:size`인 블록입니다. 자식의 내용이 자동 높이에 기여하지 않습니다.
+    SizeContained,
     /// 줄 수를 정하지 않은 `display:-webkit-box`. 글만 담을 수 있으며 `FlowRoot`처럼 배치한다.
     WebkitBox,
 }

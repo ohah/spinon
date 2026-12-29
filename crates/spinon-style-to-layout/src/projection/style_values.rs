@@ -531,7 +531,9 @@ pub(super) fn project_styles(
             holds_fixed: element.holds_fixed(root.id()),
             block_kind: match element.block_kind {
                 ComputedBlockKind::Flow => LayoutBlockKind::Flow,
-                ComputedBlockKind::FlowRoot => LayoutBlockKind::FlowRoot,
+                ComputedBlockKind::FlowRoot | ComputedBlockKind::SizeContained => {
+                    LayoutBlockKind::FlowRoot
+                }
                 ComputedBlockKind::WebkitBox => LayoutBlockKind::WebkitBox,
             },
             overflow_x: if projects_overflow {
@@ -601,7 +603,13 @@ pub(super) fn project_styles(
             } else {
                 LayoutStyle::default().min_height
             },
-            max_height: if supports_size_constraints {
+            // 자동 높이를 명시적인 0으로 바꾸면 자식의 비율 높이에도 0이 전달된다.
+            // 빈 내용의 상한만 적용하면 최소 높이와 테두리는 적용되고 자식은 그대로 배치된다.
+            max_height: if element.block_kind == ComputedBlockKind::SizeContained
+                && element.layout_dimensions.height == ComputedCssDimension::Auto
+            {
+                LayoutDimension::Fixed(0.)
+            } else if supports_size_constraints {
                 parse_dimension(
                     node,
                     "max-height",
