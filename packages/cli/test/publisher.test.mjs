@@ -71,6 +71,19 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   const raw=readFileSync(archive);
   assert.equal(report.snapshotId,manifest.snapshotId);
   assert.equal(report.wireBytes,raw.length);
+  // 기본 Node 검사와 분리해, 실제 정적 라이브러리를 연결한 호스트 시험에서만 실행한다.
+  const host=process.env.SPINON_OTA_WIRE_TEST_BINARY;
+  let hostCheck;
+  if(host){
+    const c=JSON.parse(readFileSync(config));
+    const args=[base,c.applicationId,c.platform,c.architecture,c.runtimeId,join(root,'수신'),
+      c.channel,c.dataVersion,c.keyId,archive];
+    const result=spawnSync(host,args,{input:Buffer.from(c.publicKey),encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,0,result.stderr);
+    hostCheck=result.stdout.trim();
+    assert.equal(hostCheck,'wire='+raw.length+' rejected=3 installed=1');
+  }
   assert.equal(report.fetchedObjects,manifest.objects.length-reused);
   assert.equal(report.reusedObjects,reused);
   assert.equal(invoke(3,...pack).code,'PROJECT');
@@ -156,7 +169,7 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
       assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));
     }
     assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
-    return report;
+    return hostCheck ? {...report,hostCheck} : report;
   } finally {
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));

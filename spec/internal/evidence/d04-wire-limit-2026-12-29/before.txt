@@ -1,0 +1,12 @@
+✖ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (5005.4785ms)
+✖ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (4338.81125ms)
+✖ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (5727.771791ms)
+✖ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (4374.680417ms)
+✖ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (5005.4785ms)
+  AssertionError [ERR_ASSERTION]: Assertion failed: (output && capacity && capacity <= 65536 && capacity <= body->remaining), function part, file ota-wire-limit.c, line 26.
+✖ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (4338.81125ms)
+  AssertionError [ERR_ASSERTION]: Assertion failed: (output && capacity && capacity <= 65536 && capacity <= body->remaining), function part, file ota-wire-limit.c, line 26.
+✖ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (5727.771791ms)
+  AssertionError [ERR_ASSERTION]: Assertion failed: (output && capacity && capacity <= 65536 && capacity <= body->remaining), function part, file ota-wire-limit.c, line 26.
+✖ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (4374.680417ms)
+  AssertionError [ERR_ASSERTION]: Assertion failed: (output && capacity && capacity <= 65536 && capacity <= body->remaining), function part, file ota-wire-limit.c, line 26.

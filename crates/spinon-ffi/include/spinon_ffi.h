@@ -244,6 +244,9 @@ SpinonOta *spinon_ota_open(const SpinonOtaConfig *input);
 int32_t spinon_ota_builtin_only(const SpinonOta *ota);
 /* 설치 한도는 핸들 수명 동안 적용한다. UINT64_MAX로 초기화해도 OS 여유 공간은 확인한다. */
 int32_t spinon_ota_set_staging_limit(SpinonOta *ota, uint64_t bytes);
+/* 전송 본문 1~276824064바이트. 잘못된 설정은 -1이며 직전 한도를 유지한다.
+   기본값은 276824064이다. 핸들을 다시 열면 초기화된다. */
+int32_t spinon_ota_set_wire_limit(SpinonOta *ota, uint64_t bytes);
 typedef struct SpinonOtaReclaimStats {
     uint64_t graphs, objects, logical_bytes;
 } SpinonOtaReclaimStats;
@@ -254,6 +257,7 @@ int32_t spinon_ota_install(SpinonOta *ota, const char *directory);
 /* 동기 읽기. capacity 이하 바이트 수, 정상 종료 0, 전송 실패 음수를 반환한다.
    콜백에 대기 제한을 두고 재진입하거나 출력 버퍼를 보관하지 않는다. */
 typedef int32_t (*SpinonOtaRead)(void *user, uint8_t *output, size_t capacity);
+/* 본문 초과는 -10이다. 종료 확인을 위해 한도를 1바이트 넘어 읽을 수 있다. */
 int32_t spinon_ota_install_stream(SpinonOta *ota, SpinonOtaRead read, void *user, uint32_t timeout_ms);
 int32_t spinon_ota_start(SpinonOta *ota);
 /* 빌린 세션은 직접 해제하지 않는다. 상태를 바꾸기 전에 대여를 끝낸다. */

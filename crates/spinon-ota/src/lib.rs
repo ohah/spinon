@@ -94,6 +94,7 @@ pub struct Recovery {
     running: Option<Running>,
     builtin_only: bool,
     staging_limit: u64,
+    wire_limit: u64,
 }
 
 impl Recovery {
@@ -225,6 +226,7 @@ impl Recovery {
             running: None,
             builtin_only,
             staging_limit: u64::MAX,
+            wire_limit: transfer::MAX_WIRE,
         })
     }
 

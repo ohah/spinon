@@ -1,0 +1,19 @@
+✔ 개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 수 없다 (323.212125ms)
+✔ 네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을 검사한다 (538.222541ms)
+✔ 묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다 (924.601917ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (12529.715459ms)
+ℹ {"platform":"android","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:a19132ed-f713-40e2-a2dc-6dc5e5b84e57","reusedObjects":1,"sequence":1,"snapshotId":"local:8c746b16-2531-40b5-a85a-289fb476aaad","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:8c746b16-2531-40b5-a85a-289fb476aaad","wireBytes":99285,"hostCheck":"wire=99285 rejected=3 installed=1"}}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (8500.701917ms)
+ℹ {"platform":"ios","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:fb91ae96-8a0f-42ad-83bb-fcdbc518ff04","reusedObjects":1,"sequence":1,"snapshotId":"local:250727b0-43ae-497c-a6d7-d9ea1168cf7e","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:250727b0-43ae-497c-a6d7-d9ea1168cf7e","wireBytes":99277,"hostCheck":"wire=99277 rejected=3 installed=1"}}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (8195.7745ms)
+ℹ {"platform":"android","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:94645882-e798-4215-9664-bba0c46c27bc","reusedObjects":3,"sequence":1,"snapshotId":"local:9fbb5053-5e3a-4e71-a6b6-cee3a7f0343d","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:9fbb5053-5e3a-4e71-a6b6-cee3a7f0343d","wireBytes":2448,"hostCheck":"wire=2448 rejected=3 installed=1"}}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (8303.189833ms)
+ℹ {"platform":"ios","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:a898d45a-2b01-4a53-8c03-c6d50bae4967","reusedObjects":3,"sequence":1,"snapshotId":"local:b77d1e95-0e6d-4022-b309-7531ba3f1b5f","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:b77d1e95-0e6d-4022-b309-7531ba3f1b5f","wireBytes":2440,"hostCheck":"wire=2440 rejected=3 installed=1"}}
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39358.232833

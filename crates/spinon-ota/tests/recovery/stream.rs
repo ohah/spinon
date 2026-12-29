@@ -395,3 +395,6 @@ fn packaged_graph_pins_base_across_stream_reclaim_and_interrupted_trial() {
     assert_eq!(boot.snapshot.resource("asset-1"), Some(common.as_slice()));
     assert_eq!(r.report().unwrap().reason, Failure::Interrupted);
 }
+
+#[path = "stream/limit.rs"]
+mod limit;

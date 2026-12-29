@@ -89,7 +89,7 @@ pub fn unpack(
     mut now: impl FnMut() -> Result<u64>,
 ) -> Result<Summary> {
     let end = deadline(timeout)?;
-    let received = receive(config, reader, end, |release| {
+    let received = receive(config, reader, end, MAX_WIRE, |release| {
         if now()? >= release.rollback_expires_at {
             return Err(Error::Expired);
         }

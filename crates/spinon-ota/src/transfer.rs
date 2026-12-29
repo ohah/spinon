@@ -44,6 +44,7 @@ impl Summary {
 struct Input<R> {
     reader: R,
     seen: u64,
+    limit: u64,
     deadline: Instant,
 }
 
@@ -57,10 +58,14 @@ fn time_left(deadline: Instant) -> io::Result<()> {
 impl<R: Read> Read for Input<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         time_left(self.deadline)?;
-        let allowed = buf.len().min((MAX_WIRE + 1 - self.seen) as usize);
+        // 정확히 한도에 도달해도 EOF와 뒤에 더 붙은 본문을 구분해야 한다.
+        let allowed = buf.len().min((self.limit + 1 - self.seen) as usize);
         let n = self.reader.read(&mut buf[..allowed])?;
+        if n > allowed {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         self.seen += n as u64;
-        if self.seen > MAX_WIRE {
+        if self.seen > self.limit {
             return Err(io::ErrorKind::InvalidData.into());
         }
         time_left(self.deadline)?;
@@ -123,25 +128,40 @@ fn receive(
     config: &Config,
     reader: impl Read,
     deadline: Instant,
+    limit: u64,
     base: impl FnOnce(&Release) -> Result<Snapshot>,
 ) -> Result<Received> {
     let mut input = Input {
         reader,
         seen: 0,
         deadline,
+        limit,
     };
+    let result = decode(config, &mut input, base);
+    // 객체 로더도 읽기 오류를 변환한다. 실제로 초과 바이트를 받은 경우만 구별한다.
+    if input.seen > limit {
+        return Err(Error::Size);
+    }
+    result
+}
+
+fn decode(
+    config: &Config,
+    input: &mut Input<impl Read>,
+    base: impl FnOnce(&Release) -> Result<Snapshot>,
+) -> Result<Received> {
     let mut magic = [0; 4];
     input.read_exact(&mut magic)?;
     if magic != *MAGIC {
         return Err(Error::Format);
     }
     let mut signed = Signed {
-        body: String::from_utf8(field(&mut input, MAX_RELEASE)?).map_err(|_| Error::Format)?,
+        body: String::from_utf8(field(input, MAX_RELEASE)?).map_err(|_| Error::Format)?,
         signature: vec![0; 64],
     };
     input.read_exact(&mut signed.signature)?;
     let release = signed.verify(config)?;
-    let manifest = field(&mut input, MAX_MANIFEST)?;
+    let manifest = field(input, MAX_MANIFEST)?;
     if digest(&manifest) != release.graph_sha256 {
         return Err(Error::Integrity);
     }
@@ -154,12 +174,12 @@ fn receive(
     let mut loader = Loader::new(config.host.clone());
     let snapshot = loader
         .load_bytes(&manifest, |hex, size| {
-            time_left(deadline)?;
+            time_left(input.deadline)?;
             if let Some(data) = cached.remove(&format!("sha256:{hex}")) {
                 summary.reused_objects += 1;
                 return Ok(data);
             }
-            object(&mut input, size, &mut summary)
+            object(input, size, &mut summary)
         })
         .map_err(Error::Graph)?;
     if snapshot.id() != release.snapshot_id || snapshot.entry(&config.feature).is_none() {
@@ -186,6 +206,15 @@ fn deadline(timeout: Duration) -> Result<Instant> {
 }
 
 impl Recovery {
+    /// 이 핸들의 전송 설치 한도다. 잘못된 값은 직전 한도를 바꾸지 않는다.
+    pub fn set_wire_limit(&mut self, bytes: u64) -> Result<()> {
+        if !(1..=MAX_WIRE).contains(&bytes) {
+            return Err(Error::Size);
+        }
+        self.wire_limit = bytes;
+        Ok(())
+    }
+
     /// 호출자가 읽기 자체에도 제한 시간을 설정해야 한다. 시계는 신뢰하는 현재 Unix 초를 반환한다.
     pub fn install_stream(
         &mut self,
@@ -195,7 +224,7 @@ impl Recovery {
     ) -> Result<Summary> {
         self.installable()?;
         let end = deadline(timeout)?;
-        let received = receive(&self.config, reader, end, |release| {
+        let received = receive(&self.config, reader, end, self.wire_limit, |release| {
             self.check_candidate(release, now()?)?;
             match &self.state.active {
                 Some(active) => self.store.snapshot(&self.config, active),

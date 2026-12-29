@@ -1,7 +1,6 @@
 //! 설치기와 발행 도구에서 사용하는 실패 원인과 파일 오류 변환.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
-    #[cfg(feature = "local-publisher")]
     Size,
     Busy,
     Format,

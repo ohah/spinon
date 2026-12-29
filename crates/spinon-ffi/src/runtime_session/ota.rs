@@ -57,6 +57,7 @@ fn status(outcome: Result<i32>) -> i32 {
         Err(Error::Expired) => -7,
         Err(Error::Signature) => -8,
         Err(Error::InsufficientSpace) => -9,
+        Err(Error::Size) => -10,
         Err(_) => -1,
     }
 }
@@ -170,6 +171,19 @@ pub unsafe extern "C" fn spinon_ota_set_staging_limit(ota: *mut SpinonOta, bytes
     };
     ota.recovery.set_staging_limit(bytes);
     0
+}
+
+/// # Safety
+/// 유효한 단독 핸들을 넘긴다. 전송 설치 중에는 한도를 변경하지 않는다.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn spinon_ota_set_wire_limit(ota: *mut SpinonOta, bytes: u64) -> i32 {
+    let Some(ota) = (unsafe { ota.as_mut() }) else {
+        return -1;
+    };
+    match ota.recovery.set_wire_limit(bytes) {
+        Ok(()) => 0,
+        Err(_) => -1,
+    }
 }
 
 #[repr(C)]
@@ -360,11 +374,9 @@ pub unsafe extern "C" fn spinon_ota_install_stream(
             callback: read.ok_or(Error::Format)?,
             user,
         };
-        ota.recovery.install_stream(
-            std::io::BufReader::new(body),
-            Duration::from_millis(u64::from(timeout_ms)),
-            now,
-        )?;
+        // 한도 검사보다 앞에서 읽기 콜백을 버퍼링하면 남은 용량을 넘어 미리 읽게 된다.
+        ota.recovery
+            .install_stream(body, Duration::from_millis(u64::from(timeout_ms)), now)?;
         Ok(0)
     })())
 }
