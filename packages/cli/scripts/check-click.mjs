@@ -62,7 +62,13 @@ if(android==='--verify'){
     }
   }
   if(!observing) for(const [name,first] of [['vite','button'],['rspack','link']]){
-    const result=JSON.parse(read(name+'/activation.json'));
+    const raw=read(name+'/activation.json'),result=JSON.parse(raw);
+    // 이전 수집본 두 개에는 버튼 전파만 있다. 새 실행은 링크 이벤트도 검사한다.
+    const previous=digest(raw)===({
+      vite:'85b92c9e094082533686a08a7f0e8fff3505262ea903ccdfd4f413b2a8932edf',
+      rspack:'692d6ea225a27e231b4fa6ec56352b380bb3ad4f97ec8c9fa6d909108c414839',
+    })[name];
+    if(!previous)assert.equal(result.eventSource,digest(readFileSync(new URL('./activation/Button.jsx',import.meta.url))));
     assert.equal(result.bundler,name);
     assert.equal(result.first,first);
     assert.equal(result.mode,'--queue');
@@ -76,7 +82,7 @@ if(android==='--verify'){
       {name:'새 버튼',count:'누계 0 0 0',accepted:true},
       {name:'새 버튼',count:'누계 1 0 1',accepted:false},
       {name:'새 링크',count:'누계 1 0 1',accepted:true},
-      {count:'누계 1 1 1'},
+      {count:previous?'누계 1 1 1':'누계 1 1 2'},
     ]);
     assert.equal(read(name+'/activation.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   }

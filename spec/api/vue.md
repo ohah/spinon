@@ -27,7 +27,7 @@ root.mount({
 - root.mount(component, props?)는 Vue 컴포넌트와 선택적 속성 객체를 받아 첫 문서를 동기 반영한다. 사용 중 재마운트는 오류다. root.unmount()는 컴포넌트와 처리기를 해제하고 셸은 보존한다. 정상 해제 뒤 다른 컴포넌트를 마운트할 수 있다. 호스트를 닫기 전에 해제한다.
 - root.flush()는 현재 Vue 갱신과 문서 전송을 기다리는 Promise다. 별도 취소는 없다. root.inspect()는 성공한 묶음 수 commits, 문서와 렌더 트리 번호의 문자열 쌍 revision 또는 첫 발행 전 null, 입력 대상 번호 배열 targets와 오류 여부 failed를 반환한다. 명령을 거절하면 이전 문서와 번호를 보존하고 입력을 막는다. 동기 오류는 mount에서, 갱신 중 거절은 flush에서 확인한다. 실패한 루트는 새 세션이 필요하다.
 - div, button, span, p, input, img, a, ul, li와 텍스트를 한 루트 아래 둔다. 문자열 id, class, aria-label, input의 type·value·placeholder, img의 src·alt, a의 href를 받는다. disabled는 button·input에서 불리언이나 빈 문자열이다. null과 undefined는 제거한다. input·img는 자식을 허용하지 않는다. 주석과 빈 텍스트는 순서 제어에만 쓴다. 지원하지 않는 요소·속성·값과 다중 요소 루트를 거부한다.
-- button·a의 @click은 인자 없이 호출한다. input의 @input은 target.value와 currentTarget.value에 편집 문자열을 받는다. 비활성·분리된 대상은 무시한다. 처리기만 바꾸면 문서 번호를 유지한다. DOM 전파·기본 동작·포커스·접근성 서비스는 연결하지 않았다.
+- button·a의 @click은 [승인한 활성화의 Event](../internal/0144-button-click.md#내부-링크와-처리기-인자)를 받는다. 숫자 ID만 전달한 호출에는 인자가 없다. input의 @input은 target.value와 currentTarget.value에 편집 문자열을 받는다. 비활성·분리된 대상은 무시한다. 처리기만 바꾸면 문서 번호를 유지한다. 플랫폼 기본 동작과 포커스, 접근성 서비스 전체는 검증하지 않았다.
 
 ## 범위와 이력
 

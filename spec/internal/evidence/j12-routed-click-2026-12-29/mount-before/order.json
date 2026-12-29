@@ -1,0 +1,16 @@
+{
+  "sha256": "a2988dc5d9e13deabdf12231fc5eb68ed86f7e8c4ec7656ce12ac145688dfe7e",
+  "status": "Cannot read properties of null (reading 'addEventListener')",
+  "steps": [
+    [
+      "query",
+      "visit",
+      false
+    ],
+    [
+      "query",
+      "back",
+      false
+    ]
+  ]
+}

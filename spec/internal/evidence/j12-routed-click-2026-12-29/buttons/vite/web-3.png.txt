@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "버튼 확인"
+  - paragraph
+    - StaticText "기록 2 C 1"
+  - button "실행" [ref=e2]
+  - button "정지" [disabled, ref=e3]

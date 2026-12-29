@@ -64,7 +64,8 @@ try {
   sim('io','screenshot',join(out,'result.png'));
   const rows=JSON.parse(readFileSync(file,'utf8'));
   const native=digest(readFileSync(join(root,'packages/cli/native/ios.mm')));
-  writeFileSync(join(out,'result.json'),JSON.stringify({bundler,first,mode,events,revision,native,files:report.files,rows},null,2)+'\n');
+  const eventSource=events?digest(readFileSync(join(source,'Button.jsx'))):undefined;
+  writeFileSync(join(out,'result.json'),JSON.stringify({bundler,first,mode,events,eventSource,revision,native,files:report.files,rows},null,2)+'\n');
   console.log(bundler,JSON.stringify(rows));
   if(names){
     assert.deepEqual(rows,['Continue',null,null,'Fallback','Space','','Named'].map((name,i)=>({
@@ -80,5 +81,5 @@ try {
     {name:'새 버튼',count:'누계 1 0',accepted:false},
     {name:'새 링크',count:'누계 1 0',accepted:true},
     {count:'누계 1 1'},
-  ].map(item=>events?{...item,count:item.count+(item.count.startsWith('누계 1 ')?' 1':' 0')}:item));
+  ].map(item=>events?{...item,count:item.count+(item.count==='누계 1 1'?' 2':item.count.startsWith('누계 1 ')?' 1':' 0')}:item));
 } finally {sim('uninstall',bundle);}

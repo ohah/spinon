@@ -60,7 +60,7 @@ function createRoot(host, id, refresh = false, sourceAttribute = null) {
   });
   if (refresh) renderer.injectIntoDevTools();
   const root = renderer.createContainer(container, ConcurrentRoot, null, false, null, '', fail, fail, fail, null);
-  host.onEvent((id, value, height) => {
+  host.onEvent((id, value, height, event) => {
     if (publisher.failed) return;
     if (id === 0) {
       if (!Number.isFinite(value) || value < 0 || !Number.isFinite(height) || height <= 0) return;
@@ -74,7 +74,9 @@ function createRoot(host, id, refresh = false, sourceAttribute = null) {
     const handler = publisher.handlers.get(id);
     if (!handler) return;
     const { click, change } = handler;
-    if (value === undefined && click) renderer.flushSyncFromReconciler(() => click());
+    if (value === undefined && click) {
+      renderer.flushSyncFromReconciler(() => event === undefined ? click() : click(event));
+    }
     if (typeof value === 'string' && change) {
       const target = {value};
       renderer.flushSyncFromReconciler(() => change({target, currentTarget:target}));

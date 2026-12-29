@@ -54,6 +54,12 @@ if(base!=='--verify'){
 }
 
 const info=json('metadata.json');
+// 12월 28일의 두 원본은 UIKit 수집기가 클릭 앱의 지문을 기록하기 전에 생성됐다.
+const recorded=base==='--verify'&&[
+  '59bfbe4d11e68f3270c447cf62e88b97164714c040b942bd1f599153e5c78b71',
+  '8e9f8cda592bc1e607fbac701c37d5680d290c6cba81bf59b4b2643319bab1ce',
+].includes(digest(raw('metadata.json')));
+if(recorded)source['../activation/check.mjs']='04ecd2ef294a09ce4b384cce4083759839d37db457c12cbbb75cd193bb3ef9d3';
 assert.deepEqual(info.source,source);
 assert.equal(info.scenario,'SC-A11Y-001');
 assert.equal(info.version,'0.1.0-draft');

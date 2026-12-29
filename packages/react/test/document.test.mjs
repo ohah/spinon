@@ -529,3 +529,20 @@ test('Enter 키 표시만 바꿀 때 검색 모드와 입력값을 건드리지 
     assert.deepEqual(f.batches,[]);
   }
 });
+
+test('숫자 호출과 제출 화면에서 온 링크 이벤트를 구분한다',async()=>{
+  const {root,event:dispatch}=fixture();
+  const calls=[],receive=(...args)=>calls.push(args);
+  root.render(h('a',{href:'/',onClick:receive},'링크'));
+  const [id]=root.inspect().targets;
+  const click=new Event('click',{cancelable:true});
+  dispatch(id);
+  dispatch(id,undefined,undefined,click);
+  dispatch(id,'문자열');
+  await root.unmount();
+  dispatch(id,undefined,undefined,click);
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[0],[]);
+  assert.equal(calls[1].length,1);
+  assert.equal(calls[1][0],click);
+});

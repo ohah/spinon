@@ -25,6 +25,7 @@ cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota
 printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
+    packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs \
     packages/cli/test/module-contract.test.mjs packages/cli/test/volume-paths.test.mjs \
     packages/cli/test/touch.test.mjs packages/cli/test/custom-event.test.mjs packages/cli/test/resize-batches.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
@@ -66,6 +67,8 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-auto-tr
 node packages/cli/scripts/dom/verify-grid-implicit.mjs --verify spec/internal/evidence/c21-grid-auto-tracks-2026-12-29/implicit.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-custom-event-2026-12-29 custom
+node packages/cli/scripts/routed-click/verify.mjs spec/internal/evidence/j12-routed-click-2026-12-29
+node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-routed-click-2026-12-29/buttons --verify
 node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-grid-2026-12-29
 node tools/conformance/dom.mjs --verify-options spec/internal/evidence/x16-dom-observer-options-2026-12-29
 node tools/conformance/dom.mjs --verify-delivery spec/internal/evidence/x16-dom-observer-delivery-2026-12-29

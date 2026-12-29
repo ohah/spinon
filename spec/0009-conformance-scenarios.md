@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-selection-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-activation-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -85,6 +85,8 @@ node --test tools/conformance/check.test.mjs
 
 ### SC-INPUT-001 · 단일 tap과 취소된 pan
 
+[링크와 버튼](internal/evidence/j12-routed-click-2026-12-29/README.md)의 기대 결과는 취소한 링크에서 이동 0회, 정상 링크에서 이동 1회, 즉시 전파를 중단한 링크에서 앱 호출 0회다. JS에서 전달된 취소와 OS가 취소한 접촉은 구분한다.
+
 - **계약:** [0002 이벤트 경계](0002-ui-tree-events.md#이벤트), `0.1.0-draft`; 기준은 고정 Chromium의 이벤트 trace와 각 플랫폼 native recognizer 결과를 분리해 사용한다.
 - **입력:** 화면 가운데 한 `button`을 native tap으로 한 번 누른 뒤 놓는다. 별도 fresh session에서 pan threshold를 넘기는 move와 cancel을 넣고, 이어 두 번째 pointer가 활성 gesture 중 들어오는 경우를 실행한다.
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
@@ -105,6 +107,7 @@ node --test tools/conformance/check.test.mjs
 ### SC-ASYNC-001 · handler·commit·microtask·표시 순서
 
 - **계약:** [0002](0002-ui-tree-events.md), [0003](0003-web-surface.md), `0.1.0-draft`; 실행-loop oracle는 고정된 JS engine과 public host contract가 정해진 뒤 선택한다.
+- [클릭 연결 뒤 개발 앱](internal/evidence/j12-routed-async-2026-12-29/README.md)은 웹 문서의 기본 탭 보호도 적용한 현재 빌드와 비교한다.
 - **입력:** 하나의 handler에서 시작 marker, 노드 text 변경 commit, 같은 handler의 즉시 조회, 종료 marker, `queueMicrotask` marker를 기록하고 frame marker를 별도 수집한다.
 - **기대:** 동기 commit/조회가 계약으로 채택될 경우 `handler-start → committed-value-read → handler-end → microtask`가 보존되고, GPU/frame 완료는 handler 완료를 동기 차단하지 않는다. 각 trace에는 document/style/environment/frame revision을 함께 저장한다.
 - **negative control:** stale snapshot, callback 취소, session close 후 callback, commit 실패는 이전 문서 상태를 보존하며 잘못된 완료·표시 marker를 만들지 않아야 한다.
@@ -127,6 +130,8 @@ node --test tools/conformance/check.test.mjs
 - **플랫폼 상태:** 웹은 네이티브 표면 주입에 해당하지 않는다. Android 17 AVD와 iOS 26.2 Simulator에서 [홈 전환과 재생성](internal/evidence/s08-surface-2026-12-28/README.md)을 두 배율로 실행했다. [이전 장면의 재예약 문제](../plan/s08-surface.md)를 고쳐 이전 표면·크기 변경 전의 프레임과 중복 제출을 거부했다. iOS에서는 검증 앱이 백그라운드 콜백에 맞춰 뷰를 교체했다. 실기기와 영구 손실 시 오류 정책은 미정이므로 최종 판정은 차단이다.
 
 ### SC-A11Y-001 · 접근성 이름과 단일 활성화
+
+[클릭 처리기 변경 후 재검사](internal/evidence/j12-activation-names-2026-12-29/README.md)도 원래 입력과 같은 이름 변화와 호출 횟수를 판정한다.
 
 - **계약:** [0001 최소 적합성](0001-conformance.md#적합성의-최소-단위), [0002 이벤트](0002-ui-tree-events.md), [0003 HTML 표면](0003-web-surface.md), `0.1.0-draft`.
 - **입력:** `<button aria-label="Continue">Continue</button>` 한 개를 렌더하고 browser accessibility tree, Android accessibility node, iOS accessibility element를 각각 조사한다. 보조 기술/플랫폼 accessibility action으로 한 번 활성화한다.

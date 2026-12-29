@@ -1,0 +1,65 @@
+{
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Routing",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 86,
+        "x": 24,
+        "width": 354,
+        "height": 36
+      }
+    },
+    {
+      "label": "Log 6 CAXF 5 /news 3 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 122,
+        "x": 24,
+        "width": 354,
+        "height": 36
+      }
+    },
+    {
+      "label": "Visit",
+      "value": null,
+      "enabled": true,
+      "role": "AXLink",
+      "frame": {
+        "y": 174,
+        "x": 24,
+        "width": 210,
+        "height": 52
+      }
+    },
+    {
+      "label": "Return",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 242,
+        "x": 24,
+        "width": 210,
+        "height": 52
+      }
+    }
+  ],
+  "png": "445884f41f322fa04e87422eaef5ff1ba67b5e74d8ad8359c990042889e60a5f"
+}

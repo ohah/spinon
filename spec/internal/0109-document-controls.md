@@ -14,7 +14,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 - 웹은 React DOM, Android는 EditText, iOS는 UITextField를 쓴다. 모바일은 앱 렌더러 소유이며 type이 생략되거나 text인 input과 `display: block`, 명시한 너비와 높이가 있는 평면 상자를 대상으로 한다. 다른 일반 HTML 경로의 입력 제한은 유지한다. 배경·테두리는 GPU에서 그리고 내부 글자·선택·조합과 키보드는 OS에 맡긴다. 편집기 글꼴·안쪽 여백·색상은 플랫폼 기본값과 호스트 설정을 쓴다.
 - 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
-- [문서 어댑터](0102-react-document.md)는 버튼·링크의 인자 없는 호출과 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상은 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
+- [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상은 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
 
 ## 키보드 힌트
 

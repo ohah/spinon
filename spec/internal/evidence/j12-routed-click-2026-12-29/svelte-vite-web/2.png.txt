@@ -1,0 +1,7 @@
+- main
+  - paragraph
+    - StaticText "Routing"
+  - paragraph
+    - StaticText "Log 2 CAXF 2 /news 1 1"
+  - link "Visit" [ref=e1]
+  - button "Return" [ref=e2]

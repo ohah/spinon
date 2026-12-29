@@ -1,0 +1,64 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 256,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "버튼 확인기록 1 CTBRD 1실행정지",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1232,
+      "x": 24,
+      "y": 24
+    },
+    "label": "버튼 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 36,
+      "width": 1232,
+      "x": 24,
+      "y": 60
+    },
+    "label": "기록 1 CTBRD 1",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 24,
+      "y": 108
+    },
+    "label": "실행",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  },
+  {
+    "enabled": false,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 24,
+      "y": 176
+    },
+    "label": "정지",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

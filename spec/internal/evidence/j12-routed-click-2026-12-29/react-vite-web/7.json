@@ -1,0 +1,67 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 256,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "RoutingLog 7 AF 6 /news 4 1VisitReturn",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1232,
+        "x": 24,
+        "y": 24
+      },
+      "label": "Routing",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1232,
+        "x": 24,
+        "y": 60
+      },
+      "label": "Log 7 AF 6 /news 4 1",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 210,
+        "x": 24,
+        "y": 112
+      },
+      "label": "Visit",
+      "parent": "div",
+      "tag": "a"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 210,
+        "x": 24,
+        "y": 180
+      },
+      "label": "Return",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "b67e56cdd993ebf1a5f4c539e891033693bdcdd187f9159c5c532653f92f8420",
+  "snapshot": "f4e05dbfeb0a5d6e1ebafcc7d6ca50d9646f58332cda85d8c240c009033d934a"
+}

@@ -1,0 +1,113 @@
+{
+  "tree": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      }
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 2209
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Routing",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 191,
+        "width": 954,
+        "height": 95
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Log 7 AF 6 /news 4 1",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 286,
+        "width": 954,
+        "height": 94
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Visit",
+      "value": "Visit",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 422,
+        "width": 551,
+        "height": 137
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Return",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 601,
+        "width": 551,
+        "height": 136
+      }
+    }
+  ],
+  "png": "fe3c2cc235ed33f77b245a00c121ca0a904e87a4b794d6daee9d7a276f424528"
+}

@@ -64,10 +64,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.checks,14);
+  assert.equal(input.paths.length,10);
+  assert.equal(input.files,935);
+  assert.equal(input.checks,16);
+  const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
+  assert.equal(order.paths.length,9);
+  assert.equal(order.files,1042);
+  assert.equal(order.checks,9);
   assert.deepEqual(input.results,{web:'partial',android:'partial',ios:'partial'});
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
-  assert.equal(names.checks,3);
+  assert.equal(names.paths.length,3);
+  assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
   assert.equal(keys.paths.length,5);
@@ -83,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,74);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5848);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),94);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,77);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6495);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),99);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -402,4 +409,48 @@ test('웹 접근성 이름의 원문은 세 단계가 모두 있어야 한다',t
   assert.match(failed.stderr,/AssertionError/);
   rmSync(file);
   assert.throws(()=>verifyCase(dir,item),assert.AssertionError);
+});
+
+test('링크 이동과 취소, 첫 문서 순서와 처리기 연결이 어긋난 경우를 검출한다',t=>{
+  const row=catalog.find(r=>r.id==='SC-INPUT-001');
+  const [script,path]=row.commands.find(([file])=>file.endsWith('routed-click/verify.mjs'));
+  const [buttons,records,flag]=row.commands.find(([file])=>file.endsWith('/check-click.mjs'));
+  assert.equal(path,'spec/internal/evidence/j12-routed-click-2026-12-29');
+  assert.equal(records,path+'/buttons');
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,487);
+  function verify(status,ax){
+    const args=ax?[join(root,buttons),join(dir,'buttons'),flag]:[join(root,script),dir];
+    const result=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  const status=(value,text)=>{value.tree.find(row=>row.label?.startsWith('Log ')).label=text;};
+  for(const ax of [false,true])verify(0,ax);
+  for(const [key,change] of [
+    ['before-react-vite-android/1',r=>status(r,'Log 1 CPXF 1 / 0 0')],
+    ['react-vite-ios/1',r=>status(r,'Log 1 CPXF 1 /news 1 1')],
+    ['react-rspack-web/2',r=>status(r,'Log 2 CPXF 2 / 0 0')],
+    ['vue-vite-android/3',r=>status(r,'Log 3 CADF 3 / 2 0')],
+    ['vue-rspack-ios/4',r=>status(r,'Log 4 CSF 4 / 2 0')],
+    ['svelte-rspack-web/7',r=>r.snapshot='0'.repeat(64)],
+    ['svelte-vite-ios/6',r=>r.tree.find(v=>v.label==='Visit').role='AXButton'],
+    ['react-vite-android/build',r=>r.runtime['packages/react/src/document.mjs']='0'.repeat(64)],
+    ['svelte-vite-android/order',r=>r.steps.reverse()],
+    ['mount-before/order',r=>r.steps[0][2]=true],
+    ['mount-before/0',r=>r.png='0'.repeat(64)],
+    ['buttons/vite/activation',r=>r.rows.at(-1).count='누계 1 1 1'],
+    ['buttons/rspack/activation',r=>r.rows[1].accepted=true],
+  ]){
+    const file=join(dir,key+'.json'),raw=readFileSync(file),data=JSON.parse(raw);
+    change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    assert.notDeepEqual(fingerprint(dir),expected);
+    try{verify(1,key.startsWith('buttons/'));}finally{writeFileSync(file,raw);}
+  }
+  assert.deepEqual(fingerprint(dir),expected);
+  for(const ax of [false,true])verify(0,ax);
 });

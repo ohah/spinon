@@ -14,7 +14,7 @@ root.unmount();
 - 세 문서 어댑터가 공유하는 [사용자 데이터 속성](0158-dom-dataset.md)은 문자열을 전달한다. 값이 null이나 undefined로 바뀌면 속성을 제거한다.
 - 빈 문서 또는 한 루트 요소와 그 아래 텍스트·혼합 자식을 허용한다. div, button, span, input, img, p, a, ul, li의 id·className·aria-label과 input의 type·value·placeholder, img의 src·alt, a의 href는 문자열이다. input·button의 disabled는 불리언이다. div와 p의 [dir](../api/cli.md#문단의-방향)은 ltr과 rtl을 받는다. button에 `data-spinon-back="true"`를 지정하면 [Android 시스템 뒤로 가기와 iOS 가장자리 입력](../api/router.md#android-시스템-뒤로-가기)의 대상이 될 수 있다. null과 undefined는 속성을 제거한다. img와 input은 자식을 받지 않는다.
 - React가 커밋할 때 새 노드를 만들고 기존 노드의 속성·문자열·순서를 바꾸는 명령을 Rust에 한 묶음으로 보낸다. 같은 키와 타입으로 유지된 인스턴스는 ID를 유지한다. 성공해야 처리기를 게시한다. 함수만 바꾸면 문서 revision은 유지한다.
-- button·a의 onClick은 인자가 없고 input의 onChange는 [편집값](0109-document-controls.md)을 받는다. 비활성 버튼과 분리된 대상은 무시한다. 노드 선택·기본 동작·이벤트 전파·포커스는 이 경로에서 처리하지 않는다.
+- button·a의 onClick은 [승인된 화면 입력의 Event](0144-button-click.md#내부-링크와-처리기-인자)를 받고 input의 onChange는 [편집값](0109-document-controls.md)을 받는다. 비활성 버튼과 분리된 대상은 무시한다. 숫자 ID만 전달한 호출에는 인자가 없다. 플랫폼 기본 동작과 포커스는 이 경로에서 제어하지 않는다.
 - [목록](0112-document-list.md)에서 div의 style.height는 0~16,777,215 범위의 정수 CSS 픽셀을 받는다. [사용자 속성](../api/cli.md#앱-상태와-css-변수)과 함께 지정할 수 있다. 모바일 div의 onViewportChange(top, height)는 내부 렌더러 콜백이며 inspect의 탭·편집 대상에는 포함되지 않는다.
 - 다른 이름·값 타입, 자식 제약 위반과 잘못된 문서 루트는 TypeError다. 문서 검증이나 Rust 커밋이 실패하면 루트를 폐쇄하고 이후 입력을 막는다. 새 세션이 필요하다. inspect()로 성공한 변경 묶음 수, 문서·렌더 트리 revision 문자열 쌍, 처리기 대상 ID와 실패 여부를 읽는다.
 - 웹은 React DOM을 사용한다. [비교 기록](evidence/r01-react-document-2026-12-28/README.md)은 Android·iOS의 논리 문서 경계를 다룬다. CLI의 [문서 빌드와 GPU 화면](0108-react-gpu.md), 공개 React API와 [제품 적합성](../0003-web-surface.md)은 별도로 검증한다.

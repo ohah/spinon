@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Routing"
+  - paragraph
+    - StaticText "Log 6 CAXF 5 /news 3 1"
+  - link "Visit" [ref=e2]
+  - button "Return" [ref=e3]

@@ -27,10 +27,12 @@ function createRoot(host,id) {
     commit();
     check();
   }
-  host.onEvent((id,value)=>{
+  host.onEvent((id,value,_height,event)=>{
     if (!component || publisher.failed) return;
     const handler = publisher.handlers.get(id);
-    if (value === undefined && handler?.click) update(() => handler.click());
+    if (value === undefined && handler?.click) {
+      update(() => event === undefined ? handler.click() : handler.click(event));
+    }
     if (typeof value === 'string' && handler?.change) {
       const target = {value};
       update(() => handler.change({target,currentTarget:target}));
@@ -40,7 +42,16 @@ function createRoot(host,id) {
     mount(view,props = {}) {
       check();
       if (component || closing) throw new Error('이미 마운트된 문서입니다');
-      update(() => { component = mount(view,{target:container,props,renderer}); });
+      update(() => {
+        component = mount(view,{target:container,props,renderer});
+        // flushSync가 onMount를 실행하기 전에 렌더러의 첫 문서를 공개한다.
+        commit();
+        if (publisher.failed) {
+          // 발행하지 못한 루트의 예약 효과를 해제하고 최초 거절 사유를 유지한다.
+          unmount(component,{outro:false}).catch(fail);
+          component = null;
+        }
+      });
       return component;
     },
     async flush() {

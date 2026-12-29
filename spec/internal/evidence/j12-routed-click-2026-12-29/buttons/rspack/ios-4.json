@@ -1,0 +1,62 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "버튼 확인",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 86,
+      "x": 24,
+      "width": 354,
+      "height": 36
+    }
+  },
+  {
+    "label": "기록 3 CTBRP 2",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 122,
+      "x": 24,
+      "width": 354,
+      "height": 36
+    }
+  },
+  {
+    "label": "실행",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 170,
+      "x": 24,
+      "width": 220,
+      "height": 56
+    }
+  },
+  {
+    "label": "정지",
+    "value": null,
+    "enabled": false,
+    "role": "AXButton",
+    "frame": {
+      "y": 238,
+      "x": 24,
+      "width": 220,
+      "height": 56
+    }
+  }
+]

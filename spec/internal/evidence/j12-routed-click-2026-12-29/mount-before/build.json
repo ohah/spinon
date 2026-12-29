@@ -1,0 +1,48 @@
+{
+  "framework": "svelte",
+  "bundler": "vite",
+  "platform": "android",
+  "inputs": {
+    "spinon.json": "9d65a3283b018a7588b88ec790fd9bb128ba88a85011617e3f3c7669995db502",
+    "App.svelte": "7071ff7342b782dc18185ab5fa785b31093447474dcd59d2f6326972d51e1cd2",
+    "trace.js": "73e93594307e6b87a2ac9149417813dc155cbd98f469a632057925161cf956c4",
+    "App.css": "ed3f7d6d95160eb652b3afa0bdc6b7072ba12f96dd6230bfa3b36a1d6b50ccaa"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 197002,
+      "sha256": "a2988dc5d9e13deabdf12231fc5eb68ed86f7e8c4ec7656ce12ac145688dfe7e"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 602167,
+      "sha256": "7b0dce68c149051b29acdd8289563169d734c2b53c3d09b4822d5a590d2755f5"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 449,
+      "sha256": "e8d3a4d5c577098a385ce15e91d149b3c02121a67e75bbf9381d3e1b531d01f4"
+    }
+  ],
+  "runtime": {
+    "native/v8/src/spinon_abort_facade.inc": "fe3b2d490ed79b2a1c21b5de22679c37a04da96cadf5f6c4c82f4e81d1e59a1c",
+    "native/v8/src/spinon_dom_events.inc": "0ad200ce0b0a50df3283f59f639cf66b46154b79755602be737be1048ce28b75",
+    "packages/svelte/src/document.mjs": "c1b47d98b57505058f8ea275a2e0a855a9085cf9650ddecf324ba142202fe6c3",
+    "packages/renderer/src/document.mjs": "1590d94a40deb620f85fb19d1b4734cc506a5f71b575a4d44c951d69374272f5",
+    "packages/router/src/svelte.mjs": "49bbe427a55b9b25a14b41d23c96124860175defbe58f8191ead83d8dfa0fd35"
+  },
+  "binary": "bccd60d54f806c1a3ebafeee74ec67e7b22f4af51c8c0db1b22361606337b00e",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pdc7ad6e346b1e26a"
+  }
+}

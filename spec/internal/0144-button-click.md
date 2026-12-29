@@ -1,4 +1,4 @@
-# 0144 · 제출한 문서의 버튼 활성화와 click
+# 0144 · 제출한 문서의 버튼과 링크 활성화
 
 2026-12-28 · 0.1.0-draft · J12 일부 · [계획](../../plan/j12-button-click.md) · [실행 기록](evidence/j12-button-click-2026-12-28/README.md) · [리스너 호출 순서](0143-dom-events.md)
 
@@ -6,13 +6,35 @@
 
 [세션](../../crates/spinon-runtime/src/session/actor.rs)은 제출한 화면에서 선택한 대상을 처리할 때 현재 문서·변경 번호와 렌더러의 소유권 및 활성 여부를 검사한다. 거부한 대상에는 콜백도 이벤트도 보내지 않는다. 승인한 대상만 [V8 내부 함수](../../native/v8/src/spinon_v8.cc)로 호출한다. 기존 숫자 ID 전송, 입력 문자열, 뷰포트와 JS의 dispatchEvent는 이 함수를 호출하지 않는다. 작업을 설치한 문서 앱에서만 사용하며 V8 세션 종료 시 함수 참조를 해제한다.
 
-[버튼 확인](../../native/v8/src/spinon_dom_events.inc) 뒤 해당 버튼에 bubbles, cancelable, composed와 isTrusted가 참인 Event를 보낸다. isTrusted는 내부 경로가 승인한 입력을 뜻한다. 접근성 API와 가상 기기에서 합성한 플랫폼 입력도 포함하므로 사람의 물리 입력이나 권한 부여를 증명하지 않는다. 링크는 이전 어댑터 경로를 유지한다.
+[버튼·링크 확인](../../native/v8/src/spinon_dom_events.inc) 뒤 선택한 요소에 bubbles, cancelable, composed와 isTrusted가 참인 Event를 보낸다. isTrusted는 내부 경로가 승인한 입력을 뜻한다. 접근성 API와 가상 기기에서 합성한 플랫폼 입력도 포함하므로 사람의 물리 입력이나 권한 부여를 증명하지 않는다. 내부 링크도 같은 전파 경로를 사용한다.
 
 ## 콜백
 
-[전파 함수](../../native/v8/src/spinon_abort_facade.inc)는 대상의 비캡처 리스너 뒤에 어댑터를 한 번 호출한다. 문서 캡처에서 전파를 멈추거나 대상 리스너가 즉시 중단을 요청하면 호출하지 않는다. 대상의 preventDefault는 defaultPrevented에 기록한다. 어댑터는 기존 숫자 ID를 받고, 어댑터 오류는 실행 결과로 전달한다. JS로 다시 보낸 이벤트는 신뢰를 잃으며 이 콜백을 실행하지 않는다.
+[전파 함수](../../native/v8/src/spinon_abort_facade.inc)는 대상의 비캡처 리스너 뒤에 어댑터를 한 번 호출한다. 문서 캡처에서 전파를 멈추거나 대상 리스너가 즉시 중단을 요청하면 호출하지 않는다. 대상의 preventDefault는 defaultPrevented에 기록한다. 어댑터는 기존 숫자 ID와 이벤트를 받고, 어댑터 오류는 실행 결과로 전달한다. JS로 다시 보낸 이벤트는 신뢰를 잃으며 이 콜백을 실행하지 않는다.
 
-검증한 조합은 React 프로덕션 버튼 본체의 탭과 iOS의 직접 accessibilityActivate 호출이다. 임의 자손에 대한 재지정, 등록 순서에 따른 React 위임 처리 전체, 공개 이벤트 인자, 링크 탐색 취소, 포인터·마우스 세부 값, 키보드와 보조 기술은 아직 다루지 않는다.
+## 내부 링크와 처리기 인자
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/j12-routed-click.md) · [세 어댑터 실행](evidence/j12-routed-click-2026-12-29/README.md) · [개발 앱](evidence/j12-routed-async-2026-12-29/README.md)
+
+모바일의 [대상 검사](../../crates/spinon-runtime/src/host/document.rs)는 자손에서 올라가며 렌더러가 소유한 활성 button 또는 a를 찾는다. [문서 연결](../../native/v8/src/spinon_dom_events.inc)이 이 요소를 조회하면 [입력 함수](../../native/v8/src/spinon_abort_facade.inc)는 신뢰된 click을 한 번 전송한다. 링크의 대상도 선택한 a다. 실제로 누른 글자나 자손을 별도 target으로 노출하지 않는다.
+
+```js
+import {createMemoryRouter} from '@spinon/router'
+import {routeLink} from '@spinon/router/svelte'
+
+const router = createMemoryRouter({routes: ['/', '/news']})
+const visit = routeLink(router, '/news')
+document.addEventListener('click', event => {
+  if (event.target === document.getElementById('visit')) event.preventDefault()
+}, {capture: true, once: true})
+```
+
+마운트한 링크의 id에 visit, href에 /news, 처리기에 visit 함수를 연결한다. 첫 클릭은 문서 캡처에서 취소된다. 처리기는 호출되지만 defaultPrevented가 참이므로 위치는 /에 머문다. 다음 클릭은 처리기가 브라우저 기본 동작을 취소하고 메모리 기록에 /news를 추가한다. 취소 여부를 확인하지 않고 직접 push를 호출하는 사용자 코드까지 차단하지 않는다.
+
+- 모바일의 [React](../../packages/react/src/document.mjs) onClick, [Vue](../../packages/vue/src/document.mjs) @click, [Svelte](../../packages/svelte/src/document.mjs) onclick은 대상 단계에서 원래 Event 한 개를 받는다. 처리기 안에서 currentTarget은 링크 또는 버튼이다. 전송 후 currentTarget은 null, eventPhase는 0, composedPath()는 빈 배열이다. 전송 중 같은 객체를 다시 보내면 InvalidStateError다. 전송 뒤 JS로 다시 보내면 isTrusted가 거짓이 되고 모바일 어댑터는 다시 호출되지 않는다.
+- 처리기는 대상의 비캡처 리스너 뒤, 조상의 버블 리스너 앞에 실행된다. 문서 캡처에서 전파를 중단하거나 대상에서 즉시 중단하면 처리기에 도달하지 않는다. 처리기에서 stopPropagation을 호출하면 이후 문서 버블을 막는다. passive 리스너의 preventDefault는 취소 상태를 바꾸지 않는다. 처리기 예외가 전파돼도 진행 중인 전송 상태를 해제한다.
+- 내부 onEvent는 승인된 클릭에만 네 번째 인자로 Event를 전달한다. 기존 어댑터의 첫 세 자리인 노드 번호, 문자열 또는 스크롤 위치, 높이를 유지한다. 이전 호스트 또는 숫자 키만 전달하는 경로에서 처리기는 인자 없이 실행된다. 입력 문자열과 뷰포트에는 클릭을 합성하지 않는다. 이전 앱의 콜백이 인자 개수에 의존한다면 새 번들과 새 호스트에서 다시 확인해야 한다.
+- 웹은 각 프레임워크의 기존 이벤트를 사용한다. React DOM에서는 nativeEvent로 원래 이벤트를 읽는다. 모바일은 React SyntheticEvent 전체, 포인터 좌표나 수정 키를 제공하지 않는다. 이번 취소는 JS 전파와 앱 라우터에 적용된다. 플랫폼의 [외부 주소 승인](../api/router.md#외부-링크), 권한·파일 선택, OS 기본 동작이나 표시 완료를 취소하지 않는다. 키보드와 보조 기술의 전체 경로는 미검증이다.
 
 ## 터치 중 교체
 

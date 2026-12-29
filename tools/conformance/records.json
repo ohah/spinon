@@ -294,5 +294,17 @@
   "spec/internal/evidence/u06-selection-2026-12-29": {
     "files": 502,
     "sha256": "7735830c192109ac3a3cba7c94fc2b023e5bd1d156adce685d9c1dfcdf63c929"
+  },
+  "spec/internal/evidence/j12-routed-click-2026-12-29": {
+    "files": 487,
+    "sha256": "041749f5144f6df6b49bf5229d597c7123bf6e196414d29626c09188725df5d8"
+  },
+  "spec/internal/evidence/j12-routed-async-2026-12-29": {
+    "files": 114,
+    "sha256": "1712c3ab189af9518fff5a86c7948655a0f2ca22086aad7560174cbb6908700e"
+  },
+  "spec/internal/evidence/j12-activation-names-2026-12-29": {
+    "files": 46,
+    "sha256": "feb90c740917622007ca6d9e2d05a122068bd234dc5e1e7281c3f6455690c2ea"
   }
 }

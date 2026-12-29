@@ -1,0 +1,48 @@
+{
+  "framework": "react",
+  "bundler": "rspack",
+  "platform": "ios",
+  "inputs": {
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432",
+    "App.jsx": "b935f12bf8ecd1e59ea77d35070c5b99d44483fa224b6dfd441fd6108908aa71",
+    "trace.js": "73e93594307e6b87a2ac9149417813dc155cbd98f469a632057925161cf956c4",
+    "App.css": "ed3f7d6d95160eb652b3afa0bdc6b7072ba12f96dd6230bfa3b36a1d6b50ccaa"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 494413,
+      "sha256": "0bc625a0fa4a678359ac8e1b5d1c14c45a1cfb6c79dbee4a8f330bf0992d3bae"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 599481,
+      "sha256": "a0a5bd72eea627b6e88645b244c4a33c74306813eead3c42fdb4870524f2fcdb"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 449,
+      "sha256": "e8d3a4d5c577098a385ce15e91d149b3c02121a67e75bbf9381d3e1b531d01f4"
+    }
+  ],
+  "runtime": {
+    "native/v8/src/spinon_abort_facade.inc": "fe3b2d490ed79b2a1c21b5de22679c37a04da96cadf5f6c4c82f4e81d1e59a1c",
+    "native/v8/src/spinon_dom_events.inc": "0ad200ce0b0a50df3283f59f639cf66b46154b79755602be737be1048ce28b75",
+    "packages/react/src/document.mjs": "9ae5819391bd03f6061751ad12912c648d6dc84425986b4f35be1c7e4019e80e",
+    "packages/renderer/src/document.mjs": "1590d94a40deb620f85fb19d1b4734cc506a5f71b575a4d44c951d69374272f5",
+    "packages/router/src/svelte.mjs": "49bbe427a55b9b25a14b41d23c96124860175defbe58f8191ead83d8dfa0fd35"
+  },
+  "binary": "622d49a4660bab24a40cf806fbeef98b5b399a400da359703203b9da3c1c5372",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p46cc61954a643901"
+  }
+}

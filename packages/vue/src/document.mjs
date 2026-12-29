@@ -73,7 +73,7 @@ function createRoot(host, id) {
       changed();
     },
   });
-  host.onEvent((id, value, height) => {
+  host.onEvent((id, value, height, event) => {
     if (publisher.failed || !app) return;
     const { handlers } = publisher;
     if (id === 0) {
@@ -82,8 +82,10 @@ function createRoot(host, id) {
       return;
     }
     const handler = handlers.get(id);
-    if (value === undefined) handler?.click?.();
-    else if (typeof value === 'string' && handler?.change) {
+    if (value === undefined && handler?.click) {
+      if (event === undefined) handler.click();
+      else handler.click(event);
+    } else if (typeof value === 'string' && handler?.change) {
       const target = { value };
       handler.change({ target, currentTarget: target });
     }

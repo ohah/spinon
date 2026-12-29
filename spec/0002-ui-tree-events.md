@@ -33,7 +33,7 @@
 
 기본 이벤트 handler는 UI·GPU 경로가 완료를 기다리지 않도록 JS 실행 경로에 비동기로 제출합니다. 이 정책만으로 preventDefault() 등 웹의 동기 이벤트 취소 의미를 지원한다고 약속하지 않습니다. 동기 기본 동작 제어는 별도 적합성 계약으로 남습니다.
 
-S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니다. 내부 앱은 [JS 이벤트 전파와 리스너 수명](internal/0143-dom-events.md), [현재 제출 장면의 버튼 탭과 UIKit 활성화](internal/0144-button-click.md)를 확인했습니다. 문서 세대와 변경 번호가 같은 활성 버튼의 click을 JS 경로에서 캡처·대상·버블 순으로 보냅니다. 문서 캡처에서 전파를 멈추면 버튼 콜백을 건너뜁니다. 대상에서 취소한 상태는 문서 버블에서 읽을 수 있습니다. 플랫폼의 기본 동작을 동기 취소하는 기능은 열어 둡니다.
+S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니다. 내부 앱은 [JS 이벤트 전파와 리스너 수명](internal/0143-dom-events.md), [제출 장면의 버튼과 내부 링크 활성화](internal/0144-button-click.md#내부-링크와-처리기-인자)를 확인했습니다. 문서 세대와 변경 번호가 같은 활성 버튼과 내부 링크의 click을 JS 경로에서 캡처·대상·버블 순으로 보냅니다. 문서 캡처에서 전파를 멈추면 앱 처리기를 건너뜁니다. 취소 상태는 앱 처리기와 문서 버블에서 공유합니다. 플랫폼의 기본 동작을 동기 취소하는 기능은 열어 둡니다.
 
 첫 수직 구현의 목표는 button의 단일 손가락 tap에 대한 click입니다. 플랫폼 recognizer의 tap 판정은 웹과 같다고 간주하지 않습니다. onClick은 React adapter의 작성 문법이며 Vue·Svelte는 자체 문법을 사용합니다. onClick의 public event argument, 일반 요소의 DOM Event 전파·캡처, stopPropagation(), preventDefault(), pointer 취소, 키보드·접근성 활성화 순서는 아직 미정입니다. 분리된 target을 버리는 첫 내부 정책은 일부 Pointer Events mapped mouse event의 조상 target 권고와 차이가 있으며 웹 이벤트 동등성을 주장하지 않습니다. 기준과 제외 범위는 [0023](internal/0023-s05-event-delivery.md)에 둡니다.
 

@@ -5,6 +5,13 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  mounted:`<script>
+    import {onMount} from 'svelte';
+    let {read,receive}=$props();
+    let status=$state('초기');
+    onMount(()=>{read();status='준비';});
+  </script><a id="visit" href="/" onclick={receive}>{status}</a>`,
+  click:'<script>let {receive}=$props();</script><a href="/" onclick={receive}>링크</a>',
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
   mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
   enter:'<script>let mode=$state("send");export function change(v){mode=v}</script><input value="A73" enterkeyhint={mode}/>',
@@ -254,4 +261,54 @@ test('입력과 버튼의 name 변경과 제거만 전달한다',async()=>{
   await root.flush();
   assert.deepEqual(batches.at(-1),ops.map(op=>({type:'removeAttribute',node:op.node,name:'name'})));
   await root.unmount();
+});
+
+test('숫자 호출과 제출 화면에서 온 링크 이벤트를 구분한다',async()=>{
+  const {root,dispatch}=fixture();
+  const calls=[],receive=(...args)=>calls.push(args);
+  root.mount(examples.click,{receive});
+  const [id]=root.inspect().targets;
+  const click=new Event('click',{cancelable:true});
+  dispatch(id);
+  dispatch(id,undefined,undefined,click);
+  dispatch(id,'문자열');
+  await root.unmount();
+  dispatch(id,undefined,undefined,click);
+  assert.equal(calls.length,2);
+  assert.deepEqual(calls[0],[]);
+  assert.equal(calls[1].length,1);
+  assert.equal(calls[1][0],click);
+});
+
+test('onMount가 첫 링크를 조회한 뒤 효과의 변경을 반영하고 재마운트한다',async()=>{
+  const {root,dispatch,batches}=fixture();
+  const seen=[],clicks=[];
+  for(const name of ['첫째','둘째']){
+    const start=batches.length;
+    root.mount(examples.mounted,{
+      read(){seen.push(root.inspect().targets);},receive(){clicks.push(name);},
+    });
+    const [id]=root.inspect().targets;
+    assert.ok(Number.isInteger(id));
+    assert.deepEqual(seen.at(-1),[id]);
+    assert.ok(batches[start].some(op=>op.type==='setAttribute'&&op.name==='id'&&op.node===id));
+    assert.ok(batches[start+1].some(op=>op.type==='setText'&&op.data==='준비'));
+    dispatch(id);
+    await root.unmount();
+    dispatch(id);
+  }
+  assert.notEqual(seen[0][0],seen[1][0]);
+  assert.deepEqual(clicks,['첫째','둘째']);
+});
+
+test('처음부터 거절한 문서에서 마운트 효과와 입력을 실행하지 않는다',async()=>{
+  const {root,dispatch,reject}=fixture();
+  let calls=0;
+  reject();
+  const invoke=()=>calls++;
+  assert.throws(()=>root.mount(examples.mounted,{read:invoke,receive:invoke}),/저장 실패/);
+  await assert.rejects(root.flush(),/저장 실패/);
+  dispatch(1);
+  assert.equal(calls,0);
+  assert.deepEqual(root.inspect().targets,[]);
 });

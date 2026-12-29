@@ -143,7 +143,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
       }
     }
   }
-  function dispatch(target, e, trusted, onButton) {
+  function dispatch(target, e, trusted, onActivate) {
     const state = eventOf(e);
     listOf(target);
     if (state.path) throw new Exception('이미 전송 중입니다', 'InvalidStateError');
@@ -159,7 +159,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
         for (let i = 0; i < path.length && !state.stopped && (!i || state.bubbles); i++) {
           invoke(path[i], e, state, i === 0 ? 2 : 3, false);
           // 기존 어댑터 예외는 호출자에게 전달한다. 기본 동작 취소와 전파 중단은 별개다.
-          if (!i && onButton && !state.immediate) onButton();
+          if (!i && onActivate && !state.immediate) onActivate();
         }
       } else {
         invoke(target, e, state, 2, null);
@@ -343,11 +343,11 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   installInputs(Event, eventOf, listOf, text, fail);
   // 일반 숫자 ID 전송과 JS dispatchEvent에서는 접근할 수 없는 네이티브 전용 진입점이다.
   function activate(id, handler) {
-    const deliver = () => apply(handler, globalThis, [id]);
-    const button = nodes.button(id);
-    if (!button) return deliver();
+    const target = nodes.activationTarget(id);
+    if (!target) return;
     const click = new Event('click', {bubbles:true, cancelable:true, composed:true});
-    dispatch(button, click, true, deliver);
+    // 기존 앱은 두 번째와 세 번째 자리를 문자열 또는 뷰포트 값으로 사용한다.
+    dispatch(target, click, true, () => apply(handler, globalThis, [id, undefined, undefined, click]));
   }
   return [notify, activate];
 }))SPINONJS"

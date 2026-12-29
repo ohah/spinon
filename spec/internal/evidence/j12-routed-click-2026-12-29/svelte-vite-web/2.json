@@ -1,0 +1,67 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 256,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "RoutingLog 2 CAXF 2 /news 1 1 Visit Return",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1232,
+        "x": 24,
+        "y": 24
+      },
+      "label": "Routing",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1232,
+        "x": 24,
+        "y": 60
+      },
+      "label": "Log 2 CAXF 2 /news 1 1",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 210,
+        "x": 24,
+        "y": 112
+      },
+      "label": "Visit",
+      "parent": "div",
+      "tag": "a"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 210,
+        "x": 24,
+        "y": 180
+      },
+      "label": "Return",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "38e2932009b555e60d527fdd7f29a64d1098bb19ffcf2591c5f65a4854044a5b",
+  "snapshot": "dd86a300398862482bb27b1b8d61658a5ee41be78818c1a50c0beace1b43cc42"
+}

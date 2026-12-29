@@ -67,7 +67,7 @@ iOS에서 inputMode를 search로 설정하면 기본적으로 이동 키가 있�
 </button>
 ```
 
-[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href는 문자열이다. disabled는 불리언이다. button과 a의 onClick은 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
+[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href는 문자열이다. disabled는 불리언이다. button과 a의 onClick은 [모바일 화면에서 승인한 클릭](../internal/0144-button-click.md#내부-링크와-처리기-인자)의 Event를 받는다. 숫자 ID만 전달한 경우 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
 
 모바일에서 허용하지 않은 이름·값 형식, input·img의 자식, 잘못된 처리기는 TypeError로 보고한다. 렌더러 검증이나 문서 확정이 실패한 루트는 새로 시작한다. [구현](../../packages/react/src/document.mjs) · [오류와 수명 검사](../../packages/react/test/document.test.mjs) · [재실행 명령](../internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)
 

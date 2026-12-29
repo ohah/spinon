@@ -21,7 +21,7 @@ import {observeType} from './type/observe.mjs';
 import {observeList} from './measured/observe.mjs';
 import {observeLayout} from './grid/observe.mjs';
 import {observeOrder,stale} from './async/observe.mjs';
-import {simctl} from '../src/common.mjs';
+import {projectInfo,simctl} from '../src/common.mjs';
 
 const [dir,bundler,platform,id,socket,kind,generated]=process.argv.slice(2);
 const grid=kind==='grid',measured=kind==='measured',type=kind==='type',frames=kind==='frames';
@@ -56,9 +56,11 @@ if(utilities){
 }
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
 if(framework)writeFileSync(join(project,'spinon.json'),JSON.stringify({schemaVersion:1,entry,framework,renderer:'document'}));
+// 문서 앱의 기본 탭 보호도 실제 개발 서버가 제공하는 웹 번들에 포함된다.
+const webButtonTaps=web?(projectInfo(project).webButtonTaps??'same-button'):undefined;
 const bundle=framework?
-  await (await import('../src/frameworks.mjs')).compileFramework(project,platform,'development',framework,bundler):
-  await devCompiler(compile,project,platform,bundler,'document')();
+  await (await import('../src/frameworks.mjs')).compileFramework(project,platform,'development',framework,bundler,webButtonTaps):
+  await devCompiler(compile,project,platform,bundler,'document',webButtonTaps)();
 const css=readFileSync(join(project,'App.css'),'utf8');
 assert.equal(bundle.css,css);
 assert.ok(bundle.shell.includes('<style>'+css+'</style>'));

@@ -1,0 +1,67 @@
+{
+  "bundler": "vite",
+  "first": "button",
+  "mode": "--names",
+  "revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "native": "c7f1bb4bba36bdcc298b73e20b2772bb7580005e4b3da9358a451f9f8d9109e2",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 382870,
+      "sha256": "1e03c4b1be067186aa416a07fd20b5157d331215f90c2fa1a343cd75fd8de81b"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 653532,
+      "sha256": "fb0834382c9a613c2cf1b31b30415c60793c888dd683ac83568a7d20fac55db8"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 403,
+      "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+    }
+  ],
+  "rows": [
+    {
+      "label": "단계 0 호출 0",
+      "names": [
+        "Continue"
+      ],
+      "accepted": true
+    },
+    {
+      "label": "단계 1 호출 1",
+      "names": [],
+      "accepted": false
+    },
+    {
+      "label": "단계 2 호출 1",
+      "names": [],
+      "accepted": false
+    },
+    {
+      "label": "단계 3 호출 1",
+      "names": [
+        "Fallback"
+      ]
+    },
+    {
+      "label": "단계 4 호출 1",
+      "names": [
+        "Space"
+      ]
+    },
+    {
+      "label": "단계 5 호출 1",
+      "names": [
+        ""
+      ]
+    },
+    {
+      "label": "단계 6 호출 1",
+      "names": [
+        "Named"
+      ]
+    }
+  ]
+}

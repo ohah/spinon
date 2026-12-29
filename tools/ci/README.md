@@ -19,6 +19,7 @@ mise exec -- bun run test:ci
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [일반 요소 생성](../../spec/internal/evidence/j10-element-names-2026-12-29/README.md) | 유니코드 이름과 옵션, 이름공간 생성과의 차이를 두 번들러와 세 플랫폼의 기록에서 확인 |
 | [HTML 이름공간 생성과 조회](../../spec/internal/evidence/j10-create-element-ns-2026-12-29/README.md) | 혼합 대소문자, 부모 변경과 조회, 예외를 앱 6개에서 확인하고 관련 입력 3종은 적합성 검사에서 재검사 |
+| [앱의 링크와 버튼](../../spec/internal/evidence/j12-routed-click-2026-12-29/README.md) | 세 프레임워크의 앱 이벤트, 취소와 경로, Svelte 첫 문서, UIKit의 새 요소와 교체 전 요소 구분 |
 | [속성 조회와 제거](../../spec/internal/evidence/j10-attribute-namespace-2026-12-29/README.md) | 속성 이름의 정확한 철자, 제거와 다른 속성 API의 동기화, 저장된 앱 6개 확인 |
 | [이름공간 검색](../../spec/internal/evidence/j10-namespace-2026-12-29/README.md) | HTML 요소 이름의 대소문자, 이동·분리·복제에 따른 자손 검색과 저장된 앱 6개의 결과 확인 |
 | [Enter 키 표시](../../spec/internal/evidence/u06-enter-key-2026-12-29/README.md) | 힌트의 변경·제거, 입력값과 OS 편집기 속성을 저장한 기록에서 확인 |

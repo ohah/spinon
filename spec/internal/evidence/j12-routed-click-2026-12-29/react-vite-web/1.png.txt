@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Routing"
+  - paragraph
+    - StaticText "Log 1 CPXF 1 / 0 0"
+  - link "Visit" [ref=e2]
+  - button "Return" [ref=e3]

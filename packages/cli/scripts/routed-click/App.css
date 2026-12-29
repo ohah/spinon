@@ -1,0 +1,5 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; font-size: 15px; line-height: 36px; }
+a, button { display: block; width: 210px; height: 52px; margin-top: 16px; font-size: 18px; line-height: 48px; }
+a { background-color: #dfeaff; color: #124393; }

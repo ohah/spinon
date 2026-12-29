@@ -16,7 +16,7 @@ function session() {
   let button;
   const [,activate] = bind(()=>{},errors,()=>false,Target=>{
     button = new Target();
-    return {button:()=>button,update(){},path:obj=>obj===button?[button]:null};
+    return {activationTarget:id=>id>0?button:null,update(){},path:obj=>obj===button?[button]:null};
   },inputs);
   return {button,activate,Event:context.Event,CustomEvent:context.CustomEvent};
 }
@@ -93,4 +93,44 @@ test('잘못된 사전에서도 이름을 먼저 한 번만 변환한다',()=>{
     assert.throws(()=>new Ctor(name,1),{name:'RangeError'});
     assert.equal(reads,1);
   }
+});
+
+test('승인한 클릭의 취소와 수명은 어댑터와 DOM 리스너가 공유한다',()=>{
+  const {button,activate}=session();
+  let seen,calls=0;
+  button.addEventListener('click',e=>{seen=e;e.preventDefault();});
+  activate(21,(id,value,height,event)=>{
+    calls++;
+    assert.equal(id,21);
+    assert.equal(value,undefined);
+    assert.equal(height,undefined);
+    assert.equal(event,seen);
+    assert.equal(event.defaultPrevented,true);
+    assert.equal(event.currentTarget,button);
+    assert.equal(event.eventPhase,2);
+    assert.equal(event.isTrusted,true);
+    assert.throws(()=>button.dispatchEvent(event),{name:'InvalidStateError'});
+  });
+  assert.equal(seen.currentTarget,null);
+  assert.equal(seen.eventPhase,0);
+  assert.equal(seen.composedPath().length,0);
+  assert.equal(button.dispatchEvent(seen),false);
+  assert.equal(seen.isTrusted,false);
+  assert.equal(calls,1);
+});
+
+test('중단한 클릭과 실패한 처리기 뒤에 다음 입력을 전달한다',()=>{
+  const {button,activate}=session();
+  let calls=0,failed;
+  button.addEventListener('click',e=>e.stopImmediatePropagation(),{once:true});
+  activate(1,()=>calls++);
+  assert.equal(calls,0);
+  assert.throws(()=>activate(1,(_id,_value,_height,event)=>{
+    failed=event;
+    throw Error('처리기 실패');
+  }),/처리기 실패/);
+  assert.equal(failed.currentTarget,null);
+  assert.equal(failed.eventPhase,0);
+  activate(1,()=>calls++);
+  assert.equal(calls,1);
 });

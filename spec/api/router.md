@@ -134,7 +134,7 @@ return <p id="spinon-screen-title" {...(web ? {role:"heading","aria-level":1} : 
 ```
 
 - [routeStore](../../packages/router/src/svelte.mjs)는 기존 라우터 하나의 위치와 canBack을 동결된 값으로 전한다. [Svelte 스토어의 구독 규약](https://svelte.dev/docs/svelte/stores#Store-contract)에 따라 subscribe는 현재 값을 즉시 통지하고 해제 함수를 반환한다. 최초 통지에서 예외가 나면 구독을 제거한 뒤 예외를 전달한다. Svelte의 자동 구독이 끝나도 라우터의 수명은 생성자가 관리한다. 루트에서 생성했다면 파괴 시 닫는다.
-- routeLink(router, to, {replace})는 앵커 클릭 처리기를 만든다. 기본은 push, replace가 true이면 현재 항목 교체다. href에도 같은 등록 경로를 넣는다. 일반 클릭은 기본 동작을 막고 이동한다. 웹에서는 다른 창, 다운로드, 수정 키, 기본 동작이 이미 취소된 이벤트, 보조 버튼을 가로채지 않는다. 모바일은 인자 없는 탭을 처리한다. 잘못된 경로·종료된 기록은 기존 RouterError 규칙을 따른다.
+- routeLink(router, to, {replace})는 앵커 클릭 처리기를 만든다. 기본은 push, replace가 true이면 현재 항목 교체다. href에도 같은 등록 경로를 넣는다. 일반 클릭은 기본 동작을 막고 이동한다. 웹에서는 다른 창, 다운로드, 수정 키, 기본 동작이 이미 취소된 이벤트, 보조 버튼을 가로채지 않는다. [모바일의 승인된 탭](../internal/0144-button-click.md#내부-링크와-처리기-인자)에서도 이미 취소한 클릭은 이동하지 않는다. 이전의 인자 없는 호출은 유지한다. 잘못된 경로·종료된 기록은 기존 RouterError 규칙을 따른다.
 - Vite와 Rspack의 Chrome, Android AVD, iOS 시뮬레이터에서 확인했다. 앱 링크는 [수신 설정](#앱-링크-받기)과 같은 방식이다. 이 모듈은 Svelte 컴포넌트의 구독과 내부 링크를 제공한다. SvelteKit의 파일 경로, 서버 처리, load, $app/navigation과 별도 라우팅 라이브러리는 포함하지 않는다.
 
 ## React Router 연결

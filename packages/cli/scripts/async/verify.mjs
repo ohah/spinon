@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {projectInfo} from '../../src/common.mjs';
 import {compile} from '../../src/bundle.mjs';
 import {devCompiler} from '../../src/refresh.mjs';
 import {digest} from '../../src/graph-files.mjs';
@@ -27,7 +28,8 @@ async function verify(bundler,platform){
   assert.equal(build.css,digest(readFileSync(join(project,'App.css'))));
   if(web)assert.match(build.browser,/HeadlessChrome\/159\./);
   if(!records){
-    const {report}=await devCompiler(compile,project,platform,bundler,'document')();
+    const taps=web?(projectInfo(project).webButtonTaps??'same-button'):undefined;
+    const {report}=await devCompiler(compile,project,platform,bundler,'document',taps)();
     assert.deepEqual(report.files,build.files);
     assert.deepEqual(report.modules.toSorted(),build.modules.toSorted());
   }

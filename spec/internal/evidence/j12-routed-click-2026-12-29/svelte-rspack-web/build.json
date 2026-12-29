@@ -1,0 +1,38 @@
+{
+  "framework": "svelte",
+  "bundler": "rspack",
+  "platform": "web",
+  "inputs": {
+    "spinon.json": "9d65a3283b018a7588b88ec790fd9bb128ba88a85011617e3f3c7669995db502",
+    "App.svelte": "7071ff7342b782dc18185ab5fa785b31093447474dcd59d2f6326972d51e1cd2",
+    "trace.js": "73e93594307e6b87a2ac9149417813dc155cbd98f469a632057925161cf956c4",
+    "App.css": "ed3f7d6d95160eb652b3afa0bdc6b7072ba12f96dd6230bfa3b36a1d6b50ccaa"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 792492,
+      "sha256": "45b2e55efd0a10452da017a285c3f1857289469a8d813d4d14b170b7e301a0c4"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 957777,
+      "sha256": "90666eae1e9053f075b9b77dfe45c669a29e02af915686cbc5e780eec0a70693"
+    },
+    {
+      "name": "index.html",
+      "bytes": 481,
+      "sha256": "5a81124fd8107d30d43bf9447650a105f0f76113c264318b113fe1fcea523d36"
+    }
+  ],
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  }
+}
