@@ -584,6 +584,10 @@ test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다
         if (stage === "pending") return { exists: false, value: 1 };
         if (stage === "detached") return { exists: false, value: 0 };
         if (stage === "fragment") return { exists: true, text: "null" };
+        if (stage === "keywords") return { exists: true, text: JSON.stringify({
+          "z-index":"-3", "pointer-events":"none", "font-weight":"700", "isolation":"isolate",
+          "border-top-style":"solid", "border-right-style":"none", "border-bottom-style":"solid", "border-left-style":"none",
+        }) };
         if (stage === "transform") return { exists: true, text: '{"width":12}' };
         return { exists: true, text: '{"rect":[15,12,0,0],"width":0}' };
       },
@@ -603,6 +607,16 @@ test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다
   stage = "detached";
   expect(rect().x).toBe(0);
   expect(style.width).toBe("");
+  expect(style.zIndex).toBe("");
+  stage = "keywords";
+  expect(style.zIndex).toBe("-3");
+  expect(style.fontWeight).toBe("700");
+  expect(style.pointerEvents).toBe("none");
+  expect(style.getPropertyValue("POINTER-EVENTS")).toBe("none");
+  expect(style.borderStyle).toBe("solid none");
+  expect(Array.from(style)).toEqual(["border-bottom-style","border-left-style","border-right-style",
+    "border-top-style","font-weight","isolation","pointer-events","z-index"]);
+  expect(problem(() => { style.zIndex = "1"; })).toBe("NoModificationAllowedError");
   stage = "fragment";
   expect(problem(rect)).toBe("NotSupportedError");
   stage = "transform";

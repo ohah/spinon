@@ -1,0 +1,16 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: flex; position: relative; width: 144px; height: 48px; z-index: -3;
+  cursor: pointer; isolation: isolate; pointer-events: none; font-weight: 700; font-style: italic;
+  text-align: center; text-transform: uppercase; text-overflow: ellipsis; word-break: break-all;
+  overflow-wrap: anywhere; white-space: pre; text-decoration-style: dashed;
+  flex-direction: column; flex-wrap: wrap; object-fit: contain;
+  border-width: 2px; border-style: solid dashed dotted solid; background-color: #a2bfde; }
+#box.next { z-index: 0; pointer-events: auto; cursor: auto; isolation: auto; font-weight: 400; font-style: normal;
+  text-align: start; text-transform: none; text-overflow: clip; word-break: normal;
+  overflow-wrap: normal; white-space: normal; text-decoration-style: solid;
+  flex-direction: row; flex-wrap: nowrap; object-fit: cover; border-style: dotted solid; }
+#hidden { display: none; }
+#empty { width: 0; height: 0; }

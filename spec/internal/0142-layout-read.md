@@ -55,7 +55,22 @@ for (const name of style) {
 console.log(style.length, style[0], style.item(0))
 ```
 
-- 웹은 브라우저의 전체 목록을 쓴다. 모바일은 현재 제출 장면에서 값을 제공하는 개별 속성을 이름순으로 열거한다. 위 예제의 단일 블록에서 display, position, box-sizing, width, height, font-size, color, background-color, opacity, visibility, overflow-x, overflow-y 및 네 방향의 margin·padding·border 폭 12개로 총 24개다. 축약형 margin, padding, border-width, overflow는 이름으로 직접 읽는다. 사용자 지정 속성은 열거하지 않는다.
+- 웹은 브라우저의 전체 목록을 쓴다. 모바일은 현재 제출 장면에서 값을 제공하는 개별 속성을 이름순으로 열거한다. 첫 [번호 검사](evidence/c29-computed-indices-2026-12-29/README.md)에서는 display, position, box-sizing, width, height, font-size, color, background-color, opacity, visibility, overflow-x, overflow-y 및 네 방향의 margin·padding·border 폭 12개로 총 24개를 확인했다. 아래 키워드와 숫자까지 값이 있는 장면에서는 총 48개다. 축약형 margin, padding, border-width, overflow, border-style은 이름으로 직접 읽는다. 사용자 지정 속성은 열거하지 않는다.
 - length와 0부터 시작하는 번호, item, for…of, Array.from을 쓸 수 있다. 없는 번호에서 item은 빈 문자열, 번호 접근은 undefined다. 번호는 열거 가능하고 쓸 수 없다. 쓰기를 시도해도 이름과 값은 바뀌지 않는다. item의 인수 생략과 Symbol 및 잘못된 수신자는 TypeError다.
 - [인라인 선언](0153-inline-style.md)은 선언 순서와 수정 권한을 유지한다. 같은 요소라도 getComputedStyle을 다시 호출하면 다른 객체를 얻는다. 두 종류의 반복자는 다음 번호를 읽을 때 현재 목록을 사용한다. 분리된 요소의 계산 목록은 비어 있다. 아직 제출 전인 장면에는 InvalidStateError가 발생할 수 있다.
 - 모바일에서 지원 목록의 길이와 각 번호를 읽을 때마다 현재 장면을 조회한다. 전체 열거는 한 시점의 복사본이 아니다. 긴 목록에서의 순회 비용과 모든 브라우저의 확장 속성·객체 봉인 동작은 미검증이다.
+
+## 키워드와 숫자
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/c29-computed-keywords.md) · [확인한 값과 순서](evidence/c29-computed-keywords-2026-12-29/README.md)
+
+```js
+const style = getComputedStyle(element)
+console.log(style.zIndex, style.fontWeight, style.getPropertyValue("pointer-events"))
+console.log(style.borderStyle)
+```
+
+- 모바일 문서 장면의 z-index는 auto 또는 부호 있는 정수 문자열, font-weight는 1~1000의 숫자 문자열이다. cursor, pointer-events, isolation, direction, writing-mode, text-align, text-transform, text-overflow, word-break, line-break, overflow-wrap, white-space-collapse, text-wrap-mode, text-decoration-style, font-style, flex-direction, flex-wrap, object-fit 및 네 방향의 border-style은 [허용한 계산 키워드](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)를 읽는다.
+- border-style은 네 값이 모두 있으면 상·우·하·좌 순서로 중복을 줄인다. 예를 들어 상·하가 dotted이고 좌·우가 solid이면 `dotted solid`다. 개별 이름은 열거하고 축약형은 이름으로만 조회한다. 현재 조회할 수 없는 값은 빈 문자열이며 목록에서 뺀다. 분리한 요소도 같은 규칙을 따른다.
+- JS 이름과 하이픈 표기를 모두 쓸 수 있다. getPropertyValue는 CSS 이름의 ASCII 대소문자를 구분하지 않는다. 속성 대입과 setProperty는 NoModificationAllowedError를 던진다. 인라인 선언의 편집 범위는 그대로다.
+- 웹은 브라우저의 값을 사용한다. 모바일에서 임의의 URL·문자열, 복합 키워드 전체, 글꼴 선택 결과나 실제 글리프 모양은 이 계약에 포함하지 않는다.

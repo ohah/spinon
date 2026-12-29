@@ -60,6 +60,15 @@ R"SPINONJS(
     ["backgroundColor","background-color"], ["opacity","opacity"], ["visibility","visibility"],
     ["overflow","overflow"], ["overflowX","overflow-x"], ["overflowY","overflow-y"],
   ]);
+  const borderStyles = ["top","right","bottom","left"].map(side => "border-" + side + "-style");
+  for (const name of [
+    "z-index", "cursor", "pointer-events", "isolation", "direction", "writing-mode",
+    "text-align", "text-transform", "text-overflow", "word-break", "line-break", "overflow-wrap",
+    "white-space-collapse", "text-wrap-mode", "text-decoration-style", "font-style", "font-weight",
+    "flex-direction", "flex-wrap", "object-fit", ...borderStyles, "border-style",
+  ]) {
+    propertyNames.set(name.replace(/-([a-z])/g, (_, c) => c.toUpperCase()), name);
+  }
   const boxEdges = new Map();
   for (const group of ["margin", "padding", "border"]) {
     const border = group === "border";
@@ -75,7 +84,7 @@ R"SPINONJS(
   const knownProperties = new Set(propertyNames.values());
   // 기준 브라우저의 번호 목록에는 축약형이 없다. 지원하는 개별 속성만 정렬한다.
   const computedNames = [...knownProperties].filter(name =>
-    name !== "overflow" && boxEdges.get(name)?.[1] !== -1).sort();
+    name !== "overflow" && name !== "border-style" && boxEdges.get(name)?.[1] !== -1).sort();
   function computedNamesFor(element) {
     const data = layoutFor(element);
     return computedNames.filter(name => {
@@ -93,6 +102,11 @@ R"SPINONJS(
   function resolvedPixels(value) {
     return Number(value.toPrecision(6)) + "px";
   }
+  function compactEdges(values) {
+    const [t, r, b, l] = values;
+    const count = l !== r ? 4 : t !== b ? 3 : t !== r ? 2 : 1;
+    return values.slice(0, count).join(" ");
+  }
   function computedValue(element, name) {
     if (!knownProperties.has(name)) return "";
     const data = layoutFor(element);
@@ -102,9 +116,11 @@ R"SPINONJS(
       if (!Object.hasOwn(data, key) || data[key] == null) return "";
       const values = data[key].map(resolvedPixels);
       if (index !== -1) return values[index];
-      const [t, r, b, l] = values;
-      const count = l !== r ? 4 : t !== b ? 3 : t !== r ? 2 : 1;
-      return values.slice(0, count).join(" ");
+      return compactEdges(values);
+    }
+    if (name === "border-style") {
+      if (!borderStyles.every(key => Object.hasOwn(data, key) && data[key] != null)) return "";
+      return compactEdges(borderStyles.map(key => data[key]));
     }
     if (name === "overflow") {
       if (!Object.hasOwn(data, "overflow-x") || !Object.hasOwn(data, "overflow-y")) return "";
