@@ -395,3 +395,22 @@ test("문서의 name 목록은 같은 이름의 태그와 분리하고 결과를
   assert.strictEqual(fixture([], 1, "", "name").document.getElementsByName("").length, 1);
   assert.strictEqual(fixture([], 1, "", "other").document.getElementsByName("").length, 0);
 });
+
+test("접근성 속성은 호스트에서 읽고 제출 실패 뒤에 임의의 값을 남기지 않는다", () => {
+  const f = fixture([], 1, "기존", "aria-label");
+  const { root } = f;
+  assert.strictEqual(root.ariaLabel, "기존");
+  f.reject();
+  assert.throws(() => { root.ariaLabel = "이름"; }, /묶음 거부/);
+  assert.throws(() => { root.ariaLabel = null; }, /묶음 거부/);
+  assert.throws(() => { root.role = "link"; }, /묶음 거부/);
+  assert.strictEqual(root.ariaLabel, "기존");
+  assert.strictEqual(root.role, null);
+  assert.strictEqual(Object.hasOwn(root, "ariaLabel"), false);
+  assert.deepStrictEqual(f.batches, [
+    [{ type: "setAttribute", node: 1, name: "aria-label", value: "이름" }],
+    [{ type: "removeAttribute", node: 1, name: "aria-label" }],
+    [{ type: "setAttribute", node: 1, name: "role", value: "link" }],
+  ]);
+  assert.strictEqual(f.reserved(), 0);
+});

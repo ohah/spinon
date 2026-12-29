@@ -47,6 +47,8 @@ X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입�
 
 D06 [전용 가상 기기 회귀](../plan/d06-mobile-regression.md)는 새 앱과 저장한 결과를 구분해 화면·입력·업데이트 복구와 장시간 실행 기록을 비교한다.
 
+J10 [접근성 속성의 읽기와 쓰기](../plan/j10-aria-reflection.md)는 Chrome에서 확인한 문자열 접근자와 속성 사이의 변경을 대조한다.
+
 D06 [문서 예제의 V8 실행](../plan/d06-bootstrap-v8.md)은 시험 이름·검사 수·예외·파일별 전역 객체와 실패 종료를 대조한다.
 
 D06 [문서 예제 시험 종료](../plan/d06-bootstrap-process.md)는 같은 시험 목록과 검사 수, 오류 전파, 프로세스 종료 상태를 함께 대조한다.

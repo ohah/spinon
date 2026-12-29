@@ -669,6 +669,7 @@ R"SPINONJS(
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"
+#include "spinon_dom_aria.inc"
 #include "spinon_dom_selectors.inc"
 #include "spinon_dom_layout.inc"
 #include "spinon_dom_inline_style.inc"

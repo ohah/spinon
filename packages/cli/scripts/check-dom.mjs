@@ -17,7 +17,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','names','owners','precision','clone','attributes','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -79,7 +79,7 @@ const base=kind==='inputs'?await collectInputs():collect(1);
 const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);
-const raw=readFileSync(new URL(inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
+const raw=readFileSync(new URL(kind==='aria'?'./dom/aria.jsx':inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
 const template=names?namesTemplate(raw):kind==='displays'?displayTemplate(raw):dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw;
 for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   const reference=references?.[platform]??base;
@@ -111,6 +111,7 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
       const buttons=rows.filter(r=>r.tag==='button'||r.role?.endsWith('Button'));
       assert.equal(buttons.length,1);
       assert.ok(buttons[0].enabled);
+      if(kind==='aria') assert.equal(buttons[0].label,stage==='run1'?'다시 검사':'확인 시작');
       return buttons[0].frame;
     }
     let button=await capture('initial','대기');

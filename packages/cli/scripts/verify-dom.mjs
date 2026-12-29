@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,custom:26,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,names:21,owners:23,precision:30,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,displays:19,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,custom:26,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,names:21,owners:23,precision:30,clone:31,attributes:25,aria:53,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,displays:19,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const nested=isContainerInput(kind)||kind==='margins'||kind==='roots'||kind==='scrollmargin'||kind==='scrollclip'||kind==='precision';
@@ -34,7 +34,7 @@ for(const bundler of ['vite','rspack']){
     assert.equal(new Set(reference.checks.map(row=>row[0])).size,counts[kind]);
     if(baseline[scale]) assert.deepEqual(reference,baseline[scale]);
     baseline[scale]=reference;
-    const raw=fixture(kind==='inline'?'inline.jsx':layout?'layout.jsx':'compare.jsx');
+    const raw=fixture(kind==='aria'?'aria.jsx':kind==='inline'?'inline.jsx':layout?'layout.jsx':'compare.jsx');
     const input=(names?namesTemplate(raw):kind==='displays'?displayTemplate(raw):dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw).replace('// CHECKS',()=>source)
       .replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));
     const build=json(platform+'-build');
@@ -60,7 +60,12 @@ for(const bundler of ['vite','rspack']){
       assert.ok(!rows.some(r=>r.label?.includes('실패')));
       const buttons=rows.filter(r=>r.tag==='button'||r.role?.endsWith('Button'));
       assert.equal(buttons.length,1);
-      assert.equal(buttons[0].label,'검사');
+      assert.equal(buttons[0].label,kind==='aria'?(n===1?'다시 검사':'확인 시작'):'검사');
+      if(kind==='aria'&&platform==='web'){
+        const tree=load(name+'.png.txt').toString();
+        assert.ok(tree.includes('button "'+buttons[0].label+'"'));
+        assert.ok(tree.includes('StaticText "검사"'));
+      }
       assert.ok(buttons[0].enabled&&buttons[0].frame.width>0&&buttons[0].frame.height>0);
       assert.equal(load(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     }
