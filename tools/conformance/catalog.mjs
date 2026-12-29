@@ -46,13 +46,21 @@ export const catalog=[
   ...groups.map(({id,scope,cases})=>{
     const paths=cases.map(([, ,record])=>proof(record));
     const commands=cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind]);
-    if(id==='SC-QUERY-001'){
-      // 이번 네 입력의 독립 실행은 기존 41종 일괄 실행과 구분한다.
-      const extra=proof('j10-namespace-2026-12-29');
+    // 한 입력과 같은 호스트에서 다시 돌린 주변 동작을 함께 확인한다. 41종 일괄 실행은 별도다.
+    function addRun(record,kind,related,detail){
+      const extra=proof(record);
       paths.push(extra);
-      scope+=' 및 이름공간 검색과 복제·자식·자손 재검사';
-      commands.push([cli+'verify-dom.mjs',extra,'namespaces']);
-      for(const kind of ['clone','children','descendants'])commands.push([cli+'verify-dom.mjs',join(extra,kind),kind]);
+      scope+=detail;
+      commands.push([cli+'verify-dom.mjs',extra,kind]);
+      for(const name of related)commands.push([cli+'verify-dom.mjs',join(extra,name),name]);
+    }
+    if(id==='SC-DOM-001'){
+      addRun('j10-attribute-namespace-2026-12-29','attrspace',['attributes','aria','namespaces'],
+        ' 및 속성의 이름공간과 철자, 제거와 주변 동작 재검사');
+    }
+    if(id==='SC-QUERY-001'){
+      addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],
+        ' 및 이름공간 검색과 복제·자식·자손 재검사');
     }
     return {id,results:{web:'pass',android:'pass',ios:'pass'},scope,paths,commands};
   }),

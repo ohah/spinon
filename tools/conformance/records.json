@@ -270,5 +270,9 @@
   "spec/internal/evidence/j10-namespace-2026-12-29": {
     "files": 176,
     "sha256": "3b1b0b7a4444d339680017dcc217928a3061dd3af9f5bbee4edc90deb635cfb4"
+  },
+  "spec/internal/evidence/j10-attribute-namespace-2026-12-29": {
+    "files": 187,
+    "sha256": "6c696840d6772263e1f82ae14872a8be78e4c066f181688f1e2fb4d000a4ea11"
   }
 }

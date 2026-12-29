@@ -74,13 +74,18 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(keys.files,517);
   assert.equal(keys.checks,4);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
+  const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
+  assert.equal(dom.paths.length,10);
+  assert.equal(dom.files,664);
+  assert.equal(dom.checks,13);
+  assert.deepEqual(dom.results,{web:'pass',android:'pass',ios:'pass'});
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,68);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),4636);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),80);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,69);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),4823);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),84);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -104,6 +109,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const image=readFileSync(key);
   image[image.length-1]^=1;
   writeFileSync(key,image);
+  rmSync(join(last('SC-DOM-001'),'before/v8.log'));
   rmSync(join(last('SC-QUERY-001'),'descendants/vite/chrome.json'));
   // 실제 CLI 검사기는 원본 경로에서 읽되, 임시 경로에 표면 검사기를 넣지 않아 실행 실패를 유도한다.
   symlinkSync(join(root,'packages'),join(dir,'packages'),'dir');
@@ -112,7 +118,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(result.reproduced,false);
   assert.equal(result.conformant,null);
   const failed=result.rows.filter(r=>r.error);
-  assert.deepEqual(failed.map(x=>x.id),['SC-CSS-001','SC-INPUT-001','SC-LIFE-001','SC-A11Y-001','SC-KEYBOARD-001','SC-QUERY-001']);
+  assert.deepEqual(failed.map(x=>x.id),['SC-CSS-001','SC-INPUT-001','SC-LIFE-001','SC-A11Y-001','SC-KEYBOARD-001','SC-DOM-001','SC-QUERY-001']);
   assert.equal(failed[0].error,'기록 수 또는 해시 불일치');
   assert.equal(failed[1].error,'기록 수 또는 해시 불일치');
   assert.equal(failed[2].error,'검사기 실패');
@@ -121,6 +127,30 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.ok(failed.every(x=>!x.results));
   assert.equal(result.rows.at(-1).checks,7);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
+});
+
+test('DOM의 첫 실패 로그와 수정 후 화면을 함께 보존한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-DOM-001');
+  const extra=item.paths.at(-1);
+  assert.equal(extra,'spec/internal/evidence/j10-attribute-namespace-2026-12-29');
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,187);
+  writeFileSync(join(dir,'README.md'),'설명만 변경');
+  assert.deepEqual(fingerprint(dir),expected);
+  const shot=join(dir,'rspack/ios-run2.png');
+  const data=readFileSync(shot);
+  data[data.length-1]^=1;
+  writeFileSync(shot,data);
+  const changed=fingerprint(dir);
+  assert.equal(changed.files,expected.files);
+  assert.notEqual(changed.sha256,expected.sha256);
+  data[data.length-1]^=1;
+  writeFileSync(shot,data);
+  assert.deepEqual(fingerprint(dir),expected);
+  rmSync(join(dir,'before/v8.log'));
+  assert.equal(fingerprint(dir).files,expected.files-1);
 });
 
 test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
