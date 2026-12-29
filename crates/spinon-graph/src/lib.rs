@@ -2,10 +2,12 @@
 mod changes;
 mod local;
 mod model;
+mod review;
 mod validate;
 
 pub use changes::{Changes, Continuity, Scope};
 pub use local::open_local;
+pub use review::Review;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::{self, Read};
@@ -114,6 +116,21 @@ impl Loader {
 }
 
 impl Snapshot {
+    fn check_pair(&self, base: &Self) -> Result<(), Error> {
+        let old = &base.manifest;
+        let new = &self.manifest;
+        if old.application_id != new.application_id
+            || old.target != new.target
+            || old.runtime_id != new.runtime_id
+        {
+            return Err(Error::Incompatible);
+        }
+        if self.id() == base.id() && self.fingerprint != base.fingerprint {
+            return Err(Error::ReusedSnapshot);
+        }
+        Ok(())
+    }
+
     pub fn id(&self) -> &str {
         &self.manifest.snapshot_id
     }

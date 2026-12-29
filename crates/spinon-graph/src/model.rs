@@ -1,5 +1,5 @@
 use serde::de::{MapAccess, Visitor, value::MapAccessDeserializer};
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::{fmt, marker::PhantomData};
 
 // Serde의 구조체는 필드 순서대로 나열한 배열도 받을 수 있다. 모든 깊이에서 객체만 허용한다.
@@ -58,14 +58,14 @@ pub struct Target {
     pub architecture: String,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Feature {
     pub id: String,
     pub entry_chunk_id: String,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Chunk {
     pub id: String,
@@ -77,7 +77,7 @@ pub struct Chunk {
     pub resource_ids: Vec<String>,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Dependency {
     pub kind: String,
@@ -85,18 +85,22 @@ pub struct Dependency {
     pub chunk_id: String,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Resource {
     pub id: String,
     pub kind: String,
     pub object_id: String,
     pub media_type: String,
-    #[serde(default, deserialize_with = "records")]
+    #[serde(
+        default,
+        deserialize_with = "records",
+        skip_serializing_if = "Vec::is_empty"
+    )]
     pub references: Vec<Reference>,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Serialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Reference {
     pub kind: String,

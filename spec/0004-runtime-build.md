@@ -52,3 +52,16 @@ OTA는 React Native 앱의 JS·스타일·이미지 변경 배포 수준을 기�
 - 4.7.5: 앱 연령 등급을 초과하는 소프트웨어를 식별하고 미성년 접근을 제한한다.
 
 앱별 기능 분류, 4.7 적용 여부와 App Review 결과는 이 조사만으로 확정되지 않는다. 이 절은 iOS 정책의 현재 원문에 대응한 설계 경계이며, OTA 서버·서명·키·활성화 구현이나 App Store 승인 근거가 아니다. [정책 원문 2.5.2](https://developer.apple.com/kr/app-store/review/guidelines/#2.5.2) · [2.3.1](https://developer.apple.com/kr/app-store/review/guidelines/#2.3.1) · [4.7](https://developer.apple.com/kr/app-store/review/guidelines/#third-party-software).
+
+## 출시 전 변경 검토
+
+2026-12-29에 D05의 개발 단계에서 두 스토어의 공개 지침을 다시 확인했다.
+
+- [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) 2.5.2의 기능을 바꾸는 코드 제한과 2.3.1(a)의 심사 메모·접근 요건을 함께 검토한다. 4.7 대상 소프트웨어라면 위 요건에 따라 네이티브 API 노출에 대한 사전 허가와 개별 데이터·권한 공유 동의를 확인한다.
+- [Google Play 기기 및 네트워크 악용 정책](https://support.google.com/googleplay/android-developer/answer/16559646?hl=en)은 Play 외부의 자체 업데이트와 실행 코드 다운로드를 제한한다. Android API에 간접 접근하는 가상 머신·인터프리터 코드에 대한 예외가 있으며, 실행 중 불러온 스크립트도 정책 위반을 허용해서는 안 된다. 스피논에서 V8을 사용한다는 사실만으로 개별 네이티브 모듈 연결이 예외에 해당한다고 단정하지 않는다.
+
+[두 그래프 비교](internal/0105-bundler-graph.md#두-그래프-비교)로 기준과 후보의 JS, 진입점, 청크 연결, CSS와 자원 교체를 확인한다. 이후 검토자는 다음을 실제 출시 대상에서 대조한다.
+
+1. 제출한 앱과 후보의 기능 목록, 심사자가 접근할 경로, 원격에서 달라지는 동작과 데이터 전송 대상을 적는다. CSS 변경도 기능 노출과 입력 가능 여부에 영향을 줄 수 있다.
+2. Android 병합 매니페스트와 iOS의 Info.plist·entitlements, 네이티브 모듈 등록과 호스트가 허용한 권한을 비교한다. 같은 runtimeId 문자열만으로 이들이 같다고 판단하지 않는다. 네이티브 코드나 권한 변경은 새 앱 바이너리로 검토한다.
+3. 설치 채널·서명 신뢰·복구 대상과 출시일의 원문을 다시 확인한다. 검토한 빌드와 스토어별 판단 근거를 기록한다. 로컬 비교 결과는 이 절차를 자동 승인하지 않는다.

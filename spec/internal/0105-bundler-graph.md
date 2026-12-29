@@ -22,3 +22,22 @@ spinon-graph ./snapshot net.example.app android arm64-v8a runtime:fixture
 ```
 
 [읽기 명령](../../crates/spinon-graph/src/bin/spinon-graph.rs)은 호스트에서 별도로 받은 대상 정보를 대조한다. 성공하면 종료 코드 0과 JSON의 ok, graphSchemaVersion, snapshotId, features, chunks, imports, objects를 낸다. features는 기능과 진입점 쌍, imports는 출발 청크·종류·지정자·대상 순서의 배열, objects는 검증한 고유 객체 수다. 인자 오류는 2, 로컬 검증 오류는 1과 표준 오류 JSON을 반환한다. [모바일 결과](evidence/x01-bundler-graph-2026-12-28/README.md)는 검증 도구의 실행이다. 카운터 CLI, V8 모듈 실행이나 OTA 공개 지원 범위를 변경하지 않는다.
+
+## 두 그래프 비교
+
+D05 내부 도구 `0.1.0-draft`에서 같은 앱·플랫폼·ABI·런타임으로 생성한 기준과 후보를 [검토](../0004-runtime-build.md#출시-전-변경-검토)한다.
+
+```sh
+spinon-graph --review ./base ./next net.example.app android arm64-v8a runtime:test
+spinon-graph --review ./old-ios ./new-ios net.example.app ios arm64 runtime:test
+```
+
+신뢰하는 호스트의 고정 디렉터리 두 개를 [로컬 로더](0103-local-graph.md)로 전부 검증한다. 객체를 양쪽 모두 메모리에 보유한다. 동일 ID에 다른 매니페스트 원본을 쓰면 공백만 달라도 ReusedSnapshot이다. 호스트 불일치는 Incompatible, 바이트 손상은 Integrity다. 오류는 표준 오류의 JSON에 ok=false와 error를 싣고 1로 끝낸다. 사용법 오류는 2다. 실패하면 표준 출력에 부분 비교를 남기지 않는다.
+
+성공하면 종료 코드 0이며 JSON에 ok=true, graphSchemaVersion=1, applicationId·platform·architecture·runtimeId, base·candidate의 snapshotId와 원본의 소문자 64자리 manifestSha256을 쓴다. policy는 항상 `not-assessed`다.
+
+- features·chunks·resources는 각각 바뀐 논리 ID로 찾는 객체다. 각 값의 before와 after는 [형식 1](0013-r15-ota-chunk-compatibility.md)의 선언이며 추가 시 before, 삭제 시 after가 null이다. 빈 references는 생략한다.
+- 인벤토리의 나열 순서는 무시한다. 진입점·모듈·의존성 순서·직접 자원 순서·참조 순서·MIME·객체 ID의 차이는 유지한다. 자원의 변경으로 간접 영향을 받는 기능은 해당 기능의 선언이 같으면 features에 나타나지 않는다.
+- 같은 채널·기능의 연속성, 실제 행위의 동일성, 다운로드할 객체나 발행 허가는 추론하지 않는다. ID가 바뀌면 추가와 삭제를 따로 기록한다. 단일 입력 명령은 기존 형식을 유지한다.
+
+[두 번들러의 네 쌍과 실패 사례](evidence/d05-ota-review-2026-12-29/README.md)

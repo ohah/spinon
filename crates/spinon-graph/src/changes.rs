@@ -32,11 +32,7 @@ impl Snapshot {
     /// 입력은 검증을 마친 스냅샷이다. 객체 차이는 전송 후보이며 서버의 보유 여부와 무관하다.
     pub fn changes_since(&self, base: Option<&Self>, continuity: Continuity) -> Changes {
         let Some(old) = base.filter(|old| {
-            continuity == Continuity::SameChannelAndLogicalIds
-                && old.manifest.application_id == self.manifest.application_id
-                && old.manifest.target == self.manifest.target
-                && old.manifest.runtime_id == self.manifest.runtime_id
-                && (old.id() != self.id() || old.fingerprint == self.fingerprint)
+            continuity == Continuity::SameChannelAndLogicalIds && self.check_pair(old).is_ok()
         }) else {
             return Changes {
                 affected_scope: Scope::App,
