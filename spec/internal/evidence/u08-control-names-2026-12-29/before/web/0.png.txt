@@ -1,0 +1,8 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "단계 0 호출 0"
+  - link "안내 보기" [ref=e2]
+  - image "파란 그림"
+  - image
+  - textbox "제목 검색" [ref=e3]
+  - button "다음" [ref=e4]

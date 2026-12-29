@@ -2,6 +2,7 @@ mod back;
 mod link;
 mod list;
 mod local_page;
+mod names;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
@@ -19,14 +20,6 @@ fn input_mode(value: &str) -> Option<&'static str> {
     ]
     .into_iter()
     .find(|mode| value.eq_ignore_ascii_case(mode))
-}
-
-// 버튼의 빈 레이블은 본문으로 이름을 계산한다. 본문도 없을 때 버튼 역할은 남는다.
-fn button_name(label: Option<String>, text: impl FnOnce() -> Option<String>) -> String {
-    label
-        .filter(|value| !value.trim_ascii().is_empty())
-        .or_else(text)
-        .unwrap_or_default()
 }
 
 // 상자와 각 조상의 창을 따로 화면으로 옮긴다. 안쪽의 이동량은 바깥 창에 적용하지 않는다.
@@ -147,15 +140,7 @@ pub(super) fn controls(
                 .map(|(_, v)| v.to_string_lossy())
         };
         let text = || doc.text_content(handle).map(|t| t.to_string_lossy());
-        let label = if kind == "button" {
-            button_name(attr("aria-label"), text)
-        } else {
-            attr("aria-label")
-                .or_else(|| attr("alt"))
-                .or_else(|| attr("placeholder"))
-                .or_else(text)
-                .unwrap_or_default()
-        };
+        let label = names::control_name(kind, attr, text);
         if kind == "p" && attr("id").as_deref() == Some("spinon-screen-title") {
             titles.push((visible && !label.trim().is_empty()).then_some(out.len()));
         }
@@ -414,7 +399,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
 
 #[cfg(test)]
 mod tests {
-    use super::{CssClip, button_name, clipped_frame, input_mode};
+    use super::{CssClip, clipped_frame, input_mode};
     use spinon_render::CssAxisClip;
 
     #[test]
@@ -453,23 +438,5 @@ mod tests {
             [0.; 4]
         );
         assert_eq!(clipped_frame(frame, 2., std::iter::empty()), frame);
-    }
-
-    #[test]
-    fn button_name_prefers_nonempty_label_and_preserves_unnamed_buttons() {
-        for label in [None, Some(""), Some(" \t\n ")] {
-            assert_eq!(
-                button_name(label.map(String::from), || Some("본문".into())),
-                "본문"
-            );
-        }
-        assert_eq!(
-            button_name(Some("확인".into()), || panic!(
-                "본문을 조회하지 않아야 합니다"
-            )),
-            "확인"
-        );
-        assert_eq!(button_name(None, || None), "");
-        assert_eq!(button_name(Some(String::new()), || Some(String::new())), "");
     }
 }

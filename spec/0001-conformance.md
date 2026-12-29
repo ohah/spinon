@@ -406,6 +406,8 @@ U10의 [화면 제목](../plan/u10-title.md)은 이동·교체·복귀한 화면
 U10·U13의 [앱으로 들어오는 링크](../plan/u13-incoming.md)는 웹 새로고침과 모바일 OS 시작·재진입의 경로, 중복, 미등록과 뒤로 가기를 비교한다.
 U13의 [iOS 가장자리 비교](../plan/u13-ios-back.md)는 화면 중앙과 가장자리, 길이와 활성 상태에 따른 이동 결과를 대조한다.
 U10·U13의 [Android 뒤로 가기 비교](../plan/u13-android-back.md)는 활성 버튼 하나의 처리와 루트의 OS 기본 이동을 실제 키로 대조한다.
+U08 [컨트롤의 빈 이름](../plan/u08-control-names.md)은 링크·그림·입력기의 이름을 속성 변경 단계별로 Chrome과 두 모바일에서 비교한다.
+
 U08·X16의 [모바일 목록 비교](../plan/u08-accessible-lists.md)는 저장과 초기화 전후의 목록·행과 기존 컨트롤의 노출을 확인한다.
 U08·X16의 [Android 접근성 링크 비교](../plan/u08-android-inline-link.md)는 OS가 돌려주는 텍스트 범위와 그 범위를 통한 실제 활성화를 확인한다.
 R03·C15의 [변경 원자성 대조](../plan/document-change-journal.md)는 전체 사본을 쓰는 기존 계산과 변경 전후 상태·번호·오류를 대조한다.

@@ -1,0 +1,9 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "단계 2 호출 0"
+  - link "상세 안내" [ref=e2]
+    - StaticText "안내 보기"
+  - image "작품"
+  - image
+  - textbox "검색어" [ref=e3]
+  - button "다음" [ref=e4]

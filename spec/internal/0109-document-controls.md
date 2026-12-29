@@ -47,7 +47,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 [C 선언](../../crates/spinon-ffi/include/spinon_ffi.h)과 [구현](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)은 c04-runtime-gpu 사용 시 유효하다. 호스트, 표면, 렌더 큐와 오류 버퍼의 수명은 0108과 같다.
 
 1. draw 성공 뒤 같은 큐에서 `spinon_runtime_gpu_host_controls(host)`를 호출한다. 방금 제출한 장면과 일치하는 문서가 없거나 실패하면 null이다. 성공하면 UTF-8 JSON 배열을 복사하고 원본을 `spinon_runtime_gpu_controls_free`로 한 번만 반환한다. 이 배열은 편집 중인 값을 담으므로 로그로 남기지 않는다.
-2. 각 항목은 내부 노드 번호 id, kind, label, value, placeholder, disabled와 표면 기준 물리 픽셀 x·y·width·height를 담는다. 일반 문서 순서로 input, button, a, img, p의 배치 상자를 찾고 라벨은 aria-label·alt·placeholder·문자열 순으로 선택한다. 변환된 상자와 면적 없는 상자는 제외한다. Android는 프레임의 시스템 여백, iOS는 안전 영역과 배율을 반영한다. 플랫폼 접근성 트리에 일반 뷰 또는 UIAccessibilityElement를 노출한다.
+2. 각 항목은 내부 노드 번호 id, kind, label, value, placeholder, disabled와 표면 기준 물리 픽셀 x·y·width·height를 담는다. 일반 문서 순서로 input, button, a, img, p의 배치 상자를 찾고 [요소별 이름](#빈-이름과-대체-이름)을 선택한다. 변환된 상자와 면적 없는 상자는 제외한다. Android는 프레임의 시스템 여백, iOS는 안전 영역과 배율을 반영한다. 플랫폼 접근성 트리에 일반 뷰 또는 UIAccessibilityElement를 노출한다.
 3. `spinon_runtime_gpu_host_edit_text(host, id, text, length, timeout_ms, output, capacity)`는 null이 아닌 UTF-16 버퍼와 유닛 수(0~1,048,576)를 받는다. 0인 제한 시간·용량, 잘못된 포인터·ID, 미제출·만료 장면, 소유권·종류·상태 불일치, JS 예외와 레이아웃 실패는 0 이외의 오류다. 호출 내내 읽기·쓰기 버퍼가 유효해야 한다. 한 장면은 편집과 탭 중 한 번만 소비한다. 성공(0)하면 새 draw와 컨트롤 조회가 필요하다. 실패한 이벤트는 재전송하지 않는다.
 4. 표면에서 끌기를 시작하면 scroll_target_at으로 대상을 정하고 이후 scroll_by와 draw로 갱신한다. 드래그와 탭을 구분한다. Android 문서 모드는 회전과 크기 변경 때 같은 세션의 표면을 다시 연결한다. OS가 프로세스를 종료하면 앱을 새로 시작한다.
 
@@ -60,6 +60,21 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 ## Android 링크
 
 문서 앱의 `a`는 GPU 표면에 보이는 링크와 같은 위치에 접근성용 TextView를 둔다. 이름 전체에 ClickableSpan 하나를 붙이고 같은 내용을 설명 속성에 중복하지 않는다. OS 텍스트 범위를 활성화하면 연결된 뷰의 클릭 경로를 거쳐 앱의 링크 처리기를 실행한다. 일반 터치는 계속 표면에서 좌표를 판정한다. [두 번들러의 동작과 화면](evidence/u08-android-link-2026-12-28/README.md)을 대조했다.
+
+## 빈 이름과 대체 이름
+
+2026-12-29 · 0.1.0-draft · [계산](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/names.rs) · [비교](evidence/u08-control-names-2026-12-29/README.md)
+
+일반 문서의 button, a, img와 input은 aria-label이 없거나 비었거나 ASCII 공백 문자만 있으면 다른 이름을 찾는다. 그 밖의 명시적 이름은 원문을 유지한다. 이 규칙은 각 장면을 제출할 때 다시 적용한다.
+
+| 요소 | 대체 이름 | 대체 이름도 비어 있을 때 |
+| --- | --- | --- |
+| button | 본문 | 버튼을 유지한다 |
+| a | 본문 | 이름 없는 링크를 모바일 목록에서 제외한다 |
+| img | alt | 그림을 모바일 목록에서 제외한다 |
+| input | placeholder | 이름이 빈 편집기를 유지한다 |
+
+예를 들어 `<a href="#help" aria-label="">안내 보기</a>`의 이름은 안내 보기다. 편집기 값은 이름에 들어가지 않는다. 그림의 alt와 입력기의 placeholder는 각자의 역할에서만 사용한다. 문단은 기존의 aria-label, alt, placeholder, 본문 순서를 유지한다. 이름이 없어도 앱 오류를 발생시키지 않는다. 본문을 읽을 때 텍스트 노드를 이어 붙인다. 중첩된 이미지나 별도 레이블을 포함한 일반 이름 계산, 공백 정규화 전체, 읽기 프로그램의 발화는 검증하지 않았다.
 
 ## 단순 목록
 
