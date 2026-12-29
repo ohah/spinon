@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 3,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 6,
+    "type": 0,
+    "value": "abc",
+    "action": 0,
+    "app": "abc",
+    "step": "seed",
+    "focus": false,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 3,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 6,
+    "type": 0,
+    "value": "abc",
+    "action": 0,
+    "app": "abc",
+    "step": "seed",
+    "focus": false,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "abc",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 4 abc abc 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "8efebb3c1fab35fbeeda35a02c639b52d15f1c5a7ab95ea9651e44e816074659"
+}

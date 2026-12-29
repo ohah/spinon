@@ -1,0 +1,93 @@
+{
+  "sample": {
+    "start": 2,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 11,
+    "type": 0,
+    "value": "KH한",
+    "action": 0,
+    "app": "KHK",
+    "step": "hold",
+    "focus": true,
+    "end": 3
+  },
+  "field": {
+    "start": 2,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 11,
+    "type": 0,
+    "value": "KH한",
+    "action": 0,
+    "app": "KHK",
+    "step": "hold",
+    "focus": true,
+    "end": 3
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "KH한",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 10 KH한 KHK",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Reset",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "5e29fe9596cdeb23dc562a1938164c12ae69236037bf185d66863023af3a99de"
+}

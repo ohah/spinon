@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 4,
+    "caret": 4,
+    "ready": true,
+    "original": true,
+    "revision": 7,
+    "type": 0,
+    "value": "aWbc",
+    "action": 0,
+    "app": "aWbc",
+    "step": "upper",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 4,
+    "caret": 4,
+    "ready": true,
+    "original": true,
+    "revision": 7,
+    "type": 0,
+    "value": "aWbc",
+    "action": 0,
+    "app": "aWbc",
+    "step": "upper",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "aWbc",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 5 awbc aWbc 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "025f158b937c07da5ea4bc2bc01b48fd2a9cf6e0551740358ea43ce5d4cd1527"
+}

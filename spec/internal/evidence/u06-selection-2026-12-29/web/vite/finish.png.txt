@@ -1,0 +1,8 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Composition"
+  - textbox "Code" [ref=e2]: a한글c
+    - StaticText "a한글c"
+  - paragraph
+    - StaticText "State 8 a한c a한글c 1"
+  - button "Tick" [ref=e3]

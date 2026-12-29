@@ -12,7 +12,7 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 입력 종류, 조합 중 변환과 선택 영역 |
+| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 앱의 직접 선택 지정 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
@@ -29,6 +29,20 @@
 ```
 
 [플랫폼별 비교](../internal/evidence/u06-keyboard-2026-12-29/README.md)에서 웹은 브라우저 속성, Android는 입력기 설정과 화면, iOS는 입력값과 별도 검증 앱의 키보드 설정을 확인했다. 키보드 표시는 기기와 언어 설정에 따라 달라진다.
+
+## 입력값을 바꿀 때의 커서
+
+2026-12-29 추가 · 0.1.0-draft · [한 줄 편집기의 동작](../internal/0109-document-controls.md#제어-값이-달라질-때의-선택)
+
+```jsx
+const [code, setCode] = useState('abcd')
+return <input type="text" value={code}
+  onChange={event => setCode(event.target.value.replaceAll('x', 'XX'))} />
+```
+
+예제에서 bc를 선택하고 x를 쓰면 앱은 axd를 받아 aXXd를 표시한다. 변환으로 값이 바뀌어서 커서가 끝으로 이동한다. 이어서 q를 넣으면 aXXdq가 된다. 입력한 값을 그대로 돌려주면 중간에 있던 커서가 유지된다. 한글을 조합하는 동안은 편집기에서 조합을 끝낼 때까지 값 대입을 미룬다.
+
+[Chrome과 두 모바일 편집기](../internal/evidence/u06-selection-2026-12-29/README.md)에서 변환·선택·후속 입력을 비교했다. 웹은 완성된 글자를 넣었고, 두 모바일 환경에서는 OS 편집기 API로 조합을 만들었다.
 
 ## Enter 키 표시
 

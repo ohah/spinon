@@ -22,11 +22,12 @@ mise exec -- bun run test:ci
 | [속성 조회와 제거](../../spec/internal/evidence/j10-attribute-namespace-2026-12-29/README.md) | 속성 이름의 정확한 철자, 제거와 다른 속성 API의 동기화, 저장된 앱 6개 확인 |
 | [이름공간 검색](../../spec/internal/evidence/j10-namespace-2026-12-29/README.md) | HTML 요소 이름의 대소문자, 이동·분리·복제에 따른 자손 검색과 저장된 앱 6개의 결과 확인 |
 | [Enter 키 표시](../../spec/internal/evidence/u06-enter-key-2026-12-29/README.md) | 힌트의 변경·제거, 입력값과 OS 편집기 속성을 저장한 기록에서 확인 |
+| [제어 입력의 값과 선택](../../spec/internal/evidence/u06-selection-2026-12-29/README.md) | 웹과 모바일의 편집기 상태 181단계, 현재 앱에서 재수집한 조합과 일반 입력 46단계를 대조 |
 | [한 줄 입력의 조합 종료](../../spec/internal/evidence/u06-composition-end-2026-12-29/README.md) | 두 플랫폼의 변경 전후 조합·입력 취소·새 편집과 일반 앱의 입력 및 초기화 기록 70단계를 대조 |
 | [iOS 한국어 키보드](../../spec/internal/evidence/u06-keyboard-screen-2026-12-29/README.md) | 변경 전후 Vite와 Rspack 앱의 키 이름, 값, 닫기와 재열기, 입력기 종류를 대조 |
 | [서명 앱의 한도](../../spec/internal/evidence/d04-preview-limit-2026-12-29/README.md) | 같은 서명에서 큰 파일의 거부와 재시도, 앱 재시작과 복구 상태의 기록 비교 |
 | [모바일 Rust 패키지](../../spec/internal/0160-mobile-rust.md) | Cargo.lock과 표, 대상별로 보관한 선언 목록의 요약값 비교. Cargo 트리 재생성은 의존성이 준비된 환경에서 별도로 실행한다. |
-| [적합성 검사](../../spec/0009-conformance-scenarios.md) | 웹의 버튼 교체·키보드·조합 종료·요소 생성 옵션·이름공간 생성·속성 조회와 제거를 포함한 [14개 시나리오](../../spec/internal/evidence/x16-element-names-2026-12-29/README.md) 재현, 자료 손상·누락 검출과 엄격 판정의 차이 확인 |
+| [적합성 검사](../../spec/0009-conformance-scenarios.md) | 웹의 버튼 교체·키보드·조합 종료·선택·요소 생성 옵션·이름공간 생성·속성 조회와 제거를 포함한 [14개 시나리오](../../spec/internal/evidence/x16-selection-2026-12-29/README.md) 재현, 자료 손상·누락 검출과 엄격 판정의 차이 확인 |
 | [DOM 앱 41종](../../spec/internal/evidence/x16-dom-grid-2026-12-29/README.md) | 웹·Android·iOS 두 번들러의 화면·입력 기록과 기존 Chrome 원본 및 1,082개 항목의 수와 순서 검증 |
 
 저장한 결과를 재현해도 엄격 판정에는 실패·부분 검증·판정 차단이 남을 수 있다. `bun run test:conformance --strict`의 종료값은 모든 해당 항목이 일치하면 0, 자료나 실행 오류면 1, 알려진 명세 차이 또는 차단이 있으면 2다. 예상하지 않은 판정 변화는 회귀 검사에서 따로 확인한다.

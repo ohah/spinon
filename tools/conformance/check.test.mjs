@@ -70,9 +70,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,4);
-  assert.equal(keys.files,669);
-  assert.equal(keys.checks,5);
+  assert.equal(keys.paths.length,5);
+  assert.equal(keys.files,1171);
+  assert.equal(keys.checks,7);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,12);
@@ -83,9 +83,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,73);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5346);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),92);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,74);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5848);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),94);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -130,6 +130,46 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
 });
 
+test('입력의 순서와 실제 선택, 조합 범위, 제출 번호와 앱 원문을 각각 대조한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-KEYBOARD-001');
+  const [script,path]=item.commands.find(([file])=>file.endsWith('selection/verify.mjs'));
+  assert.equal(path,'spec/internal/evidence/u06-selection-2026-12-29');
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,502);
+  function run(status){
+    const proc=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(proc.error);
+    assert.equal(proc.status,status,proc.stderr);
+    if(status)assert.match(proc.stderr,/ERR_ASSERTION/);
+  }
+  run(0);
+  for(const [relative,change] of [
+    ['web/vite/expand',r=>r.field.caret=2],
+    ['web/rspack/tick',r=>r.field.anchor=3],
+    ['before/android/next',r=>r.field.value='aXXdq'],
+    ['before-focus/ios/upper',r=>r.field.caret=2],
+    ['after/android/emoji',r=>r.field.anchor=2],
+    ['after/ios/echo',r=>r.field.caret=3],
+    ['after-focus/android/expand',r=>r.field.focus=false],
+    ['after-focus/ios/mark',r=>r.field.start=-1],
+    ['rspack/android/tail',r=>r.tree.find(v=>v.label?.startsWith('State ')).label='State 9 a한끝글c a한끝글c 1'],
+    ['rspack/ios/finish',r=>r.sample.revision++],
+    ['rspack-focus/android/build',r=>r.hashes.source='0'.repeat(64)],
+    ['rspack-focus/ios/empty',r=>r.png='0'.repeat(64)],
+  ]){
+    const f=join(dir,relative+'.json'),original=readFileSync(f);
+    const altered=JSON.parse(original);
+    change(altered);
+    writeFileSync(f,JSON.stringify(altered,null,2)+'\n');
+    assert.notDeepEqual(fingerprint(dir),expected);
+    try{run(1);}finally{writeFileSync(f,original);}
+  }
+  assert.deepEqual(fingerprint(dir),expected);
+  run(0);
+});
+
 test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 내용 검사에서 거부한다',t=>{
   const item=catalog.find(row=>row.id==='SC-KEYBOARD-001');
   const record=item.paths.at(-1);
@@ -142,7 +182,7 @@ test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 
   const original=fingerprint(dir);
   assert.equal(original.files,152);
   function run(status){
-    const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8'});
+    const result=spawnSync(process.execPath,[join(root,script),dir,'--recorded'],{cwd:root,encoding:'utf8'});
     assert.equal(result.status,status,result.stderr);
     if(status)assert.match(result.stderr,/ERR_ASSERTION/);
   }

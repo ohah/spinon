@@ -52,6 +52,7 @@ export async function browser(load) {
       writeFileSync(file+'.txt',agent('snapshot'));
     },
     async type() { agent('fill','input','73'); },
+    insert(text) { agent('keyboard','inserttext',text); },
     tap(x,y) {
       agent('mouse','move',x,y);
       agent('mouse','down');

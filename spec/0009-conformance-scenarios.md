@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-element-names-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-selection-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -166,6 +166,7 @@ node --test tools/conformance/check.test.mjs
 - [키보드 종류](internal/evidence/u06-keyboard-2026-12-29/README.md)와 [Enter 키 표시](internal/evidence/u06-enter-key-2026-12-29/README.md)를 각각 두 번들러의 한 줄 입력에서 변경하고 제거한다. 웹은 속성과 입력값, Android는 입력기의 형식·동작, iOS는 입력값과 진단 사본의 필드 설정을 확인한다.
 - [iOS 26.2 한국어 키보드](internal/evidence/u06-keyboard-screen-2026-12-29/README.md)에서 7, 3을 눌렀을 때 값과 완료 표시가 함께 바뀌어야 한다. 닫고 다시 열 때도 값이 유지되며 힌트를 지우면 검색용 이동 표시로 돌아온다. 수정 전 이동으로 남던 화면은 반례로 따로 재검사한다.
 - 모바일 [조합 종료](internal/evidence/u06-composition-end-2026-12-29/README.md)는 값과 힌트를 뒤로 미룬 뒤 글자를 더 입력하지 않아도 마지막 앱 응답을 적용한다. 한을 K로 바꾸는 예에서 변경 전 Android의 한 잔류와 iOS의 세 번째 편집, 변경 후 편집 두 번과 K 표시를 각각 확인한다. 종료와 함께 새 글자를 추가한 경우와 입력란을 교체한 경우도 검사한다.
+- [제어 값과 선택](internal/evidence/u06-selection-2026-12-29/README.md)은 입력값이 같을 때의 선택 유지와 변환 후 커서, 모바일 조합 종료와 후속 입력을 비교한다. 웹은 완성된 한을 입력한다. 모바일은 검증용 사본에 연결한 OS 편집기와 별도로 일반 앱을 확인한다. [원본과 재검사](internal/evidence/x16-selection-2026-12-29/README.md)에서 현재 호스트와 변경 전의 호스트를 구별한다.
 - [재검사 계획](../plan/x16-composition-end.md)에 따라 [기존 키보드와 조합 기록](internal/evidence/x16-composition-end-2026-12-29/README.md)을 함께 확인한다. 웹의 조합 종료 시점, 실기기, 다른 언어의 키 표시, 키에 해당하는 제출과 화면 이동은 이 시나리오에 포함하지 않는다. 별도 복사본에서 저장한 화면을 바꾸고 해당 행의 통과 판정이 사라지는지도 확인한다.
 
 ## DOM 앱 일괄 검사

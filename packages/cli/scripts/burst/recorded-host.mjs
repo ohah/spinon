@@ -7,6 +7,11 @@ const evidence=fileURLToPath(new URL('../../../../spec/internal/evidence/',impor
 const originalAndroid='500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e635db6af0';
 const android='98dfc15a374fe64200d91235876dfc41a8a3b376072358307910f97dc3574931';
 const ios='086b381fe4235b1fb495c0633b84495cb0ad0bd7bf7d2d33f80ecd74d7fdeaa8';
+// 6201d7340까지 두 호스트가 사용한 선택 처리다. 기각 사유가 있는 네 칸 행을 유지한다.
+export const beforeSelection=Object.freeze({
+  android:'1b6c2f0c511adcb945dd72b103298c03b781855fd03700ffabf4637411d3081d',
+  ios:'83b3736914edc5106f80953ede091848a0e9442684cb008e5f393dc292ac4e2b',
+});
 const records=new Map();
 const oldFrames=new Map();
 function frame(platform,hash,...path){
@@ -27,6 +32,8 @@ function add(platform,hash,...path){
 }
 const transitions='s08-android-accessibility-transitions-2026-12-29';
 add('android',android,transitions);
+const reasons='e05-tap-reasons-2026-12-29';
+add('android',beforeSelection.android,reasons,'diagnostic','tree');
 for(const platform of ['android','ios']){
   const current=platform==='ios'?ios:android;
   const previous=platform==='ios'?ios:originalAndroid;
@@ -38,6 +45,9 @@ for(const platform of ['android','ios']){
       const key=profile+'-'+bundler;
       add(platform,previous,'e05-'+platform+'-tap-counters-2026-12-29',key);
       add(platform,previous,frames,platform,key);
+    }
+    for(const profile of ['replace','resize','rename']){
+      add(platform,beforeSelection[platform],reasons,platform,profile+'-'+bundler);
     }
     for(const profile of ['replace','pan']){
       frame(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);

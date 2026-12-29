@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 0,
+    "caret": 0,
+    "ready": true,
+    "original": true,
+    "revision": 12,
+    "type": 0,
+    "value": "",
+    "action": 0,
+    "app": "",
+    "step": "empty",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 0,
+    "caret": 0,
+    "ready": true,
+    "original": true,
+    "revision": 12,
+    "type": 0,
+    "value": "",
+    "action": 0,
+    "app": "",
+    "step": "empty",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 10 Z - 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "b70f00c9c9ad9380fa8b738d64de1f07d34ca0e2bbc87eb73a31332e427e33d6"
+}

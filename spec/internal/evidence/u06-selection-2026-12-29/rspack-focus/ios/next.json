@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": -1,
+    "anchor": 5,
+    "caret": 5,
+    "ready": true,
+    "original": true,
+    "revision": 4,
+    "type": 0,
+    "value": "aXXdq",
+    "action": 0,
+    "app": "aXXdq",
+    "step": "next",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "anchor": 5,
+    "caret": 5,
+    "ready": true,
+    "original": true,
+    "revision": 4,
+    "type": 0,
+    "value": "aXXdq",
+    "action": 0,
+    "app": "aXXdq",
+    "step": "next",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "aXXdq",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 2 aXXdq aXXdq 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "44df25587bafa373124ac6ac23d475dec7d39c4292535b7c2b7d06a12e51a2b5"
+}

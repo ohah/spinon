@@ -22,6 +22,22 @@ test('지정한 기록과 플랫폼이 모두 맞을 때만 당시의 호스트 
   }
 });
 
+test('선택 변경 전의 기각 사유는 당시 호스트와 네 칸 행을 함께 사용한다',()=>{
+  const reasons=join(base,'e05-tap-reasons-2026-12-29');
+  const live='current-source';
+  for(const platform of ['android','ios']){
+    const capture=join(reasons,platform,'rename-vite');
+    const pin=recordedHost(capture,platform,live);
+    assert.match(pin,/^[0-9a-f]{64}$/);
+    assert.equal(recordedHost(join(reasons,platform,'resize-rspack'),platform,live),pin);
+    assert.equal(recordedHost(capture,platform==='ios'?'android':'ios',live),live);
+    assert.equal(recordedHost(capture+'-copy',platform,live),live);
+    assert.equal(recordedHost(join(reasons,platform,'pan-vite'),platform,live),live);
+    assert.equal(recordedHost(join(reasons,'diagnostic/tree'),platform,live),platform==='android'?pin:live);
+    assert.equal(recordedFrameSources(capture,platform),null);
+  }
+});
+
 test('세 칸 기각 기록은 지정한 원본 경로와 플랫폼에만 적용한다',()=>{
   const original=join(base,'s08-replaced-frame-2026-12-29/android/replace-vite');
   const pinned=recordedFrameSources(original,'android');

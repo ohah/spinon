@@ -5,7 +5,8 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 
-const [dest,source,bundler,platform]=process.argv.slice(2);
+const [dest,source,bundler,platform,mode]=process.argv.slice(2);
+assert.ok(!mode||mode==='selection');
 assert.ok(dest&&source&&['vite','rspack'].includes(bundler)&&['android','ios'].includes(platform));
 const root=resolve(dest),app=join(root,'app'),out=join(root,'out');
 mkdirSync(root,{mode:0o700});
@@ -13,7 +14,7 @@ mkdirSync(app);
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 const inputs={};
 for(const name of ['App.jsx','App.css']){
-  const data=readFileSync(new URL(name==='App.css'?'../keyboard/App.css':name,import.meta.url));
+  const data=readFileSync(new URL(name==='App.css'?'../keyboard/App.css':mode?'../selection/App.jsx':name,import.meta.url));
   writeFileSync(join(app,name),data);
   inputs[name]=digest(data);
 }

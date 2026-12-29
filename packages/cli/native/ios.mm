@@ -624,7 +624,12 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 - (void)applyInput:(SpinonField *)field control:(NSDictionary *)control {
   field.pendingControl = nil;
   field.markedValue = nil;
-  if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
+  if (![field.text isEqualToString:control[@"value"]]) {
+    // 포커스가 없으면 UIKit이 이전 선택을 남길 수 있다. 바뀐 값의 끝을 명시한다.
+    field.text = control[@"value"];
+    UITextPosition *end = field.endOfDocument;
+    field.selectedTextRange = [field textRangeFromPosition:end toPosition:end];
+  }
   UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
   UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);
   // WebSearch는 동작 키를 이동으로 고정할 수 있다. 앱이 다른 키를 요청하면 그 표시를 우선한다.

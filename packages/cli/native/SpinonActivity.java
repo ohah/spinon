@@ -621,9 +621,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private void applyInput(EditText editor, String value, String mode, String action) {
         keyboardHint(editor, mode, action);
         if (!TextUtils.equals(value, editor.getText())) {
-            int cursor = editor.getSelectionEnd();
+            // 앱이 값을 바꿨을 때만 HTML 입력처럼 선택을 풀고 새 문자열 끝으로 옮긴다.
             editor.setText(value);
-            editor.setSelection(cursor < 0 ? value.length() : Math.min(cursor, value.length()));
+            editor.setSelection(editor.length());
         }
     }
 

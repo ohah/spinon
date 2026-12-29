@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Composition"
+  - textbox "Code" [ref=e2]
+  - paragraph
+    - StaticText "State 10 Z - 1"
+  - button "Tick" [ref=e3]

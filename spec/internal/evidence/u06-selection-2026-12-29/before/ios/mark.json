@@ -1,0 +1,95 @@
+{
+  "sample": {
+    "start": 1,
+    "anchor": 2,
+    "caret": 2,
+    "ready": true,
+    "original": true,
+    "revision": 10,
+    "type": 0,
+    "value": "a한c",
+    "action": 0,
+    "app": "a한글c",
+    "step": "mark",
+    "focus": false,
+    "end": 2
+  },
+  "field": {
+    "start": 1,
+    "anchor": 2,
+    "caret": 2,
+    "ready": true,
+    "original": true,
+    "revision": 10,
+    "type": 0,
+    "value": "a한c",
+    "action": 0,
+    "app": "a한글c",
+    "step": "mark",
+    "focus": false,
+    "end": 2
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "a한c",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 8 a한c a한글c 1",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Tick",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "b6fd8e8b9099f68af7464ea0085c221c7ef19e15d74af583944c41927c21d50c"
+}

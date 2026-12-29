@@ -4,8 +4,19 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 import {fixture} from './fixture.mjs';
+import {fileURLToPath} from 'node:url';
+import {beforeSelection} from '../burst/recorded-host.mjs';
 
 const root=resolve(process.argv[2]);
+const mode=process.argv[3];
+assert.ok(process.argv.length===3||process.argv.length===4&&['--current','--recorded'].includes(mode));
+const current=mode==='--current';
+const archived=fileURLToPath(new URL('../../../../spec/internal/evidence/u06-composition-end-2026-12-29',import.meta.url));
+const recorded=mode==='--recorded'||(!mode&&root===archived);
+const archivedFixtures={
+  android:'51a8455e403be87276f9bca52fd966c760a161737b1fa6efeeb52036e72b57f4',
+  ios:'59fc16b047e210c8e4b580bbee37e8147cb341815878b546a4e74a126e0b51db',
+};
 const local=name=>readFileSync(new URL(name,import.meta.url));
 const read=(folder,key)=>JSON.parse(readFileSync(join(folder,key+'.json'),'utf8'));
 const inputs={'App.jsx':digest(local('App.jsx')),'App.css':digest(local('../keyboard/App.css'))};
@@ -24,7 +35,8 @@ function build(folder,platform,kind,before){
   const {binary,...hashes}=data.hashes;
   const name=android?'SpinonActivity.java':'ios.mm';
   const now=fixture(platform,local('../../native/'+name).toString()).hashes;
-  const expected=before?{...original[platform],driver:now.driver}:now;
+  const expected=before?{...original[platform],driver:now.driver}:recorded?
+    {source:beforeSelection[platform],driver:now.driver,fixture:archivedFixtures[platform]}:now;
   assert.deepEqual(hashes,marked?expected:{source:expected.source});
   assert.match(binary,/^[0-9a-f]{64}$/);
   const key=[platform,marked,before].join('/');
@@ -115,7 +127,7 @@ function ordinary(folder,platform){
   return steps;
 }
 
-for(const platform of ['android','ios'])for(const version of ['before','after']){
+for(const platform of ['android','ios'])for(const version of current?['after']:['before','after']){
   for(const kind of ['marked','vite','rspack']){
     const folder=join(root,version,kind,platform);
     build(folder,platform,kind,version==='before');
@@ -125,5 +137,5 @@ for(const platform of ['android','ios'])for(const version of ['before','after'])
   }
 }
 assert.notEqual(files.get('vite')[0].sha256,files.get('rspack')[0].sha256);
-assert.equal(screens,70);
-console.log('U06 조합 종료 전후 편집기 38단계, 일반 앱 32단계 확인');
+assert.equal(screens,current?46:70);
+console.log(current?'U06 현재 편집기 30단계, 일반 앱 16단계 확인':'U06 조합 종료 전후 편집기 38단계, 일반 앱 32단계 확인');
