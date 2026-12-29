@@ -1,0 +1,78 @@
+✔ bodyBytes 32767바이트를 서명기와 Rust 수신 기준에 대조한다 (378.009708ms)
+ℹ {"field":"bodyBytes","length":32767,"sign":true,"loader":"ok"}
+✔ bodyBytes 32768바이트를 서명기와 Rust 수신 기준에 대조한다 (297.668ms)
+ℹ {"field":"bodyBytes","length":32768,"sign":true,"loader":"ok"}
+✔ bodyBytes 32769바이트를 서명기와 Rust 수신 기준에 대조한다 (311.348958ms)
+ℹ {"field":"bodyBytes","length":32769,"sign":false,"error":"TypeError"}
+✔ baseBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (336.295667ms)
+ℹ {"field":"baseBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ baseBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (356.584542ms)
+ℹ {"field":"baseBytes","length":4194304,"sign":true,"loader":"ok"}
+✔ baseBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (357.48175ms)
+ℹ {"field":"baseBytes","length":4194305,"sign":false,"error":"TypeError"}
+✔ nextBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (399.025125ms)
+ℹ {"field":"nextBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ nextBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (399.622375ms)
+ℹ {"field":"nextBytes","length":4194304,"sign":true,"loader":"ok"}
+✔ nextBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (358.127084ms)
+ℹ {"field":"nextBytes","length":4194305,"sign":false,"error":"TypeError"}
+✔ base 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (370.540833ms)
+✔ base 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (348.669333ms)
+✔ base 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (363.587958ms)
+✔ base 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (309.104666ms)
+✔ base 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (350.942667ms)
+✔ directory 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (326.842875ms)
+✔ directory 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (335.268833ms)
+✔ directory 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (270.012875ms)
+✔ directory 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (276.879917ms)
+✔ directory 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (313.572709ms)
+✔ 서명 충돌을 해소한 같은 그래프를 Rust에서 발행하고 복구 승인을 그대로 수신한다 (944.96625ms)
+ℹ {"sequence":1,"rollbackSequence":2,"measured":"B","published":"B","received":"B"}
+✔ 서명이 원본 두 개와 복구 가능 순번을 묶고 같은 출력의 서명은 덮어쓰지 않는다 (64.896958ms)
+✔ 서명 전에 다른 대상·과거 만료·잘못된 키·정수 범위를 거부한다 (9.676667ms)
+✔ release.json 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (24.16425ms)
+ℹ {"name":"release.json","kind":"file","names":["manifest.json","release.json"]}
+✔ release.json 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (17.766917ms)
+ℹ {"name":"release.json","kind":"directory","names":["manifest.json","release.json"]}
+✔ release.json 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (30.220875ms)
+ℹ {"name":"release.json","kind":"link","names":["manifest.json","release.json"]}
+✔ release.json 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (28.582833ms)
+ℹ {"name":"release.json","kind":"dangling","names":["manifest.json","release.json"]}
+✔ release.sig 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (13.8195ms)
+ℹ {"name":"release.sig","kind":"file","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (12.18275ms)
+ℹ {"name":"release.sig","kind":"directory","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (13.137125ms)
+ℹ {"name":"release.sig","kind":"link","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (11.978333ms)
+ℹ {"name":"release.sig","kind":"dangling","names":["manifest.json","release.sig"]}
+✔ 파일 크기 제한으로 본문이 일부만 기록돼도 같은 폴더에 다시 서명한다 (46.018584ms)
+ℹ {"error":"EFBIG","names":["manifest.json"]}
+✔ 여러 순번을 동시에 서명해도 성공한 한 쌍을 유지한다 (13.065958ms)
+✔ release.json의 stat 실패를 정리하고 같은 순번으로 재시도한다 (12.770167ms)
+ℹ {"name":"release.json","operation":"stat","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.json의 writeFile 실패를 정리하고 같은 순번으로 재시도한다 (13.035833ms)
+ℹ {"name":"release.json","operation":"writeFile","error":"ENOSPC","names":["manifest.json"],"retry":true}
+✔ release.json의 sync 실패를 정리하고 같은 순번으로 재시도한다 (12.690292ms)
+ℹ {"name":"release.json","operation":"sync","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.json의 close 실패를 정리하고 같은 순번으로 재시도한다 (23.448667ms)
+ℹ {"name":"release.json","operation":"close","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 stat 실패를 정리하고 같은 순번으로 재시도한다 (13.00075ms)
+ℹ {"name":"release.sig","operation":"stat","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 writeFile 실패를 정리하고 같은 순번으로 재시도한다 (17.761917ms)
+ℹ {"name":"release.sig","operation":"writeFile","error":"ENOSPC","names":["manifest.json"],"retry":true}
+✔ release.sig의 sync 실패를 정리하고 같은 순번으로 재시도한다 (27.995375ms)
+ℹ {"name":"release.sig","operation":"sync","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 close 실패를 정리하고 같은 순번으로 재시도한다 (21.850458ms)
+ℹ {"name":"release.sig","operation":"close","error":"EIO","names":["manifest.json"],"retry":true}
+✔ 실패 전에 바뀐 파일과 링크는 정리하지 않는다 (11.937667ms)
+✔ 파일 정리도 실패하면 최초 오류와 정리 오류를 함께 전달한다 (7.052458ms)
+✔ 마지막 동기화 직후 교체된 이름과 짧아진 파일을 성공으로 돌려주지 않는다 (70.710416ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7444.522709

@@ -1,0 +1,28 @@
+✖ 서명 충돌을 해소한 같은 그래프를 Rust에서 발행하고 복구 승인을 그대로 수신한다 (8.111292ms)
+✔ release.json 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (8.231083ms)
+ℹ {"name":"release.json","kind":"file","names":["manifest.json","release.json"]}
+✔ release.json 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (3.347542ms)
+ℹ {"name":"release.json","kind":"directory","names":["manifest.json","release.json"]}
+✔ release.json 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (3.278167ms)
+ℹ {"name":"release.json","kind":"link","names":["manifest.json","release.json"]}
+✔ release.json 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (2.310834ms)
+ℹ {"name":"release.json","kind":"dangling","names":["manifest.json","release.json"]}
+✖ release.sig 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (2.139292ms)
+ℹ {"name":"release.sig","kind":"file","names":["manifest.json","release.json","release.sig"]}
+✖ release.sig 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (1.933709ms)
+ℹ {"name":"release.sig","kind":"directory","names":["manifest.json","release.json","release.sig"]}
+✖ release.sig 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (2.420583ms)
+ℹ {"name":"release.sig","kind":"link","names":["manifest.json","release.json","release.sig"]}
+✖ release.sig 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (1.647375ms)
+ℹ {"name":"release.sig","kind":"dangling","names":["manifest.json","release.json","release.sig"]}
+✖ 파일 크기 제한으로 본문이 일부만 기록돼도 같은 폴더에 다시 서명한다 (33.78375ms)
+ℹ {"error":"EFBIG","names":["manifest.json","release.json"]}
+✔ 여러 순번을 동시에 서명해도 성공한 한 쌍을 유지한다 (3.697333ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 5
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.575458

@@ -1,6 +1,6 @@
 import { sign } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { lstat, writeFile } from 'node:fs/promises';
+import fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { digest } from './graph-files.mjs';
 
@@ -10,7 +10,7 @@ const releaseLimit=32*1024;
 
 async function readManifest(dir){
   const path=join(dir,'manifest.json');
-  const meta=await lstat(path);
+  const meta=await fs.lstat(path);
   if(!meta.isFile())throw new TypeError('manifest.json은 링크가 아닌 일반 파일이어야 합니다.');
   const tooLarge=()=>new TypeError('manifest.json은 '+manifestLimit+'바이트까지 허용합니다.');
   if(meta.size>manifestLimit)throw tooLarge();
@@ -31,6 +31,62 @@ async function readManifest(dir){
     if(!(error instanceof TypeError || error instanceof SyntaxError))throw error;
     throw new TypeError('manifest.json에는 BOM 없이 올바른 UTF-8 JSON을 사용하세요.');
   }
+}
+
+function sameOutput(current,identity){
+  return current.isFile()&&current.dev===identity.dev&&current.ino===identity.ino;
+}
+
+// 두 이름을 모두 확보할 때까지 서명할 바이트를 노출하지 않는다.
+// 성공을 기다린 소비자만 두 파일을 읽는다. 이 순서는 강제 종료 시 원자성을 보장하지 않는다.
+async function writeApproval(directory,body,signature){
+  const created=[];
+  const errors=[];
+  try{
+    for(const [name,bytes] of [['release.json',body],['release.sig',signature]]){
+      const path=join(directory,name);
+      const handle=await fs.open(path,'wx');
+      const output={path,handle,bytes};
+      created.push(output);
+      output.identity=await handle.stat({bigint:true});
+    }
+    for(const {handle,bytes} of created){
+      await handle.writeFile(bytes);
+      await handle.sync();
+    }
+    // 핸들이 가리키는 파일과 발행기가 읽을 경로가 여전히 일치하는지 확인한다.
+    for(const {path,identity,bytes} of created){
+      const current=await fs.lstat(path,{bigint:true});
+      if(!sameOutput(current,identity)||current.size!==BigInt(bytes.length)){
+        throw Object.assign(new Error('저장 중 복구 승인 파일이 바뀌었습니다.'),{code:'ESTALE',path});
+      }
+    }
+  }catch(error){errors.push(error);}
+  for(const file of created){
+    // 최초 조회 자체가 실패해도 열린 핸들로 소유권을 한 번 더 확인한다.
+    if(!file.identity){
+      try{file.identity=await file.handle.stat({bigint:true});}
+      catch(error){errors.push(error);}
+    }
+    try{await file.handle.close();}
+    catch(error){errors.push(error);}
+  }
+  if(!errors.length)return;
+
+  // 같은 폴더의 다른 서명 시도가 첫 이름을 확보하기 전에 두 번째 이름부터 정리한다.
+  for(const {path,identity} of created.reverse()){
+    if(!identity)continue;
+    try{
+      const current=await fs.lstat(path,{bigint:true});
+      if(sameOutput(current,identity)){
+        await fs.unlink(path);
+      }
+    }catch(error){
+      if(error.code!=='ENOENT')errors.push(error);
+    }
+  }
+  if(errors.length===1)throw errors[0];
+  throw new AggregateError(errors,'복구 승인 저장과 파일 정리 중 여러 오류가 발생했습니다.',{cause:errors[0]});
 }
 
 // 오프라인 개발용 발행 경계다. 개인 키는 호출자가 관리하고 산출물에는 공개하지 않는다.
@@ -55,7 +111,6 @@ export async function signLocalUpdate({directory,base,privateKey,keyId,channel,d
   const body=Buffer.from(JSON.stringify(release));
   if(body.length>releaseLimit)throw new TypeError('release.json은 '+releaseLimit+'바이트까지 허용합니다.');
   const signature=sign(null,Buffer.concat([Buffer.from('spinon-ota-release-v1\0'),body]),privateKey);
-  await writeFile(join(directory,'release.json'),body,{flag:'wx'});
-  await writeFile(join(directory,'release.sig'),signature,{flag:'wx'});
+  await writeApproval(directory,body,signature);
   return release;
 }

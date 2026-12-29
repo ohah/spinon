@@ -1,0 +1,10 @@
+✖ 마지막 동기화 직후 교체된 이름과 짧아진 파일을 성공으로 돌려주지 않는다 (30.633834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.025792
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.

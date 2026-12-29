@@ -53,7 +53,7 @@ async function setup(t,{bodyBytes,baseBytes,nextBytes}={}){
     publicKey:[...Buffer.from(publicKey.export({format:'jwk'}).x,'base64url')]}));
   const input={base,directory,privateKey,...auth,...time};
   const check=()=>localRelease('pack-local',{config,base,graph:directory,'dry-run':true});
-  return {input,check,graphSha256,baseSha256,publicKey,snapshotId};
+  return {input,check,config,graphSha256,baseSha256,publicKey,snapshotId};
 }
 
 for(const [field,max] of [['bodyBytes',signed],['baseBytes',limit],['nextBytes',limit]]){
@@ -128,3 +128,32 @@ for(const part of ['base','directory']){
     });
   }
 }
+
+test('서명 충돌을 해소한 같은 그래프를 Rust에서 발행하고 복구 승인을 그대로 수신한다',async t=>{
+  const {input,check,config,graphSha256,baseSha256}=await setup(t);
+  const signature=join(input.directory,'release.sig');
+  const dir=join(input.base,'..');
+  const store=join(dir,'registry'),out=join(dir,'pulled');
+  const options={store,config,base:input.base};
+  await writeFile(signature,'기존 파일');
+  await assert.rejects(signLocalUpdate(input),{code:'EEXIST'});
+  await assert.rejects(readFile(join(input.directory,'release.json')),{code:'ENOENT'});
+  assert.equal(await readFile(signature,'utf8'),'기존 파일');
+  await rm(signature);
+  const release=await signLocalUpdate(input);
+  assert.equal(release.sequence,1);
+  assert.equal(release.rollbackSequence,2);
+  assert.equal(release.graphSha256,graphSha256);
+  assert.equal(release.baseSha256,baseSha256);
+  const measured=check();
+  assert.equal(measured.snapshotId,'B');
+  const sent=localRelease('publish-local',{...options,graph:input.directory});
+  const received=localRelease('pull-local',{...options,out});
+  assert.equal(sent.snapshotId,'B');
+  assert.equal(received.snapshotId,'B');
+  for(const name of ['manifest.json','release.json','release.sig']){
+    assert.deepEqual(await readFile(join(out,name)),await readFile(join(input.directory,name)));
+  }
+  t.diagnostic(JSON.stringify({sequence:release.sequence,rollbackSequence:release.rollbackSequence,
+    measured:measured.snapshotId,published:sent.snapshotId,received:received.snapshotId}));
+});
