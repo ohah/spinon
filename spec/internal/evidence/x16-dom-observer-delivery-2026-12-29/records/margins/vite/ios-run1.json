@@ -1,0 +1,50 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "문서 확인",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 142,
+      "x": 0,
+      "width": 402,
+      "height": 32
+    }
+  },
+  {
+    "label": "일치 42 · 1회",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 174,
+      "x": 0,
+      "width": 402,
+      "height": 32
+    }
+  },
+  {
+    "label": "검사",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 206,
+      "x": 0,
+      "width": 220,
+      "height": 56
+    }
+  }
+]

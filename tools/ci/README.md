@@ -16,7 +16,7 @@ mise exec -- bun run test:ci
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [적합성 검사](../../spec/0009-conformance-scenarios.md) | 저장한 자료와 비교기 재현, 손상·누락 검출 및 엄격 판정의 알려진 차이 확인 |
-| [DOM 앱 29종](../../spec/internal/evidence/x16-dom-collections-2026-12-29/README.md) | 웹·Android·iOS 두 번들러의 화면·입력 기록과 기존 Chrome 원본 및 788개 항목의 수와 순서 검증 |
+| [DOM 앱 32종](../../spec/internal/evidence/x16-dom-observer-delivery-2026-12-29/README.md) | 웹·Android·iOS 두 번들러의 화면·입력 기록과 기존 Chrome 원본 및 856개 항목의 수와 순서 검증 |
 
 저장한 결과를 재현해도 엄격 판정에는 실패·부분 검증·판정 차단이 남을 수 있다. `bun run test:conformance --strict`의 종료값은 모든 해당 항목이 일치하면 0, 자료나 실행 오류면 1, 알려진 명세 차이 또는 차단이 있으면 2다. 예상하지 않은 판정 변화는 회귀 검사에서 따로 확인한다.
 

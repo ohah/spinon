@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
-import {attributeCases,cases,clipCases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
+import {attributeCases,cases,clipCases,collectionCases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -62,8 +62,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3030);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),54);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3184);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),57);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -96,16 +96,20 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[2].error,'검사기 실패');
   assert.equal(failed[3].error,'기록 수 또는 해시 불일치');
   assert.ok(failed.every(x=>!x.results));
-  assert.equal(result.rows.at(-1).checks,5);
+  assert.equal(result.rows.at(-1).checks,6);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
 });
 
 test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
-  assert.equal(cases.length,29);
+  assert.equal(cases.length,32);
+  assert.equal(collectionCases.length,29);
+  assert.equal(collectionCases.reduce((n,c)=>n+c.count,0),788);
+  assert.equal(parse(['--verify-collections','out']).mode,'--verify-collections');
+  assert.deepEqual(cases.filter(c=>!collectionCases.includes(c)).map(c=>c.name),['containercolumn','containergrid','batches']);
   assert.equal(clipCases.length,27);
   assert.equal(clipCases.reduce((n,c)=>n+c.count,0),731);
   assert.equal(parse(['--verify-clips','out']).mode,'--verify-clips');
-  assert.deepEqual(cases.filter(c=>!clipCases.includes(c)).map(c=>c.name),['adjacent','descendants']);
+  assert.deepEqual(collectionCases.filter(c=>!clipCases.includes(c)).map(c=>c.name),['adjacent','descendants']);
   assert.equal(attributeCases.length,22);
   assert.equal(attributeCases.reduce((n,c)=>n+c.count,0),583);
   assert.equal(parse(['--verify-attributes','out']).mode,'--verify-attributes');
@@ -128,13 +132,13 @@ test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수�
     ['order','text','editing','collections','tokens','selectors','layout','events','inputs']);
   assert.equal(originalCases.reduce((n,c)=>n+c.count,0),234);
   assert.equal(parse(['--verify-original','out']).mode,'--verify-original');
-  assert.equal(new Set(cases.map(c=>c.name)).size,29);
-  assert.equal(cases.reduce((n,c)=>n+c.count,0),788);
+  assert.equal(new Set(cases.map(c=>c.name)).size,32);
+  assert.equal(cases.reduce((n,c)=>n+c.count,0),856);
   const args=['--run','out','emulator-5554','00000000-0000-0000-0000-000000000000','sock'];
   assert.equal(parse(args).mode,'--run');
   assert.equal(parse(['--verify','out']).mode,'--verify');
   for(const invalid of [
-    [],['--verify-clips','out','--run'],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
+    [],['--verify-collections','out','--run'],['--verify-clips','out','--run'],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
     args.with(0,'--verify'),args.with(1,''),args.with(2,'physical'),args.with(3,'--help'),
     args.with(4,''),[...args,'../../other.mjs'],
   ])assert.throws(()=>parse(invalid));
@@ -162,7 +166,8 @@ test('스타일과 상자, 관찰자와 사용자 데이터는 세 배율 모두
   const dir=workspace(t);
   const counts={
     inline:27,computed:27,indices:27,keywords:28,containers:18,containerbox:18,containerflow:18,
-    containerauto:18,containerflex:18,margins:42,pixels:21,roots:37,dataset:24,scrollmargin:42,scrollclip:42,
+    containerauto:18,containerflex:18,containercolumn:18,containergrid:18,batches:32,
+    margins:42,pixels:21,roots:37,dataset:24,scrollmargin:42,scrollclip:42,
   };
   for(const [name,count] of Object.entries(counts)){
     const item=cases.find(c=>c.name===name);

@@ -21,7 +21,7 @@ export const groups = [
     ['events',18,'j12-dom-events-2026-12-28'],
     ['inputs',37,'j12-input-events-2026-12-29'],
   ]},
-  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 키워드·자동 높이·Flex 배분과 기준 상자 변경', cases:[
+  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 키워드·자동 높이·Flex 양축·Grid 배분과 기준 상자 변경', cases:[
     ['inline',27,'c29-inline-style-2026-12-29'],
     ['computed',27,'c29-resolved-box-2026-12-29'],
     ['containers',18,'c21-size-2026-12-29'],
@@ -30,11 +30,14 @@ export const groups = [
     ['indices',27,'c29-computed-indices-2026-12-29'],
     ['containerauto',18,'c21-size-contained-height-2026-12-29'],
     ['containerflex',18,'c21-flex-containers-2026-12-29'],
+    ['containercolumn',18,'c21-column-containers-2026-12-29'],
+    ['containergrid',18,'c21-grid-containers-2026-12-29'],
     ['keywords',28,'c29-computed-keywords-2026-12-29'],
   ]},
-  {id:'SC-OBSERVE-001',scope:'교차 관찰의 여백과 지정 루트, 스크롤 창·clip 전환과 기기 픽셀 크기',cases:[
+  {id:'SC-OBSERVE-001',scope:'교차 관찰의 여백과 지정 루트, 스크롤 창·clip 전환과 기기 픽셀 크기, 관찰 취소와 재등록',cases:[
     ['margins',42,'j12-viewport-margin-2026-12-29'],
     ['pixels',21,'j12-device-pixels-2026-12-29'],
+    ['batches',32,'j12-resize-batches-2026-12-29'],
     ['roots',37,'j12-observer-root-2026-12-29'],
     ['scrollmargin',42,'j12-scroll-margin-2026-12-29'],
     ['scrollclip',42,'c13-document-clip-2026-12-29'],
@@ -62,3 +65,5 @@ const clips = [
   'keywords','margins','pixels','roots','scrollmargin','scrollclip',
 ];
 export const clipCases = clips.map(name=>cases.find(item=>item.name===name));
+const collections = [...clips.slice(0,5),'adjacent',...clips.slice(5,7),'descendants',...clips.slice(7)];
+export const collectionCases = collections.map(name=>cases.find(item=>item.name===name));

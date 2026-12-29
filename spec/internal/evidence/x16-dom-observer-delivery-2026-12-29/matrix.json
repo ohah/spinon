@@ -1,0 +1,229 @@
+{
+  "version": "0.1.0-draft",
+  "rows": [
+    {
+      "id": "SC-DOM-001",
+      "name": "order",
+      "count": 25,
+      "files": 44,
+      "sha256": "b770b95ecba43d473ae95b35edd54cd2f6758868f5a651bb6759d659556ca426"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "text",
+      "count": 23,
+      "files": 44,
+      "sha256": "33db8bce689489a92c8aed0101e33739bf22b5013c902658657d5dbe8170bb97"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "editing",
+      "count": 38,
+      "files": 44,
+      "sha256": "5f7aaced4f2ee596be6b952722fb9b7af6417207216d79a6bed214a3213c6c00"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "clone",
+      "count": 31,
+      "files": 44,
+      "sha256": "ccdd43c3751550a4c8d0dec2ac4ca0f1dbff2287936b51992399a6e8ab2e52c4"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "children",
+      "count": 34,
+      "files": 44,
+      "sha256": "2dba304f46129c6c9a8044ab75f4f1812a134205ed6e3e678fef23dd9d93e23f"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "adjacent",
+      "count": 31,
+      "files": 44,
+      "sha256": "18016da80935c8e06d63c13be4537d8d57e4c5affe494b01fb013404a63f9499"
+    },
+    {
+      "id": "SC-DOM-001",
+      "name": "attributes",
+      "count": 25,
+      "files": 44,
+      "sha256": "ede6fb6f04fbdb1d665fc66e8b61654d1f437776ee0a68152c154909df32d597"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "collections",
+      "count": 28,
+      "files": 44,
+      "sha256": "99852fcd0adee538c3842b729cb93050cd61b5a5c57646f86ab4d29d8da3bb80"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "descendants",
+      "count": 26,
+      "files": 44,
+      "sha256": "25664c4c8c370a71f55dda3d190249744417d40f7b18b7fc22a06d4354526c64"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "tokens",
+      "count": 27,
+      "files": 44,
+      "sha256": "12cf1e388e68dc303c3c25d21c502dce103dfaffc903496688a31ff6212600f9"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "selectors",
+      "count": 21,
+      "files": 44,
+      "sha256": "c9923288a86c1f34f12e2905b8e687c7198640b571d6dcd4cd485e2675a685d2"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "layout",
+      "count": 17,
+      "files": 48,
+      "sha256": "6b0349c82985df57668a172f6c375a49cea93ee55a7dc06f51ef72b66e95fbc0"
+    },
+    {
+      "id": "SC-QUERY-001",
+      "name": "dataset",
+      "count": 24,
+      "files": 48,
+      "sha256": "bf36c49ebd10a7212bc4984286f856b733d97c7a1b21b8b691336d27d84e5c3a"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "events",
+      "count": 18,
+      "files": 44,
+      "sha256": "d56fbb9c9775d142da71c19fb18d60296d3ee8d722cf2f4e7c8800956a91b0a6"
+    },
+    {
+      "id": "SC-EVENT-001",
+      "name": "inputs",
+      "count": 37,
+      "files": 44,
+      "sha256": "c7522f1efc7da74e8c648a00b3d2569b9ea3236377c879bf7ea3c80af674dfba"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "inline",
+      "count": 27,
+      "files": 48,
+      "sha256": "72aa39e9ae3d1c5085552dc0acec321b085250faa4464d1827b25277c5c15b24"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "computed",
+      "count": 27,
+      "files": 48,
+      "sha256": "af0f8b736fe6acd78ebabcf1790fc995f6aad39cd21c51a583429122832c3673"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containers",
+      "count": 18,
+      "files": 48,
+      "sha256": "d9b872e7d05fe63a289707def4fe9c3f67c01c37b7936bc252aa8394e0d020fa"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerbox",
+      "count": 18,
+      "files": 48,
+      "sha256": "4daa92c246d54caacaf9c1ad47896cfc617d514509624b3581c712013e89743f"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerflow",
+      "count": 18,
+      "files": 48,
+      "sha256": "84362d0db453d02359f1f9efc96d3d5eb3aad55e3bfe9993f85ff510766a9f98"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "indices",
+      "count": 27,
+      "files": 48,
+      "sha256": "ecec225315583c0a76278c2c7d101db27ed4776c94b470e3315b6f4725a2b2dc"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerauto",
+      "count": 18,
+      "files": 48,
+      "sha256": "0ffa013dd8233a0ab79a31d65af55c61bff2efd961aa9ff99303720c6d2e163c"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containerflex",
+      "count": 18,
+      "files": 48,
+      "sha256": "a2141fc10dfb0c70ad192922ab6044e62192b4ef15b40c7c4b8c398084f2e04b"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containercolumn",
+      "count": 18,
+      "files": 48,
+      "sha256": "d1c2872ca9fbfd9ca37d9ce3de1a44a88e7e871072c43c9fcfabfcff35fc5ee5"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "containergrid",
+      "count": 18,
+      "files": 48,
+      "sha256": "a9cde6729a5e8bff427c80fd59c3ac59987cfd25c9755172ffa804a03a4a9046"
+    },
+    {
+      "id": "SC-CSSOM-001",
+      "name": "keywords",
+      "count": 28,
+      "files": 48,
+      "sha256": "a7baf7f574a60a85848d0e024e46010a439b880005d45c8220211fe275dbc98d"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "margins",
+      "count": 42,
+      "files": 48,
+      "sha256": "83c1055fd8c58cafc31f63a8b2ab896a5d9a273a163a06d37ab908412fea8d8d"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "pixels",
+      "count": 21,
+      "files": 48,
+      "sha256": "56048a5d28c5b773611bb6c8e7d1155410c32a3d84d959d1542af64230f1b359"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "batches",
+      "count": 32,
+      "files": 48,
+      "sha256": "a48db507d0d1756685cc24cf3224e45e025356b1e7e767f3e0ee960741517b4b"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "roots",
+      "count": 37,
+      "files": 48,
+      "sha256": "3c8be04520d7ca6723abe0b3a62112b6a74c05ed94f591b60440c7b325e99817"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "scrollmargin",
+      "count": 42,
+      "files": 48,
+      "sha256": "0f96d0631e9c9ecf047e464ecf5ec0b7bc60347fb3b26855e2f3c2bb6db98b0d"
+    },
+    {
+      "id": "SC-OBSERVE-001",
+      "name": "scrollclip",
+      "count": 42,
+      "files": 48,
+      "sha256": "2e2e63b600d1a20a1cc73043a593d8bab571f9a522f916d640e34607d16e47cd"
+    }
+  ]
+}

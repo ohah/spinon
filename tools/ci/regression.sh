@@ -31,7 +31,7 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
 printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'
 node --test tools/ci/devices.test.mjs tools/conformance/check.test.mjs
 node tools/conformance/check.mjs
-node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-collections-2026-12-29
+node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-observer-delivery-2026-12-29
 proof=spec/internal/evidence/d06-devices-2026-12-29
 node tools/ci/devices.mjs --verify "$proof"
 node "$proof/verify.mjs"
