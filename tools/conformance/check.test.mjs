@@ -56,14 +56,21 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
+  const spec=readFileSync(join(root,'spec/0009-conformance-scenarios.md'),'utf8');
+  const current=spec.match(/현재 \[엄격 결과\]\((internal\/evidence\/[a-z0-9-]+)\/strict\.json\)/);
+  assert.ok(current);
+  for(const {code,...actual} of [saved,strict]){
+    const report=JSON.parse(readFileSync(join(root,'spec',current[1],actual.strict?'strict.json':'replay.json')));
+    assert.deepEqual(actual,report);
+  }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.checks,11);
+  assert.equal(input.checks,13);
   assert.deepEqual(input.results,{web:'fail',android:'partial',ios:'partial'});
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3426);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),63);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),3579);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),66);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -197,7 +204,6 @@ test('문서와 저장소 검사가 현재 입력 수와 보관본 검사를 가
   const line=ci.split('\n').find(row=>row.startsWith('node tools/conformance/dom.mjs --verify '));
   const path=line.split(' ').at(-1);
   assert.ok(path.startsWith('spec/internal/evidence/'));
-  assert.ok(spec.includes(path.slice(5)+'/strict.json'));
   assert.ok(spec.includes(path.slice(5)+'/README.md'));
   for(const name of ['delivery','collections','clips','attributes','observers','containers','style','original']){
     assert.ok(spec.includes('--verify-'+name));

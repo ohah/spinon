@@ -483,3 +483,25 @@ test('입력 모드만 바꿔도 같은 한 줄 입력과 문자열 값을 유�
     assert.deepEqual(f.batches,[]);
   }
 });
+
+test('입력과 버튼의 name은 대소문자와 빈 문자열을 보존하고 속성만 갱신한다',()=>{
+  for(const tag of ['input','button']){
+    const {root,batches}=fixture();
+    const show=name=>root.render(h(tag,{name}));
+    show('한 글');
+    const op=batches[0].find(v=>v.name==='name');
+    assert.equal(op.value,'한 글');
+    for(const value of ['Name','name','']){
+      show(value);
+      assert.deepEqual(batches.at(-1),[{...op,value}]);
+    }
+    show(null);
+    assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:op.node,name:'name'}]);
+    root.unmount();
+  }
+  for(const [tag,name] of [['div','key'],['input',0],['button',true],['input',{}]]){
+    const {root,batches}=fixture();
+    assert.throws(()=>root.render(h(tag,{name})),TypeError);
+    assert.deepEqual(batches,[]);
+  }
+});

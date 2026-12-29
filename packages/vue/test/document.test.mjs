@@ -196,3 +196,18 @@ test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
   root.unmount();
 });
+
+test('입력과 버튼의 name 변경과 제거만 전달한다',async()=>{
+  const {root,batches}=fixture();
+  const name=ref('가');
+  root.mount({render:()=>h('div',{},[h('button',{name:name.value},'단추'),h('input',{name:name.value})])});
+  const ops=batches.flat().filter(op=>op.name==='name');
+  assert.deepEqual(ops.map(op=>op.value),['가','가']);
+  name.value='';
+  await root.flush();
+  assert.deepEqual(batches.at(-1),ops.map(op=>({...op,value:''})));
+  name.value=null;
+  await root.flush();
+  assert.deepEqual(batches.at(-1),ops.map(op=>({type:'removeAttribute',node:op.node,name:'name'})));
+  await root.unmount();
+});

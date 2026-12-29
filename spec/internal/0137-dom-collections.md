@@ -40,3 +40,18 @@ console.log(labels.length, spans.length) // 0 1
 - getElementsByTagName은 HTML 태그의 ASCII 대소문자를 구분하지 않고 별표 하나는 모든 요소를 뜻한다. getElementsByClassName은 HTML 공백으로 나눈 모든 클래스 토큰을 포함해야 일치한다. 중복과 순서는 결과에 영향을 주지 않는다. 대소문자를 구분하며 빈 토큰 목록은 아무것도 찾지 않는다. 두 메서드 모두 선택자 문법을 해석하지 않는다.
 - 같은 수신자와 메서드에서 문자열로 바꾼 인수가 완전히 일치하면 아직 보관 중인 목록을 다시 받는다. 일치할 수 있는 태그가 같아도 검색어의 대소문자가 다르면 다른 목록이다. 잘못된 수신자, 누락 인수와 Symbol은 TypeError다. 사용자 문자열 변환 중 발생한 변경과 예외는 그대로 반영한다.
 - 모바일은 순회 중 노드 번호만 쌓고, 결과를 꺼낼 때 해당 노드의 래퍼를 얻는다. 목록은 기준 요소를 유지하고 검색 캐시는 목록을 약하게 참조한다. 같은 검색어로 새 목록을 만든 뒤 이전 정리 통지가 와도 새 항목을 지우지 않는다. 정리 시점은 보장하지 않는다. 길이와 인덱스를 매번 읽으며 큰 문서에서 전체 반복은 자손 수의 제곱에 비례할 수 있다. 별도 네임스페이스·호환 모드의 이름 처리와 실기기 성능은 검증하지 않았다.
+
+## 문서에서 이름으로 찾기
+
+0.1.0-draft · J10 · [계획과 비교 기준](../../plan/j10-document-names.md) · [실행 근거](evidence/j10-document-names-2026-12-29/README.md)
+
+```js
+const contacts = document.getElementsByName('contact')
+const saved = document.querySelectorAll('[name="contact"]')
+// 렌더러가 첫 input의 name을 바꾼 뒤 다시 읽는다.
+console.log(contacts.length, saved.length)
+```
+
+- Document에서만 제공한다. 속성 name의 문자열이 정확히 일치하는 연결된 요소를 문서 순서로 반환한다. 숨겨진 자손도 포함한다. id로 대체하지 않으며 빈 문자열은 빈 name 속성에만 일치한다. 잘못된 수신자를 인수 변환 전에 거부한다. 인수 생략과 Symbol은 TypeError다.
+- 결과는 라이브 NodeList다. 같은 이름으로 재조회하면 보관 중인 같은 객체를 돌려준다. 인덱스에 접근할 때마다 현재 상태를 읽는다. 태그와 클래스 검색의 HTMLCollection과 달리 namedItem과 이름별 프로퍼티를 제공하지 않는다. 모바일에서 검색과 캐시의 비용은 위의 자손 검색과 같다.
+- 모바일 공통 렌더러의 input과 button은 문자열 name을 받고 null과 undefined는 속성을 제거한다. 다른 태그에 name을 지정하거나 다른 타입을 주면 TypeError다. 기본 DOM 검색은 태그를 제한하지 않는다. 이 변경은 모바일 요소의 name 프로퍼티, 폼 제출, 전역 이름 노출까지 보장하지 않는다.

@@ -369,3 +369,25 @@ test("기존 자식 인수는 새 번호 없이 한 번 제거하며 제출 거�
   expect(() => f.document.adoptNode(f.document)).toThrow();
   expect(f.batches).toHaveLength(1);
 });
+
+test("문서의 name 목록은 같은 이름의 태그와 분리하고 결과를 꺼낼 때만 래퍼를 만든다", () => {
+  const f = fixture(["본문"], 12000, "div", "name");
+  const list = f.document.getElementsByName("div");
+  expect(list.length).toBe(12000);
+  expect(f.document.getElementsByName("Div").length).toBe(0);
+  expect(f.document.getElementsByName("div")).toBe(list);
+  expect(list).not.toBe(f.document.getElementsByTagName("div"));
+  expect(list).not.toBe(f.document.getElementsByClassName("div"));
+  expect(list).not.toBe(f.document.childNodes);
+  expect(list.item(12000)).toBeNull();
+  expect(list[12000]).toBeUndefined();
+  expect(f.wrappers.size).toBe(1);
+  const last = list[11999];
+  expect(last).toBe(list.item(11999));
+  expect(f.wrappers.size).toBe(2);
+  expect(list[0]).toBe(f.root);
+  expect(f.batches).toHaveLength(0);
+  expect(f.reserved()).toBe(0);
+  expect(fixture([], 1, "", "name").document.getElementsByName("").length).toBe(1);
+  expect(fixture([], 1, "", "other").document.getElementsByName("").length).toBe(0);
+});

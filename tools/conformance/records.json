@@ -35,6 +35,10 @@
     "files": 13,
     "sha256": "f6c25de0f6a2f79c9f88b082cdb20248e238d8988ac33fccfbabadd5628e85cb"
   },
+  "spec/internal/evidence/s08-android-cancel-2026-12-29": {
+    "files": 39,
+    "sha256": "91c712cb16bc975824e01375f31e2c66a1dae9eb4b307c35cbf4d595103ab03b"
+  },
   "spec/internal/evidence/s08-async-2026-12-28": {
     "files": 130,
     "sha256": "a1b2d4e063c72f875d5e86918856e1ef8ad2599b23916b78f78cbed7b0360a5e"
@@ -58,6 +62,10 @@
   "spec/internal/evidence/u06-input-async-2026-12-29": {
     "files": 114,
     "sha256": "2939f1a9b2f30e0a1216c1dcd5bc80c597784454ed947d7b8574bec6f8783672"
+  },
+  "spec/internal/evidence/j10-names-async-2026-12-29": {
+    "files": 114,
+    "sha256": "f0241f81ad731a4182b88888f80b67bd82b4b95e6342023b6bb3a286fe09f8e5"
   },
   "spec/internal/evidence/s08-css-diagnostic-2026-12-28": {
     "files": 3,

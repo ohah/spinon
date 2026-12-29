@@ -20,13 +20,14 @@ export const catalog=[
     [cli+'check-mixed.mjs',d+'/empty','--verify'],[cli+'verify-dom.mjs',d,'mixed']]),
   make('CSS',['pass','fail','fail'],'블록 9개의 엄격 비교에서 모바일 기본 글꼴 이름이 다름',['s08-block'],d=>[
     [css+'verify.mjs',d]]),
-  make('INPUT',['fail','partial','partial'],'기본 웹에서 교체 중 클릭 발생, 보호 모듈은 별도 검사. 모바일 연속 탭과 교체 기각 및 제출 확인. iOS의 UIKit 취소와 시험용 중복 종료 확인. 전체 취소 프레임과 Android 중복 종료는 미검증',
-    ['s08-touch','s08-web-touch','e07-touch-2026-12-29','e07-burst-touch-2026-12-29','s08-tap-frames-2026-12-29','s08-replaced-frame-2026-12-29','s08-ios-cancel-2026-12-29'],(d,guard,first,latest,frames,replaced,cancellation)=>[
+  make('INPUT',['fail','partial','partial'],'기본 웹에서 교체 중 클릭 발생, 보호 모듈은 별도 검사. 모바일 연속 탭과 교체 기각 및 제출 확인. iOS와 Android의 취소와 시험용 중복 종료 확인. 모든 취소의 프레임은 미검증',
+    ['s08-touch','s08-web-touch','e07-touch-2026-12-29','e07-burst-touch-2026-12-29','s08-tap-frames-2026-12-29','s08-replaced-frame-2026-12-29','s08-ios-cancel-2026-12-29','s08-android-cancel-2026-12-29'],(d,guard,first,latest,frames,replaced,cancellation,androidCancel)=>[
       ...both('gesture/check.mjs',d),...both('gesture/check.mjs',first),...both('gesture/check.mjs',latest),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify'],
       [cli+'burst/verify-frames.mjs',frames],[cli+'burst/replace/verify.mjs',replaced],
-      [cli+'burst/cancel/verify.mjs',cancellation]]),
+      [cli+'burst/cancel/verify.mjs',cancellation],[cli+'burst/cancel/verify.mjs','--android',androidCancel],
+      [cli+'burst/cancel/verify.mjs','--android',androidCancel+'/repeat']]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
-    ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29','j11-data-async-2026-12-29','u06-input-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
+    ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29','j11-data-async-2026-12-29','u06-input-async-2026-12-29','j10-names-async-2026-12-29'],(...runs)=>runs.map((dir,i)=>
       [cli+'async/verify.mjs',dir,...(i===runs.length-1?[]:['--records-only'])])),
   make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
     [cli+'check-css-diagnostics.mjs',d,'--verify']]),

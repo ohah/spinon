@@ -1,6 +1,6 @@
 const html = 'http://www.w3.org/1999/xhtml';
 const fields = new Map([
-  ['div', ['dir']], ['button', ['disabled']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder']],
+  ['div', ['dir']], ['button', ['disabled', 'name']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder', 'name']],
   ['img', ['src', 'alt']], ['p', ['dir']], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 

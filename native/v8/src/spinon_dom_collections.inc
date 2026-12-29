@@ -150,17 +150,23 @@ R"SPINONJS(
     });
   }
 
+  function liveNodes(length, item) {
+    const list = indexed(Object.create(NodeList.prototype), length, item);
+    listOwners.set(list, {length, item});
+    return list;
+  }
+
   class NodeList {
     constructor() { throw new TypeError("NodeList는 직접 만들 수 없습니다"); }
     get length() {
       const items = staticItems.get(this);
-      return items ? items.length : read(query.childCount, nodeId(owner(listOwners, this))).value;
+      return items ? items.length : owner(listOwners, this).length();
     }
     item(index) {
       const items = staticItems.get(this);
-      const parent = items ? null : owner(listOwners, this);
+      const source = items ? null : owner(listOwners, this);
       requireArguments(arguments.length, 1, "item");
-      return items ? items[index >>> 0] ?? null : childAt(parent, index >>> 0);
+      return items ? items[index >>> 0] ?? null : source.item(index >>> 0);
     }
   }
 
@@ -215,14 +221,24 @@ R"SPINONJS(
     const cache = owner.deref();
     if (cache && cache.get(key) === ref) cache.delete(key);
   });
-  function searchList(parent, name, byClass) {
+  function searchList(parent, name, kind) {
     let cache = searches.get(parent);
     if (!cache) searches.set(parent, cache = new Map());
     // 일치 조건이 같더라도 철자나 공백이 다른 요청은 별도 목록이다.
-    const key = (byClass ? "c" : "t") + name;
+    const key = kind + name;
     const existing = cache.get(key)?.deref();
     if (existing) return existing;
-    const list = elementList(parent, byClass ? classesFilter(name) : tagFilter(name));
+    let list;
+    if (kind === "n") {
+      // name이 없는 노드와 name=""를 구별한다. HTMLCollection의 id 조회는 제공하지 않는다.
+      const source = {parent, matches(id) {
+        const attr = read(query.attribute, id, 0, "name");
+        return attr.exists && attr.text === name;
+      }};
+      list = liveNodes(() => elementCount(source), index => elementAt(source, index));
+    } else {
+      list = elementList(parent, kind === "c" ? classesFilter(name) : tagFilter(name));
+    }
     const ref = new WeakRef(list);
     cache.set(key, ref);
     releaseSearch.register(list, {owner: new WeakRef(cache), key, ref});
@@ -237,9 +253,7 @@ R"SPINONJS(
     if (elementsOnly) {
       list = elementList(parent);
     } else {
-      list = indexed(Object.create(NodeList.prototype),
-        () => read(query.childCount, id).value, index => childAt(parent, index));
-      listOwners.set(list, parent);
+      list = liveNodes(() => read(query.childCount, id).value, index => childAt(parent, index));
     }
     cache.set(parent, list);
     return list;
@@ -258,6 +272,14 @@ R"SPINONJS(
   installCollection(NodeList, ["entries", "forEach", "keys", "values"]);
   installCollection(HTMLCollection, []);
 
+  Object.defineProperties(Document.prototype, Object.getOwnPropertyDescriptors({
+    getElementsByName(name) {
+      requireNodeType(this, 9, "Document");
+      requireArguments(arguments.length, 1, "getElementsByName");
+      return searchList(this, toDOMString(name), "n");
+    },
+  }));
+
   for (const type of [Document, Element]) {
     function parent(value) {
       requireNodeType(value, type === Document ? 9 : 1, type.name);
@@ -267,12 +289,12 @@ R"SPINONJS(
       getElementsByTagName(name) {
         parent(this);
         requireArguments(arguments.length, 1, "getElementsByTagName");
-        return searchList(this, toDOMString(name), false);
+        return searchList(this, toDOMString(name), "t");
       },
       getElementsByClassName(names) {
         parent(this);
         requireArguments(arguments.length, 1, "getElementsByClassName");
-        return searchList(this, toDOMString(names), true);
+        return searchList(this, toDOMString(names), "c");
       },
       get children() { return collection(parent(this), true); },
       get childElementCount() { return elementCount({parent: parent(this)}); },

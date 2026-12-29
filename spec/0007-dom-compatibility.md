@@ -50,7 +50,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 
 | 항목 | 현재 제안 경계 |
 | --- | --- |
-| `childNodes`, `children`, `NodeList`, `HTMLCollection` | [비공개 라이브 컬렉션](internal/0137-dom-collections.md)에서 순번·이름·반복을 지원한다. 선택자 검색은 [정적 목록](internal/0140-selectors.md)을 반환한다. |
+| `childNodes`, `children`, `NodeList`, `HTMLCollection` | [비공개 라이브 컬렉션](internal/0137-dom-collections.md)에서 순번·이름·반복을 지원한다. 문서의 [getElementsByName](internal/0137-dom-collections.md#문서에서-이름으로-찾기)은 라이브 NodeList를 반환한다. 선택자 검색은 [정적 목록](internal/0140-selectors.md)을 반환한다. |
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |
 | `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
