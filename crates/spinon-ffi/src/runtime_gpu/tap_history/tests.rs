@@ -115,22 +115,28 @@ fn unrelated_update_keeps_target_but_same_place_replacement_and_transient_cover_
     page.frame(&mut book, 1, 0., false);
     page.attr(page.second, "aria-label", "다른 곳");
     page.frame(&mut book, 2, 0., false);
-    assert!(book.matches(1, 2, 102, P));
-    assert!(!book.matches(1, 2, 101, P));
-    assert!(!book.matches(1, 1, 102, P));
-    assert!(!book.matches(1, 2, 102, [90., 20.]));
-    assert!(!book.matches(1, 2, 102, [f32::NAN, 20.]));
+    assert_eq!(book.check(1, 2, 102, P), Ok(()));
+    assert_eq!(book.check(1, 2, 101, P), Err(TapRefusal::Revision));
+    assert_eq!(book.check(1, 1, 102, P), Err(TapRefusal::Revision));
+    assert_eq!(
+        book.check(1, 2, 102, [90., 20.]),
+        Err(TapRefusal::NotButton)
+    );
+    assert_eq!(
+        book.check(1, 2, 102, [f32::NAN, 20.]),
+        Err(TapRefusal::Invalid)
+    );
     page.frame(&mut book, 3, 0., true);
-    assert!(!book.matches(2, 3, 103, P));
+    assert_eq!(book.check(2, 3, 103, P), Err(TapRefusal::Target));
     page.frame(&mut book, 4, 0., false);
-    assert!(!book.matches(2, 4, 104, P));
+    assert_eq!(book.check(2, 4, 104, P), Err(TapRefusal::Target));
     page.frame(&mut book, 5, 1., false);
-    assert!(!book.matches(4, 5, 105, P));
+    assert_eq!(book.check(4, 5, 105, P), Err(TapRefusal::RenderBox));
     page.frame(&mut book, 6, 1., false);
-    assert!(book.matches(5, 6, 106, P));
+    assert_eq!(book.check(5, 6, 106, P), Ok(()));
     let other = Page::new();
     other.frame(&mut book, 7, 1., false);
-    assert!(!book.matches(6, 7, 107, P));
+    assert_eq!(book.check(6, 7, 107, P), Err(TapRefusal::Environment));
 }
 
 #[test]
@@ -147,7 +153,7 @@ fn disabled_special_and_renamed_buttons_never_opt_in_by_position() {
         page.attr(page.button, key, value);
         page.frame(&mut book, 1, 0., false);
         page.frame(&mut book, 2, 0., false);
-        assert!(!book.matches(1, 2, 102, P));
+        assert_eq!(book.check(1, 2, 102, P), Err(TapRefusal::NotButton));
     }
     let mut page = Page::new();
     let mut book = TapHistory::default();
@@ -160,7 +166,7 @@ fn disabled_special_and_renamed_buttons_never_opt_in_by_position() {
         }],
     );
     page.frame(&mut book, 2, 0., false);
-    assert!(!book.matches(1, 2, 102, P));
+    assert_eq!(book.check(1, 2, 102, P), Err(TapRefusal::Content));
 }
 
 #[test]
@@ -172,15 +178,15 @@ fn eviction_missing_revision_and_host_drop_release_retained_snapshots() {
     for i in 2..=16 {
         page.frame(&mut book, i, 0., false);
     }
-    assert!(book.matches(1, 16, 116, P));
+    assert_eq!(book.check(1, 16, 116, P), Ok(()));
     page.frame(&mut book, 17, 0., false);
     assert!(first.upgrade().is_none());
-    assert!(!book.matches(1, 17, 117, P));
-    assert!(book.matches(2, 17, 117, P));
+    assert_eq!(book.check(1, 17, 117, P), Err(TapRefusal::History));
+    assert_eq!(book.check(2, 17, 117, P), Ok(()));
     assert_eq!(book.0.len(), 16);
     let old = Arc::downgrade(&book.0[15].scene);
     page.frame(&mut book, 19, 0., false);
-    assert!(!book.matches(17, 19, 119, P));
+    assert_eq!(book.check(17, 19, 119, P), Err(TapRefusal::History));
     assert!(old.upgrade().is_none());
     let last = Arc::downgrade(&book.0[0].scene);
     drop(book);
@@ -193,17 +199,21 @@ fn newly_submitted_frame_must_preserve_original_button_after_actor_refusal() {
     let mut book = TapHistory::default();
     page.frame(&mut book, 1, 0., false);
     page.frame(&mut book, 2, 0., false);
-    for (x, cover, ok) in [(0., false, true), (0., true, false), (2., false, false)] {
+    for (x, cover, ok) in [
+        (0., false, Ok(())),
+        (0., true, Err(TapRefusal::Target)),
+        (2., false, Err(TapRefusal::RenderBox)),
+    ] {
         let mut next = TapHistory::default();
         page.frame(&mut next, 3, x, cover);
         let frame = next.0.pop_back().unwrap();
         let check = |revisions, seq| {
-            book.still_matches(revisions, seq, P, frame.doc.clone(), frame.scene.clone())
+            book.check_redraw(revisions, seq, P, frame.doc.clone(), frame.scene.clone())
         };
         assert_eq!(check([2, 2], 103), ok);
         assert_eq!(check([1, 2], 103), ok);
-        assert!(!check([1, 1], 103));
-        assert!(!check([1, 2], 102));
+        assert_eq!(check([1, 1], 103), Err(TapRefusal::Revision));
+        assert_eq!(check([1, 2], 102), Err(TapRefusal::Revision));
     }
 }
 
@@ -216,12 +226,13 @@ fn a_stationary_button_survives_changes_in_other_content_only() {
             page.attr(page.second, "aria-label", &revision.to_string());
             page.frame(&mut book, revision, 0., covered == Some(revision));
         }
-        assert_eq!(book.matches(34, 39, 139, P), covered.is_none());
+        assert_eq!(book.check(34, 39, 139, P).is_ok(), covered.is_none());
         let mut next = TapHistory::default();
         page.frame(&mut next, 40, 0., false);
         let frame = next.0.pop_back().unwrap();
         assert_eq!(
-            book.still_matches([34, 39], 140, P, frame.doc, frame.scene),
+            book.check_redraw([34, 39], 140, P, frame.doc, frame.scene)
+                .is_ok(),
             covered.is_none()
         );
     }
@@ -315,4 +326,30 @@ fn more_boxes_than_nodes_obey_their_own_budget() {
     );
     book.remember(6, 106, Arc::new(page.doc.snapshot()), make(MAX_NODES + 1));
     assert!(book.0.is_empty());
+}
+
+#[test]
+fn inputs_and_newer_frames_keep_their_own_diagnostics() {
+    let mut page = Page::new();
+    let mut book = TapHistory::default();
+    assert_eq!(book.check(1, 2, 102, P), Err(TapRefusal::History));
+    page.frame(&mut book, 1, 0., false);
+    page.frame(&mut book, 2, 0., false);
+    for (a, b, point) in [
+        (0, 2, P),
+        (3, 2, P),
+        (1, 2, [0., -1.]),
+        (1, 2, [f32::INFINITY, 1.]),
+    ] {
+        assert_eq!(book.check(a, b, 102, point), Err(TapRefusal::Invalid));
+    }
+    assert_eq!(book.check(2, 2, 102, P), Err(TapRefusal::Revision));
+    for a in [1, 2] {
+        assert_eq!(book.check(a, 2, 103, P), Err(TapRefusal::NewScene));
+    }
+    page.attr(page.button, "aria-label", "수정");
+    page.frame(&mut book, 3, 0., false);
+    assert_eq!(book.check(2, 3, 103, P), Err(TapRefusal::Content));
+    page.frame(&mut book, 4, 0., true);
+    assert_eq!(book.check(1, 4, 104, P), Err(TapRefusal::Target));
 }

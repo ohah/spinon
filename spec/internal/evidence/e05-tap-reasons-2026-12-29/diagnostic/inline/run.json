@@ -1,0 +1,22 @@
+{
+  "hostSources": {
+    "SpinonActivity.java": "1b6c2f0c511adcb945dd72b103298c03b781855fd03700ffabf4637411d3081d",
+    "SpinonPendingTaps.java": "f76c7005898205a7739db93897811c848fd30bd2b9749a60b3d112b74d8be917",
+    "app.h": "9d35da15cedf7db25c143f52528654b6dc1ad7e8f22e461d7b4f4d0a77ae7006",
+    "tap_frames.h": "e586afe2c946952ff637b8fdfed9181a9a7850c60e7470d8e6f72d58c461a1bb",
+    "tap_history.rs": "af14c6347e4ec9967930f79f6227004434d996273917bd62d904fecf3afe2098",
+    "controls.rs": "4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3",
+    "tap_probe.rs": "f54982641181c03255e795499ac3532d9e0844725baafc8b4db69c4a0fd48f62"
+  },
+  "version": "0.1.0-draft",
+  "platform": "android",
+  "bundler": "vite",
+  "profile": "resize",
+  "sources": {
+    "spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "App.jsx": "1976ac7a7af2693aac5a721e28f2d29b620827ee1ca98007ba6e46ac6fe82239",
+    "App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e"
+  },
+  "steps": [],
+  "exit": 0
+}

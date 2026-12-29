@@ -27,9 +27,9 @@ test('개발용 표면 제출 기록은 16개만 보관하고 초과와 쓰기 �
     }
     const refusals=[];
     for(const [i,line] of lines.slice(18,28).entries()){
-      if(i<8)refusals.push([1,i+1,i+2]);
+      if(i<8)refusals.push([1,i+1,i+2,-(i+1)]);
       assert.deepEqual(JSON.parse(line),[run.pid,i>=8,[[4,1]],refusals]);
     }
     assert.deepEqual(JSON.parse(lines[28]),
-      [run.pid,false,[[5,1],[5,2,7,8,9,1,3,4,12]],[[1,1,2]]]);
+      [run.pid,false,[[5,1],[5,2,7,8,9,1,3,4,12]],[[1,1,2,-11]]]);
   });

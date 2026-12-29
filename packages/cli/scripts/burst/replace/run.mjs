@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
+import {reasonProfiles} from './inputs.mjs';
 import {digest} from '../../../src/graph-files.mjs';
 
 function inject(host,id,socket,frame,action){
@@ -44,7 +45,7 @@ function inject(host,id,socket,frame,action){
 }
 
 export async function replacement({root,profile,host,id,socket,observe,until,inspect,steps,save}){
-  const actions=profile==='replace'?['replace']:[profile,'first'];
+  const actions=reasonProfiles.includes(profile)?['replace']:[profile,'first'];
   let frame;
   for(const action of ['start',...actions,'fresh','removed']){
     const step={action};
@@ -71,6 +72,6 @@ export async function replacement({root,profile,host,id,socket,observe,until,ins
     step.png=digest(readFileSync(png));
     save();
     console.log(profile,action,step.labels,step.button,step.ui.attempts,step.scene.frame,step.frames.trace[3]);
-    assert.deepEqual(step.frame,frame);
+    if(profile!=='resize')assert.deepEqual(step.frame,frame);
   }
 }

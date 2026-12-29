@@ -17,14 +17,14 @@ class TapFrames {
   };
 
   // 재검사를 통과하지 못하면 새 제출이 없다. 그때까지 제출한 수를 함께 남긴다.
-  void rejected(uint64_t from, uint64_t to) {
+  void rejected(uint64_t from, uint64_t to, int reason) {
     if (closed_) return;
     if (rejections_ == 8) {
       closed_ = true;
     } else {
       if (rejections_++) rejected_ += ',';
       rejected_ += '[' + std::to_string(count_) + ',' + std::to_string(from) + ',' +
-                   std::to_string(to) + ']';
+                   std::to_string(to) + ',' + std::to_string(reason) + ']';
     }
     save();
   }

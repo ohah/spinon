@@ -45,6 +45,10 @@ if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')){
   source['../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs']=
     '376d51a6fbe9f29d6f8bcb325dbab015d228e8e414bcf8440d451585217bf28b';
 }
+if(archived('e07-moving-content-2026-12-29/gesture')){
+  source['../../../../crates/spinon-ffi/src/runtime_gpu/tap_history.rs']=
+    '583d4f7fe6dc09dffe4213a58048c107b1f5000d70b64c74fea0b95c57712578';
+}
 // 이전 수집에는 보류 입력의 별도 헤더가 없었다.
 if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')||archived('e07-moving-content-2026-12-29/gesture')){
   // 이 자료는 개발용 제출 기록을 추가하기 전에 얻었다.

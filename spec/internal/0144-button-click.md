@@ -29,7 +29,7 @@
 
 ## 터치 도중 한 번 교체한 버튼
 
-[시험 앱](../../packages/cli/scripts/burst/replace/App.jsx)은 첫 버튼을 한 번 호출하고 타이머가 같은 위치에 새 키의 버튼을 만든다. [개발용 추적](../../packages/cli/native/tap_frames.h)은 재검사를 통과하지 못한 두 제어 순번과 당시까지 제출한 수를 첫 여덟 건만 보관한다. 재검사 실패만으로 어떤 조건이 달랐는지 단정할 수 없다. [비교기](../../packages/cli/scripts/burst/replace/verify.mjs)는 교체 전후 실제 노드 ID, 접근성 이름, 제출 순서와 JS 호출 수를 함께 비교한다. 제어 순번은 제출 없이도 증가할 수 있다. 핸들러 제거 뒤 버튼 선택과 앱의 활성화 콜백 실행을 구분한다.
+[시험 앱](../../packages/cli/scripts/burst/replace/App.jsx)은 첫 버튼을 한 번 호출하고 타이머가 같은 위치에 새 키의 버튼을 만든다. [개발용 추적](../../packages/cli/native/tap_frames.h)은 재검사를 통과하지 못한 첫 여덟 건의 제출 수, 시작·현재 제어 순번과 [최초 거절 사유](0006-js-task-scheduler.md#렌더-큐에서-거절한-단일-탭)를 보관한다. [기존 세 칸 기록](evidence/s08-replaced-frame-2026-12-29/README.md)에는 사유가 없다. [네 칸 기록](evidence/e05-tap-reasons-2026-12-29/README.md)은 다른 노드와 같은 버튼의 폭·이름 변경을 구분한다. [비교기](../../packages/cli/scripts/burst/replace/verify.mjs)는 교체 전후 실제 노드 ID, 접근성 이름, 제출 순서와 JS 호출 수를 함께 비교한다. 제어 순번은 제출 없이도 증가할 수 있다. 핸들러 제거 뒤 버튼 선택과 앱의 활성화 콜백 실행을 구분한다.
 
 ## iOS에서 취소된 접촉과 중복 종료
 

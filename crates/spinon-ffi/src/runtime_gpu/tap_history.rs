@@ -49,6 +49,23 @@ impl Frame {
     }
 }
 
+// 개발 호스트가 같은 판정에서 읽는 거절 사유다. 기존 C 함수는 0과 1만 돌려준다.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(i32)]
+pub(super) enum TapRefusal {
+    Invalid = -1,
+    NotPresented = -2,
+    History = -3,
+    Revision = -4,
+    Environment = -5,
+    NotButton = -6,
+    Target = -7,
+    RenderBox = -8,
+    Content = -9,
+    NewScene = -10,
+    Superseded = -11,
+}
+
 #[derive(Default)]
 pub(super) struct TapHistory(VecDeque<Frame>);
 
@@ -96,61 +113,74 @@ impl TapHistory {
         });
     }
 
-    // 처음과 끝 사이의 잠깐 가림이나 바뀐 대상도 거절한다.
-    pub(super) fn matches(&self, from: u64, to: u64, sequence: u64, point: [f32; 2]) -> bool {
-        if from == 0 || from >= to || point.iter().any(|v| !v.is_finite() || *v < 0.) {
-            return false;
+    // 보관한 마지막 장면보다 새 제출이 보이면 문서를 얻은 뒤에만 다시 비교한다.
+    pub(super) fn check(
+        &self,
+        from: u64,
+        to: u64,
+        sequence: u64,
+        point: [f32; 2],
+    ) -> Result<(), TapRefusal> {
+        let current = self.last_frame([from, to], point)?;
+        if sequence > current.sequence {
+            return Err(TapRefusal::NewScene);
         }
-        let Some(current) = self.0.back() else {
-            return false;
-        };
-        if current.revision != to || current.sequence != sequence {
-            return false;
+        if sequence != current.sequence || from == to {
+            return Err(TapRefusal::Revision);
         }
         self.continuous(current, from, point, 1)
     }
 
-    // 소유 스레드가 JS를 실행하기 전에 거절해 호스트가 한 번 더 그린 장면이다.
-    // 메인 화면 순번은 아직 발행하지 않았으므로 보관한 마지막 결과도 함께 비교한다.
-    pub(super) fn still_matches(
+    fn last_frame(&self, [from, to]: [u64; 2], point: [f32; 2]) -> Result<&Frame, TapRefusal> {
+        if from == 0 || from > to || point.iter().any(|v| !v.is_finite() || *v < 0.) {
+            return Err(TapRefusal::Invalid);
+        }
+        let current = self.0.back().ok_or(TapRefusal::History)?;
+        if current.revision != to {
+            return Err(TapRefusal::Revision);
+        }
+        Ok(current)
+    }
+
+    // JS 실행 직전에 거절되어 다시 그린 경우에는 마지막 보관 장면도 비교한다.
+    pub(super) fn check_redraw(
         &self,
         revisions: [u64; 2],
         sequence: u64,
         point: [f32; 2],
         doc: Arc<HostDocumentSnapshot>,
         scene: Arc<RuntimeRenderSnapshot>,
-    ) -> bool {
-        let [from, to] = revisions;
-        if from == 0
-            || from > to
-            || point.iter().any(|v| !v.is_finite() || *v < 0.)
-            || !self
-                .0
-                .back()
-                .is_some_and(|f| f.revision == to && sequence > f.sequence)
-        {
-            return false;
+    ) -> Result<(), TapRefusal> {
+        let last = self.last_frame(revisions, point)?;
+        if sequence <= last.sequence {
+            return Err(TapRefusal::Revision);
         }
         self.continuous(
             &Frame {
-                revision: to,
+                revision: last.revision,
                 sequence,
                 doc,
                 scene,
             },
-            from,
+            revisions[0],
             point,
             0,
         )
     }
 
-    fn continuous(&self, current: &Frame, from: u64, point: [f32; 2], skip: usize) -> bool {
-        let Some((id, bounds)) = current.button_at(point) else {
-            return false;
-        };
-        let Some(node) = current.doc.connected_handle(id) else {
-            return false;
-        };
+    // 최신 장면부터 거슬러 올라간다. 중간에만 바뀐 대상도 첫 불일치에서 멈춘다.
+    fn continuous(
+        &self,
+        current: &Frame,
+        from: u64,
+        point: [f32; 2],
+        skip: usize,
+    ) -> Result<(), TapRefusal> {
+        let (id, bounds) = current.button_at(point).ok_or(TapRefusal::NotButton)?;
+        let node = current
+            .doc
+            .connected_handle(id)
+            .ok_or(TapRefusal::NotButton)?;
         let text = current.doc.text_content(node);
         let key = current.scene.key();
         for item in self.0.iter().rev().skip(skip) {
@@ -158,16 +188,24 @@ impl TapHistory {
                 || item.scene.key().scroll_state_revision() != key.scroll_state_revision()
                 || item.scene.page_scale_transform() != current.scene.page_scale_transform()
                 || item.scene.viewport_css_px() != current.scene.viewport_css_px()
-                || item.button_at(point) != Some((id, bounds))
-                || item.doc.node(node) != current.doc.node(node)
-                || item.doc.text_content(node) != text
             {
-                return false;
+                return Err(TapRefusal::Environment);
+            }
+            let (prior, prior_box) = item.button_at(point).ok_or(TapRefusal::NotButton)?;
+            if prior != id {
+                return Err(TapRefusal::Target);
+            }
+            if prior_box != bounds {
+                return Err(TapRefusal::RenderBox);
+            }
+            if item.doc.node(node) != current.doc.node(node) || item.doc.text_content(node) != text
+            {
+                return Err(TapRefusal::Content);
             }
             if item.revision == from {
-                return true;
+                return Ok(());
             }
         }
-        false
+        Err(TapRefusal::History)
     }
 }

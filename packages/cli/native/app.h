@@ -351,9 +351,11 @@ struct AppHost {
     if (kPick) return false;
 #endif
     if (!mounted) return false;
-    const int match = spinon_runtime_gpu_host_same_button(host, from, to, x, y);
 #ifdef SPINON_CLI_FRAME_PROBE
-    if (!match) frames.rejected(from, to);
+    const int match = spinon_runtime_gpu_host_check_button(host, from, to, x, y);
+    if (match != 1) frames.rejected(from, to, match);
+#else
+    const int match = spinon_runtime_gpu_host_same_button(host, from, to, x, y);
 #endif
     return match == 1;
   }

@@ -435,6 +435,12 @@ char *spinon_runtime_gpu_host_link_at(SpinonRuntimeGpuHost *host, float x_px, fl
    카메라 권한 2, 파일 선택 3을 반환합니다. 나머지는 0이며 OS 실행 권한은 별도로 확인합니다. */
 int32_t spinon_runtime_gpu_host_platform_action_at(SpinonRuntimeGpuHost *host, float x_px, float y_px);
 #if defined(SPINON_CLI_PREVIEW) && SPINON_CLI_PREVIEW
+/* cli-document-inspect 전용. 같은 렌더 큐에서 same_button을 대신해 한 번만 호출합니다.
+   1이면 허용합니다. 음수이면 거절합니다. -1 입력, -2 미표시, -3 기록 부족,
+   -4 순번 불일치, -5 환경 변경, -6 일반 버튼 아님, -7 다른 노드, -8 렌더 상자 변경,
+   -9 노드 내용 변경, -10 새 장면의 문서 없음, -11 확인 중 표시 순번 변경입니다. */
+int32_t spinon_runtime_gpu_host_check_button(SpinonRuntimeGpuHost *host,
+    uint64_t from, uint64_t to, float x_px, float y_px);
 /* cli-document-inspect 전용. 일반 탭과 같은 호출에서 소비한 장면을 돌려줍니다.
    status는 tap의 반환 코드와 같습니다. sequence가 0이면 소비한 장면이 없고,
    node가 0이면 대상이 없습니다. 선택 이후에도 전달 또는 배치가 실패할 수 있습니다. */

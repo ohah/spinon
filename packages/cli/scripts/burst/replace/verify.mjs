@@ -2,17 +2,23 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {recordedHost} from '../recorded-host.mjs';
+import {application,reasonProfiles,renderSources} from './inputs.mjs';
+import {recordedFrameSources,recordedHost} from '../recorded-host.mjs';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../../src/graph-files.mjs';
 
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const hashes=(prefix,names)=>Object.fromEntries(names.map(name=>
   [name,digest(readFileSync(new URL(prefix+name,import.meta.url)))]));
-const sources=hashes('./',['spinon.json','App.css','App.jsx']);
+const codes={replace:-7,resize:-8,rename:-9};
+function inputHashes(profile){
+  return Object.fromEntries(['spinon.json','App.css','App.jsx'].map(name=>[
+    name,digest(readFileSync(new URL(application(profile,name),import.meta.url))),
+  ]));
+}
 
 function inspect(folder,run,bundler,profile,platform){
-  const pan=profile==='pan',cancel=profile==='cancel',replaced=profile==='replace';
+  const pan=profile==='pan',cancel=profile==='cancel',replaced=reasonProfiles.includes(profile);
   assert(pan||replaced||cancel);
   assert(['android','ios'].includes(platform));
   const {steps}=run;
@@ -23,26 +29,35 @@ function inspect(folder,run,bundler,profile,platform){
   assert.equal(run.profile,profile);
   assert.equal(run.platform,platform);
   assert.equal(run.exit,0);
-  assert.deepEqual(run.sources,sources);
+  assert.deepEqual(run.sources,inputHashes(profile));
   const specific=platform==='ios'?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java'];
-  const expectedSources=hashes('../../../native/',[...specific,'app.h','tap_frames.h']);
+  const prior=recordedFrameSources(folder,platform);
+  const expectedSources={...hashes('../../../native/',specific),...(prior??renderSources())};
   const [main]=specific;
   expectedSources[main]=recordedHost(folder,platform,expectedSources[main]);
   if(cancel)Object.assign(expectedSources,hashes('../cancel/',[platform==='ios'?'Touch.mm':'CancelTestSurface.java']));
   assert.deepEqual(run.hostSources,expectedSources);
   const first=steps[0],changed=steps.at(-3);
   const start=first.frames.buttons[0],end=changed.frames.buttons[0];
-  assert(positive(start)&&positive(end)&&start!==end);
+  const same=profile==='rename'||profile==='resize';
+  assert(positive(start)&&positive(end));
+  assert.equal(start===end,same);
   assert.match(first.scene.pid,/^[1-9]\d*$/);
   const {x,y,width,height}=first.frame;
   assert([x,y,width,height].every(n=>Number.isFinite(n)&&n>0));
   const pid=first.scene.pid;
-  const sampled=cancel&&platform==='android';
+  const detailed=replaced&&!prior;
+  const sampled=(cancel&&platform==='android')||detailed;
+  // 제출, 검사 파일 작성, 세션 관찰은 서로 다른 순번이다. 제어 순번까지 함께 대조한다.
+  const skipped=Number(detailed&&platform==='android'&&changed.scene.frame===2);
   if(sampled){
     // 개발 루프의 직전 관찰과 현재 관찰 사이에 타이머가 버튼을 바꾸면 두 번째 제출만 빠질 수 있다.
     assert(Array.isArray(run.published));
     const frames=run.published.length===4?[1,3,4,5]:[1,2,3,4,5];
-    assert.deepEqual(run.published,frames.map((n,i)=>[1,i+1,n,first.scene.sceneKey.sequence+n-1]));
+    if(skipped)assert.equal(frames.length,4);
+    assert.deepEqual(run.published,frames.map((n,i)=>[
+      1,i+1,n-(i?skipped:0),first.scene.sceneKey.sequence+n-1,
+    ]));
   }
   let previous=[];
   const events=['start'];
@@ -62,8 +77,16 @@ function inspect(folder,run,bundler,profile,platform){
     }
     const tapped=action==='fresh'||action==='removed';
     assert.deepEqual(labels,[initial?'0 0':tapped?'1 1':'1 0']);
-    assert.equal(button,initial?'처음':'교체');
-    assert.deepEqual(step.frame,first.frame);
+    assert.equal(button,initial||profile==='resize'?'처음':'교체');
+    if(profile==='resize'&&!initial){
+      const f=step.frame;
+      assert.deepEqual(f,changed.frame);
+      assert.equal(f.height,height);
+      assert.equal(f.y,y);
+      assert(positive(f.width)&&Math.abs(f.width-width*200/240)<=1);
+      assert(Number.isFinite(f.x)&&Math.abs((2*f.x+f.width)-(2*x+width))<=2);
+      assert(f.x<x+width/2 && f.x+f.width>x+width/2);
+    }else assert.deepEqual(step.frame,first.frame);
     if(action!=='start')assert(positive(step.elapsedMs));
     assert.equal(scene.source,'gpu-submit');
     assert.equal(scene.pid,pid);
@@ -73,8 +96,10 @@ function inspect(folder,run,bundler,profile,platform){
     assert.equal(processId,Number(pid));
     assert.equal(closed,false);
     assert.equal(frames.trace.length,!replaced||initial?3:4);
-    assert.deepEqual(refused,!replaced||initial?undefined:[[3,2,3]]);
-    assert.equal(submissions.length,scene.frame);
+    const row=prior?[3,2,3]:[3,2-skipped,3-skipped,codes[profile]];
+    assert.deepEqual(refused,!replaced||initial?undefined:[row]);
+    const frame=initial?1:action==='removed'?5:tapped?4:3;
+    assert.equal(submissions.length,frame);
     assert(positive(scene.frame)&&scene.frame<=16);
     assert.deepEqual(submissions.slice(0,previous.length),previous);
     previous=submissions;
@@ -91,27 +116,27 @@ function inspect(folder,run,bundler,profile,platform){
     assert.deepEqual(ui,{pid,attempts:direct+unavailable,direct,queued:0,full:0,unavailable,
       cleared:0,expired:0,stale:0,taken:0,depth:0,peak:0});
     assert.deepEqual(scene.scheduler.commands.presented,{accepted:pressed,removed:pressed,failed:0,full:0});
-    const frame=initial?1:action==='removed'?5:tapped?4:3;
-    assert.equal(scene.frame,frame);
+    assert.equal(scene.frame,frame-(initial?0:skipped));
     if(sampled){
       assert(positive(scene.revision));
-      assert.deepEqual(run.published[scene.revision-1],[1,scene.revision,frame,scene.sceneKey.sequence]);
+      assert.deepEqual(run.published[scene.revision-1],[1,scene.revision,scene.frame,scene.sceneKey.sequence]);
     }else assert.equal(scene.revision,frame);
     const key=first.scene.sceneKey;
     const delta=Math.min(frame-1,3);
     assert.deepEqual(scene.sceneKey,{...key,sequence:key.sequence+frame-1,
+      style:key.style+Number(profile==='resize'&&!initial),
       document:key.document+delta,render:key.render+delta});
     assert.equal(selections.length,pressed);
     if(!initial){
       const before=replaced?first.scene:steps[1].scene;
       const expected=[before,changed.scene,steps.at(-2).scene];
       for(const [i,row] of selections.entries()){
-        const {frame,sceneKey}=expected[i];
+        const {sceneKey}=expected[i];
         assert([sceneKey.sequence,sceneKey.generation,sceneKey.document,sceneKey.render].every(positive));
-        assert.equal(row[1],frame+1);
+        assert.equal(row[1],[2,4,5][i]);
         const control=pan?selections[0][2]:1;
         if(pan)assert(positive(control)&&control>1);
-        const current=control+(i===0?0:i+1+Number(replaced));
+        const current=control+(i===0?0:i+1+Number(replaced)-skipped);
         assert.deepEqual(row.slice(2,4),[current,current]);
         assert.deepEqual(row.slice(4),[sceneKey.sequence,sceneKey.generation,sceneKey.document,sceneKey.render,
           // 핸들러를 제거해도 버튼은 선택된다. 호출 수와 문서 버전은 그대로다.
@@ -130,7 +155,7 @@ export function verifyReplacement(folder,bundler,profile,platform){
     assert.equal(digest(png),step.png);
   }
   const changes=[
-    s=>{s[0].frames.buttons[0]=s.at(-3).frames.buttons[0];},
+    s=>{s[0].frames.buttons[0]=s.at(-3).frames.buttons[0]+Number(['rename','resize'].includes(profile));},
     s=>{s.at(-2).frames.trace[0]++;},
     s=>{s.at(-3).frames.trace[1]=true;},
     s=>{s.at(-1).labels=['1 2'];},
@@ -139,10 +164,26 @@ export function verifyReplacement(folder,bundler,profile,platform){
     s=>{s.at(-2).frames.trace[2].at(-1)[8]++;},
     s=>{s.at(-1).ui.attempts++;},
   ];
-  if(profile==='replace')changes.push(
+  if(reasonProfiles.includes(profile))changes.push(
     s=>{s[1].frames.trace.pop();},
     s=>{s[1].frames.trace[3].push([3,2,3]);},
     ...[0,1,2].map(index=>s=>{s[1].frames.trace[3][0][index]++;}),
+  );
+  if(reasonProfiles.includes(profile)&&!recordedFrameSources(folder,platform))changes.push(
+    s=>{s[1].scene.revision++;},
+    s=>{s[1].scene.frame++;},
+    s=>{s[1].frames.trace[2].splice(1,1);},
+    s=>{s[2].frames.trace[2].at(-1)[3]++;},
+    s=>{s[1].frames.trace[3][0].pop();},
+    s=>{s[1].frames.trace[3][0][3]=-3;},
+    s=>{s.at(-1).frames.trace[3][0][3]=1;},
+    s=>{s[1].frames.trace[3][0].push(-7);},
+    s=>{s[1].frames.buttons[0]=s[0].frames.buttons[0]+(profile==='replace'?0:1);},
+  );
+  if(profile==='resize')changes.push(
+    s=>{s[1].scene.sceneKey.style=s[0].scene.sceneKey.style;},
+    s=>{s[1].frame.width=s[0].frame.width;},
+    s=>{for(const row of s.slice(1))row.frame.x+=15;},
   );
   if(profile==='cancel')changes.push(
     s=>{s[1].gesture.events.splice(1,1);},
@@ -168,7 +209,8 @@ export function verifyReplacement(folder,bundler,profile,platform){
     assert.throws(()=>inspect(folder,copy,bundler,profile,platform),assert.AssertionError);
   }
   let controls=changes.length;
-  if(profile==='cancel'&&platform==='android'){
+  const detailed=reasonProfiles.includes(profile)&&!recordedFrameSources(folder,platform);
+  if((profile==='cancel'&&platform==='android')||detailed){
     for(const mutate of [
       a=>a.splice(-2,1),a=>a.reverse(),a=>a.push(a.at(-1)),a=>a[0][0]++,
       a=>a.at(-1)[1]++,a=>a.at(-2)[2]++,a=>a[0][3]++,
@@ -179,10 +221,50 @@ export function verifyReplacement(folder,bundler,profile,platform){
       controls++;
     }
   }
+  if(detailed){
+    for(const name of Object.keys(renderSources())){
+      const copy=structuredClone(run);
+      delete copy.hostSources[name];
+      assert.throws(()=>inspect(folder,copy,bundler,profile,platform),assert.AssertionError);
+      controls++;
+    }
+    return {platform,bundler,profile,steps:run.steps.length,observed:run.published.length,reason:run.steps[1].frames.trace[3][0][3],controls};
+  }
   return {platform,bundler,profile,steps:run.steps.length,controls};
 }
+// 전체 관찰 로그를 저장하기 전의 실패 자료다. 가정한 행은 메모리에서만 검사한다.
+function checkGap(root){
+  const folder=join(root,'diagnostic/tree');
+  const raw=JSON.parse(readFileSync(join(folder,'run.json')));
+  const check=run=>inspect(folder,run,'vite','resize','android');
+  assert(!Object.hasOwn(raw,'published'));
+  assert.throws(()=>check(raw),assert.AssertionError);
+  const sample={...raw,published:[[1,1,1,2],[1,2,2,4],[1,3,3,5],[1,4,4,6]]};
+  check(sample);
+  for(const change of [
+    r=>{r.published[1][3]--;},
+    r=>{r.published[1][2]++;},
+    r=>{r.published.splice(1,0,[1,2,2,3]);},
+    r=>{r.steps[1].frames.trace[2].splice(1,1);},
+    r=>{r.steps[1].frames.trace[3][0]=[3,2,3,-8];},
+    r=>{r.steps[2].frames.trace[2][3][2]++;},
+    r=>{r.steps[3].scene.frame++;},
+  ]){
+    const copy=structuredClone(sample);
+    change(copy);
+    assert.throws(()=>check(copy),assert.AssertionError);
+  }
+}
+
 if(process.argv[1]===fileURLToPath(import.meta.url)){
-  for(const platform of ['android','ios'])for(const bundler of ['vite','rspack'])for(const profile of ['replace','pan']){
-    console.log(verifyReplacement(join(process.argv[2],platform,profile+'-'+bundler),bundler,profile,platform));
+  if(process.argv[3]==='--gap-test')checkGap(process.argv[2]);
+  else replay();
+}
+
+function replay(){
+  const profiles=process.argv[3]==='--reasons'?reasonProfiles:['replace','pan'];
+  for(const platform of ['android','ios'])for(const bundler of ['vite','rspack'])for(const profile of profiles){
+    const result=verifyReplacement(join(process.argv[2],platform,profile+'-'+bundler),bundler,profile,platform);
+    console.log(process.argv[3]==='--reasons'?JSON.stringify(result):result);
   }
 }

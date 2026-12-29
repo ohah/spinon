@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
   spinon_preview::TapFrames replaced;
   replaced.submitted({4, 1}, nullptr);
   for (unsigned i = 1; i <= 10; ++i) {
-    replaced.rejected(i, i + 1);
+    replaced.rejected(i, i + 1, -static_cast<int>(i));
     std::ifstream file(path);
     std::string line;
     assert(std::getline(file, line));
@@ -30,7 +30,7 @@ int main(int argc, char **argv) {
   }
   spinon_preview::TapFrames next;
   next.submitted({5, 1}, nullptr);
-  next.rejected(1, 2);
+  next.rejected(1, 2, -11);
   next.submitted({5, 2}, &input);
   std::ifstream after(path);
   std::string last;

@@ -1,0 +1,38 @@
+[
+  {
+    "arch": "aarch64-apple-ios-sim",
+    "feature": "c04-runtime-gpu",
+    "sha256": "cde55ec4aed270c984d3d2427930683edc738c9c639ec0cc43bf060c8dd7162e",
+    "symbols": [
+      "spinon_runtime_gpu_host_same_button"
+    ]
+  },
+  {
+    "arch": "aarch64-apple-ios-sim",
+    "feature": "cli-document-preview",
+    "sha256": "cc6af8997889a40422e93c91d16b44f77c5786d24e45c1e63f060b6a56775939",
+    "symbols": [
+      "spinon_runtime_gpu_host_check_button",
+      "spinon_runtime_gpu_host_same_button",
+      "spinon_runtime_gpu_host_tap_with_selection"
+    ]
+  },
+  {
+    "arch": "aarch64-linux-android",
+    "feature": "c04-runtime-gpu",
+    "sha256": "f9e91a0c138737e69f5dc87aaa7ce3902277891fa967dcd148bd266d29fd1e12",
+    "symbols": [
+      "spinon_runtime_gpu_host_same_button"
+    ]
+  },
+  {
+    "arch": "aarch64-linux-android",
+    "feature": "cli-document-preview",
+    "sha256": "8dcc259dd3395fdc8a35ce30d0f54f3cef46cca920a628962f58435e40b4271c",
+    "symbols": [
+      "spinon_runtime_gpu_host_check_button",
+      "spinon_runtime_gpu_host_same_button",
+      "spinon_runtime_gpu_host_tap_with_selection"
+    ]
+  }
+]

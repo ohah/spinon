@@ -5,6 +5,7 @@ mod local_page;
 mod names;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
+use crate::runtime_gpu::tap_history::TapRefusal;
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
 use serde_json::json;
 use spinon_core::{HostDocumentSnapshot, HostNodeKind, NodeId};
@@ -333,21 +334,36 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_same_button(
     x: f32,
     y: f32,
 ) -> i32 {
-    let Some(host) = raw_host(host) else { return 0 };
+    i32::from(check_button(raw_host(host), from, to, [x, y]).is_ok())
+}
+
+pub(super) fn check_button(
+    host: Option<&RuntimeGpuHost>,
+    from: u64,
+    to: u64,
+    point: [f32; 2],
+) -> Result<(), TapRefusal> {
+    let host = host.ok_or(TapRefusal::Invalid)?;
     let (seq, scene) = host.presentation.lock_current();
-    let Some(scene) = scene.as_ref().filter(|s| s.presented && s.sequence == seq) else {
-        return 0;
-    };
-    let point = [x, y];
-    let same = lock(&host.taps).matches(from, to, seq, point);
-    let matches = same
-        || host
+    let scene = scene
+        .as_ref()
+        .filter(|s| s.presented && s.sequence == seq)
+        .ok_or(TapRefusal::NotPresented)?;
+    let decision = lock(&host.taps).check(from, to, seq, point);
+    if decision == Err(TapRefusal::NewScene) {
+        // 문서를 얻는 동안 이력 잠금을 잡지 않는다. 다시 얻은 뒤 연속 구간을 재확인한다.
+        let doc = host
             .session
             .document_for_scene(scene.snapshot.key())
-            .is_some_and(|doc| {
-                lock(&host.taps).still_matches([from, to], seq, point, doc, scene.snapshot.clone())
-            });
-    i32::from(matches && host.presentation_sequence() == seq)
+            .ok_or(TapRefusal::NewScene)?;
+        lock(&host.taps).check_redraw([from, to], seq, point, doc, scene.snapshot.clone())?;
+    } else {
+        decision?;
+    }
+    if host.presentation_sequence() != seq {
+        return Err(TapRefusal::Superseded);
+    }
+    Ok(())
 }
 
 #[unsafe(no_mangle)]

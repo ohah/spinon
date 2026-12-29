@@ -8,6 +8,20 @@ const originalAndroid='500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e63
 const android='98dfc15a374fe64200d91235876dfc41a8a3b376072358307910f97dc3574931';
 const ios='086b381fe4235b1fb495c0633b84495cb0ad0bd7bf7d2d33f80ecd74d7fdeaa8';
 const records=new Map();
+const oldFrames=new Map();
+function frame(platform,hash,...path){
+  add(platform,hash,...path);
+  oldFrames.set(join(evidence,...path),platform);
+}
+
+// 세 칸짜리 기각 행은 21e3f7066 이전에 수집한 아래 고정 경로에서만 사용한다.
+export function recordedFrameSources(folder,platform){
+  if(oldFrames.get(resolve(folder))!==platform)return null;
+  return {
+    'app.h':'45188b46ee7a3cd2f3d3528072d23da5cd8dcd2c91c7bd7f5ef23efc7ff7e19d',
+    'tap_frames.h':'4cb95336a65b270eaa875b95e42aea6293a2287673962284b50e407e23785976',
+  };
+}
 function add(platform,hash,...path){
   records.set(join(evidence,...path),{platform,hash});
 }
@@ -26,12 +40,12 @@ for(const platform of ['android','ios']){
       add(platform,previous,frames,platform,key);
     }
     for(const profile of ['replace','pan']){
-      add(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);
+      frame(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);
     }
-    add(platform,current,cancel,bundler);
+    frame(platform,current,cancel,bundler);
     if(platform==='android'){
-      add(platform,current,cancel,'repeat',bundler);
-      add(platform,current,transitions,'neighbors',bundler,'frames');
+      frame(platform,current,cancel,'repeat',bundler);
+      frame(platform,current,transitions,'neighbors',bundler,'frames');
     }
   }
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {recordedHost} from '../scripts/burst/recorded-host.mjs';
+import {recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
 
@@ -19,5 +19,19 @@ test('지정한 기록과 플랫폼이 모두 맞을 때만 당시의 호스트 
     [join(base,'copy','s08-ios-cancel-2026-12-29/rspack'),'ios'],
     [join(base,'s08-android-cancel-2026-12-29/initial/vite'),'android']]){
     assert.equal(recordedHost(path,platform,live),live);
+  }
+});
+
+test('세 칸 기각 기록은 지정한 원본 경로와 플랫폼에만 적용한다',()=>{
+  const original=join(base,'s08-replaced-frame-2026-12-29/android/replace-vite');
+  const pinned=recordedFrameSources(original,'android');
+  assert.deepEqual(Object.keys(pinned),['app.h','tap_frames.h']);
+  for(const pin of Object.values(pinned))assert.match(pin,/^[0-9a-f]{64}$/);
+  assert.equal(recordedFrameSources(original,'ios'),null);
+  for(const path of [original+'-copy',join(original,'child'),
+    join(base,'s08-replaced-frame-2026-12-29/android/resize-vite'),
+    join(base,'e05-tap-reasons-2026-12-29/android/replace-vite'),
+    join(base,'e05-android-tap-counters-2026-12-29/weighted-vite')]){
+    assert.equal(recordedFrameSources(path,'android'),null);
   }
 });

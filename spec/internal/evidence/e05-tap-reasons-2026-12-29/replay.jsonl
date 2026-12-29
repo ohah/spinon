@@ -1,0 +1,12 @@
+{"platform":"android","bundler":"vite","profile":"replace","steps":4,"observed":5,"reason":-7,"controls":34}
+{"platform":"android","bundler":"vite","profile":"resize","steps":4,"observed":5,"reason":-8,"controls":37}
+{"platform":"android","bundler":"vite","profile":"rename","steps":4,"observed":5,"reason":-9,"controls":34}
+{"platform":"android","bundler":"rspack","profile":"replace","steps":4,"observed":4,"reason":-7,"controls":34}
+{"platform":"android","bundler":"rspack","profile":"resize","steps":4,"observed":4,"reason":-8,"controls":37}
+{"platform":"android","bundler":"rspack","profile":"rename","steps":4,"observed":5,"reason":-9,"controls":34}
+{"platform":"ios","bundler":"vite","profile":"replace","steps":4,"observed":5,"reason":-7,"controls":34}
+{"platform":"ios","bundler":"vite","profile":"resize","steps":4,"observed":5,"reason":-8,"controls":37}
+{"platform":"ios","bundler":"vite","profile":"rename","steps":4,"observed":5,"reason":-9,"controls":34}
+{"platform":"ios","bundler":"rspack","profile":"replace","steps":4,"observed":5,"reason":-7,"controls":34}
+{"platform":"ios","bundler":"rspack","profile":"resize","steps":4,"observed":5,"reason":-8,"controls":37}
+{"platform":"ios","bundler":"rspack","profile":"rename","steps":4,"observed":5,"reason":-9,"controls":34}

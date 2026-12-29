@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
+import {application,reasonProfiles,renderSources} from './replace/inputs.mjs';
 import {replacement} from './replace/run.mjs';
 import {mobileInput} from '../record-host.mjs';
 import {adb,simctl} from '../../src/common.mjs';
@@ -22,7 +23,7 @@ if(ios){
   assert(socket.trim());
 }else assert.match(id,/^emulator-\d+$/);
 const cancel=profile==='cancel';
-const changing=cancel||['pan','replace'].includes(profile);
+const changing=cancel||profile==='pan'||reasonProfiles.includes(profile);
 assert(['vite','rspack'].includes(bundler)&&(changing||['strict','weighted'].includes(profile)));
 if(!ios)assert.equal(execFileSync(adb,['-s',id,'shell','getprop','ro.kernel.qemu'],{encoding:'utf8'}).trim(),'1');
 const root=resolve(out),project=join(root,'app');
@@ -31,7 +32,7 @@ mkdirSync(project);
 const sources={};
 for(const file of ['spinon.json','App.jsx','App.css']){
   const path=join(project,file);
-  copyFileSync(new URL(changing?'replace/'+file:file,import.meta.url),path);
+  copyFileSync(new URL(changing?'replace/'+application(profile,file):file,import.meta.url),path);
   sources[file]=digest(readFileSync(path));
 }
 const cli=fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
@@ -39,9 +40,7 @@ const flags=['--project',project,'--platform',platform,'--device',id,'--json'];
 const events=[],steps=[];
 const hostSources=Object.fromEntries((ios?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java']).map(name=>
   [name,digest(readFileSync(new URL('../../native/'+name,import.meta.url)))]));
-if(changing)for(const name of ['app.h','tap_frames.h']){
-  hostSources[name]=digest(readFileSync(new URL('../../native/'+name,import.meta.url)));
-}
+if(changing)Object.assign(hostSources,renderSources());
 if(cancel){
   const file=ios?'Touch.mm':'CancelTestSurface.java';
   hostSources[file]=digest(readFileSync(new URL('cancel/'+file,import.meta.url)));
@@ -191,7 +190,7 @@ try {
 } finally {
   if(child.exitCode===null&&!child.signalCode)child.kill('SIGINT');
   const [status]=await done;
-  if(cancel&&!ios)record.published=events.filter(e=>e.type==='document-frame').map(e=>
+  if((cancel&&!ios)||reasonProfiles.includes(profile))record.published=events.filter(e=>e.type==='document-frame').map(e=>
     [e.generation,e.revision,e.frame,e.sceneKey?.sequence]);
   record.exit=status;
   save();

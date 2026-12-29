@@ -56,12 +56,45 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_tap_with_selection(
     choice
 }
 
+#[unsafe(no_mangle)]
+/// 같은 버튼 재검사에서 허용 시 1, 거절 시 최초 불일치의 음수 코드를 돌려준다.
+///
+/// # Safety
+/// 같은 호스트의 렌더 큐에서만 호출한다. 허용 뒤 판정한 탭을 한 번만 전달한다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_check_button(
+    host: *mut SpinonRuntimeGpuHost,
+    from: u64,
+    to: u64,
+    x: f32,
+    y: f32,
+) -> i32 {
+    super::controls::check_button(raw_host(host), from, to, [x, y])
+        .map_or_else(|why| why as i32, |()| 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn invalid_host_does_not_report_a_selection() {
+        // 유효하지 않은 호스트는 두 API 모두 탭을 허용하지 않는다.
+        unsafe {
+            assert_eq!(
+                spinon_runtime_gpu_host_check_button(std::ptr::null_mut(), 1, 2, 0., 0.),
+                -1
+            );
+            assert_eq!(
+                super::super::controls::spinon_runtime_gpu_host_same_button(
+                    std::ptr::null_mut(),
+                    1,
+                    2,
+                    0.,
+                    0.
+                ),
+                0
+            );
+        }
         let choice = unsafe {
             spinon_runtime_gpu_host_tap_with_selection(
                 std::ptr::null_mut(),

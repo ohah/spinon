@@ -47,6 +47,8 @@ node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios
 node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29
 node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29/repeat
 node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/s08-replaced-frame-2026-12-29
+node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/e05-tap-reasons-2026-12-29 --reasons
+node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/e05-tap-reasons-2026-12-29 --gap-test
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-nodes-2026-12-29 owners
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-names-2026-12-29 names
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-aria-reflection-2026-12-29 aria
