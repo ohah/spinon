@@ -75,17 +75,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(keys.checks,5);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
-  assert.equal(dom.paths.length,10);
-  assert.equal(dom.files,664);
-  assert.equal(dom.checks,13);
+  assert.equal(dom.paths.length,11);
+  assert.equal(dom.files,841);
+  assert.equal(dom.checks,17);
   assert.deepEqual(dom.results,{web:'pass',android:'pass',ios:'pass'});
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,71);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5074);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),86);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,72);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5251);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),90);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -162,6 +162,36 @@ test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 
     writeFileSync(file,data);
   }
   assert.deepEqual(fingerprint(dir),original);
+  run(0);
+});
+
+test('HTML 이름공간의 Chrome 결과와 각 번들러 입력을 대조한다',t=>{
+  const extra=catalog.find(row=>row.id==='SC-DOM-001').paths.at(-2);
+  assert.equal(extra,'spec/internal/evidence/j10-create-element-ns-2026-12-29');
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,177);
+  const run=code=>{
+    const proc=spawnSync(process.execPath,['packages/cli/scripts/verify-dom.mjs',dir,'htmlns'],
+      {cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(proc.error);
+    assert.equal(proc.status,code,proc.stderr);
+    if(code)assert.match(proc.stderr,/AssertionError/);
+  };
+  run(0);
+  for(const file of ['vite/chrome.json','rspack/ios-build.json']){
+    const path=join(dir,file);
+    const raw=readFileSync(path);
+    const data=JSON.parse(raw);
+    if(data.checks)data.checks[0][1][0][1]=3;
+    else data.input=(data.input[0]==='a'?'b':'a')+data.input.slice(1);
+    writeFileSync(path,JSON.stringify(data,null,2)+'\n');
+    assert.notEqual(fingerprint(dir).sha256,expected.sha256);
+    run(1);
+    writeFileSync(path,raw);
+  }
+  assert.deepEqual(fingerprint(dir),expected);
   run(0);
 });
 

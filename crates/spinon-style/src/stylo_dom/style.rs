@@ -234,7 +234,7 @@ impl<'a> TElement for StyloElement<'a> {
     fn is_html_document_body_element(&self) -> bool {
         self.view.is_html_document()
             && self.is_html_element()
-            && super::element::atom_text(&self.data().local_name.0).eq_ignore_ascii_case("body")
+            && super::element::atom_text(&self.data().local_name.0) == "body"
     }
 
     fn synthesize_presentational_hints_for_legacy_attributes<V>(

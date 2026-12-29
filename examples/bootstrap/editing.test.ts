@@ -495,3 +495,49 @@ test("이름공간 조회는 호스트에서 허용하지 않는 이름과 정�
     assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name }]]);
   }
 });
+
+test("HTML 이름공간 생성은 접두사와 지원 밖의 입력을 커밋 전에 거절한다", () => {
+  const f = fixture([]);
+  const html = "http://www.w3.org/1999/xhtml";
+  const create = (ns: string | null, name: string, options?: ElementCreationOptions) =>
+    f.document.createElementNS(ns, name, options);
+  for (const ns of [null, "", "urn:foreign", "http://www.w3.org/2000/svg"]) {
+    assert.throws(() => create(ns, "div"), { name: "NotSupportedError", code: 9 });
+  }
+  for (const name of ["ns:button", "a".repeat(1025), "a\u00a0", "\ud800"]) {
+    assert.throws(() => create(html, name), { name: "NotSupportedError" });
+  }
+  assert.throws(() => create(html, "button", { is: "custom-name" }), { name: "NotSupportedError" });
+  assert.throws(() => create(null, "p:"), { name: "InvalidCharacterError" });
+  assert.throws(() => create("", "p:a"), { name: "NamespaceError" });
+  assert.throws(() => create(html, "xml:a"), { name: "NamespaceError" });
+  assert.throws(() => create(html, "xmlns"), { name: "NamespaceError" });
+  assert.strictEqual(f.reserved(), 0);
+  assert.strictEqual(f.batches.length, 0);
+  assert.strictEqual(f.wrappers.size, 1);
+  const name = "A".repeat(1022) + "💙";
+  const made = create(html, name);
+  assert.strictEqual(f.wrappers.get(100000), made);
+  assert.deepStrictEqual(f.batches[0], [{ type: "createElement", id: 100000, namespace: html, name }]);
+  f.reject();
+  assert.throws(() => create(html, "DiV"), { name: "InvalidCharacterError" });
+  assert.strictEqual(f.wrappers.has(100001), false);
+  assert.strictEqual(f.wrappers.get(100000), made);
+});
+
+test("이름공간 조회는 문서 연결과 실제 부모를 읽고 공개 필드를 신뢰하지 않는다", () => {
+  const f = fixture(["글"], 2, undefined, "title", 2);
+  const parent = f.root.firstChild as Element;
+  const text = parent.firstChild!;
+  for (const [node, key] of [[f.document, "documentElement"], [text, "parentNode"],
+    [parent, "namespaceURI"], [parent, "prefix"], [parent, "localName"]] as const) {
+    Object.defineProperty(node, key, { get() { throw Error("공개 필드 접근"); } });
+  }
+  assert.strictEqual(f.document.lookupNamespaceURI(null), "http://www.w3.org/1999/xhtml");
+  assert.strictEqual(text.lookupNamespaceURI(null), "urn:한글");
+  assert.strictEqual(text.isDefaultNamespace("urn:한글"), true);
+  assert.strictEqual(parent.lookupPrefix("urn:한글"), null);
+  assert.strictEqual(f.root.getElementsByTagName("mixedCase")[0], parent);
+  assert.strictEqual(f.root.getElementsByTagName("mixedcase").length, 0);
+  assert.strictEqual(f.batches.length, 0);
+});

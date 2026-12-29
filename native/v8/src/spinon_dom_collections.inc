@@ -202,7 +202,9 @@ R"SPINONJS(
   function tagFilter(name) {
     if (name === "*") return () => true;
     const tag = asciiLower(name);
-    return id => asciiLower(read(query.nodeInfo, id).text) === tag;
+    // HTML 문서에서는 검색어만 소문자로 바꾼다. 저장한 로컬 이름은 그대로 비교한다.
+    return id => read(query.elementName, id, 1).text ===
+      (read(query.elementName, id).text === htmlNamespace ? tag : name);
   }
 
   function classesFilter(name) {

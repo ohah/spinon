@@ -65,7 +65,7 @@ fn collect_element_stylesheet(
     sources: &mut Vec<StylesheetSource>,
 ) -> Result<(), RuntimeAuthorStylesheetError> {
     let local_name = element.local_name();
-    if local_name.eq_ignore_ascii_case("style") {
+    if local_name == "style" {
         if element.namespace() != HTML_NAMESPACE {
             return Err(RuntimeAuthorStylesheetError::UnsupportedNamespace {
                 node_id: handle.id().get(),
@@ -96,7 +96,7 @@ fn collect_element_stylesheet(
             origin: CssOrigin::Author,
             css,
         });
-    } else if local_name.eq_ignore_ascii_case("link")
+    } else if local_name == "link"
         && element.namespace() == HTML_NAMESPACE
         && attribute(element, "rel").is_some_and(|value| {
             value

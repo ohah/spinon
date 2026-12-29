@@ -1,0 +1,7 @@
+✖ HTML 이름공간 생성은 접두사와 지원 밖의 입력을 커밋 전에 거절한다 (1.641792ms)
+✖ 이름공간 조회는 문서 연결과 실제 부모를 읽고 공개 필드를 신뢰하지 않는다 (1.102167ms)
+test session::ua_cascade::author_stylesheets_edge_tests::namespace_creation_does_not_turn_mixed_case_elements_into_stylesheets ... FAILED
+called `Result::unwrap()` on an `Err` value: ExternalStylesheetLink { node_id: 3 }
+test stylo_dom::tests::namespace_creation_preserves_local_case_in_selectors_and_element_kinds ... FAILED
+  left: [HostNodeHandle { generation: DocumentGeneration(1), id: NodeId(3) }, HostNodeHandle { generation: DocumentGeneration(1), id: NodeId(12) }]
+ right: [HostNodeHandle { generation: DocumentGeneration(1), id: NodeId(3) }]

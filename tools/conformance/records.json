@@ -282,5 +282,9 @@
   "spec/internal/evidence/s08-button-taps-2026-12-29": {
     "files": 99,
     "sha256": "05e0d5236c4551251b848b0a30dc6af20f637da10c60a6e558f4f5ab174557e0"
+  },
+  "spec/internal/evidence/j10-create-element-ns-2026-12-29": {
+    "files": 177,
+    "sha256": "2f90020c71e6cad0e470696a47d147924c7f7f520e1894a6603d4ba9b95a36be"
   }
 }

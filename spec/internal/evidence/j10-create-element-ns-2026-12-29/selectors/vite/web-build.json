@@ -1,0 +1,32 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 507702,
+      "sha256": "ebe9345023463b564c35bdbe41f5de2ec1d1d8d1f6fc640d0a8d63b265cc7af2"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 869008,
+      "sha256": "cfb1ee6e4a2c8f619232cc4dce6dec075e63f9861afa661dd99fbfcb4f36afe1"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1015,
+      "sha256": "04e40fe0411c997db1545ff352aa09b3851ebd15e9b006768e3acc0e86bc2768"
+    }
+  ],
+  "source": "a49ee347a5f00577d0b8c9314e5d1ee67d7b535680c24dd6761da36ea4198bd5",
+  "input": "d81e1d2a60b9ad9dec316f6fd6805ebb99da5c7ca421ded5d67cac422950ee17"
+}

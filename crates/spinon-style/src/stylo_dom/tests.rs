@@ -1,3 +1,5 @@
+mod name_matching;
+
 use selectors::Element;
 use selectors::matching::{
     MatchingContext, MatchingForInvalidation, MatchingMode, NeedsSelectorFlags, SelectorCaches,
@@ -250,20 +252,6 @@ fn fragment_root_is_not_a_css_root_but_keeps_ordinary_element_matching() {
     assert!(matches(document_root_view.root_element(), "main:root"));
     assert!(!matches(fragment_view.root_element(), "main:root"));
     assert!(matches(fragment_view.root_element(), "main#app-root.shell"));
-}
-
-#[test]
-fn html_like_local_name_in_a_foreign_namespace_is_not_an_html_element() {
-    let fixture = Fixture::new();
-    let view = StyloDocumentView::new(
-        fixture.document.snapshot(),
-        fixture.other_root,
-        true,
-        QuirksMode::NoQuirks,
-    )
-    .unwrap();
-
-    assert!(!view.root_element().is_html_element());
 }
 
 #[test]

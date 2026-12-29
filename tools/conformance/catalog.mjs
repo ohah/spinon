@@ -57,6 +57,8 @@ export const catalog=[
       for(const name of related)commands.push([cli+'verify-dom.mjs',join(extra,name),name]);
     }
     if(id==='SC-DOM-001'){
+      addRun('j10-create-element-ns-2026-12-29','htmlns',['namespaces','clone','selectors'],
+        ' 및 HTML 이름공간 생성과 조회, 복제와 선택자 재검사');
       addRun('j10-attribute-namespace-2026-12-29','attrspace',['attributes','aria','namespaces'],
         ' 및 속성의 이름공간과 철자, 제거와 주변 동작 재검사');
     }

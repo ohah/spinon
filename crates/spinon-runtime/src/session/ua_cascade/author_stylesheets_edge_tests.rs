@@ -174,3 +174,18 @@ fn author_rule_revealing_style_text_remains_a_layout_error() {
         assert_eq!(failure.code, "unsupported_text_node", "{failure:?}");
     }
 }
+
+#[test]
+fn namespace_creation_does_not_turn_mixed_case_elements_into_stylesheets() {
+    let mut document = HostDocument::new().unwrap();
+    let mut batch =
+        DocumentChangeBatch::new(OwnerId::new(9051).unwrap(), document.document_revision());
+    for name in ["STYLE", "Style", "LINK", "Link", "style"] {
+        let node = document.reserve_node_handle().unwrap();
+        element(&mut batch, node, name, &[("rel", "stylesheet")]);
+        append(&mut batch, HostParent::Root, node);
+    }
+    document.commit(batch).unwrap();
+    let sources = collect_runtime_author_stylesheets(&document.snapshot()).unwrap();
+    assert_eq!(sources.len(), 1);
+}

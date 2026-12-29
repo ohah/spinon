@@ -90,13 +90,9 @@ impl SelectorsElement for StyloElement<'_> {
         &self,
         local_name: &<Self::Impl as selectors::SelectorImpl>::BorrowedLocalName,
     ) -> bool {
-        let current = atom_text(&self.data().local_name.0);
-        let expected = atom_text(local_name);
-        if self.is_html_element_in_html_document() {
-            current.eq_ignore_ascii_case(expected)
-        } else {
-            current == expected
-        }
+        // selectors가 HTML 유형 선택자를 이미 소문자로 골랐다. createElementNS로
+        // 만든 이름과 형제의 실제 이름까지 접으면 서로 다른 유형이 합쳐진다.
+        atom_text(&self.data().local_name.0) == atom_text(local_name)
     }
 
     fn has_namespace(
@@ -180,20 +176,14 @@ impl SelectorsElement for StyloElement<'_> {
 
     fn is_link(&self) -> bool {
         self.is_html_element_in_html_document()
-            && matches!(
-                atom_text(&self.data().local_name.0)
-                    .to_ascii_lowercase()
-                    .as_str(),
-                "a" | "area" | "link"
-            )
+            && matches!(atom_text(&self.data().local_name.0), "a" | "area" | "link")
             && self
                 .attribute(&Namespace::from(""), &LocalName::from("href"))
                 .is_some()
     }
 
     fn is_html_slot_element(&self) -> bool {
-        self.is_html_element_in_html_document()
-            && atom_text(&self.data().local_name.0).eq_ignore_ascii_case("slot")
+        self.is_html_element_in_html_document() && atom_text(&self.data().local_name.0) == "slot"
     }
 
     fn has_id(

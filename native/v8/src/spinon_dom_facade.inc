@@ -570,6 +570,26 @@ R"SPINONJS(
     Object.defineProperty(Element.prototype, field, {enumerable: true});
   }
 
+  function createHtmlElement(name) {
+    const id = read(query.nextId, 0).value;
+    const node = new Element(constructionKey, id);
+    if (!registerNodeWrapper(id, node)) {
+      fail("InvalidStateError", "새 요소 wrapper를 등록하지 못했습니다");
+    }
+    try {
+      commit([{
+        type: "createElement",
+        id,
+        namespace: htmlNamespace,
+        name,
+      }], "InvalidCharacterError");
+    } catch (error) {
+      unregisterNodeWrapper(id, node);
+      throw error;
+    }
+    return node;
+  }
+
   class Document extends Node {
     constructor(key) {
       super(key, 0);
@@ -643,23 +663,7 @@ R"SPINONJS(
       if (rawName.length > 1024 || !/^[A-Za-z][A-Za-z0-9._:-]*$/.test(rawName)) {
         fail("InvalidCharacterError", "요소 이름이 지원 범위에 맞지 않습니다");
       }
-      const id = read(query.nextId, 0).value;
-      const node = new Element(constructionKey, id);
-      if (!registerNodeWrapper(id, node)) {
-        fail("InvalidStateError", "새 요소 wrapper를 등록하지 못했습니다");
-      }
-      try {
-        commit([{
-          type: "createElement",
-          id,
-          namespace: htmlNamespace,
-          name: asciiLower(rawName),
-        }], "InvalidCharacterError");
-      } catch (error) {
-        unregisterNodeWrapper(id, node);
-        throw error;
-      }
-      return node;
+      return createHtmlElement(asciiLower(rawName));
     }
 
     createTextNode(data) {
@@ -683,6 +687,7 @@ R"SPINONJS(
 
 )SPINONJS"
 #include "spinon_dom_order.inc"
+#include "spinon_dom_element_namespace.inc"
 #include "spinon_dom_editing.inc"
 #include "spinon_dom_children.inc"
 #include "spinon_dom_clone.inc"
