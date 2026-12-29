@@ -16,7 +16,7 @@ const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','mixed','order','editing','children','adjacent','descendants','owners','precision','clone','attributes','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','owners','precision','clone','attributes','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -31,6 +31,10 @@ const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
 const layout=kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
 const css=readFileSync(new URL(kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
+function checkNames(checks) {
+  assert.ok(checks.length);
+  assert.equal(new Set(checks.map(row=>row[0])).size,checks.length,'비교 항목의 이름이 중복되었습니다');
+}
 function collect(scale) {
   // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
   const session='dom-'+randomUUID();
@@ -46,7 +50,7 @@ function collect(scale) {
     const change=dataset?changeData:inline?'next=>document.getElementById("box").style.height=next?"68px":"44px"':'next=>document.getElementById("box").className=next?"next":"start"';
     const code=layout?'(async()=>{'+source+'\nconst result=await compareDom('+change+');return {browser:navigator.userAgent,checks:result.checks};})()':'(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
     const reference=JSON.parse(agent('eval',code));
-    assert.ok(reference.checks.length);
+    checkNames(reference.checks);
     if(layout) {
       reference.scale=JSON.parse(agent('eval','devicePixelRatio'));
       assert.equal(reference.scale,scale);
@@ -64,7 +68,7 @@ async function collectInputs(){
     assert.equal(reference.browser,device.version);
     assert.equal(reference.secure,true);
     assert.equal(reference.mode,'CSS1Compat');
-    assert.ok(reference.checks.length);
+    checkNames(reference.checks);
     save('chrome',reference);
     return reference;
   } finally {page.close();}

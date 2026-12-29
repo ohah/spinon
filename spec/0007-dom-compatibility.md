@@ -54,7 +54,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |
 | `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
-| `addEventListener()` 등 DOM 이벤트 | [JS가 보낸 Event의 전파·캡처·취소](internal/0143-dom-events.md)를 확인했다. 내부 앱은 [활성 버튼의 탭과 UIKit 동작](internal/0144-button-click.md)에도 click을 보낸다. 기본 동작·포인터와 공개 계약은 [이벤트 계약](0002-ui-tree-events.md)에서 별도로 다룬다. |
+| `addEventListener()` 등 DOM 이벤트 | [JS가 보낸 Event와 CustomEvent의 전파·캡처·취소](internal/0143-dom-events.md)를 확인했다. 내부 앱은 [활성 버튼의 탭과 UIKit 동작](internal/0144-button-click.md)에도 click을 보낸다. 기본 동작·포인터와 공개 계약은 [이벤트 계약](0002-ui-tree-events.md)에서 별도로 다룬다. |
 | `ResizeObserver`, `IntersectionObserver` | 프레임을 공급하는 문서 앱에서 [단일 블록의 크기와 기본 뷰포트 교차](internal/0145-layout-observers.md)를 확인했다. [사각형 스크롤 창의 중첩 잘림](internal/0145-layout-observers.md#중첩-창의-교차)을 반영한다. 임의 루트, 둥근 잘림과 같은 프레임 내 반복 배치는 열어 둔다. |
 | `getBoundingClientRect()`, `getComputedStyle()` | [제출 장면과 같은 문서의 단일 상자 및 계산 속성 28개](internal/0142-layout-read.md)를 비공개 문서 앱에서 동기 조회한다. 갱신 중에는 InvalidStateError로 거부한다. |
 | `innerHTML`, `outerHTML`, `DOMParser` | HTML 문자열 파싱과 보안 계약이 없으므로 첫 단계에서 제외 제안 |

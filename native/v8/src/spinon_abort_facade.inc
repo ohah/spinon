@@ -15,12 +15,28 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
       'signal timed out', name);
   }
 
+  function cancel(state) {
+    if (state.cancelable && !state.passive) state.cancelled = true;
+  }
+  function initialize(state, type, bubbles, cancelable) {
+    // 변환이 예외를 던지면 상태를 바꾸지 않는다. 변환 도중 중첩 전송도 가능하다.
+    const name = text(type);
+    if (state.path) return false;
+    state.type = name;
+    state.bubbles = !!bubbles;
+    state.cancelable = !!cancelable;
+    state.stopped = state.immediate = state.cancelled = state.trusted = false;
+    return true;
+  }
+
   // 경로와 단계는 전송하는 동안만 보관한다. 취소 상태는 다음 전송에도 남는다.
   class Event {
     constructor(type, init = undefined) {
-      if (!arguments.length || (init != null && !object(init))) fail();
+      if (!arguments.length) fail();
+      const name = text(type);
+      if (init != null && !object(init)) fail();
       events.set(this, {
-        type:text(type), bubbles:!!init?.bubbles, cancelable:!!init?.cancelable,
+        type:name, bubbles:!!init?.bubbles, cancelable:!!init?.cancelable,
         composed:!!init?.composed, target:null, current:null, trusted:false, phase:0, path:null,
         stopped:false, immediate:false, cancelled:false, passive:false,
         time:now()
@@ -34,15 +50,45 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
     get composed() { return eventOf(this).composed; }
     get defaultPrevented() { return eventOf(this).cancelled; }
     get target() { return eventOf(this).target; }
+    get srcElement() { return eventOf(this).target; }
+    get cancelBubble() { return eventOf(this).stopped; }
+    set cancelBubble(value) {
+      const state = eventOf(this);
+      if (value) state.stopped = true;
+    }
+    get returnValue() { return !eventOf(this).cancelled; }
+    set returnValue(value) {
+      const state = eventOf(this);
+      if (!value) cancel(state);
+    }
     get currentTarget() { return eventOf(this).current; }
     get eventPhase() { return eventOf(this).phase; }
     composedPath() { return eventOf(this).path?.slice() ?? []; }
-    preventDefault() {
-      const x = eventOf(this);
-      if (x.cancelable && !x.passive) x.cancelled = true;
+    preventDefault() { cancel(eventOf(this)); }
+    initEvent(type, bubbles = false, cancelable = false) {
+      if (!arguments.length) fail();
+      initialize(eventOf(this), type, bubbles, cancelable);
     }
     stopPropagation() { eventOf(this).stopped = true; }
     stopImmediatePropagation() { eventOf(this).stopped = eventOf(this).immediate = true; }
+  }
+
+  // UIEvent의 숫자 detail과 구분한다. 사용자 데이터는 복제하지 않고 이벤트와 함께 보관한다.
+  const details = new WeakMap();
+  class CustomEvent extends Event {
+    constructor(type, init = undefined) {
+      if (!arguments.length) fail();
+      super(type, init);
+      details.set(this, init?.detail ?? null);
+    }
+    get detail() {
+      if (!details.has(this)) fail();
+      return details.get(this);
+    }
+    initCustomEvent(type, bubbles = false, cancelable = false, detail = null) {
+      if (!arguments.length || !details.has(this)) fail();
+      if (initialize(eventOf(this), type, bubbles, cancelable)) details.set(this, detail);
+    }
   }
 
   // 참조가 끊긴 파생 신호의 링크와 리스너 제거 예약은 관찰 대상까지 붙들지 않는다.
@@ -280,7 +326,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
     get signal() { return controllers.get(this) || fail(); }
     abort(reason = undefined) { abort(controllers.get(this) || fail(),reason); }
   }
-  for (const ctor of [Event, EventTarget, AbortSignal, AbortController]) {
+  for (const ctor of [Event, CustomEvent, EventTarget, AbortSignal, AbortController]) {
     const proto = ctor.prototype;
     for (const key of Object.getOwnPropertyNames(proto)) {
       if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});

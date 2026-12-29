@@ -34,3 +34,23 @@ console.log(choose())
 [초기화](../../native/v8/src/spinon_tasks.inc) 시 앱에 설치 함수를 공개하지 않고 기존 이벤트 저장소와 [노드](../../native/v8/src/spinon_dom_events.inc)를 연결한다. 리스너 테이블은 JS WeakMap이다. 연결한 대상은 문서로부터 유지한다. 분리된 트리에 리스너가 있으면 트리 구성원 각각을 약한 키로 묶어 한 구성원으로부터 리스너 대상에 도달할 수 있게 한다. 어느 구성원에도 도달할 수 없으면 대상과 자신의 콜백 순환도 회수 대상이 된다. C++ 노드별 강한 핸들을 만들지 않는다.
 
 숫자 ID 목록은 정리 표식만 보유한다. 등록·해제와 문서 또는 렌더러의 성공한 변경 뒤 관계를 갱신한다. 거부된 변경은 기존 연결을 보존한다. 리스너가 있는 경우 대상별 조상 탐색과 분리된 해당 트리별 순회 및 객체 생성 비용이 든다. 큰 트리의 처리 시간, 외부 C 루트로만 살아 있는 트리, 장기 체류와 일반 실행의 GC 시점은 검증하지 않았다. [세션 검사](../../spikes/js-compat/listener-checks.inc)는 별도 빌드의 강제 회수에서만 기준선 복귀를 판정한다.
+
+## 사용자 정의 이벤트
+
+모바일 문서 앱에서 [이벤트 생성자](../../native/v8/src/spinon_abort_facade.inc)는 하나의 JS 실행 환경 안에서 값을 전달한다.
+
+```js
+const selection = { index: 2 }
+const change = new CustomEvent('choose', {
+  detail: selection, bubbles: true, cancelable: true
+})
+parent.addEventListener('choose', event => {
+  if (event.detail.index < 0) event.preventDefault()
+})
+const accepted = child.dispatchEvent(change)
+```
+
+- 이름은 필수다. 이름을 먼저 문자열로 바꾼 뒤 bubbles, cancelable, composed, detail을 차례로 읽는다. 객체와 심벌 등 detail의 원본을 유지한다. 생략과 undefined는 null이다. UIEvent의 숫자 detail과 별개다. 잘못된 수신자와 옵션 사전은 TypeError로 거부한다.
+- Event의 srcElement는 target과 같다. cancelBubble에 참을 대입하면 현재 대상의 남은 리스너가 끝난 후 전파를 멈춘다. 거짓을 써도 취소한 전파가 재개되지 않는다. returnValue는 defaultPrevented의 반대다. 거짓을 대입하면 preventDefault와 같은 조건으로 취소한다. 참을 대입해도 이미 취소한 결과는 유지한다.
+- initEvent와 initCustomEvent는 이름과 두 불리언 값으로 초기화한다. initCustomEvent의 네 번째 인수는 새 detail이다. initEvent는 기존 detail을 유지한다. 전송 중에는 인수를 변환한 뒤 상태를 바꾸지 않는다. 그 외에는 취소, 전파 중단과 신뢰 표지를 지운다. Chrome 159와 같이 마지막 target, composed, timeStamp를 유지한다.
+- [두 번들러에서 확인한 26개 항목](evidence/j12-custom-event-2026-12-29/README.md)은 앱이 직접 생성한 이벤트를 다룬다. 다른 스레드로의 복사, 다른 세션과의 전달과 브라우저 기본 동작은 포함하지 않는다.
