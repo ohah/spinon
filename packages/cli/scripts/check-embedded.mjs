@@ -11,7 +11,8 @@ import { root,simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { embeddedSource } from '../src/graph.mjs';
 
-const [dir,android,ios,socket,bundler='vite',inset='28',profile='plain',owner='cli']=process.argv.slice(2);
+const [dir,android,ios,socket,bundler='vite',inset='28',profile='plain',owner='cli',scope]=process.argv.slice(2);
+assert.ok(scope===undefined || scope==='--web-only');
 assert.ok(['28','44'].includes(inset));
 const padding=Number(inset);
 assert.match(android,/^emulator-\d+$/);
@@ -25,9 +26,11 @@ const project=join(output,'project');
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
 run('create',project,'--renderer','document');
-assert.ok(['plain','font','control','imports'].includes(profile));
-const font=profile==='font';
-const imported=profile==='imports';
+assert.ok(['plain','font','control','imports','nested-font','root-font'].includes(profile));
+const nested=profile==='nested-font';
+const combined=nested||profile==='root-font';
+const font=profile==='font'||combined;
+const imported=profile==='imports'||combined;
 const sample=profile==='control'||font;
 const urlFont='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
@@ -39,8 +42,10 @@ const children={
   'theme.css':'@import "./spacing.css";\n.title { font-size: 21px; }\n',
   'spacing.css':'.page { padding: '+padding+'px; }\n',
 };
+if (nested) children['theme.css']+=face;
 if (imported) for (const [name,text] of Object.entries(children)) writeFileSync(join(project,name),text);
-const input=imported?'@import "./base.css";\n@import "./theme.css";\n'+sheet.replace('.page { padding: '+padding+'px; }',''):sheet+(sample?'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n':'')+(font?face:'');
+const source=imported?'@import "./base.css";\n@import "./theme.css";\n'+sheet.replace('.page { padding: '+padding+'px; }',''):sheet+(sample?'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n':'')+(font?face:'');
+const input=combined?source+'\n.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }\n'+(nested?'':face):source;
 writeFileSync(join(project,'App.css'),input);
 copyFileSync(join(root,'assets/spinon-icon-192.png'),join(project,'icon.png'));
 writeFileSync(join(project,'record.js'),`globalThis.recordLoads = (globalThis.recordLoads || 0) + 1
@@ -78,6 +83,7 @@ async function independent(platform,out) {
 }
 
 for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
+  if (scope==='--web-only' && platform!=='web') continue;
   const out=join(output,platform);
   const web=platform==='web';
   const build=owner==='plugin'?await independent(platform,out):run(...(web?['build','--chunks']:['graph','--embed','--app-id','dev.spinon.notes','--runtime-id','runtime:0.1.0']),
@@ -88,6 +94,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   assert.equal(build.analysis,'analysis.json');
   writeFileSync(join(output,platform+'-analysis.json'),load(build.analysis));
   const expected=imported?{'app.css':css,...children}:{'app.css':css};
+  if (nested && !web) expected['theme.css']=expected['theme.css'].replace(face,'/* '+urlFont+' */');
   if (imported) {
     check.styleHashes=Object.fromEntries(Object.entries(expected).map(([name,text])=>[name,digest(text)]));
     if (web) {
@@ -113,9 +120,10 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     assert.deepEqual(JSON.parse(load('analysis.json')).totals.image,{count:1,bytes:png.length});
     const imports={'app.css':['base.css','theme.css'],'theme.css':['spacing.css']};
     assert.deepEqual(manifest.resources.filter(r=>r.kind==='stylesheet'),Object.entries(expected).map(([id,text])=>{
-      const references=font?[{kind:'asset-url',resourceId:urlFont}]:imported && imports[id]?.map(resourceId=>({kind:'stylesheet-import',resourceId}));
+      const references=imported && imports[id]?imports[id].map(resourceId=>({kind:'stylesheet-import',resourceId})):[];
+      if (font && id===(nested?'theme.css':'app.css')) references.push({kind:'asset-url',resourceId:urlFont});
       assert.deepEqual(files.get('sha256:'+digest(text)),Buffer.from(text));
-      return {id,kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(text),...(references?{references}:{})};
+      return {id,kind:'stylesheet',mediaType:'text/css',objectId:'sha256:'+digest(text),...(references.length?{references}:{})};
     }));
     if (font) {
       assert.deepEqual(manifest.resources.filter(r=>r.kind==='font'),
@@ -178,8 +186,20 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       if (sample) assert.ok(rows.some(row=>row.label===(stage==='initial'?'XXXX':'XXXXXX')));
       if (web && imported) for (const path of Object.keys(check.styleHashes)) assert.ok(fetched.includes('/'+path));
       if (web && font) assert.ok(fetched.includes('/face.ttf'));
-      writeFileSync(join(output,platform+'-'+stage+'.json'),JSON.stringify({...check,rows},null,2)+'\n');
-      host.capture(join(output,platform+'-'+stage+'.png'));
+      if (web && combined) {
+        check.typeface=host.evaluate(`(()=>{
+          const text=document.querySelector('.sample');
+          const range=document.createRange();
+          range.selectNodeContents(text);
+          return {loaded:[...document.fonts].some(f=>f.family==='Ahem'&&f.status==='loaded'),
+            width:range.getBoundingClientRect().width,family:getComputedStyle(text).fontFamily};
+        })()`);
+        assert.deepEqual(check.typeface,{loaded:true,width:stage==='initial'?80:120,family:'Ahem'});
+      }
+      const png=join(output,platform+'-'+stage+'.png');
+      host.capture(png);
+      const proof=combined?{png:digest(readFileSync(png))}:{};
+      writeFileSync(join(output,platform+'-'+stage+'.json'),JSON.stringify({...check,rows,...proof},null,2)+'\n');
       assert.ok(button?.enabled && rows.some(r=>r.label===expected),platform+' '+stage);
       const {x,width,height}=button.frame;
       for (const [value,want] of [[x,padding],[width,264],[height,52]]) {

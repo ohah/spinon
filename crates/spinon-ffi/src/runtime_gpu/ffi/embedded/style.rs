@@ -43,6 +43,8 @@ struct Imports<'a> {
     remaining: HashSet<&'a str>,
     bytes: usize,
     output: String,
+    font: Option<&'a str>,
+    marker: Option<String>,
 }
 
 impl<'a> Imports<'a> {
@@ -56,8 +58,14 @@ impl<'a> Imports<'a> {
         if self.bytes > MAX_BYTES {
             return Err("내장 스타일 전체 크기 초과");
         }
+        let mut declares_font = false;
         for (kind, child) in self.snapshot.references(id).ok_or("스타일 참조 누락")? {
-            if kind != "stylesheet-import" {
+            if kind == "asset-url" && self.font == Some(child) {
+                self.font = None;
+                declares_font = true;
+                continue;
+            }
+            if declares_font || kind != "stylesheet-import" {
                 return Err("가져온 스타일의 자원 참조 오류");
             }
             let prefix = format!("@import \"./{child}\";");
@@ -66,6 +74,12 @@ impl<'a> Imports<'a> {
                 .strip_prefix(&prefix)
                 .ok_or("스타일 원문과 참조 순서 불일치")?;
             self.append(child)?;
+        }
+        // 글꼴을 선언한 파일만 가져오기 뒤에 글꼴 참조를 한 번 가져야 한다.
+        if let Some(marker) = &self.marker
+            && css.matches(marker).count() != usize::from(declares_font)
+        {
+            return Err("글꼴 선언과 스타일 참조 불일치");
         }
         if css.contains('@') {
             return Err("가져온 스타일에 추가 지시문이 있습니다");
@@ -133,17 +147,16 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
         }
         return Ok(Some(css.to_owned()));
     }
-    if font.is_some() {
-        return Err("가져온 스타일의 글꼴 참조 오류");
-    }
     let mut imports = Imports {
         snapshot,
+        font,
+        marker: font.map(|id| format!("/* {id} */")),
         remaining: styles,
         bytes: 0,
         output: String::new(),
     };
     imports.append(ROOT)?;
-    if !imports.remaining.is_empty() {
+    if !imports.remaining.is_empty() || imports.font.is_some() {
         return Err("스타일 진입점 밖의 참조");
     }
     Ok(Some(imports.output))

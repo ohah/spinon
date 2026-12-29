@@ -93,12 +93,13 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
     resources.push({id:font.id,kind:'font',mediaType:'font/ttf',objectId});
   }
   if (sheets) {
-    demand(!font && sheets.get('app.css')?.source===css,'BUILD','가져온 스타일의 진입점을 확인하세요.');
+    demand((!font || sheets.has(font.owner)) && sheets.get('app.css')?.source===css,'BUILD','가져온 스타일의 진입점을 확인하세요.');
     for (const [id,{source,imports}] of sheets) {
       const data=Buffer.from(source);
       const objectId='sha256:'+digest(data);
       objects.set(objectId,data);
       const references=imports.map(resourceId=>({kind:'stylesheet-import',resourceId}));
+      if (font?.owner===id) references.push({kind:'asset-url',resourceId:font.id});
       resources.push({id,kind:'stylesheet',mediaType:'text/css',objectId,...(references.length?{references}:{})});
     }
     entry.resourceIds.unshift('app.css');
@@ -185,15 +186,18 @@ export async function webChunks(result,storageId) {
   for (const name of names) dependencies(name,files[name],names);
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
   if (font || sheets) {
-    if (font) {
-      files['app.css']=css;
-      files[font.name]=font.bytes;
-      keys.push('app.css',font.name);
-    } else {
-      for (const [name,{source}] of sheets) {
-        files[name]=source;
+    if (sheets) {
+      for (const [name,{source,webSource}] of sheets) {
+        files[name]=webSource??source;
         keys.push(name);
       }
+    } else {
+      files['app.css']=css;
+      keys.push('app.css');
+    }
+    if (font) {
+      files[font.name]=font.bytes;
+      keys.push(font.name);
     }
     files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
   }

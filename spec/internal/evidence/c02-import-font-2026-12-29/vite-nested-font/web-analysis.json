@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "web",
+  "mode": "production",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 496990,
+      "sha256": "157d468f895dbfb4f455bf7be58cfc56233aac9616a155ff532df6dbc26fd7de"
+    },
+    {
+      "name": "app.js.map",
+      "kind": "sourceMap",
+      "bytes": 860891,
+      "sha256": "bac20ac178754894c640cd5ce20fe89e693b357fa66db19bb175ffa17deee89f"
+    },
+    {
+      "name": "chunk--xZFzpl3.js",
+      "kind": "javascript",
+      "bytes": 98,
+      "sha256": "402c762d3f1a36f57148ac69a51ad73b2654f95d23ea7ae0f7b32a6447740a3e"
+    },
+    {
+      "name": "chunk--xZFzpl3.js.map",
+      "kind": "sourceMap",
+      "bytes": 246,
+      "sha256": "0e97af25c4bd3330bdedfc895e99ea15d7b85c624e6e5a06586930ebdd435ae0"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 900,
+      "sha256": "13d92193c8dcf906a2fc6624d30631a82b872e043e433c43a28d9a0376080150"
+    },
+    {
+      "name": "base.css",
+      "kind": "stylesheet",
+      "bytes": 24,
+      "sha256": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5"
+    },
+    {
+      "name": "theme.css",
+      "kind": "stylesheet",
+      "bytes": 131,
+      "sha256": "fba57f9fb882cf74efdb0c8364ed0cdd8cc008ad5c473da32336e39637aa8eaf"
+    },
+    {
+      "name": "spacing.css",
+      "kind": "stylesheet",
+      "bytes": 25,
+      "sha256": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+    },
+    {
+      "name": "face.ttf",
+      "kind": "font",
+      "bytes": 21768,
+      "sha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+    },
+    {
+      "name": "index.html",
+      "kind": "html",
+      "bytes": 261,
+      "sha256": "81459a49524663573ce115b8ba06d8edcedc3df32736d11d1949a5acd9db27e3"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 2,
+      "bytes": 497088
+    },
+    "stylesheet": {
+      "count": 4,
+      "bytes": 1080
+    },
+    "font": {
+      "count": 1,
+      "bytes": 21768
+    },
+    "image": {
+      "count": 0,
+      "bytes": 0
+    },
+    "sourceMap": {
+      "count": 2,
+      "bytes": 861137
+    },
+    "html": {
+      "count": 1,
+      "bytes": 261
+    }
+  },
+  "bytes": 1381334,
+  "stages": {
+    "bundleMs": 324.177625,
+    "writeMs": 5.157083
+  },
+  "embedded": {
+    "files": [
+      {
+        "owner": "app.js",
+        "kind": "image",
+        "offset": 15649,
+        "bytes": 9734,
+        "sha256": "2292d8b4800b9ecd72dc45f09cff65ae00f332363bc8744173281beac5386b4c",
+        "contentBytes": 7283,
+        "contentSha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+      }
+    ],
+    "totals": {
+      "stylesheet": {
+        "count": 0,
+        "bytes": 0,
+        "contentBytes": 0
+      },
+      "image": {
+        "count": 1,
+        "bytes": 9734,
+        "contentBytes": 7283
+      }
+    }
+  }
+}

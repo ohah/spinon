@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "bundler": "vite",
+  "platform": "android",
+  "mode": "production",
+  "files": [
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 374730,
+      "sha256": "4dc3ef109f888887248d1316d403fe283afce5b88d6f12917ff399e14d87976e"
+    },
+    {
+      "name": "chunk--xZFzpl3.js",
+      "kind": "javascript",
+      "bytes": 98,
+      "sha256": "402c762d3f1a36f57148ac69a51ad73b2654f95d23ea7ae0f7b32a6447740a3e"
+    },
+    {
+      "name": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+      "kind": "image",
+      "bytes": 7283,
+      "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+    },
+    {
+      "name": "spinon:///fonts/4168656d.ttf",
+      "kind": "font",
+      "bytes": 21768,
+      "sha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 934,
+      "sha256": "cce5e34680d3c585af41631b833ff9c1606ba0fd8f9f505e7d0478478920652c"
+    },
+    {
+      "name": "base.css",
+      "kind": "stylesheet",
+      "bytes": 24,
+      "sha256": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5"
+    },
+    {
+      "name": "theme.css",
+      "kind": "stylesheet",
+      "bytes": 53,
+      "sha256": "a4c16012db6b7597158c28660167b8b75e28a3fbc302219ff7fe10c925e9b43f"
+    },
+    {
+      "name": "spacing.css",
+      "kind": "stylesheet",
+      "bytes": 25,
+      "sha256": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 652371,
+      "sha256": "09c4d7fac444429a39e2c5f424447d88cdd5ae0928165024073ed1935e84ea5b"
+    },
+    {
+      "name": "maps/chunk--xZFzpl3.js.map",
+      "kind": "sourceMap",
+      "bytes": 246,
+      "sha256": "0e97af25c4bd3330bdedfc895e99ea15d7b85c624e6e5a06586930ebdd435ae0"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 2,
+      "bytes": 374828
+    },
+    "stylesheet": {
+      "count": 4,
+      "bytes": 1036
+    },
+    "font": {
+      "count": 1,
+      "bytes": 21768
+    },
+    "image": {
+      "count": 1,
+      "bytes": 7283
+    },
+    "sourceMap": {
+      "count": 2,
+      "bytes": 652617
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 1057532,
+  "stages": {
+    "bundleMs": 295.15279200000003,
+    "writeMs": 7.4220000000000255
+  }
+}

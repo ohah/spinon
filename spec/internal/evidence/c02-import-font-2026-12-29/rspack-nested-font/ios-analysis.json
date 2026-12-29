@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "bundler": "rspack",
+  "platform": "ios",
+  "mode": "production",
+  "files": [
+    {
+      "name": "0.js",
+      "kind": "javascript",
+      "bytes": 886,
+      "sha256": "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b"
+    },
+    {
+      "name": "app.js",
+      "kind": "javascript",
+      "bytes": 456714,
+      "sha256": "8b9d1ab85c233f0947293484d7ada24da1f4e24d39d80d33a60c72b8983cdfbc"
+    },
+    {
+      "name": "chunk-2.js",
+      "kind": "javascript",
+      "bytes": 123,
+      "sha256": "ae6de6af398871f5b084a691add583c71b3250140f7a4914151b3c979352848e"
+    },
+    {
+      "name": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+      "kind": "image",
+      "bytes": 7283,
+      "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b"
+    },
+    {
+      "name": "spinon:///fonts/4168656d.ttf",
+      "kind": "font",
+      "bytes": 21768,
+      "sha256": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+    },
+    {
+      "name": "app.css",
+      "kind": "stylesheet",
+      "bytes": 900,
+      "sha256": "13d92193c8dcf906a2fc6624d30631a82b872e043e433c43a28d9a0376080150"
+    },
+    {
+      "name": "base.css",
+      "kind": "stylesheet",
+      "bytes": 24,
+      "sha256": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5"
+    },
+    {
+      "name": "theme.css",
+      "kind": "stylesheet",
+      "bytes": 87,
+      "sha256": "aa6bdfc8d55755bce8a03c1a8d674ddb0c33adfb36c8495fcaf428957e097ed0"
+    },
+    {
+      "name": "spacing.css",
+      "kind": "stylesheet",
+      "bytes": 25,
+      "sha256": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+    },
+    {
+      "name": "maps/0.js.map",
+      "kind": "sourceMap",
+      "bytes": 272,
+      "sha256": "b8bd9e92e2a2b1f12821f45edde9ec6f82b41dbc4e3f2d6c865189521e131412"
+    },
+    {
+      "name": "maps/app.js.map",
+      "kind": "sourceMap",
+      "bytes": 547017,
+      "sha256": "518a7e29b28b17e40059f74bf0691b766dbdf892c34d372feaa48fad7575d526"
+    },
+    {
+      "name": "maps/chunk-2.js.map",
+      "kind": "sourceMap",
+      "bytes": 288,
+      "sha256": "ff717c1b74342041ba647be606849585dcdb8b3009435c54c0d65b6ea2315517"
+    }
+  ],
+  "totals": {
+    "javascript": {
+      "count": 3,
+      "bytes": 457723
+    },
+    "stylesheet": {
+      "count": 4,
+      "bytes": 1036
+    },
+    "font": {
+      "count": 1,
+      "bytes": 21768
+    },
+    "image": {
+      "count": 1,
+      "bytes": 7283
+    },
+    "sourceMap": {
+      "count": 3,
+      "bytes": 547577
+    },
+    "html": {
+      "count": 0,
+      "bytes": 0
+    }
+  },
+  "bytes": 1035387,
+  "stages": {
+    "bundleMs": 209.613417,
+    "writeMs": 17.888791000000026
+  }
+}

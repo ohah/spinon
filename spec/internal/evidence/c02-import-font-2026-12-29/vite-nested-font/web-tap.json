@@ -1,0 +1,120 @@
+{
+  "bundler": "vite",
+  "platform": "web",
+  "padding": 28,
+  "css": {
+    "sha256": "13d92193c8dcf906a2fc6624d30631a82b872e043e433c43a28d9a0376080150",
+    "bytes": 900
+  },
+  "styleHashes": {
+    "app.css": "13d92193c8dcf906a2fc6624d30631a82b872e043e433c43a28d9a0376080150",
+    "base.css": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5",
+    "theme.css": "fba57f9fb882cf74efdb0c8364ed0cdd8cc008ad5c473da32336e39637aa8eaf",
+    "spacing.css": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+  },
+  "chunks": 2,
+  "fetched": [
+    "/app.css",
+    "/app.js",
+    "/base.css",
+    "/theme.css",
+    "/spacing.css",
+    "/face.ttf",
+    "/chunk--xZFzpl3.js"
+  ],
+  "scale": 1,
+  "typeface": {
+    "family": "Ahem",
+    "loaded": true,
+    "width": 120
+  },
+  "rows": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 260,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "출석 기록기록 1XXXXXX열기",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 44,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 44,
+        "width": 44,
+        "x": 28,
+        "y": 28
+      },
+      "image": 192,
+      "label": "스피논",
+      "parent": "div",
+      "tag": "img"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 96.8125,
+        "x": 84,
+        "y": 34
+      },
+      "label": "출석 기록",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1224,
+        "x": 28,
+        "y": 96
+      },
+      "label": "기록 1",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 40,
+        "width": 1224,
+        "x": 28,
+        "y": 128
+      },
+      "label": "XXXXXX",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 168
+      },
+      "label": "열기",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    }
+  ],
+  "png": "b733be02f726de10a5754ceff96b3bb3b5f21fedd8c8620b7169809b6a12a909"
+}

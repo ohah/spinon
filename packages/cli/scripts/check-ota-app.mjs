@@ -13,8 +13,13 @@ import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
 const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
-assert.ok(['plain','styles'].includes(profile));
-const styles=profile==='styles';
+assert.ok(['plain','styles','font'].includes(profile));
+const font=profile==='font';
+const styles=profile==='styles'||font;
+const fontId='spinon:///fonts/4168656d.ttf';
+const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
+const sample='.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }';
+const ttf=font?readFileSync(join(root,'tests/fixtures/resources/c15/Ahem.ttf')):null;
 const label=key=>styles && key==='F'?'B':key;
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
@@ -36,13 +41,15 @@ async function prepare(dir,platform) {
   const policy=join(dir,'policy.json');
   writeFileSync(policy,JSON.stringify({...config,applicationId,runtimeId,platform,architecture,
     publicKey:[...Buffer.from(publicKey.export({format:'jwk'}).x,'base64url')]}));
+  if(font)writeFileSync(join(project,'face.ttf'),ttf);
   const ids={},packets={},graphs={};
   for (const [index,key] of [...'ABCDEF'].entries()) {
     const out=join(dir,key);
     const padding=key==='A'?28:key==='F'?36:44;
     if (styles) {
       writeFileSync(join(project,'App.css'),'@import "./theme.css";\n'+sheet.replace('.page { padding: 28px; }',''));
-      writeFileSync(join(project,'theme.css'),'@import "./spacing.css";\n.title { color: #162b49; }');
+      writeFileSync(join(project,'theme.css'),'@import "./spacing.css";\n.title { color: #162b49; }'+
+        (font?'\n'+face+'\n'+sample:''));
       writeFileSync(join(project,'spacing.css'),'.page { padding: '+padding+'px; }');
     } else writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
     writeFileSync(join(project,'record.js'),"globalThis.loads=(globalThis.loads||0)+1;export const name='"+label(key)+"+';");
@@ -60,7 +67,7 @@ export default function App(){
   return <div className="page">
     <p className="title">출석 기록</p>
     {label?<p id="spinon-ota-ready">{label}</p>:<p>${label(key)}</p>}
-    <button onClick={load}>열기</button>
+    ${font?'<p className="sample">{label?"XXXXXX":"XXXX"}</p>':''}<button onClick={load}>열기</button>
   </div>
 }`);
     const build=key==='A' ? run('graph','--embed','--ota-preview',policy,'--app-id',applicationId,
@@ -72,8 +79,15 @@ export default function App(){
     if (styles) {
       const graph=JSON.parse(readFileSync(join(out,'manifest.json')));
       graphs[key].objects=Object.fromEntries(graph.resources.map(r=>[r.id,r.objectId]));
+      if(font){
+        assert.equal(graphs[key].objects[fontId],'sha256:'+digest(ttf));
+        assert.deepEqual(graph.resources.find(r=>r.id==='theme.css').references,[
+          {kind:'stylesheet-import',resourceId:'spacing.css'},{kind:'asset-url',resourceId:fontId},
+        ]);
+        writeFileSync(join(dir,key+'-manifest.json'),readFileSync(join(out,'manifest.json')),{flag:'wx'});
+      }
       const refs=graph.resources.filter(r=>r.kind==='stylesheet').map(r=>[r.id,(r.references??[]).map(c=>c.resourceId)]);
-      assert.deepEqual(refs,[['app.css',['theme.css']],['theme.css',['spacing.css']],['spacing.css',[]]]);
+      assert.deepEqual(refs,[['app.css',['theme.css']],['theme.css',font?['spacing.css',fontId]:['spacing.css']],['spacing.css',[]]]);
     }
     if (!failure) assert.ok(build.chunks>=2);
     if (key==='A') continue;
@@ -146,6 +160,7 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
           highWater:record.highWater,trial:record.trial,starting:record.starting,attempt:record.attempt,reports:record.reports}});
         save();
         assert.ok(button?.enabled && rows.some(row=>row.label===expected),platform+' '+name+' '+expected);
+        if (font)assert.ok(rows.some(item=>item.label===(tapped?'XXXXXX':'XXXX')));
         const x=button.frame.x;
         assert.ok(Math.abs(x/scale-(key==='A'?28:key==='F'?36:44))<=1);
         if (record) {

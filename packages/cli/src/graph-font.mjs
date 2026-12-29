@@ -46,15 +46,11 @@ function readFont(root,name,family) {
   throw new Diagnostic('BUILD','1 MiB 이하의 프로젝트 TTF 파일과 실제 글꼴 이름을 확인하세요.',{file:name});
 }
 
-export function graphStyle(root,css) {
-  if (!css) return {css};
-  if (/@import/i.test(css)) return importedStyles(root,css);
-  let sheet;
-  try { sheet=postcss.parse(css,{from:'App.css'}); }
-  catch { throw new Diagnostic('BUILD','문서 그래프의 App.css를 해석할 수 없습니다.'); }
-  let font;
-  const check=value=>demand(value,'BUILD','문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.',{file:'App.css'});
+function extractFont(root,sheet,file,allowImports=false) {
+  let font,range;
+  const check=value=>demand(value,'BUILD','문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.',{file});
   sheet.walkAtRules(rule=>{
+    if (allowImports && rule.name==='import') return;
     // PostCSS는 이스케이프 직전에서 이름과 나머지 인자를 분리하기도 한다.
     check(!rule.name.includes('\\') && !rule.params.startsWith('\\') && rule.name.toLowerCase()!=='import');
     if (rule.name.toLowerCase()!=='font-face') return;
@@ -66,9 +62,20 @@ export function graphStyle(root,css) {
     check(family && family.trim()===family && !family.includes('  ') && name);
     const id='spinon:///fonts/'+Buffer.from(family).toString('hex')+'.ttf';
     font={id,name,bytes:readFont(root,name,family)};
+    range=rule.source;
     // 모바일에서 외부 글꼴 요청이 발생하지 않도록 참조를 그래프로 옮긴다.
     rule.replaceWith(postcss.comment({text:id}));
   });
+  return font && {font,range};
+}
+
+export function graphStyle(root,css) {
+  if (!css) return {css};
+  if (/@import/i.test(css)) return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true));
+  let sheet;
+  try { sheet=postcss.parse(css,{from:'App.css'}); }
+  catch { throw new Diagnostic('BUILD','문서 그래프의 App.css를 해석할 수 없습니다.'); }
+  const font=extractFont(root,sheet,'App.css')?.font;
   const body=font?sheet.toString():css;
   demand(!/\\|(?:url|image-set|image|src)\s*\(/i.test(body),'BUILD',
     '그래프에 연결되지 않은 스타일 URL과 이스케이프는 지원하지 않습니다.',{file:'App.css'});

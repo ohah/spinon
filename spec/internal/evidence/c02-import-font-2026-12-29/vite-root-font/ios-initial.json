@@ -1,0 +1,101 @@
+{
+  "bundler": "vite",
+  "platform": "ios",
+  "padding": 28,
+  "css": {
+    "sha256": "cce5e34680d3c585af41631b833ff9c1606ba0fd8f9f505e7d0478478920652c",
+    "bytes": 934
+  },
+  "styleHashes": {
+    "app.css": "cce5e34680d3c585af41631b833ff9c1606ba0fd8f9f505e7d0478478920652c",
+    "base.css": "5884e4baba9f25b193bb98375903c93e7d0b613b58de3e929d577cbf9fc894c5",
+    "theme.css": "a4c16012db6b7597158c28660167b8b75e28a3fbc302219ff7fe10c925e9b43f",
+    "spacing.css": "0555e729aad76bacb3fb067d418af67cfac2d63c906c4c648547d4db26779f74"
+  },
+  "image": {
+    "url": "spinon:///images/452a6264ad5b14bd220ff9842d11c67f54d440eb27f3c3e90515ec090b907b09.png",
+    "sha256": "25ab9f3d115944ba07b4f91b7091d70e6203119537b9373cdd53beb3e819fc2b",
+    "bytes": 7283,
+    "refs": 1
+  },
+  "manifest": "687a530da13a9960fdfb2c1588c00a8b47d127c3c7cf93cda8f649f8de182117",
+  "payload": "5b2ca4aed1deaed7f730b6c4e063c32d9d94f77190f9e351501fa648e29bc338",
+  "binary": "ba3893c840a6629ed4939fcd9e685d16dc7c3a8c79a42e090a5fd858cdc86cbb",
+  "chunks": 2,
+  "scale": 1,
+  "rows": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXImage",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "label": "출석 기록",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 96,
+        "x": 84,
+        "width": 96.46354166666669,
+        "height": 32
+      }
+    },
+    {
+      "label": "초기 0",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 158,
+        "x": 28,
+        "width": 346,
+        "height": 32
+      }
+    },
+    {
+      "label": "XXXX",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 40
+      }
+    },
+    {
+      "label": "열기",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 230,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "1612189c4de1369f81511e86440c64c6f0d07b7e09380f6080131d0f5babc72d"
+}

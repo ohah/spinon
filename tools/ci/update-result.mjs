@@ -13,7 +13,7 @@ const stages=[
 ];
 export const screenshots=stages.flatMap(([name])=>name==='pending'?[name]:[name,name+'-tap']);
 
-function checkGraphs(graphs){
+function checkGraphs(graphs,font){
   assert.deepEqual(Object.keys(graphs).sort(),[...'ABCDEF']);
   const ids=new Set(),manifests=new Set();
   for(const [key,graph] of Object.entries(graphs)){
@@ -27,8 +27,13 @@ function checkGraphs(graphs){
       assert.ok(Object.hasOwn(graph.objects,file));
     }
     const paths=Object.keys(graph.objects);
-    assert.deepEqual(paths.filter(k=>!k.endsWith('.js')).sort(),['app.css','spacing.css','theme.css']);
-    assert.equal(paths.length,graph.chunks+3);
+    const required=['app.css','spacing.css','theme.css'];
+    if(font){
+      assert.equal(graph.objects[font.id],'sha256:'+font.sha256);
+      required.push(font.id);
+    }
+    assert.deepEqual(paths.filter(k=>!k.endsWith('.js')).sort(),required.sort());
+    assert.equal(paths.length,graph.chunks+required.length);
     for(const value of Object.values(graph.objects))assert.match(value,/^sha256:[0-9a-f]{64}$/);
   }
   assert.equal(ids.size,6);
@@ -41,14 +46,14 @@ function checkGraphs(graphs){
   assert.deepEqual(transfer,{changed,reused:new Set(Object.values(objects)).size-1,fetched:1});
 }
 
-export function checkUpdate(dir,bundler,platform,data){
+export function checkUpdate(dir,bundler,platform,data,font){
   assert.equal(data.platform,platform);
   assert.equal(data.bundler,bundler);
   assert.ok(['android','ios'].includes(platform)&&['vite','rspack'].includes(bundler));
   assert.equal(data.device.version,platform==='ios'?'iOS 26.2':'17');
   assert.equal(data.device.scale,platform==='ios'?3:2.625);
   const {graphs,observations}=data;
-  checkGraphs(graphs);
+  checkGraphs(graphs,font);
   assert.deepEqual(observations.map(row=>row.name),screenshots);
   const reports=['javascript','timeout','interrupted'].map((reason,i)=>({
     reason,snapshotId:graphs['CDE'[i]].snapshotId,fallback:graphs.B.snapshotId,
@@ -60,6 +65,8 @@ export function checkUpdate(dir,bundler,platform,data){
       const row=observations[index++];
       const label=(key==='F'?'B':key)+(tapped?'+':'');
       assert.equal(row.expected,label);
+      if(font)assert.deepEqual(row.rows.map(item=>item.label).filter(label=>/^X+$/.test(label)),
+        [tapped?'XXXXXX':'XXXX']);
       assert.ok(row.rows.some(item=>item.label===label));
       const buttons=row.rows.filter(item=>item.label==='열기'&&item.role.endsWith('Button'));
       assert.equal(buttons.length,1);

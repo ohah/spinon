@@ -1,0 +1,3 @@
+@import "./spacing.css";
+.title { font-size: 21px; }
+@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }

@@ -200,12 +200,26 @@ mod tests {
         let mut model: serde_json::Value = serde_json::from_str(&manifest).unwrap();
         let mut files = vec![json!([hex, text])];
         model["chunks"][0]["resourceIds"] = json!(direct);
+        const FONT: &str = "spinon:///fonts/4168656d.ttf";
+        if rows.iter().any(|(_, _, refs)| refs.contains(&FONT)) {
+            let object = model["objects"][0]["id"].clone();
+            model["resources"].as_array_mut().unwrap().push(json!({
+                "id":FONT, "kind":"font", "mediaType":"font/ttf", "objectId":object
+            }));
+        }
         for (id, css, children) in rows {
             let hash = hex_digest(css.as_bytes());
             let key = format!("sha256:{hash}");
             let refs: Vec<_> = children
                 .iter()
-                .map(|child| json!({"kind":"stylesheet-import","resourceId":child}))
+                .map(|child| {
+                    let kind = if *child == FONT {
+                        "asset-url"
+                    } else {
+                        "stylesheet-import"
+                    };
+                    json!({"kind":kind,"resourceId":child})
+                })
                 .collect();
             model["resources"].as_array_mut().unwrap().push(json!({
                 "id":id,"kind":"stylesheet","mediaType":"text/css","objectId":key,"references":refs
@@ -224,6 +238,39 @@ mod tests {
             "ios",
         )
         .unwrap()
+    }
+
+    #[test]
+    fn font_belongs_to_one_sheet_after_its_imports() {
+        const FONT: &str = "spinon:///fonts/4168656d.ttf";
+        const FACE: &str = "/* spinon:///fonts/4168656d.ttf */";
+        const IMPORT: &str = "@import \"./a.css\";";
+        let root = format!("{IMPORT}{FACE}");
+        let build = |app: &str, links: &[&str], child: &str, assets: &[&str]| {
+            app_style(&imported(
+                &[("app.css", app, links), ("a.css", child, assets)],
+                &["app.css"],
+            ))
+        };
+        assert_eq!(
+            build(&root, &["a.css", FONT], "a {}", &[]),
+            Ok(Some(format!("a {{}}\n{FACE}")))
+        );
+        assert_eq!(
+            build(IMPORT, &["a.css"], FACE, &[FONT]),
+            Ok(Some(format!("{FACE}\n")))
+        );
+        for invalid in [
+            build(&root, &[FONT, "a.css"], "a {}", &[]),
+            build(&root, &["a.css"], "a {}", &[FONT]),
+            build(&root, &["a.css", FONT], FACE, &[FONT]),
+            build(&root, &["a.css", FONT], FACE, &[]),
+            build(IMPORT, &["a.css"], "a {}", &[FONT]),
+            build(IMPORT, &["a.css"], &FACE.repeat(2), &[FONT]),
+            build(IMPORT, &["a.css"], FACE, &[FONT, FONT]),
+        ] {
+            assert!(invalid.is_err());
+        }
     }
 
     #[test]

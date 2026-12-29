@@ -125,6 +125,7 @@ export function decodeRgbaPng(bytes) {
   return {
     width,
     height,
+    rgba,
     getPixel(x, y) {
       assert.ok(Number.isInteger(x) && x >= 0 && x < width, 'PNG x 표본이 범위 밖입니다.');
       assert.ok(Number.isInteger(y) && y >= 0 && y < height, 'PNG y 표본이 범위 밖입니다.');

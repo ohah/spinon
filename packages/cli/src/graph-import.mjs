@@ -19,9 +19,9 @@ function read(directory,file,available) {
 }
 
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
-export function importedStyles(directory,css) {
+export function importedStyles(directory,css,extractFont) {
   const sheets=new Map();
-  let remaining=limit;
+  let remaining=limit,mobileBytes=0,font;
   function visit(id,source) {
     const file=id==='app.css'?'App.css':id;
     const fail=(message,offset=0)=>{
@@ -40,15 +40,41 @@ export function importedStyles(directory,css) {
       visit(child,read(directory,child,remaining));
       body=body.slice(match[0].length);
     }
-    const bad=body.search(/@|\\|(?:url|image-set|image|src)\s*\(/i);
-    if (bad>=0) fail('스타일 맨 앞의 @import "./name.css";와 외부 자원을 쓰지 않는 일반 규칙만 지원합니다.',source.length-body.length+bad);
     let sheet;
     try { sheet=postcss.parse(source,{from:file}); }
     catch (error) {throw new Diagnostic('BUILD','가져온 스타일 문법을 확인하세요.',{file,line:error.line,column:error.column});}
+    const offset=source.length-body.length;
+    const validate=(start,end)=>{
+      const bad=source.slice(start,end).search(/@|\\|(?:url|image-set|image|src)\s*\(/i);
+      if (bad>=0) fail('가져오기와 로컬 글꼴 하나 외의 지시문과 URL은 지원하지 않습니다.',start+bad);
+    };
+    const face=extractFont(sheet,file);
+    if (face) {
+      const {start,end}=face.range;
+      if (font) fail('스타일 전체에 하나의 로컬 글꼴만 선언할 수 있습니다.',start.offset);
+      if (start.offset<offset) fail('글꼴 선언은 가져오기 뒤에 두세요.',start.offset);
+      validate(offset,start.offset);
+      validate(end.offset);
+      font={...face.font,owner:id};
+      // 선언 앞뒤를 재직렬화하지 않아 줄바꿈과 가져오기 구문을 그대로 보존한다.
+      const mobile=source.slice(0,start.offset)+'/* '+font.id+' */'+source.slice(end.offset);
+      sheets.set(id,{source:mobile,imports,webSource:source});
+    } else {
+      validate(offset);
+    }
+    mobileBytes+=Buffer.byteLength(sheets.get(id).source);
+    if (mobileBytes>limit) fail('변환된 스타일이 전체 1 MiB 한도를 넘었습니다.');
     const rules=sheet.nodes.filter(node=>node.type==='atrule');
     demand(rules.length===imports.length && rules.every((rule,i)=>rule.name==='import' &&
       rule.params==='"./'+imports[i]+'"'),'BUILD','스타일 참조 순서를 확인하세요.',{file});
   }
   visit('app.css',css);
-  return {css,sheets};
+  if (font) {
+    const marker='/* '+font.id+' */';
+    for (const [name,{source}] of sheets) {
+      demand(source.split(marker).length===(font.owner===name?2:1),'BUILD',
+        '글꼴의 선언 위치가 중복되었습니다.',{file:name==='app.css'?'App.css':name});
+    }
+  }
+  return {css:sheets.get('app.css').source,sheets,...(font && {font})};
 }

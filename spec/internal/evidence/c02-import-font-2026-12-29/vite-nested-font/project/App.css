@@ -1,0 +1,18 @@
+@import "./base.css";
+@import "./theme.css";
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+
+.brand { display: flex; align-items: center; margin-bottom: 24px; }
+img { width: 44px; height: 44px; margin-right: 12px; }
+p { margin: 0; font-size: 18px; line-height: 32px; }
+.title { font-size: 26px; font-weight: bold; }
+input, button { display: block; width: 264px; height: 52px; box-sizing: border-box;
+  margin-bottom: 12px; border: none; border-radius: 12px; font-size: 18px; }
+input { padding: 0 12px; color: #162b49; background: #ffffff; }
+button { color: #ffffff; background: #244fca; }
+button:disabled { color: #354c73; background: #d6e0f1; }
+.status { color: #136658; }
+ul { margin: 0; padding-left: 26px; }
+a { display: block; margin-top: 12px; font-size: 18px; line-height: 42px; color: #244fca; }
+
+.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }
