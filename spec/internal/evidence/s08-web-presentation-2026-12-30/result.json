@@ -1,0 +1,3251 @@
+{
+  "summary": {
+    "sessions": 48,
+    "scenes": 184,
+    "matching": 167,
+    "inputs": 144,
+    "timing": 136,
+    "exact": 133,
+    "different": 8,
+    "intervening": 3,
+    "clicks": 24,
+    "after": 18,
+    "changes": 10
+  },
+  "report": {
+    "vite-react-browser": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a2f20",
+            "start": 21,
+            "presented": 21,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2fd3",
+            "start": 36,
+            "presented": 36,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a2c4a",
+            "start": 65,
+            "presented": 65,
+            "hit": 3,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "8d5a5b00718a2c2f",
+            "start": 78,
+            "presented": 78,
+            "hit": 3,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "8d5a5b00718a2c71",
+          "start": 44,
+          "presented": 44,
+          "node": 4,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a2d3b",
+            "start": 109,
+            "presented": 109,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2dea",
+            "start": 124,
+            "presented": 124,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a2a73",
+            "start": 153,
+            "presented": 154,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "8d5a5b00718a2a2d",
+            "start": 184,
+            "presented": 184,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "intervening",
+            "timing": true,
+            "extra": {
+              "draws": [
+                132
+              ],
+              "signals": []
+            }
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a2b3c",
+            "start": 214,
+            "presented": 216,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2bee",
+            "start": 229,
+            "presented": 229,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a2b94",
+            "start": 258,
+            "presented": 258,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "8d5a5b00718a2865",
+            "start": 272,
+            "presented": 272,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "8d5a5b00718a284e",
+            "start": 286,
+            "presented": 286,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a2954",
+            "start": 316,
+            "presented": 316,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2906",
+            "start": 331,
+            "presented": 331,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a29c8",
+            "start": 345,
+            "presented": 345,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "8d5a5b00718a2668",
+            "start": 373,
+            "presented": 373,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a2771",
+            "start": 404,
+            "presented": 404,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2722",
+            "start": 419,
+            "presented": 419,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a27ab",
+            "start": 449,
+            "presented": 449,
+            "hit": 45,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "8d5a5b00718a27c0",
+          "start": 428,
+          "presented": 428,
+          "node": 45,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "8d5a5b00718a24a0",
+            "start": 479,
+            "presented": 479,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "8d5a5b00718a2553",
+            "start": 494,
+            "presented": 494,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "8d5a5b00718a25c0",
+            "start": 524,
+            "presented": 524,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "8d5a5b00718a250d",
+          "start": 503,
+          "presented": 503,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "vite-react-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08ff955",
+            "start": 21,
+            "presented": 21,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08ff9a5",
+            "start": 36,
+            "presented": 36,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08ffa4d",
+            "start": 64,
+            "presented": 64,
+            "hit": 3,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "d20345f4c08ffa64",
+            "start": 78,
+            "presented": 78,
+            "hit": 3,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "d20345f4c08ffa01",
+          "start": 44,
+          "presented": 44,
+          "node": 4,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08ffb5b",
+            "start": 109,
+            "presented": 109,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08ffbab",
+            "start": 124,
+            "presented": 124,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08ffbf1",
+            "start": 152,
+            "presented": 153,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "d20345f4c08ffc60",
+            "start": 181,
+            "presented": 181,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08ffd5b",
+            "start": 213,
+            "presented": 213,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08ffdaa",
+            "start": 227,
+            "presented": 227,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08ffdf3",
+            "start": 256,
+            "presented": 256,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "d20345f4c08ffe29",
+            "start": 270,
+            "presented": 270,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "d20345f4c08ffe46",
+            "start": 284,
+            "presented": 284,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08fff30",
+            "start": 314,
+            "presented": 314,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08fff80",
+            "start": 329,
+            "presented": 329,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08fffda",
+            "start": 343,
+            "presented": 343,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "d20345f4c08ff038",
+            "start": 372,
+            "presented": 372,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08ff113",
+            "start": 402,
+            "presented": 404,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08ff161",
+            "start": 417,
+            "presented": 417,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08ff1e2",
+            "start": 446,
+            "presented": 446,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "d20345f4c08ff1cb",
+          "start": 426,
+          "presented": 426,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "d20345f4c08ff2e5",
+            "start": 477,
+            "presented": 477,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "d20345f4c08ff335",
+            "start": 492,
+            "presented": 492,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "d20345f4c08ff3c7",
+            "start": 521,
+            "presented": 521,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "d20345f4c08ff394",
+          "start": 501,
+          "presented": 501,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "vite-vue-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de10347db",
+            "start": 21,
+            "presented": 21,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de1034706",
+            "start": 36,
+            "presented": 36,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de103449c",
+            "start": 64,
+            "presented": 66,
+            "hit": 2,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "e9a69d0de10344aa",
+            "start": 78,
+            "presented": 78,
+            "hit": 2,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "e9a69d0de1034749",
+          "start": 44,
+          "presented": 44,
+          "node": 3,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de10345b5",
+            "start": 109,
+            "presented": 109,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de10345e3",
+            "start": 124,
+            "presented": 124,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de103455d",
+            "start": 153,
+            "presented": 155,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "e9a69d0de10342bd",
+            "start": 182,
+            "presented": 182,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "intervening",
+            "timing": true,
+            "extra": {
+              "draws": [
+                132
+              ],
+              "signals": []
+            }
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de1034388",
+            "start": 213,
+            "presented": 213,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de10343f6",
+            "start": 228,
+            "presented": 228,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de1034321",
+            "start": 257,
+            "presented": 257,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "e9a69d0de1034348",
+            "start": 271,
+            "presented": 271,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "e9a69d0de103436d",
+            "start": 285,
+            "presented": 285,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de103407d",
+            "start": 315,
+            "presented": 315,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de10341aa",
+            "start": 330,
+            "presented": 330,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de10341eb",
+            "start": 343,
+            "presented": 345,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "e9a69d0de103415a",
+            "start": 372,
+            "presented": 372,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "different",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de1034e26",
+            "start": 402,
+            "presented": 402,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de1034e6f",
+            "start": 417,
+            "presented": 417,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de1034ffa",
+            "start": 445,
+            "presented": 447,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "e9a69d0de1034fd3",
+          "start": 425,
+          "presented": 425,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "e9a69d0de1034cf5",
+            "start": 476,
+            "presented": 476,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "e9a69d0de1034c3d",
+            "start": 491,
+            "presented": 491,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "e9a69d0de1034d89",
+            "start": 520,
+            "presented": 520,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "e9a69d0de1034c66",
+          "start": 499,
+          "presented": 499,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "vite-svelte-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c1320d3e",
+            "start": 21,
+            "presented": 21,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c1320de8",
+            "start": 37,
+            "presented": 37,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c1320e69",
+            "start": 66,
+            "presented": 66,
+            "hit": 3,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "29e8e889c1320e32",
+            "start": 79,
+            "presented": 79,
+            "hit": 3,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "29e8e889c1320d97",
+          "start": 45,
+          "presented": 45,
+          "node": 4,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c1320f5e",
+            "start": 110,
+            "presented": 110,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c1320f06",
+            "start": 125,
+            "presented": 125,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c1320fcd",
+            "start": 153,
+            "presented": 155,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "29e8e889c132085e",
+            "start": 182,
+            "presented": 182,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c1320965",
+            "start": 213,
+            "presented": 213,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c132092d",
+            "start": 228,
+            "presented": 228,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c13209ed",
+            "start": 256,
+            "presented": 256,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "29e8e889c13209a0",
+            "start": 270,
+            "presented": 270,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "29e8e889c1320985",
+            "start": 284,
+            "presented": 284,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c1320a91",
+            "start": 314,
+            "presented": 314,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c1320b5f",
+            "start": 329,
+            "presented": 329,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c1320b1f",
+            "start": 342,
+            "presented": 342,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "29e8e889c1320bca",
+            "start": 371,
+            "presented": 371,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c13204d1",
+            "start": 402,
+            "presented": 402,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c1320498",
+            "start": 416,
+            "presented": 416,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c1320524",
+            "start": 444,
+            "presented": 444,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "29e8e889c132055c",
+          "start": 424,
+          "presented": 424,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "29e8e889c1320626",
+            "start": 475,
+            "presented": 475,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "29e8e889c13206ee",
+            "start": 490,
+            "presented": 490,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "29e8e889c132077f",
+            "start": 519,
+            "presented": 519,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "29e8e889c1320697",
+          "start": 499,
+          "presented": 499,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "rspack-react-browser": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea252dc3",
+            "start": 20,
+            "presented": 20,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea252d0d",
+            "start": 34,
+            "presented": 34,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea252ea2",
+            "start": 63,
+            "presented": 63,
+            "hit": 2,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "37a8027dea252ec4",
+            "start": 76,
+            "presented": 76,
+            "hit": 2,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "37a8027dea252d6e",
+          "start": 42,
+          "presented": 42,
+          "node": 3,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea252fd7",
+            "start": 107,
+            "presented": 107,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea252f00",
+            "start": 122,
+            "presented": 122,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea252f7b",
+            "start": 150,
+            "presented": 151,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "37a8027dea2528c5",
+            "start": 179,
+            "presented": 179,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea2529ac",
+            "start": 210,
+            "presented": 210,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea25291d",
+            "start": 225,
+            "presented": 225,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea252974",
+            "start": 255,
+            "presented": 255,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "37a8027dea252a9e",
+            "start": 268,
+            "presented": 268,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "37a8027dea252aa1",
+            "start": 282,
+            "presented": 282,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea252b8f",
+            "start": 312,
+            "presented": 314,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea252bfa",
+            "start": 327,
+            "presented": 327,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea252b3c",
+            "start": 341,
+            "presented": 341,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "37a8027dea25249d",
+            "start": 369,
+            "presented": 369,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea25246b",
+            "start": 400,
+            "presented": 400,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea2525d4",
+            "start": 415,
+            "presented": 415,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea25254f",
+            "start": 444,
+            "presented": 444,
+            "hit": 45,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "37a8027dea252539",
+          "start": 424,
+          "presented": 424,
+          "node": 45,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "37a8027dea252659",
+            "start": 475,
+            "presented": 475,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "37a8027dea25278a",
+            "start": 490,
+            "presented": 490,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "37a8027dea252739",
+            "start": 519,
+            "presented": 519,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "37a8027dea2527e4",
+          "start": 499,
+          "presented": 499,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "rspack-react-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e099b",
+            "start": 21,
+            "presented": 21,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e096b",
+            "start": 36,
+            "presented": 36,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e0a80",
+            "start": 65,
+            "presented": 65,
+            "hit": 3,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "f4eab9e9584e0aa9",
+            "start": 78,
+            "presented": 78,
+            "hit": 3,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "f4eab9e9584e0acd",
+          "start": 44,
+          "presented": 44,
+          "node": 4,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e0b96",
+            "start": 109,
+            "presented": 109,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e0b68",
+            "start": 125,
+            "presented": 125,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e0ccd",
+            "start": 154,
+            "presented": 155,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "f4eab9e9584e0caa",
+            "start": 185,
+            "presented": 185,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e0d94",
+            "start": 215,
+            "presented": 215,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e0d64",
+            "start": 230,
+            "presented": 230,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e0d2f",
+            "start": 259,
+            "presented": 259,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "f4eab9e9584e0ee0",
+            "start": 272,
+            "presented": 272,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "f4eab9e9584e0e87",
+            "start": 286,
+            "presented": 286,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e0ff2",
+            "start": 316,
+            "presented": 316,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e0f43",
+            "start": 331,
+            "presented": 331,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e0f08",
+            "start": 345,
+            "presented": 345,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "f4eab9e9584e00e9",
+            "start": 373,
+            "presented": 373,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e01d3",
+            "start": 403,
+            "presented": 403,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e01a0",
+            "start": 418,
+            "presented": 418,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e0121",
+            "start": 446,
+            "presented": 446,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "f4eab9e9584e0178",
+          "start": 426,
+          "presented": 426,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "f4eab9e9584e021d",
+            "start": 477,
+            "presented": 477,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "f4eab9e9584e03ec",
+            "start": 493,
+            "presented": 493,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "f4eab9e9584e037e",
+            "start": 523,
+            "presented": 523,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "f4eab9e9584e034d",
+          "start": 502,
+          "presented": 502,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "rspack-vue-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0a527",
+            "start": 30,
+            "presented": 30,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0a5d4",
+            "start": 48,
+            "presented": 48,
+            "hit": 3,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0a663",
+            "start": 76,
+            "presented": 76,
+            "hit": 3,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "953b2bd956c0a64e",
+            "start": 90,
+            "presented": 90,
+            "hit": 3,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 4,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "953b2bd956c0a597",
+          "start": 56,
+          "presented": 56,
+          "node": 4,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0a75f",
+            "start": 121,
+            "presented": 121,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0a703",
+            "start": 137,
+            "presented": 137,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0a7a7",
+            "start": 165,
+            "presented": 166,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "953b2bd956c0a044",
+            "start": 194,
+            "presented": 194,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "intervening",
+            "timing": true,
+            "extra": {
+              "draws": [
+                144
+              ],
+              "signals": []
+            }
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0a156",
+            "start": 225,
+            "presented": 225,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0a11f",
+            "start": 240,
+            "presented": 240,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0a1cd",
+            "start": 270,
+            "presented": 270,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "953b2bd956c0a1ab",
+            "start": 283,
+            "presented": 283,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "953b2bd956c0a276",
+            "start": 297,
+            "presented": 297,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0a29a",
+            "start": 328,
+            "presented": 328,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0a343",
+            "start": 342,
+            "presented": 342,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0a30c",
+            "start": 356,
+            "presented": 356,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "953b2bd956c0a3b3",
+            "start": 385,
+            "presented": 385,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0acc4",
+            "start": 415,
+            "presented": 415,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0ac8f",
+            "start": 430,
+            "presented": 430,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0ad02",
+            "start": 460,
+            "presented": 460,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "953b2bd956c0ad31",
+          "start": 439,
+          "presented": 439,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "953b2bd956c0ae12",
+            "start": 490,
+            "presented": 492,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "953b2bd956c0aeda",
+            "start": 505,
+            "presented": 505,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "953b2bd956c0af6e",
+            "start": 533,
+            "presented": 533,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "953b2bd956c0ae81",
+          "start": 513,
+          "presented": 513,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ],
+    "rspack-svelte-default": [
+      {
+        "test": "tap",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422973",
+            "start": 20,
+            "presented": 20,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed34229b8",
+            "start": 35,
+            "presented": 35,
+            "hit": 2,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed3422a3b",
+            "start": 64,
+            "presented": 64,
+            "hit": 2,
+            "count": 1
+          },
+          {
+            "revision": 4,
+            "id": "50ddb22ed3422a1c",
+            "start": 77,
+            "presented": 77,
+            "hit": 2,
+            "count": 1
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 3,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "50ddb22ed34229c7",
+          "start": 43,
+          "presented": 43,
+          "node": 3,
+          "after": true,
+          "changed": true
+        }
+      },
+      {
+        "test": "pan",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422b0c",
+            "start": 108,
+            "presented": 108,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed3422b5a",
+            "start": 123,
+            "presented": 123,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed3422be0",
+            "start": 151,
+            "presented": 153,
+            "hit": 13,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "50ddb22ed3422c0c",
+            "start": 180,
+            "presented": 180,
+            "hit": 13,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointermove",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": false
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 14,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "cancel",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422d39",
+            "start": 211,
+            "presented": 211,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed3422d47",
+            "start": 226,
+            "presented": 226,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed3422d80",
+            "start": 254,
+            "presented": 256,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "50ddb22ed3422dfa",
+            "start": 268,
+            "presented": 268,
+            "hit": 23,
+            "count": 0
+          },
+          {
+            "revision": 5,
+            "id": "50ddb22ed3422ddd",
+            "start": 282,
+            "presented": 282,
+            "hit": 23,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointercancel",
+            "pointer": 2,
+            "node": 24,
+            "status": "exact",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "multi",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422ed1",
+            "start": 312,
+            "presented": 312,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed3422f18",
+            "start": 327,
+            "presented": 327,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed3422f5f",
+            "start": 340,
+            "presented": 342,
+            "hit": 33,
+            "count": 0
+          },
+          {
+            "revision": 4,
+            "id": "50ddb22ed3422fe8",
+            "start": 369,
+            "presented": 369,
+            "hit": 33,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerdown",
+            "pointer": 3,
+            "node": 34,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 34,
+            "status": "different",
+            "timing": true
+          },
+          {
+            "revision": 3,
+            "type": "pointerup",
+            "pointer": 3,
+            "node": 34,
+            "status": "different",
+            "timing": true
+          }
+        ]
+      },
+      {
+        "test": "switch",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422094",
+            "start": 400,
+            "presented": 400,
+            "hit": 43,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed34220dc",
+            "start": 414,
+            "presented": 414,
+            "hit": 45,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed3422149",
+            "start": 443,
+            "presented": 443,
+            "hit": 45,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 44,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 45,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "50ddb22ed3422160",
+          "start": 422,
+          "presented": 422,
+          "node": 45,
+          "after": false,
+          "changed": false
+        }
+      },
+      {
+        "test": "detached",
+        "source": 4294967296,
+        "scenes": [
+          {
+            "revision": 1,
+            "id": "50ddb22ed3422245",
+            "start": 473,
+            "presented": 473,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 2,
+            "id": "50ddb22ed3422293",
+            "start": 488,
+            "presented": 488,
+            "hit": 58,
+            "count": 0
+          },
+          {
+            "revision": 3,
+            "id": "50ddb22ed342233c",
+            "start": 517,
+            "presented": 517,
+            "hit": 58,
+            "count": 0
+          }
+        ],
+        "inputs": [
+          {
+            "revision": 1,
+            "type": "pointerdown",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "pointerup",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          },
+          {
+            "revision": 2,
+            "type": "click",
+            "pointer": 2,
+            "node": 59,
+            "status": "exact",
+            "timing": true
+          }
+        ],
+        "click": {
+          "id": "50ddb22ed34222d4",
+          "start": 496,
+          "presented": 496,
+          "node": 59,
+          "after": true,
+          "changed": false
+        }
+      }
+    ]
+  }
+}

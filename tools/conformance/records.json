@@ -314,5 +314,9 @@
   "spec/internal/evidence/s08-terminal-async-2026-12-30": {
     "files": 38,
     "sha256": "0424c2ddfdd0f2ac82743356a707b67da2a107c7682c12814866c646d62c9072"
+  },
+  "spec/internal/evidence/s08-web-presentation-2026-12-30": {
+    "files": 11,
+    "sha256": "5a32ba6686b8f13015e0e95a7702fba26a55098fc17fc52469efac56c77c1987"
   }
 }

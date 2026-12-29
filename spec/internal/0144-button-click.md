@@ -64,3 +64,15 @@ document.addEventListener('click', event => {
 Android의 표면 리스너는 취소가 들어오면 대기 중인 탭을 지우고 추적을 종료한다. 정상 종료에서도 추적을 해제한다. 이후 새 접촉 없이 도착한 종료는 탭 시도 전에 소비한다. 시험에서 기기에 DOWN과 CANCEL을 보내고 [시험 전용 표면](../../packages/cli/scripts/burst/cancel/CancelTestSurface.java)이 종료 두 건을 추가로 전달한 뒤 시도와 호출은 모두 0이었다. 정상 접촉이 끝날 때 첫 종료를 한 번 더 전달해도 탭 시도와 호출은 각각 한 번이었다.
 
 [검증 기록](evidence/s08-android-cancel-2026-12-29/README.md)은 입력 계수, 제출 프레임과 앱의 JS 호출 수를 별도로 기록한다. 개발 도구는 최신 트리를 관찰할 때마다 세션 revision을 하나씩 늘린다. GPU가 다음 프레임까지 제출한 뒤 읽으면 앞선 제출은 세션 로그에 없을 수 있다. 이 경우에도 실제 선택을 판정할 때는 GPU 제출과 당시 노드·제어 순번을 대조한다. 중복 종료는 시험에서만 보낸다. 실제 OS가 중복 종료를 보낸 빈도, 다른 손가락과 대기 중인 탭이 겹친 경우는 이 입력으로 알 수 없다.
+
+## 웹 입력과 표시 기록
+
+0.1.0-draft · [비교 계획](../../plan/s08-web-presentation.md) · [시나리오](../0009-conformance-scenarios.md#웹-입력과-브라우저-표시) · [관찰 자료](evidence/s08-web-presentation-2026-12-30/README.md)
+
+[수집기](../../packages/cli/scripts/guard/presentation/capture.mjs)는 시험 문서에서만 입력 요청 전과 최종 결과에 관찰 번호를 붙인다. 이 번호는 앱의 버전이나 CLI의 장면 번호와 독립적이다. 관찰 중에만 원래 버튼의 참조를 유지한다. 시험 앱은 로컬 파일에서 읽고 브라우저의 임시 프로필과 페이지를 실행 종료 시 정리한다. 개발 도구가 보고한 자료 손실은 수집 실패다.
+
+[프레임 비교기](../../packages/cli/scripts/guard/presentation/frames.mjs)는 한 문서와 렌더러의 기록을 사용한다. 장면 표시가 포함된 AnimationFrame 구간에서 ID와 흐름의 양 끝을 읽는다. 같은 ID의 AnimationFrame::Presentation에서 출처와 표시 순번을 읽고, 같은 순번의 DrawFrame이 해당 구간 종료와 표시 시점 사이에 한 번 있는지 검사한다. 0인 표시 번호, 입력 전 추가 그리기, 출처 차이, 필수 기록의 중복이나 누락은 오류다.
+
+[이벤트 분석기](../../packages/cli/scripts/guard/presentation/analyze.mjs)는 요청과 처리기 진입 사이에 다른 그리기나 표시가 있으면 intervening으로 분리한다. 그 외에는 렌더 시작 순번과 표시 순번이 같으면 exact, 다르면 different로 남긴다. 이 판정은 관찰 구간에 한정한다. Chrome 내부의 입력 선택 프레임, 기기의 실제 픽셀 표시, 광학 지연은 판정하지 않는다.
+
+EventDispatch 구간에는 앱 보호 처리기보다 앞서 등록한 관찰자가 남긴 표시가 있어야 한다. EventTiming이 있는 사건은 해당 문서의 노드 번호도 확인한다. 같은 시각과 종류의 두 손가락은 시간 기록의 수와 대상을 대조하고 포인터 번호는 전달 구간에서 확인한다. 이동에는 시간 기록이 없어 캡처 관찰로 한정한다. 클릭은 별도로 종료 시각과 해당 렌더 구간의 표시 시각을 비교한다. 카운터 값이 바뀌면 그 구간에서 DOM 변경도 관찰해야 한다. 표시 기록만으로 클릭이 처리됐다고 세지 않는다.

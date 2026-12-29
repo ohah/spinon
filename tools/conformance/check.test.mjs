@@ -64,9 +64,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.paths.length,11);
-  assert.equal(input.files,946);
-  assert.equal(input.checks,17);
+  assert.equal(input.paths.length,12);
+  assert.equal(input.files,957);
+  assert.equal(input.checks,18);
   const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
   assert.equal(order.paths.length,10);
   assert.equal(order.files,1080);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,79);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6544);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),102);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,80);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6555);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),103);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -457,7 +457,7 @@ test('링크 이동과 취소, 첫 문서 순서와 처리기 연결이 어긋�
 
 test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조군의 훼손을 거부한다',t=>{
   const dir=join(workspace(t),'terminal');
-  const source=catalog.find(r=>r.id==='SC-INPUT-001').paths.at(-1);
+  const source=catalog.find(r=>r.id==='SC-INPUT-001').paths.find(p=>p.endsWith('/s08-web-terminal-2026-12-30'));
   cpSync(join(root,source),dir,{recursive:true});
   const verify=join(root,'packages/cli/scripts/guard/terminal/verify.mjs');
   for(const [mode,mutate] of [
