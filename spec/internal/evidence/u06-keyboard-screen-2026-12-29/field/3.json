@@ -1,0 +1,39 @@
+{
+  "input": {
+    "label": "Code 0 4",
+    "value": "A73",
+    "enabled": true,
+    "role": "AXTextField",
+    "frame": {
+      "y": 126,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  "next": {
+    "label": "Next",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 190,
+      "x": 28,
+      "width": 264,
+      "height": 52
+    }
+  },
+  "status": {
+    "label": "3 next A73",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 254,
+      "x": 28,
+      "width": 346,
+      "height": 36
+    }
+  },
+  "png": "f3a44d633767f90f7b5ce63ccf094e0c9b3d81935edd0650f69550d12cfd75af"
+}

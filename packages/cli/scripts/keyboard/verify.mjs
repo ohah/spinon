@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 
 const args=process.argv.slice(2);
-const enter=args[0]==='--enter';
+const fieldOnly=args[0]==='--field';
+const enter=fieldOnly||args[0]==='--enter';
 if(enter)args.shift();
 assert.equal(args.length,1);
 const root=resolve(args[0]);
@@ -13,7 +15,10 @@ const actions=[3,6,2,5,7,1,4,3,3,6];
 const returns=[0,9,1,4,0,0,7,0,6,0];
 const hints=enter?[...Array(8).fill('search'),'email',null]:[null,'NUMERIC','decimal','tel','email','url','search','text','numeric',null];
 const types=enter?[...Array(8).fill(1),0x21,1]:[1,2,0x2002,3,0x21,0x11,1,1,2,1];
-const keyboards=enter?[...Array(8).fill(10),7,0]:[0,4,8,5,7,3,10,0,4,0];
+// 검색용 키보드에서 요청한 키를 무시하던 이전 호스트의 필드 기록은 이 경로에서만 재생한다.
+const original=resolve(fileURLToPath(new URL('../../../../spec/internal/evidence/u06-enter-key-2026-12-29',import.meta.url)));
+const search=(!fieldOnly&&root===original)?[...Array(8).fill(10),7,0]:[10,0,10,0,0,0,0,10,7,0];
+const keyboards=enter?search:[0,4,8,5,7,3,10,0,4,0];
 function check(bundler,platform,probe=false){
   const dir=probe?join(root,'field'):join(root,bundler,platform);
   const read=name=>JSON.parse(readFileSync(join(dir,name+'.json')));
@@ -58,6 +63,7 @@ function check(bundler,platform,probe=false){
     }else assert.equal(input.role,'AXTextField');
   }
 }
-for(const b of ['vite','rspack'])for(const p of ['web','android','ios'])check(b,p);
+if(!fieldOnly)for(const b of ['vite','rspack'])for(const p of ['web','android','ios'])check(b,p);
 check('vite','ios',true);
-console.log(enter?'Enter 키 표시':'키보드 힌트','· 앱 6개 60단계 · iOS 별도 편집기 검사 10단계');
+if(fieldOnly)console.log('iOS 편집기 속성 10단계');
+else console.log(enter?'Enter 키 표시':'키보드 힌트','· 앱 6개 60단계 · iOS 별도 편집기 검사 10단계');

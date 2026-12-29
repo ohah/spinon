@@ -521,6 +521,8 @@ X17 [TanStack Router 연결](../plan/x17-tanstack-router.md)은 기록과 로더
 
 J14 [플랫폼 상태 구독](../plan/j14-platform-state.md)은 최초 읽기와 등록 해제, 브라우저 가시성, OS가 확보한 안전 영역과 앱 표면의 실제 위치, 키보드·앱 전환 순서를 비교한다.
 
+U06 [iOS 입력기 화면](../plan/u06-keyboard-screen.md)은 키를 보내기 전부터 한 줄 입력의 포커스, 화면과 입력기 키의 동작을 따로 확인한다.
+
 U06 [Enter 키 표시](../plan/u06-enter-key.md)는 입력 모드와 독립적인 표시 힌트의 변경·제거와 편집기 속성을 비교한다.
 
 U06 [한 줄 입력의 키보드 힌트](../plan/u06-input-mode.md)는 값 형식과 키보드 요청을 구별하고 같은 입력란의 전환·제거·편집을 대조한다.

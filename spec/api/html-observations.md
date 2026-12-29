@@ -39,7 +39,9 @@
   onChange={event => setAddress(event.target.value)} />
 ```
 
-이 힌트를 처음 사용하는 모바일 앱은 네이티브 편집기를 포함해 [다시 빌드](../0004-runtime-build.md)해야 한다. 이전 호스트에 JS만 교체해도 이 동작이 생기지 않는다. 속성을 제거하면 입력 모드의 기본값으로 돌아간다. 이 설정만으로 앱이 메시지를 보내거나 새 화면으로 이동하지 않는다. iOS에서 previous는 기본 Return으로 표시를 요청한다. 키가 보이지 않는 키보드도 있다. [플랫폼별 동작과 오류](../internal/0109-document-controls.md#enter-키-표시) · [실행 예제](../../packages/cli/scripts/keyboard/Enter.jsx)
+이 힌트를 처음 사용하는 모바일 앱은 네이티브 편집기를 포함해 [다시 빌드](../0004-runtime-build.md)해야 한다. 이전 호스트에 JS만 교체해도 이 동작이 생기지 않는다. 속성을 제거하면 입력 모드의 기본값으로 돌아간다. 이 설정만으로 앱이 메시지를 보내거나 새 화면으로 이동하지 않는다. iOS에서 previous는 기본 Return으로 표시를 요청한다. 키가 보이지 않는 키보드도 있다.
+
+iOS에서 inputMode를 search로 설정하면 기본적으로 이동 키가 있는 검색 키보드가 뜰 수 있다. 여기에 enterKeyHint로 done을 주면 완료 표시를 위해 일반 문자 키보드를 요청한다. 이동을 뜻하는 go를 주거나 힌트를 지우면 검색 키보드로 돌아온다. 변경할 때 숫자판이 닫히거나 마침표 전용 키가 사라질 수 있다. [한국어 키보드 화면 비교](../internal/evidence/u06-keyboard-screen-2026-12-29/README.md) · [플랫폼별 동작과 오류](../internal/0109-document-controls.md#enter-키-표시) · [실행 예제](../../packages/cli/scripts/keyboard/Enter.jsx)
 
 ## 속성과 이벤트
 

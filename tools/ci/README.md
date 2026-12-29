@@ -17,7 +17,8 @@ mise exec -- bun run test:ci
 | --- | --- |
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
-| [Enter 키 표시](../../spec/internal/evidence/u06-enter-key-2026-12-29/README.md) | 기존 키보드 종류와 별도로 힌트의 변경·제거, 입력값과 OS 편집기 속성을 저장한 기록에서 확인 |
+| [Enter 키 표시](../../spec/internal/evidence/u06-enter-key-2026-12-29/README.md) | 힌트의 변경·제거, 입력값과 OS 편집기 속성을 저장한 기록에서 확인 |
+| [iOS 한국어 키보드](../../spec/internal/evidence/u06-keyboard-screen-2026-12-29/README.md) | 변경 전후 Vite와 Rspack 앱의 키 이름, 값, 닫기와 재열기, 입력기 종류를 대조 |
 | [서명 앱의 한도](../../spec/internal/evidence/d04-preview-limit-2026-12-29/README.md) | 같은 서명에서 큰 파일의 거부와 재시도, 앱 재시작과 복구 상태의 기록 비교 |
 | [모바일 Rust 패키지](../../spec/internal/0160-mobile-rust.md) | Cargo.lock과 표, 대상별로 보관한 선언 목록의 요약값 비교. Cargo 트리 재생성은 의존성이 준비된 환경에서 별도로 실행한다. |
 | [적합성 검사](../../spec/0009-conformance-scenarios.md) | 저장한 자료와 비교기 재현, 손상·누락 검출 및 엄격 판정의 알려진 차이 확인 |

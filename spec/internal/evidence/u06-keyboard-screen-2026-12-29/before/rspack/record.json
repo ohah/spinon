@@ -1,0 +1,160 @@
+{
+  "version": "before",
+  "bundler": "rspack",
+  "device": {
+    "model": "iPhone 17 Pro",
+    "version": "iOS 26.2",
+    "locale": "ko_KR",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ]
+  },
+  "app": "dev.spinon.preview.p5f7a18eefaf3193c",
+  "binary": "f47892cbd60236449fd9b6b523a45b496b244f0dce0d86890d4b84d16da519e3",
+  "host": "535f7208aa5ee40d6fd2e3400a4e7a78721c72b46c9a7c039fcae2a12220fea6",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 460293,
+      "sha256": "392cbbddd018a416f9f91139f7baa0d782a93ffcc4269649225c3ec61d7c704b"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 548757,
+      "sha256": "529df7280f58f340d80a5127c6d3d974b5d25326849a285ee797f0ebdd04a845"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 655,
+      "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+    }
+  ],
+  "source": {
+    "App.jsx": "bfcf1035f3187d9a4d6dc49772bdfafc149469acbb19574a26ce82d40387ae61",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0"
+  },
+  "steps": [
+    {
+      "name": "start",
+      "json": "d32ad424aadb0ca585ae9ad9bdc3d708b409258019c1b13ac9283fb8ac5d4d84",
+      "png": "3aea6beabae7a1ea7e342aef24fc48d0ed3d26f698c4bcb360d1aa046e706a44"
+    },
+    {
+      "name": "tap",
+      "json": "75b79371d508072c9642288e502495b4b5d21831dc2d6730b4197eac144b2082",
+      "png": "19164afdf7e00843decfd5d90e110b38706a4805862f976e37c0d46b9bcfde7e"
+    },
+    {
+      "name": "numeric",
+      "json": "68f0d79c35f412d570eff97948ffa282ba6d4b83efb6abe0ea499ee2c03e9dcb",
+      "png": "6f99e4047505959abd58e415aea680ef0b18882be3021d5ecffe2ba70495cec1"
+    },
+    {
+      "name": "seven",
+      "json": "691e49dbfda2a736d158e5ade86e7fc2752b4ad37f8175e9e7b53f31e0ef2bd1",
+      "png": "9791e6721ba8fd817370d1e9b8504edaf131575e189131ec8395ec695720df11"
+    },
+    {
+      "name": "1",
+      "json": "b55c6611fc33129d64d3474b2948d67374a0fc887f38f4494de2f84de2e549e2",
+      "png": "bbe6d06dff419cdce34eca0c2db7e86998ef158beb38184570a7fa586766b46f"
+    },
+    {
+      "name": "letters",
+      "json": "72defd2fbbf4d615b69a0cf5d4418ec52ec06da251d9a0ff24832c77df3e89c4",
+      "png": "b1062b390394d7a5c22a87c2d55ce83456342728debb52b6cc27d448607c45e9"
+    },
+    {
+      "name": "dismiss",
+      "json": "3a06f8abdfa2379e78252a6700db1a65a79a4d1656af298a8abad06d48cbaaff",
+      "png": "b7e8533ead952a259b48bb3c0dcd18c50bee6410b59df0daf2bb7039111ef552"
+    },
+    {
+      "name": "reopen",
+      "json": "72defd2fbbf4d615b69a0cf5d4418ec52ec06da251d9a0ff24832c77df3e89c4",
+      "png": "cf15d07bf1a29b22dd0804a0b74f07c7a0f1e4b20f028a9fe015a6aadd1edaaa"
+    },
+    {
+      "name": "after-2",
+      "json": "da66d452b4233d8a9d6718ee28a75895384758232523c691a0417e217b80634b",
+      "png": "ef086885150d6d6e3f2ef04497ad9883d8b6a688a011ff1d6046250a844572f9"
+    },
+    {
+      "name": "2",
+      "json": "6dfb6ef2fb90e8feec40918bee13d6da2df0449fc84e8328bdc5fbb9e4eeafa8",
+      "png": "067342f3ecbb07c0afbea95820c9a4425269197e640c2a85dad9c8aef40377da"
+    },
+    {
+      "name": "after-3",
+      "json": "4cb307a951acd9f7a51aaa83870b99af8dd4874198c17829377f3a89d030d6dd",
+      "png": "d94395ec86c6f976a6643bb264bc7299c7ceb1096171dc4fae119231537503e4"
+    },
+    {
+      "name": "3",
+      "json": "4ab0bd652e0039ed704adb17eda7bde4678fef16a502f27730137661185d3800",
+      "png": "d182bfea08000c3e8bb2fd5e8be7a28fa7e9f0e3a477a3b0ab16a17af5993070"
+    },
+    {
+      "name": "after-4",
+      "json": "a502730fd0494d0d1dd030571dce644c3eeb59212ed7f3dd85cd80d4687a07e4",
+      "png": "18a9f2c0abf356c91c0d626152a689fa76b6ff24c54dbd3ecef896f11233cc02"
+    },
+    {
+      "name": "4",
+      "json": "aa84f6f66012acd15f80100e4de247469905c57f1ed6b922aab625b9239752d0",
+      "png": "db34060e67e750672a653ebd37725f806b807aa664fd2cdbd712992e30088c65"
+    },
+    {
+      "name": "after-5",
+      "json": "9e7ca33597c49c47242fa9e5afd72d2cf7b4377bf409d57a275b2844f562d798",
+      "png": "c92d7749be8575e5241b03b8ac2ddd41a5ae46e042521e9a1fae84199a947b2d"
+    },
+    {
+      "name": "5",
+      "json": "8c396172fa2b13b71d24375de4217a6e8db183381ac77866f0e2bde099eff236",
+      "png": "677a89df30dd2fa7fb3fb58b4790fedfb052b677406fb7f5f7feac9da7e33f44"
+    },
+    {
+      "name": "after-6",
+      "json": "072c5359af187ed546059abbdf582a3aebdbcf573fb81c014b958b4fe58fd033",
+      "png": "c9bc706e1b61256c0790b72f996ed5ac966b14a31f264375cc5fec4b886fd7cc"
+    },
+    {
+      "name": "6",
+      "json": "3736421a4820c0733d401bf1909a7ffe2d6711078c6e12ce47dbaa1e2706bdfc",
+      "png": "8ac26918bf496212ca40e46d3a294fd846109507710b538f98790e4055d4028e"
+    },
+    {
+      "name": "after-7",
+      "json": "8bbab30e5b5c5ae2f6201ba25aee7eb90ebefb6bc3a098a7076e27a6cad94f82",
+      "png": "681dbd5c080587de3c567b9107b3877990ce6337b747398ffb4a69906fbf2668"
+    },
+    {
+      "name": "7",
+      "json": "b1cdf8c88e35208121c5ce3ab7d0030880dfb18f75bbbf289ca0d4987fc805a6",
+      "png": "02d6167ce108d446213b5cc16b3e987f9bbfdd8dabfa29ca020f63f8015e9ca3"
+    },
+    {
+      "name": "after-8",
+      "json": "b7b54d12f34bc22eadaac0b35c1b9aca62de4c088032472684f26a9f5df26514",
+      "png": "b85d39efe8bd16d2a83459a4f487ea6ad8356c3c766d2e45efdb506b6126ecfd"
+    },
+    {
+      "name": "8",
+      "json": "f9e686a8b55b0f689773d31c7347b753614e6d9b334dbabe7e3fb3b522ef30fc",
+      "png": "dd903d99b43684b2b1b8ea91ce6b76b3d15fbbf643552ff3317c433be1153ade"
+    },
+    {
+      "name": "after-9",
+      "json": "03a17b73efdd1b4987d02a0157abda1d379ab5d2af5d5ab9260a6a5ca8537588",
+      "png": "d446c789cf7d8d3fe35d3685b2394aade7d75fdee52f99a58411770d903597f3"
+    },
+    {
+      "name": "9",
+      "json": "604e49dcdbc3250af773a6e5a6411b2cd640873cba1b53dd676c6abcc12fd613",
+      "png": "6101d9698dc19b03aec0eceb2ebe586f2fba3309fca2a7a9e93e59b25fe60b18"
+    }
+  ]
+}

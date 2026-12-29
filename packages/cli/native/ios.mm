@@ -511,6 +511,9 @@ static UIKeyboardType keyboardHint(NSString *mode) {
         if (![field.text isEqualToString:control[@"value"]]) field.text = control[@"value"];
         UIKeyboardType keyboard = keyboardHint(control[@"inputMode"]);
         UIReturnKeyType action = enterKeyHint(control[@"enterKeyHint"]);
+        // WebSearch는 동작 키를 이동으로 고정할 수 있다. 앱이 다른 키를 요청하면 그 표시를 우선한다.
+        if (keyboard == UIKeyboardTypeWebSearch && control[@"enterKeyHint"] && action != UIReturnKeyGo)
+          keyboard = UIKeyboardTypeDefault;
         if (field.keyboardType != keyboard || field.returnKeyType != action) {
           field.keyboardType = keyboard;
           field.returnKeyType = action;
