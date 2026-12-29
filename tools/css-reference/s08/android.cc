@@ -8,7 +8,7 @@ struct AndroidBlock : Block {
 };
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_spinon_counter_SpinonActivity_draw(JNIEnv *env, jclass, jobject surface, jint scale) {
+Java_dev_spinon_counter_SpinonActivity_draw(JNIEnv *env, jclass, jobject surface, jint scale, jint fontCase) {
   if (scale != 1 && scale != 2) return 0;
   auto app = std::make_unique<AndroidBlock>();
   app->window = ANativeWindow_fromSurface(env, surface);
@@ -16,7 +16,7 @@ Java_dev_spinon_counter_SpinonActivity_draw(JNIEnv *env, jclass, jobject surface
   if (app->record("host", app->host ? 0 : -1)) {
     app->attached = spinon_runtime_gpu_host_create_android(
       app->host, app->window, 320 * scale, 240 * scale, 0, app->buf, sizeof(app->buf)) != nullptr;
-    if (app->record("attach", app->attached ? 0 : -1) && app->render(scale)) app->trace += "ok\n";
+    if (app->record("attach", app->attached ? 0 : -1) && app->render(scale, fontCase)) app->trace += "ok\n";
   }
   return reinterpret_cast<jlong>(app.release());
 }

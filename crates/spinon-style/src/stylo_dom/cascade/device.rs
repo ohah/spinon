@@ -171,7 +171,12 @@ pub(super) fn make_device(quirks_mode: QuirksMode, viewport: CssViewport) -> Dev
         device_size,
         euclid::Scale::new(viewport.device_scale_factor),
         Box::new(font_metrics),
-        ComputedValues::initial_values_with_font_override(Font::initial_values()),
+        ComputedValues::initial_values_with_font_override(
+            media_environment
+                .standard_font
+                .as_ref()
+                .map_or_else(Font::initial_values, crate::CssStandardFont::initial_font),
+        ),
         color_scheme,
         primary_pointer,
         all_pointers,

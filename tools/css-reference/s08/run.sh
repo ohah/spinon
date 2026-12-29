@@ -6,6 +6,8 @@ device=${2:?기기}
 app=${3:?빌드 경로}
 id=${4:?앱 ID}
 out=${5:?새 기록 경로}
+font_case=${6:-0}
+[[ "$font_case" =~ ^[0-3]$ ]]
 [[ "$id" =~ ^dev\.spinon\.preview\.p[0-9a-f]{16}$ ]]
 mkdir "$out"
 if [[ "$system" == android ]]; then
@@ -29,11 +31,11 @@ for scale in 1 2; do
   if [[ "$system" == android ]]; then
     "${agent[@]}" shell am force-stop "$id"
     "${agent[@]}" shell run-as "$id" rm -f files/block.txt files/block.png
-    "${agent[@]}" shell am start -W -n "$id/dev.spinon.counter.SpinonActivity" --ei scale "$scale"
+    "${agent[@]}" shell am start -W -n "$id/dev.spinon.counter.SpinonActivity" --ei scale "$scale" --ei fontCase "$font_case"
   else
     if [[ $scale == 2 ]]; then "${agent[@]}" terminate "$device" "$id"; fi
     rm -f "$container/tmp/block.txt"
-    "${agent[@]}" launch "$device" "$id" -scale "$scale"
+    "${agent[@]}" launch "$device" "$id" -scale "$scale" -fontCase "$font_case"
   fi
   for ((n=0;n<150;n++)); do
     if [[ "$system" == android ]]; then

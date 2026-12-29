@@ -25,6 +25,7 @@ pub(super) mod ota_preview;
 mod preview;
 #[cfg(feature = "settings-host")]
 mod settings;
+mod standard_font;
 mod surface;
 #[cfg(feature = "cli-document-inspect")]
 mod tap_probe;

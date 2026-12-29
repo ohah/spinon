@@ -30,6 +30,8 @@ mod c12_fixed;
 mod c18_3_object_fit;
 #[path = "runtime_layout_tests/root_html_initial_only.rs"]
 mod root_html_initial_only;
+#[path = "runtime_layout_tests/standard_font.rs"]
+mod standard_font;
 
 use std::sync::Arc;
 

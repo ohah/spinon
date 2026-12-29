@@ -1,0 +1,90 @@
+{
+  "default": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [],
+      "observation": false,
+      "sha256": "912213c87353cb8a25279cdbb8bf6492f39f789fb3eae09cb2a99d3c9071dbca",
+      "bytes": 68806480
+    },
+    "aarch64-linux-android": {
+      "symbols": [],
+      "observation": false,
+      "sha256": "2aaf917b75eea5b32ffeaf111e5ad864bf3c7bd95f4980f2880a68addd86099b",
+      "bytes": 94145296
+    }
+  },
+  "product": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_set_standard_font"
+      ],
+      "observation": false,
+      "sha256": "47e2f3df881a261b7306cb1de39679f09d98895673eea553a45d23c14b434588",
+      "bytes": 82982944
+    },
+    "aarch64-linux-android": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_set_standard_font"
+      ],
+      "observation": false,
+      "sha256": "7aa37f226e49916b31aa0834b6aa0b06d2c158e1c290d4304de2758f2612a34f",
+      "bytes": 118299680
+    }
+  },
+  "fixture": {
+    "aarch64-apple-ios-sim": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_set_standard_font",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "observation": true,
+      "sha256": "fe4c6a7d2d0a463af5dd384d37862ce16990ba8e791cf232a3955c5a91c40963",
+      "bytes": 99671304
+    },
+    "aarch64-linux-android": {
+      "symbols": [
+        "spinon_runtime_gpu_host_new",
+        "spinon_runtime_gpu_host_set_standard_font",
+        "spinon_runtime_gpu_host_s08_new",
+        "spinon_runtime_gpu_host_s08_observe"
+      ],
+      "observation": true,
+      "sha256": "ad8b94d4955396887a4ef190419b4d35542abc375acecb76b150ed9c64bcf2ee",
+      "bytes": 136969738
+    }
+  },
+  "apps": {
+    "android": "afd2d198e155980fcae965fd52edaffaadc95633fcc472301f0b003a438cac70",
+    "ios": "3ddd7e01ef2193059fdf122507d698a7bf2fc5dd9a86e0fe3ee3c76fe5e2d749"
+  },
+  "records": {
+    "alternate/android/1.png": "50813df960c5b8001d8e6494d75c24d004ee1cda06e0c14f7bf80b464b8a4363",
+    "alternate/android/1.txt": "876ae8cad20f47a87de04eb2e64821f336b37a8946ff8685a6a70b18e7c0e0a1",
+    "alternate/android/2.png": "60f1b3795525167b91e45cd150622c8d16ff352eb45ddcbceb537d5a6ceb17fa",
+    "alternate/android/2.txt": "4376a795a80e3702b2dbc0d2014cd127be188f3274d925d534fc3d7394874202",
+    "alternate/ios/1.txt": "be5abf06e06eac696e86aa9029f263e05eb73ff632777257aa54a895cb46d622",
+    "alternate/ios/2.txt": "08f400ae415af54f28d290ac8129ca6369c7d5da08a10a312ddf700985cb6dbf",
+    "default/android/1.png": "50813df960c5b8001d8e6494d75c24d004ee1cda06e0c14f7bf80b464b8a4363",
+    "default/android/1.txt": "d869257f63b162041dc67ea4dccbbc396ecf98c303693adee261268be6e8ecad",
+    "default/android/2.png": "60f1b3795525167b91e45cd150622c8d16ff352eb45ddcbceb537d5a6ceb17fa",
+    "default/android/2.txt": "f602213d7a04983b99eec7d8a368ac32584e15a6098a135f8770b5b0a2bc7749",
+    "default/ios/1.txt": "018974db7c837947dce9f08f7bb8c5eaaca72ffd67c8f730294ae5ebd29e4c49",
+    "default/ios/2.txt": "4643a56451cbdf43bf0c31e3925b3905e84401dec9f96381f703db35558ab980",
+    "matched/android/1.png": "50813df960c5b8001d8e6494d75c24d004ee1cda06e0c14f7bf80b464b8a4363",
+    "matched/android/1.txt": "3a6924c23852f75e086a507ef6d57648de34c114981a7250a92175652ec207f6",
+    "matched/android/2.png": "60f1b3795525167b91e45cd150622c8d16ff352eb45ddcbceb537d5a6ceb17fa",
+    "matched/android/2.txt": "528d28f84264f93d9ad517cfb07dd7c93afccf7021e7e32035911590e8a07314",
+    "matched/ios/1.txt": "05c7ee7e038e09df945feab28d2aedf9f18f1c3eca32e3ac6bb5b2df316273d5",
+    "matched/ios/2.txt": "bcb6d83fe678f0fc4c9e14e5b8400bea8ac4b8682f87daa3eab32dfc3fbe2278",
+    "reset/android/1.png": "50813df960c5b8001d8e6494d75c24d004ee1cda06e0c14f7bf80b464b8a4363",
+    "reset/android/1.txt": "85012e4efccafd6c6f4d097acd142dc48ad2078a7b3fcdc4d472e668203086db",
+    "reset/android/2.png": "60f1b3795525167b91e45cd150622c8d16ff352eb45ddcbceb537d5a6ceb17fa",
+    "reset/android/2.txt": "d99726899eac2a7bdd0bda6b647138c20316829108f3c06c65b1c1313ffc641f",
+    "reset/ios/1.txt": "18f0ea172d20e961e39a4d5b1bdc22333ef03ff3b3bff8f2dcb055615f3d9320",
+    "reset/ios/2.txt": "f415ac18078f58cf565ee1fca9389467a3f217e32b07c9bb11a2e6b7b40f7a01"
+  }
+}

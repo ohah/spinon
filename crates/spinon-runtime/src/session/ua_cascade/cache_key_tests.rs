@@ -48,6 +48,10 @@ fn cache_key_uses_exact_viewport_bits_and_all_media_inputs() {
 
     let media_variants = [
         CssMediaEnvironment {
+            standard_font: Some(spinon_style::CssStandardFont::new("Georgia").unwrap()),
+            ..base.viewport.media_environment
+        },
+        CssMediaEnvironment {
             color_scheme: spinon_style::CssColorScheme::Dark,
             ..base.viewport.media_environment
         },

@@ -91,6 +91,8 @@ pub struct CssMediaEnvironment {
     pub all_pointers: CssPointerCapabilities,
     /// 기기에서 움직임을 줄이도록 설정했는지 여부입니다. CSS의 `prefers-reduced-motion`입니다.
     pub reduced_motion: bool,
+    /// 이 환경에서 선언이 없는 문서에 적용할 표준 글꼴 이름이다. 미지정 시 Stylo 초기값을 쓴다.
+    pub standard_font: Option<crate::CssStandardFont>,
 }
 
 impl CssMediaEnvironment {
@@ -106,6 +108,7 @@ impl CssMediaEnvironment {
             hover: true,
         },
         reduced_motion: false,
+        standard_font: None,
     };
 
     /// 터치 중심 모바일 Chromium fixture의 기본 입력입니다.
@@ -120,6 +123,7 @@ impl CssMediaEnvironment {
             hover: false,
         },
         reduced_motion: false,
+        standard_font: None,
     };
 
     pub(crate) fn is_valid(self) -> bool {

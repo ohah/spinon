@@ -67,3 +67,18 @@ Android API 37 emulator 및 iOS 26.2 Simulator에서는 layout=ready, 동일 fix
 [6회 실행](evidence/s08-block-2026-12-28/README.md)은 웹의 PNG, Android PixelCopy, iOS Metal 표면 표본에서 일치했다. [0009](../0009-conformance-scenarios.md)의 모든 문자열 일치 조건에서는 두 모바일의 기본 글꼴이 다르다. 앱의 기본 글꼴이나 공개 지원 계약은 바꾸지 않았다.
 
 [표준 글꼴 대조](evidence/s08-font-default-2026-12-29/README.md)에서는 Chrome의 standard 설정에 따라 달라지는 일곱 요소를 확인했다. 모바일 계산값의 초기 글꼴은 Stylo 0.22.0의 serif다. 선언을 직접 받았거나 그 선언을 상속한 두 요소는 설정에 영향받지 않았다. 계산값만으로 실제로 선택한 글꼴이나 글자 폭을 알 수 없다.
+
+## 호스트의 표준 글꼴
+
+2026-12-29 · S08 · 0.1.0-draft · [비교 계획](../../plan/s08-standard-font.md) · [두 모바일의 계산값과 표면](evidence/s08-standard-font-2026-12-29/README.md)
+
+- Rust에서는 [CssStandardFont](../../crates/spinon-style/src/standard_font.rs)의 new로 만든 이름을 CssMediaEnvironment의 standard_font에 넣고 기존 환경 갱신 함수를 호출한다. 구조체를 직접 생성하는 호출부에는 새 필드가 필요하다. MOBILE과 DESKTOP은 모두 None으로 시작한다.
+- [C 인터페이스](../../crates/spinon-ffi/include/spinon_ffi.h)의 GPU 호스트는 다음과 같이 이름을 지정한다. 살아 있는 호스트를 사용하고 해제와 경합하지 않는다. 설정 함수가 반환할 때까지 입력을 읽을 수 있어야 한다. 호출자가 소유한 입력은 복사한다. 다음 spinon_runtime_gpu_host_set_environment에서 적용한다.
+
+```c
+const uint8_t family[] = "Georgia";
+int32_t result = spinon_runtime_gpu_host_set_standard_font(host, family, sizeof(family) - 1);
+```
+
+- 지정한 이름은 1~64바이트의 UTF-8 문자열 하나다. 이 길이는 복사 가능한 내부 환경 값의 크기를 고정하기 위한 구현 한도다. NUL 종료 문자를 길이에 포함하지 않는다. 일반 글꼴 키워드도 이름으로 취급하며 CSS 선언을 파싱하지 않는다. 앞뒤 공백이나 제어 문자, 빈 이름, 길이 초과, 잘못된 UTF-8이나 인자는 -1을 반환하고 기존 이름을 보존한다. null과 길이 0을 함께 전달하면 미지정으로 돌아간다. 설정과 초기화 성공은 0이다.
+- Android와 iOS에 같은 규칙을 적용한다. 이름을 바꾼 환경은 새 번호로 다시 계산한다. 다른 환경 값과 이름이 모두 같으면 환경 번호를 유지한다. 미지정 시 Stylo의 기존 serif가 초기값이다. CSS 선언과 상속을 그대로 적용한다. 이 함수는 플랫폼 글꼴을 설치하거나 기기에서 브라우저 설정을 읽어 오지 않는다.

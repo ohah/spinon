@@ -35,6 +35,7 @@ node --test packages/docs/rust-inventory.test.mjs packages/cli/test/recorded-hos
 node --test tools/ci/devices.test.mjs tools/conformance/check.test.mjs
 node tools/conformance/check.mjs
 node tools/css-reference/s08/font-default.mjs --verify spec/internal/evidence/s08-font-default-2026-12-29/observation.json
+node tools/css-reference/s08/standard-font.mjs spec/internal/evidence/s08-standard-font-2026-12-29 --verify
 node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboard-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --enter spec/internal/evidence/u06-enter-key-2026-12-29

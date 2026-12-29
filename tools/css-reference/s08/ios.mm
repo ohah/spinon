@@ -15,6 +15,7 @@
 @implementation Delegate
 - (BOOL)application:(UIApplication *)app didFinishLaunchingWithOptions:(NSDictionary *)options {
   int scale = [[[NSUserDefaults standardUserDefaults] stringForKey:@"scale"] intValue];
+  int fontCase = (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"fontCase"];
   if (scale != 1 && scale != 2) return NO;
   self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
   self.window.rootViewController = [UIViewController new];
@@ -39,7 +40,7 @@
         dispatch_sync(dispatch_get_main_queue(), ^{
           result = spinon_runtime_gpu_host_configure_uikit_surface(b->host, b->buf, sizeof(b->buf));
         });
-        if (b->record("configure", result) && b->render(scale)) b->trace += "ok\n";
+        if (b->record("configure", result) && b->render(scale, fontCase)) b->trace += "ok\n";
         b->record("detach", spinon_runtime_gpu_host_destroy_renderer(b->host, b->buf, sizeof(b->buf)));
       }
     }

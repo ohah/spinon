@@ -859,6 +859,11 @@ uint64_t spinon_runtime_gpu_host_begin_presentation_update(
    spinon_runtime_gpu_host_set_environment부터 씁니다. */
 int32_t spinon_runtime_gpu_host_set_reduced_motion(SpinonRuntimeGpuHost *host,
                                                    int32_t is_reduced);
+/* 다음 set_environment부터 적용할 단일 글꼴 이름을 복사합니다. UTF-8 1~64바이트이며
+   앞뒤 공백과 제어 문자는 허용하지 않습니다. NULL과 0으로 초기화합니다.
+   성공하면 0, 입력 오류면 기존 이름을 유지하고 -1을 반환합니다. */
+int32_t spinon_runtime_gpu_host_set_standard_font(SpinonRuntimeGpuHost *host,
+                                                 const uint8_t *name, size_t len);
 /* `layout_timeout_millis`는 CSS 계산 결과 대기만 제한합니다. */
 int32_t spinon_runtime_gpu_host_set_environment(
     SpinonRuntimeGpuHost *host, float width_css_px, float height_css_px,

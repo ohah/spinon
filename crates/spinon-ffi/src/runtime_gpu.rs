@@ -140,6 +140,7 @@ struct RuntimeGpuHost {
     root_html_page_scale: Mutex<Option<RootHtmlPageScaleMapping>>,
     /// 기기에서 움직임을 줄이도록 설정했는지 여부. 다음 환경 갱신부터 쓴다.
     reduced_motion: AtomicBool,
+    standard_font: Mutex<Option<spinon_style::CssStandardFont>>,
     pending_uikit_surface: Mutex<Option<PendingRuntimeSurface>>,
 }
 
@@ -390,6 +391,7 @@ impl RuntimeGpuHost {
             root_html_canvas_color: Mutex::new(None),
             root_html_page_scale: Mutex::new(None),
             reduced_motion: AtomicBool::new(false),
+            standard_font: Mutex::new(None),
             pending_uikit_surface: Mutex::new(None),
         }
     }
@@ -820,6 +822,7 @@ impl RuntimeGpuHost {
             CssColorScheme::Light
         };
         environment.reduced_motion = self.reduced_motion.load(Ordering::Acquire);
+        environment.standard_font = *lock(&self.standard_font);
         let root_html_environment_active = self.root_html_default_render
             || {
                 #[cfg(feature = "c04-12-root-html-block-paint-fixture-test")]

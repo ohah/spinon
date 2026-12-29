@@ -169,6 +169,7 @@ fn media_environment(value: &Value) -> CssMediaEnvironment {
             hover: all["hover"].as_bool().unwrap(),
         },
         reduced_motion: false,
+        standard_font: None,
     }
 }
 
@@ -230,6 +231,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
                     hover: false,
                 },
                 reduced_motion: false,
+                standard_font: None,
             },
             [
                 ("pointer-none", "none"),
@@ -257,6 +259,7 @@ fn mixed_and_absent_pointer_mappings_follow_stylo_022_media_features() {
                     hover: true,
                 },
                 reduced_motion: false,
+                standard_font: None,
             },
             [
                 ("pointer-none", "block"),

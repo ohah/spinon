@@ -35,6 +35,8 @@ mod media_css;
 mod opaque_css_srgb;
 mod prefixed_css;
 mod s04_color_syntax;
+mod standard_font;
+pub use standard_font::CssStandardFont;
 mod stylesheet_registry;
 mod stylo_dom;
 mod supports_css;

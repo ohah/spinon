@@ -13,15 +13,17 @@ import java.util.concurrent.*;
 public class SpinonActivity extends Activity implements SurfaceHolder.Callback {
     static { System.loadLibrary("counter"); }
     private static native String release(long ptr);
-    private static native long draw(Surface surface, int scale);
+    private static native long draw(Surface surface, int scale, int fontCase);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private Future<?> drawing;
     private SurfaceView view;
     private int scale;
+    private int fontCase;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         scale = getIntent().getIntExtra("scale", 0);
+        fontCase = getIntent().getIntExtra("fontCase", 0);
         if (scale != 1 && scale != 2) { finish(); return; }
         view = new SurfaceView(this);
         view.getHolder().setFixedSize(320 * scale, 240 * scale);
@@ -41,7 +43,7 @@ public class SpinonActivity extends Activity implements SurfaceHolder.Callback {
             HandlerThread receiver = new HandlerThread("block-readback");
             receiver.start();
             CompletableFuture<Integer> copied = new CompletableFuture<>();
-            long ptr = draw(holder.getSurface(), scale);
+            long ptr = draw(holder.getSurface(), scale, fontCase);
             int result = -1;
             String log;
             try {
