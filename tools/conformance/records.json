@@ -138,5 +138,17 @@
   "spec/internal/evidence/u06-input-async-2026-12-29": {
     "files": 114,
     "sha256": "2939f1a9b2f30e0a1216c1dcd5bc80c597784454ed947d7b8574bec6f8783672"
+  },
+  "spec/internal/evidence/j10-attribute-order-2026-12-29": {
+    "files": 44,
+    "sha256": "8eb05418b75d8d5e879a04c863dfe548317a0ac9c001e099275cd4e11c93c924"
+  },
+  "spec/internal/evidence/j11-data-attributes-2026-12-29": {
+    "files": 50,
+    "sha256": "ec978c879d9a2432ba7d97caf7dd4a89599a4b0ae0a20fb1872a7f27677ca630"
+  },
+  "spec/internal/evidence/j12-observer-root-2026-12-29": {
+    "files": 52,
+    "sha256": "b9f8a1a07474db3ff13006d4092ab221893356b54b7c367db2fe94c4f0dc727b"
   }
 }

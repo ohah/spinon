@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
-import {cases,containerCases,originalCases,styleCases} from './dom-inputs.mjs';
+import {cases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -56,8 +56,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),2427);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),42);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),2573);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),45);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -82,16 +82,20 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[0].error,'기록 수 또는 해시 불일치');
   assert.equal(failed[1].error,'검사기 실패');
   assert.ok(failed.every(x=>!x.results));
-  assert.equal(result.rows.at(-1).checks,2);
+  assert.equal(result.rows.at(-1).checks,3);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
 });
 
 test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
-  assert.equal(cases.length,19);
+  assert.equal(cases.length,22);
+  assert.equal(observerCases.length,19);
+  assert.equal(observerCases.reduce((n,c)=>n+c.count,0),497);
+  assert.equal(parse(['--verify-observers','out']).mode,'--verify-observers');
+  assert.deepEqual(cases.filter(c=>!observerCases.includes(c)).map(c=>c.name),['attributes','dataset','roots']);
   assert.equal(containerCases.length,14);
   assert.equal(containerCases.reduce((n,c)=>n+c.count,0),371);
   assert.equal(parse(['--verify-containers','out']).mode,'--verify-containers');
-  assert.deepEqual(cases.filter(c=>!containerCases.includes(c)).map(c=>c.name),
+  assert.deepEqual(observerCases.filter(c=>!containerCases.includes(c)).map(c=>c.name),
     ['containerbox','containerflow','indices','margins','pixels']);
   assert.equal(styleCases.length,12);
   assert.equal(styleCases.reduce((n,c)=>n+c.count,0),319);
@@ -101,13 +105,13 @@ test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수�
     ['order','text','editing','collections','tokens','selectors','layout','events','inputs']);
   assert.equal(originalCases.reduce((n,c)=>n+c.count,0),234);
   assert.equal(parse(['--verify-original','out']).mode,'--verify-original');
-  assert.equal(new Set(cases.map(c=>c.name)).size,19);
-  assert.equal(cases.reduce((n,c)=>n+c.count,0),497);
+  assert.equal(new Set(cases.map(c=>c.name)).size,22);
+  assert.equal(cases.reduce((n,c)=>n+c.count,0),583);
   const args=['--run','out','emulator-5554','00000000-0000-0000-0000-000000000000','sock'];
   assert.equal(parse(args).mode,'--run');
   assert.equal(parse(['--verify','out']).mode,'--verify');
   for(const invalid of [
-    [],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
+    [],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
     args.with(0,'--verify'),args.with(1,''),args.with(2,'physical'),args.with(3,'--help'),
     args.with(4,''),[...args,'../../other.mjs'],
   ])assert.throws(()=>parse(invalid));
@@ -131,16 +135,16 @@ test('실행 디렉터리의 자료를 빼거나 Chrome 입력을 바꾸면 판�
   assert.throws(()=>verifyCase(dir,item),assert.AssertionError);
 });
 
-test('계산 스타일과 인라인 선언, 상자 조건은 세 배율 모두 대조한다',t=>{
+test('스타일과 상자, 관찰자와 사용자 데이터는 세 배율 모두 대조한다',t=>{
   const dir=workspace(t);
-  for(const name of ['inline','computed','containers','containerbox','containerflow','indices','margins','pixels']){
+  for(const name of ['inline','computed','containers','containerbox','containerflow','indices','margins','pixels','roots','dataset']){
     const item=cases.find(c=>c.name===name);
     const folder=join(root,'spec/internal/evidence',item.record);
     const out=join(dir,name);
     for(const b of ['vite','rspack'])cpSync(join(folder,b),join(out,b),{recursive:true});
     const result=verifyCase(out,item);
     assert.equal(result.files,48);
-    assert.equal(result.count,({containers:18,containerbox:18,containerflow:18,margins:42,pixels:21})[name]??27);
+    assert.equal(result.count,({containers:18,containerbox:18,containerflow:18,margins:42,pixels:21,roots:37,dataset:24})[name]??27);
     cpSync(join(out,'rspack/chrome-3.json'),join(out,'rspack/chrome-2.625.json'));
     assert.throws(()=>verifyCase(out,item),new RegExp(name+' rspack chrome-2'));
     rmSync(join(out,'vite/chrome-3.json'));

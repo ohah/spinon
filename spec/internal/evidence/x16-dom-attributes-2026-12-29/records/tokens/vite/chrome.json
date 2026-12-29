@@ -1,0 +1,679 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "초기",
+      [
+        null,
+        "",
+        "",
+        "",
+        0,
+        []
+      ],
+      true,
+      true,
+      "[object DOMTokenList]",
+      [
+        "TypeError",
+        false
+      ],
+      "undefined",
+      "undefined"
+    ],
+    [
+      "없는 속성",
+      true,
+      null,
+      false,
+      null,
+      false,
+      null
+    ],
+    [
+      "빈 추가",
+      true,
+      [
+        "",
+        "",
+        "",
+        "",
+        0,
+        []
+      ]
+    ],
+    [
+      "공백",
+      [
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        5,
+        [
+          "a",
+          "A",
+          "한",
+          "두",
+          " \u000b"
+        ]
+      ],
+      true,
+      true,
+      false,
+      false,
+      true,
+      true
+    ],
+    [
+      "조회",
+      "a",
+      "A",
+      "A",
+      "a",
+      null,
+      "undefined",
+      [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      true,
+      false,
+      true
+    ],
+    [
+      "순번 보호",
+      true,
+      false,
+      [
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        " a\tA\n한\r한\f두  a   \u000b ",
+        5,
+        [
+          "a",
+          "A",
+          "한",
+          "두",
+          " \u000b"
+        ]
+      ]
+    ],
+    [
+      "순회",
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        "a",
+        "A",
+        "한",
+        "두",
+        " \u000b"
+      ],
+      [
+        [
+          0,
+          "a"
+        ],
+        [
+          1,
+          "A"
+        ],
+        [
+          2,
+          "한"
+        ],
+        [
+          3,
+          "두"
+        ],
+        [
+          4,
+          " \u000b"
+        ]
+      ],
+      [
+        [
+          "a",
+          0,
+          true,
+          true
+        ],
+        [
+          "A",
+          1,
+          true,
+          true
+        ],
+        [
+          "한",
+          2,
+          true,
+          true
+        ],
+        [
+          "두",
+          3,
+          true,
+          true
+        ],
+        [
+          " \u000b",
+          4,
+          true,
+          true
+        ]
+      ]
+    ],
+    [
+      "추가",
+      true,
+      [
+        "a A 한 두  \u000b 가 나",
+        "a A 한 두  \u000b 가 나",
+        "a A 한 두  \u000b 가 나",
+        "a A 한 두  \u000b 가 나",
+        7,
+        [
+          "a",
+          "A",
+          "한",
+          "두",
+          " \u000b",
+          "가",
+          "나"
+        ]
+      ]
+    ],
+    [
+      "제거",
+      true,
+      [
+        "A 한 두  \u000b 나",
+        "A 한 두  \u000b 나",
+        "A 한 두  \u000b 나",
+        "A 한 두  \u000b 나",
+        5,
+        [
+          "A",
+          "한",
+          "두",
+          " \u000b",
+          "나"
+        ]
+      ]
+    ],
+    [
+      "유지",
+      true,
+      "  가 나   가  ",
+      false,
+      "  가 나   가  ",
+      false,
+      [
+        "  가 나   가  ",
+        "  가 나   가  ",
+        "  가 나   가  ",
+        "  가 나   가  ",
+        2,
+        [
+          "가",
+          "나"
+        ]
+      ]
+    ],
+    [
+      "토글",
+      false,
+      "나",
+      true,
+      "나 다",
+      false,
+      "나",
+      true,
+      "나 다",
+      false,
+      true,
+      [
+        "다 라",
+        "다 라",
+        "다 라",
+        "다 라",
+        2,
+        [
+          "다",
+          "라"
+        ]
+      ]
+    ],
+    [
+      "앞 교체",
+      [
+        " a  b c a   ",
+        " a  b c a   ",
+        " a  b c a   ",
+        " a  b c a   ",
+        3,
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      true,
+      [
+        "c b",
+        "c b",
+        "c b",
+        "c b",
+        2,
+        [
+          "c",
+          "b"
+        ]
+      ]
+    ],
+    [
+      "뒤 교체",
+      [
+        "  a b c a  ",
+        "  a b c a  ",
+        "  a b c a  ",
+        "  a b c a  ",
+        3,
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      true,
+      [
+        "a b",
+        "a b",
+        "a b",
+        "a b",
+        2,
+        [
+          "a",
+          "b"
+        ]
+      ],
+      true
+    ],
+    [
+      "동일 교체",
+      true,
+      "a b",
+      true,
+      [
+        "새 b",
+        "새 b",
+        "새 b",
+        "새 b",
+        2,
+        [
+          "새",
+          "b"
+        ]
+      ]
+    ],
+    [
+      "빈 변경",
+      true,
+      "a b",
+      true,
+      [
+        "a b",
+        "a b",
+        "a b",
+        "a b",
+        2,
+        [
+          "a",
+          "b"
+        ]
+      ]
+    ],
+    [
+      "속성 제거",
+      [
+        null,
+        "",
+        "",
+        "",
+        0,
+        []
+      ],
+      true,
+      null
+    ],
+    [
+      "값 변환",
+      [
+        "null",
+        "null",
+        "null",
+        "null",
+        1,
+        [
+          "null"
+        ]
+      ],
+      true,
+      [
+        "null 1 false undefined",
+        "null 1 false undefined",
+        "null 1 false undefined",
+        "null 1 false undefined",
+        4,
+        [
+          "null",
+          "1",
+          "false",
+          "undefined"
+        ]
+      ]
+    ],
+    [
+      "인수",
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        2,
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ],
+    [
+      "빈 토큰",
+      [
+        "SyntaxError",
+        true
+      ],
+      [
+        "SyntaxError",
+        true
+      ],
+      [
+        "SyntaxError",
+        true
+      ],
+      [
+        "SyntaxError",
+        true
+      ],
+      [
+        "SyntaxError",
+        true
+      ],
+      [
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        2,
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ],
+    [
+      "공백 오류",
+      [
+        "InvalidCharacterError",
+        true
+      ],
+      [
+        "InvalidCharacterError",
+        true
+      ],
+      [
+        "InvalidCharacterError",
+        true
+      ],
+      [
+        "InvalidCharacterError",
+        true
+      ],
+      [
+        "InvalidCharacterError",
+        true
+      ],
+      [
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        2,
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ],
+    [
+      "기호",
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        2,
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ],
+    [
+      "수신자",
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        "TypeError",
+        false
+      ],
+      [
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        " x x  y  ",
+        2,
+        [
+          "x",
+          "y"
+        ]
+      ]
+    ],
+    [
+      "재진입",
+      true,
+      [
+        "m n o p",
+        "m n o p",
+        "m n o p",
+        "m n o p",
+        4,
+        [
+          "m",
+          "n",
+          "o",
+          "p"
+        ]
+      ],
+      [
+        "RangeError",
+        false
+      ],
+      [
+        "m n o p",
+        "m n o p",
+        "m n o p",
+        "m n o p",
+        4,
+        [
+          "m",
+          "n",
+          "o",
+          "p"
+        ]
+      ],
+      [
+        "m n",
+        "m n o p"
+      ]
+    ],
+    [
+      "반복 중 제거",
+      "m",
+      [
+        "o",
+        "p"
+      ],
+      [
+        "n o p",
+        "n o p",
+        "n o p",
+        "n o p",
+        3,
+        [
+          "n",
+          "o",
+          "p"
+        ]
+      ]
+    ],
+    [
+      "순회 중 추가",
+      [
+        "n",
+        "o",
+        "p"
+      ],
+      [
+        "n o p q",
+        "n o p q",
+        "n o p q",
+        "n o p q",
+        4,
+        [
+          "n",
+          "o",
+          "p",
+          "q"
+        ]
+      ]
+    ],
+    [
+      "이름",
+      [
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        5,
+        [
+          "__proto__",
+          "constructor",
+          "toString",
+          "item",
+          "0"
+        ]
+      ],
+      true,
+      "function",
+      "function"
+    ],
+    [
+      "다음 작업",
+      "다음 작업",
+      false,
+      [
+        "작업"
+      ],
+      [
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        "__proto__ constructor toString item 0",
+        5,
+        [
+          "__proto__",
+          "constructor",
+          "toString",
+          "item",
+          "0"
+        ]
+      ]
+    ]
+  ]
+}

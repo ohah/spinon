@@ -35,6 +35,8 @@ X16 [DOM 구조 복제와 CSSOM 묶음](../plan/x16-dom-style.md)은 12개 입�
 
 D06 [저장소 회귀 검사](../plan/d06-host-regression.md)는 자동 실행과 보관한 모바일 증거, 실제 기기에서의 검증을 구분한다.
 
+X16 [속성과 지정 루트를 포함한 비교](../plan/x16-dom-attributes.md)는 22종 583행과 앱 132개의 입력 전후를 대조한다.
+
 X16 [상자 계산과 관찰자의 앱 비교](../plan/x16-dom-observers.md)는 19종의 Chrome 입력과 두 번들러의 앱 114개를 대조한다.
 
 X16 [일괄 편집과 상자 크기 조건 비교](../plan/x16-dom-containers.md)는 Chrome 입력 14종을 두 번들러의 앱 84개에서 비교한다.
