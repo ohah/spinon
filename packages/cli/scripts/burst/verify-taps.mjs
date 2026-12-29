@@ -1,7 +1,7 @@
 // 같은 앱의 입력 묶음마다 UI, 제출 직후의 JS 계수와 화면 결과를 구분한다.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 import {verifyPressure} from './verify-pressure.mjs';
@@ -35,6 +35,14 @@ function check({steps,hostSources:collected},hostSources) {
 export function verifyTaps(folder,bundler,profile,platform='android') {
   verifyPressure(folder,bundler,profile,platform);
   const hostSources=fingerprint(platform);
+  // 접근성 갱신 순서를 바꾸기 전의 세 경로에만 당시의 Android 호스트를 대조한다.
+  const evidence=fileURLToPath(new URL('../../../../spec/internal/evidence/',import.meta.url));
+  const key=profile+'-'+bundler;
+  if(platform==='android' && [
+    join(evidence,'e05-android-tap-counters-2026-12-29',key),
+    join(evidence,'s08-tap-frames-2026-12-29','android',key),
+    join(evidence,'s08-tap-frames-2026-12-29','off','android'),
+  ].includes(resolve(folder)))hostSources['SpinonActivity.java']='500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e635db6af0';
   const data=JSON.parse(readFileSync(join(folder,'run.json')));
   check(data,hostSources);
   for (const field of Object.keys(data.steps[2].ui)) {

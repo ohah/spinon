@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: observation=단계 0 호출 0 first=[Continue] [Continue] [Continue] [Continue] action=1 단계 1 호출 1 first=[null] [null] [null] [null] stale=0 단계 2 호출 1 first=[null] [null] [null] [null] stale=0 단계 3 호출 1 first=[Fallback] [Fallback] [Fallback] [Fallback] 단계 4 호출 1 first=[Fallback] [Space] [Space] [Space] 단계 5 호출 1 first=[] [] [] [] 단계 6 호출 1 first=[null] [Named] [Named] [Named]
+INSTRUMENTATION_CODE: 0

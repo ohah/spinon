@@ -91,6 +91,8 @@ X13 [선택한 요소의 CSS 값](../plan/x13-resolved-style.md)은 두 상자 �
 
 X13 [모바일 조사와 JS 대기열](../plan/x13-queue.md)은 두 앱 설정의 버튼 입력과 실제 큐 계수, CLI·MCP 조회 결과를 비교한다.
 
+S08 [Android의 버튼 이름 전환](../plan/s08-android-accessibility-transitions.md)은 최초 조회의 단계와 이름을 함께 판정하고 캐시 상태에 따른 후속 값을 구별한다.
+
 S08 [연속 탭 사이의 제출 장면](../plan/s08-tap-frames.md)은 초기 버튼 ID와 실제로 선택한 노드, 장면 순번, GPU 표면 프레임을 각각 비교한다.
 
 E05 [iOS에서 연속 탭과 JS 접수](../plan/e05-ios-tap-counters.md)는 시뮬레이터의 실제 버튼 결과, UIKit에서 인식한 탭과 대기열 계수를 대조한다.

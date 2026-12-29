@@ -752,6 +752,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private void sync(JSONArray controls) throws JSONException {
         HashSet<Long> live = new HashSet<>();
+        java.util.LinkedHashMap<View, String> labels = null;
         int width = holder.getSurfaceFrame().width();
         int height = holder.getSurfaceFrame().height();
         int previous = View.NO_ID;
@@ -800,7 +801,13 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             view.setEnabled(!c.getBoolean("disabled"));
             if (view instanceof SpinonLocalPage page) page.update(c.getString("html"), c.getString("label"), resumed);
             else if (view instanceof Link link) link.label(c.getString("label"));
-            else view.setContentDescription(c.getString("label"));
+            else {
+                String label = c.getString("label");
+                if (!TextUtils.equals(view.getContentDescription(), label)) {
+                    if (labels == null) labels = new java.util.LinkedHashMap<>();
+                    labels.put(view, label);
+                }
+            }
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof EditText editor) {
                 editor.setHint(c.getString("placeholder"));
@@ -823,6 +830,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             removeElement(entry.getValue());
             return true;
         });
+        // 이름 변경 알림이 제거할 버튼이나 아직 추가하지 않은 버튼보다 먼저 나가지 않게 한다.
+        if (labels != null) labels.forEach(View::setContentDescription);
         if (!TextUtils.equals(title, frame.getAccessibilityPaneTitle())) {
             frame.setAccessibilityPaneTitle(title);
         }

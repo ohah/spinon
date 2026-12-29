@@ -127,7 +127,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** `<button aria-label="Continue">Continue</button>` 한 개를 렌더하고 browser accessibility tree, Android accessibility node, iOS accessibility element를 각각 조사한다. 보조 기술/플랫폼 accessibility action으로 한 번 활성화한다.
 - **기대:** 각 target이 role `button`, accessible name `Continue`, 활성 상태를 노출하고 action은 동일 UI node의 handler를 정확히 한 번 활성화한다. 시각 tap과 accessibility action 중복 전달은 없어야 한다.
 - **negative control:** hidden/removed button은 접근성 tree와 action 대상에서 사라지고, 빈 accessible name은 대체 값을 임의로 만들지 말고 계약된 진단/계산 규칙을 따른다.
-- **플랫폼 상태:** 웹의 접근성 트리와 Tab·Enter, Android 17 ARM64 AVD의 ACTION_CLICK, iOS 26.2 Simulator의 accessibilityActivate에서 [고정 단계](../plan/s08-button-name.md)를 통과했다. [초기 실패와 42단계](internal/evidence/s08-button-name-2026-12-28/README.md)에서 Android 전환 최초 조회의 혼합 상태를 별도로 기록했다. 전환 즉시 일관성, 실기기와 화면 읽기 보조 기술은 미검증이다.
+- **플랫폼 상태:** 웹의 접근성 트리와 Tab·Enter, Android 17 ARM64 AVD의 ACTION_CLICK, iOS 26.2 Simulator의 accessibilityActivate에서 [고정 단계](../plan/s08-button-name.md)를 통과했다. [초기 실패와 42단계](internal/evidence/s08-button-name-2026-12-28/README.md)에서 Android 전환 최초 조회의 혼합 상태를 별도로 기록했다. [갱신 순서를 바꾼 뒤의 비교](internal/evidence/s08-android-accessibility-transitions-2026-12-29/README.md)에서 처음 읽은 이름의 불일치가 일반 검사 56단계 중 15건에서 0건으로 줄었다. 모든 기기에서의 즉시 일관성이나 화면 읽기 보조 기술의 발화는 미검증이다.
 
 ## 미정 계약 등록부
 

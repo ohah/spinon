@@ -1,0 +1,254 @@
+{
+  "before": "500d68f3de6faba2e1ca3bc16baf809bd1630dd975e40a1a6a9330e635db6af0",
+  "after": "98dfc15a374fe64200d91235876dfc41a8a3b376072358307910f97dc3574931",
+  "inputs": {
+    "packages/cli/scripts/button-name/transitions/Inspector.java": "5f544120b96eafea0ccb66062ed7224e556f4b50286ef61a322cfab33841ee64",
+    "packages/cli/scripts/button-name/transitions/check.sh": "f11b59be7d444db7092be41625b7b89863b3f8dbcd7392a25d67602db20a5238",
+    "packages/cli/scripts/button-name/App.jsx": "ef1d6375dec66fd5b10cc34a9c37904b2e274144cdd09fb58d5073625e2dcd12",
+    "packages/cli/scripts/button-name/App.css": "ae76c06cb3ab16b3e099cb3328512a35da7b7ca6a2877d96f9faa523f5e68723",
+    "packages/cli/scripts/button-name/spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "packages/cli/scripts/android-link/Inspector.java": "243b1dfae8eccb12fdf03802192a45289d1ed5e945d9d55b1f2c1a36535e7659",
+    "packages/cli/scripts/android-link/check.sh": "2346d52710888a5923a112e6599e7b15741ee543889a71dcdd30c2ae63430a5f",
+    "packages/cli/scripts/android-link/AndroidManifest.xml": "d790aff6f0f9677c6d801182ec54b83f75f2addc4a2548dfee8c36556fa8546c"
+  },
+  "builds": {
+    "before/vite": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 382413,
+          "sha256": "955e21d7463ef6b517553c64777a1cd11690731dcb0629dce1e5e3082ffa4d13"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 652861,
+          "sha256": "1cd5decd7d7edf251476831e5afd24ab71b206b953a1e9bca164778e70c2768e"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 403,
+          "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+        }
+      ],
+      "apk": "c40dc8a8c933f4b1061c369dca2deb331398a86d5d615404bc6913ef00bcc4cf"
+    },
+    "after/vite": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 382413,
+          "sha256": "955e21d7463ef6b517553c64777a1cd11690731dcb0629dce1e5e3082ffa4d13"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 652861,
+          "sha256": "1cd5decd7d7edf251476831e5afd24ab71b206b953a1e9bca164778e70c2768e"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 403,
+          "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+        }
+      ],
+      "apk": "49485734a26d7b523003539383f2c10e13aeb206b179a8b7a3452b3228e2f2c6"
+    },
+    "neighbors/vite/history": {
+      "diagnostics": [
+        {
+          "kind": "browser-global",
+          "api": "window",
+          "file": "App.jsx",
+          "line": 21,
+          "column": 14
+        }
+      ],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 391317,
+          "sha256": "f728e53c8551475d0a52f8c2cb38b6f86646f3726aeb20df3c86c6473ed268a1"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 675027,
+          "sha256": "682a9f9d214c32708e70ac4561a0806ff16d63e82e4c805ae86ddc02a4065543"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 523,
+          "sha256": "6538deba5efde5a7b5fcd96a78cff74ca4f21c45ebcce166b92fcb0e62c1c2f5"
+        }
+      ],
+      "apk": "09f73924d70486f03c9df733803ad7fcf779f9142ea100dab343750bed64682b"
+    },
+    "neighbors/vite/record": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 392266,
+          "sha256": "8b82ad4bcda550a21effaf0e60e2ffd449968e9e0472eae6817aee19ff0f1097"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 662745,
+          "sha256": "9e912fdcea00ce7d63b5a93ab5bdf1c197dd4f04b9fb71dbf353e83d72693497"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "apk": "4f08b2ee56167790ec4043806f6c8762278ed62f101f0a0a270692a86ccce5be"
+    },
+    "before/rspack": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 460142,
+          "sha256": "a5c4ba9c508dac243f21eb9c933cbf04dfdb7649cdc64d1a2007ec449512f6a4"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 548076,
+          "sha256": "b6af740662d164ed1dedb06839662c4e82e1c68f262c56832518ffb69d3b6a6f"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 403,
+          "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+        }
+      ],
+      "apk": "eecde18e5688e06e41e98733919c5d1bea5d39026825bc88dc9edc33e9ef5464"
+    },
+    "after/rspack": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 460142,
+          "sha256": "a5c4ba9c508dac243f21eb9c933cbf04dfdb7649cdc64d1a2007ec449512f6a4"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 548076,
+          "sha256": "b6af740662d164ed1dedb06839662c4e82e1c68f262c56832518ffb69d3b6a6f"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 403,
+          "sha256": "cada765e9e79218f1eac9ee70c067e2b5bb53e76b98841c8244b380177628a5a"
+        }
+      ],
+      "apk": "e978805b8f61ec51d6571dd22251cebdf6ce54971ac3792a84100738216837ac"
+    },
+    "neighbors/rspack/history": {
+      "diagnostics": [
+        {
+          "kind": "browser-global",
+          "api": "window",
+          "file": "App.jsx",
+          "line": 21,
+          "column": 14
+        }
+      ],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 489807,
+          "sha256": "d18b142b5205adbd69f5c0f3e74f308a04f99ea6397ea1bff318ce54e01d7cac"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 593445,
+          "sha256": "c76e50953e8822bf8debaa018ce80aa427f970d455f52a40affe1df0485cf977"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 523,
+          "sha256": "6538deba5efde5a7b5fcd96a78cff74ca4f21c45ebcce166b92fcb0e62c1c2f5"
+        }
+      ],
+      "apk": "a6e3e6ced886c680979e2750c21d417439729d666a4d3bc68c4aa3a5d5e11c6a"
+    },
+    "neighbors/rspack/record": {
+      "diagnostics": [],
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 470413,
+          "sha256": "fd79d41178bca1ea8ae8d398cc37970013c4cffb42b99e27b934950a714629ac"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 548053,
+          "sha256": "68adadb6e3c3e28443cb1be128da57462a2c43d6166823e4a46dc25940f18c88"
+        },
+        {
+          "name": "shell.html",
+          "bytes": 983,
+          "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+        }
+      ],
+      "apk": "dc6cb0664877901b7e5fdf654622dddb99ad502b2399cbf8518374df0a02a51f"
+    }
+  },
+  "files": {
+    "before/vite/1-end.png": "b7252fd4b46dff032bea4b8b8881b0f15e769204a03de2403359887ddd3dd8b7",
+    "before/vite/probe-1-end.png": "ce8260a771576049fdfd6513af66e59a31da312c63c569e1ebe255d725b2d165",
+    "before/vite/1-observation.txt": "d46d7f2d20602c401c36c0e4124cfeca39834877d16f9e9095b27e77c27f9901",
+    "before/vite/probe-1-observation.txt": "36c579f7449f7cade280574ec123ea8bbde0c2a0ca8121aeda12441f3b4ce504",
+    "before/vite/2-end.png": "aa12cc233854c0328d7ef0aab03f12d980b3f4322c96a52300e79db142df3910",
+    "before/vite/probe-2-end.png": "ce8260a771576049fdfd6513af66e59a31da312c63c569e1ebe255d725b2d165",
+    "before/vite/2-observation.txt": "c00f8d204c282a5cd4891b815f4e557ccf978247e398aabd7578ce8d689d36f8",
+    "before/vite/probe-2-observation.txt": "c200129f7f7c96f7b35d1adab342648b4fa1561208a2876b52357fe39012db1c",
+    "before/vite/3-end.png": "13f710f35540431b20ab34e352f5d887c9885803449096be3446016e5f510165",
+    "before/vite/3-observation.txt": "bb4dc576fbf8e2ea54ce4f728c2e081e8c74e9bd7a4d6be32e4dc5e1e1e7c521",
+    "before/vite/4-end.png": "556ab616d3fe3c9c247fd3b2ab0b9b291ef4d9cb3519d5c941f82be50d33063d",
+    "before/vite/4-observation.txt": "64c4b381ae9f3ec98340114bcc167d86b1c5200e91ad8f6048d4ad45c082dd22",
+    "after/vite/1-end.png": "f75756bed867047e1d178a2c44063854b6fa40cc3048bcd8aa17d2def07cfe1c",
+    "after/vite/probe-1-end.png": "c965087eb748a8c8df8425c685dbd7fa7fe525cd2c1b8323568a770733b2e395",
+    "after/vite/1-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/vite/probe-1-observation.txt": "bb960b08a4523e0e66e20b7de0b820b4f198ebba95eb4c18ca022c9e3dc2cdd7",
+    "after/vite/2-end.png": "d3d2b72dd0f32640f8fcc1dba6c10ff3536d340cebb34be7e2b66171cf829c51",
+    "after/vite/probe-2-end.png": "c965087eb748a8c8df8425c685dbd7fa7fe525cd2c1b8323568a770733b2e395",
+    "after/vite/2-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/vite/probe-2-observation.txt": "225c0b3e67f55d731444c131d98eb3af339bb69da8b0b5ef0a08b61bfd12b4ec",
+    "after/vite/3-end.png": "8ef0e4616363ed019ed606875476f8d63059796c8ff4eaf5f255d2ea914381d5",
+    "after/vite/3-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/vite/4-end.png": "556ab616d3fe3c9c247fd3b2ab0b9b291ef4d9cb3519d5c941f82be50d33063d",
+    "after/vite/4-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "neighbors/vite/history.txt": "033282cb18c2a4d8d65602ce1bb8765ea9902bb93d29a1915733e338f92e017b",
+    "neighbors/vite/record.txt": "5998304c59deb8fda189e1fcc9bac2540e037ae49469136ed4ec54db9dd85822",
+    "before/rspack/1-end.png": "f323dd7ec89555a33ae0fbe12b2ba5ac13389775377d1dac3bb24be59acd186d",
+    "before/rspack/probe-1-end.png": "ce8260a771576049fdfd6513af66e59a31da312c63c569e1ebe255d725b2d165",
+    "before/rspack/1-observation.txt": "c00f8d204c282a5cd4891b815f4e557ccf978247e398aabd7578ce8d689d36f8",
+    "before/rspack/probe-1-observation.txt": "5639f5333d03d0b08b076c945ef904b89512f865acb8baa9ada2ee812697853f",
+    "before/rspack/2-end.png": "f323dd7ec89555a33ae0fbe12b2ba5ac13389775377d1dac3bb24be59acd186d",
+    "before/rspack/probe-2-end.png": "f75756bed867047e1d178a2c44063854b6fa40cc3048bcd8aa17d2def07cfe1c",
+    "before/rspack/2-observation.txt": "e3b9435ecd3ddcb2b66a9a97145be4ccd8cfb023e42fc237b6e211e7ca68f821",
+    "before/rspack/probe-2-observation.txt": "a24cab1907f2e23fe99ddef3dda9071f61d90ce229813ae569c5ac5d58e1ff81",
+    "before/rspack/3-end.png": "556ab616d3fe3c9c247fd3b2ab0b9b291ef4d9cb3519d5c941f82be50d33063d",
+    "before/rspack/3-observation.txt": "c50c56a9909c1a039e1738882ce82d4167e94037d78881ce00924160e493b2c3",
+    "before/rspack/4-end.png": "d7f9c0d0e01bb04928140fdf3e4f2ad51a976148778dcd746e77ccf8969337b4",
+    "before/rspack/4-observation.txt": "c00f8d204c282a5cd4891b815f4e557ccf978247e398aabd7578ce8d689d36f8",
+    "after/rspack/1-end.png": "033b34820dc27e13dec6cca37a42ade1b6c328d4eb6ef7769b97c2ac6076e961",
+    "after/rspack/probe-1-end.png": "c965087eb748a8c8df8425c685dbd7fa7fe525cd2c1b8323568a770733b2e395",
+    "after/rspack/1-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/rspack/probe-1-observation.txt": "dda6e809b47abc12b38d15aa0f45cbeb73fb5acbc5173d8d3d567098677c046b",
+    "after/rspack/2-end.png": "033b34820dc27e13dec6cca37a42ade1b6c328d4eb6ef7769b97c2ac6076e961",
+    "after/rspack/probe-2-end.png": "39b894fdc787b67a53fd74723a579f7b119152e2d5bc792e5194eb4fab4454ef",
+    "after/rspack/2-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/rspack/probe-2-observation.txt": "092aeccfcdb32937d3c27698951fad9ccc4ab790312d2232b04a554276fa38a8",
+    "after/rspack/3-end.png": "13f710f35540431b20ab34e352f5d887c9885803449096be3446016e5f510165",
+    "after/rspack/3-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "after/rspack/4-end.png": "556ab616d3fe3c9c247fd3b2ab0b9b291ef4d9cb3519d5c941f82be50d33063d",
+    "after/rspack/4-observation.txt": "80b932897c21bc08a2e6b79422dfd23d465d189df8ea762d85c4db4a06f0b01f",
+    "neighbors/rspack/history.txt": "033282cb18c2a4d8d65602ce1bb8765ea9902bb93d29a1915733e338f92e017b",
+    "neighbors/rspack/record.txt": "5998304c59deb8fda189e1fcc9bac2540e037ae49469136ed4ec54db9dd85822"
+  }
+}
