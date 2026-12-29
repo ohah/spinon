@@ -21,7 +21,7 @@
     "bundle:bootstrap": "mkdir -p build/spinon/bootstrap && bun build examples/bootstrap/app.js --target=browser --outfile build/spinon/bootstrap/app.js && bun build examples/bootstrap/root-app.js --target=browser --outfile build/spinon/bootstrap/root-app.js && cp examples/bootstrap/index.html build/spinon/bootstrap/index.html",
     "test:ci": "sh tools/ci/regression.sh",
     "test:ci:devices": "node tools/ci/devices.mjs",
-    "test:js": "cd examples/bootstrap && bun test",
+    "test:js": "cd examples/bootstrap && bun test --isolate",
     "test:conformance": "node tools/conformance/check.mjs",
     "test:conformance:dom": "node tools/conformance/dom.mjs",
     "test:css-reference": "node --test tools/css-reference/*.test.mjs",

@@ -9,6 +9,8 @@ mise exec -- bun install --frozen-lockfile --ignore-scripts
 mise exec -- bun run test:ci
 ```
 
+문서 예제는 `bun run test:js`로 두 파일을 찾아 Bun의 `--isolate`로 파일마다 전역 객체를 분리한다. [종료 신호와 격리 대조](../../spec/internal/evidence/d06-bootstrap-process-2026-12-29/README.md)에서 개별 시험의 통과와 명령 전체의 성공을 구분한다. 신호 종료를 재시도하거나 무시하지 않는다.
+
 [GitHub Actions](../../.github/workflows/regression.yml)는 main 갱신, main 대상 PR과 수동 요청에서 같은 [명령](regression.sh)을 실행한다. 읽기 권한으로 체크아웃하며 배포 경로와 분리한다. 도구 버전이 다르거나 중간 명령이 실패하면 해당 단계에서 멈춘다. Rust와 JS의 빌드 의존성은 Cargo.lock과 bun.lock에 고정한다. 로컬 발행과 수신 검사는 일회용 임시 디렉터리와 개발 키, 루프백 HTTP 서버를 사용한다.
 
 | 단계 | 성공의 의미 |
