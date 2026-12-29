@@ -55,7 +55,7 @@ export function simulator(root,id,app) {
   };
 }
 
-export function emulator(root,id,app) {
+export function emulator(root,id,app,submitted) {
   const host=mobileInput('android',app,id);
   const sh=host.android;
   const rotation=()=>sh('wm','user-rotation');
@@ -83,15 +83,19 @@ export function emulator(root,id,app) {
     start:()=>lock('0'),
     async cycle(){
       lock('1');
+      await submitted(true);
       const wide=await read('wide');
       for(let n=0;n<4;n++) press(wide);
       const pressed=await read('pressed');
+      await submitted(true,true);
       sh('input','keyevent','3');
       await sleep(1000);
       assert.deepEqual(host.observe('회전 시험'),[]);
-      sh('am','start','-n',app+'/dev.spinon.counter.SpinonActivity');
+      sh('am','start','-W','-n',app+'/dev.spinon.counter.SpinonActivity');
+      await submitted(true);
       const active=await read('active');
       lock('0');
+      await submitted(false);
       return [wide,pressed,active,await read()];
     },
     async tap(){

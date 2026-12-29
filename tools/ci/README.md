@@ -20,3 +20,31 @@ mise exec -- bun run test:ci
 저장한 결과를 재현해도 엄격 판정에는 실패·부분 검증·판정 차단이 남을 수 있다. `bun run test:conformance --strict`의 종료값은 모든 해당 항목이 일치하면 0, 자료나 실행 오류면 1, 알려진 명세 차이 또는 차단이 있으면 2다. 예상하지 않은 판정 변화는 회귀 검사에서 따로 확인한다.
 
 새 모바일 빌드와 가상 기기 입력은 [DOM 앱 일괄 검사](../../spec/0009-conformance-scenarios.md#dom-앱-일괄-검사)로 실행한다. 실기기 GPU 표시와 OS 입력, 장시간 누수, 실제 배포 키와 서버를 사용한 복구는 여전히 별도 검증 대상이다.
+
+[저장한 기기 기록](../../spec/internal/evidence/d06-devices-2026-12-29/README.md) 중 장시간 시험의 iOS 누수 도구는 판정 불가였다. 저장소 검사는 해당 자료의 종료값 2와 판정 불가의 원인, 각 단계와 전체 지문을 대조한다. 장시간 시험의 새 실행에는 이 예외를 적용하지 않는다. 한쪽 수집에서 오류가 발생해도 다른 기기는 실행하고, 전체 요약은 두 기기에서 모두 수집한 경우에만 쓴다. [Android 연속 입력](../../spec/internal/evidence/e05-android-inputs-2026-12-29/README.md)도 네 조합에서 입력 횟수와 JS 큐 통계를 다시 비교한다.
+
+## 전용 가상 기기 회귀
+
+D06 · 0.1.0-draft · [실행 기준](../../plan/d06-mobile-regression.md) · [결과와 남은 차이](../../spec/internal/evidence/d06-devices-2026-12-29/README.md)
+
+앱을 설치·실행하고 입력을 보내는 macOS 전용 명령이다. Android 17 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 확인했다. V8·Android SDK와 NDK·Xcode·XcodeGen·Chrome 159 및 [모바일 개발 도구](../../spec/api/cli.md)를 준비한다. 두 기기는 다른 테스트가 사용하지 않는 전용 가상 기기를 지정한다. 화면은 회전하고 앱이 백그라운드로 이동할 수 있다. 물리 기기의 일련번호나 임의의 booted 대상은 허용하지 않는다.
+
+```sh
+export SPINON_SIM_DEVICE_SET="$SIMULATOR_DIRECTORY"
+bun run test:ci:devices --run "$NEW_RUN" "$ANDROID" "$IOS" "$IDB_SOCKET"
+bun run test:ci:devices --verify "$NEW_RUN"
+```
+
+- ANDROID는 실행 중인 AVD의 emulator-번호, IOS는 해당 세트에서 부팅한 Simulator의 UUID, IDB_SOCKET은 그 Simulator의 idb 소켓 경로다. 실행 경로 NEW_RUN은 존재하지 않아야 하며 부모 폴더는 미리 만든다.
+- 두 번들러에서 웹과 두 모바일에 프로덕션 앱을 만들고 PNG 표시·교체·잘못된 입력·다시 받기, 이어 모바일의 내장본과 개발용 서명 업데이트·거부·오류·복구를 검사한다. 앱별 로컬 패킷과 시험 키만 사용한다. 호스트의 배포 자격은 필요하지 않다.
+
+```sh
+export SPINON_SIM_DEVICE_SET="$HOME/Library/Developer/CoreSimulator/Devices"
+bun run test:ci:devices --soak "$NEW_SOAK" "$ANDROID" "$XCTEST_IOS"
+bun run test:ci:devices --verify-soak "$NEW_SOAK"
+```
+
+- 장시간 검사는 XCTest가 찾을 수 있는 시스템 세트에 별도로 만든 Simulator의 UUID를 XCTEST_IOS로 지정한다. 먼저 iOS, 이어 Android에서 개발 앱의 회전과 홈 복귀를 각각 30회, 탭을 각각 120회 수행한다. 각 플랫폼에서 10분 이상 소요된다. 빌드 오류와 JS 오류 뒤에는 정상 앱으로 되돌려 추가 탭을 확인한다. Android에서 SPINON_E07_THREADS=1로 실행하면 스레드별 표본도 수집한다.
+- 성공한 수집은 records에 화면·관찰 원본을 복사하고 summary.json에 결과와 지문을 쓴다. build는 로컬 작업용이다. 수집이 중단된 폴더를 이어 쓰지 않는다. 실패한 단계의 기록은 남기고 다른 경로에서 새로 실행한다.
+- --verify와 --verify-soak는 기기에 접근하지 않는다. 저장한 화면과 관찰 순서, 개수, 입력 상태, 요약과 파일 지문을 다시 대조한다. 기록 자체의 출처 인증은 제공하지 않는다.
+- 종료값 0은 이 입력에서 대조 성공이다. 잘못된 인자, 수집·대조 실패, 확인된 누수는 1이다. 장시간 검사에서 누수 도구가 두 표본 모두를 판정하지 못했거나 메모리·스레드 변화에 추가 조사가 필요하면 2다. 누수 도구가 일부 결과만 제공했을 때도 2로 처리한다. Android의 힙 누수는 측정하지 않는다. 결과를 실기기 누수 부재나 배포 승인으로 사용할 수 없다.

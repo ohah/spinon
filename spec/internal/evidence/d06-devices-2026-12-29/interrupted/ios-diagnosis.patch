@@ -1,0 +1,39 @@
+--- a/packages/cli/scripts/lifecycle/Rotation.swift
++++ b/packages/cli/scripts/lifecycle/Rotation.swift
+@@ -5,2 +5 @@
+-    private static let identifier = "SPINON_TEST_APP"
+-    private let app = XCUIApplication(bundleIdentifier: Rotation.identifier)
++    private let app = XCUIApplication(bundleIdentifier: "SPINON_TEST_APP")
+@@ -26,0 +26,2 @@
++        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
++        print("SPINON_HOME \(app.state.rawValue) \(home.state.rawValue)")
+@@ -35 +36 @@
+-    // 홈 앱의 전면 상태와 두 참조의 백그라운드 상태를 한 표본에서 확인한다.
++    // 실행 중과 일시 정지를 같은 시점의 상태 값에서 판정한다.
+@@ -41,4 +42 @@
+-            let before = app.state
+-            let home = XCUIApplication(bundleIdentifier: "com.apple.springboard").state
+-            let fresh = XCUIApplication(bundleIdentifier: Rotation.identifier).state
+-            let current = app.state
++            let state = app.state
+@@ -46,6 +44,8 @@
+-            let samples = [before, fresh, current]
+-            if samples.contains(.notRunning) { return states + ["terminated"] }
+-            if home == .runningForeground && samples.allSatisfy({
+-                $0 == .runningBackground || $0 == .runningBackgroundSuspended
+-            }) {
+-                return states + ["home", current == .runningBackground ? "background" : "suspended"]
++            switch state {
++            case .runningBackground: return states + ["background"]
++            case .runningBackgroundSuspended: return states + ["suspended"]
++            case .notRunning: return states + ["terminated"]
++            case .runningForeground:
++                if states.last != "foreground" { states.append("foreground") }
++            default:
++                if states.last != "unknown" { states.append("unknown") }
+@@ -53,4 +53 @@
+-            let state = samples.contains(.runningForeground) ? "foreground" : "unknown"
+-            if states.last != state { states.append(state) }
+-            // 앱 상태 변경 통지가 메인 스레드에서 처리될 기회를 준다.
+-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
++            Thread.sleep(forTimeInterval: 0.05)

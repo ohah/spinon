@@ -1,0 +1,4 @@
+SPINON_CYCLE {"button":56,"height":402,"labels":["회전 시험","세션 10313784","활성 3","여백 0 62 20 62","입력 12 12 12"],"phase":"wide","width":874,"x":437,"y":232}
+SPINON_CYCLE {"button":56,"height":402,"labels":["회전 시험","세션 10313784","활성 3","여백 0 62 20 62","입력 16 16 16"],"phase":"pressed","width":874,"x":437,"y":232}
+SPINON_CYCLE {"button":56,"height":402,"labels":["회전 시험","세션 10313784","활성 4","여백 0 62 20 62","입력 16 16 16"],"phase":"active","transition":["foreground","timeout"],"width":874,"x":437,"y":232}
+SPINON_CYCLE {"button":48,"height":874,"labels":["회전 시험","세션 10313784","활성 4","여백 62 0 34 0","입력 16 16 16"],"phase":"portrait","width":402,"x":201,"y":290}

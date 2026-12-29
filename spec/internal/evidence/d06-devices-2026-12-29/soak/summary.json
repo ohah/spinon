@@ -1,0 +1,71 @@
+{
+  "version": "0.1.0-draft",
+  "files": 8,
+  "sha256": "4e12cc24aedf70d9ea864d28d55887f2ab322bee13645d8e7f9ea28e84fcdda4",
+  "measurements": [
+    {
+      "platform": "android",
+      "cycles": 30,
+      "taps": 120,
+      "investigate": false,
+      "stats": {
+        "rssKiB": {
+          "early": 212032,
+          "late": 212432,
+          "change": 400,
+          "min": 209088,
+          "max": 212848
+        },
+        "pssKiB": {
+          "early": 87113,
+          "late": 87510,
+          "change": 397,
+          "min": 84134,
+          "max": 87927
+        },
+        "nativeKiB": {
+          "early": 31807,
+          "late": 31997,
+          "change": 190,
+          "min": 31377,
+          "max": 32230
+        },
+        "threads": {
+          "early": 30,
+          "late": 32,
+          "change": 2,
+          "min": 30,
+          "max": 32
+        }
+      },
+      "leaks": "not-measured"
+    },
+    {
+      "platform": "ios",
+      "cycles": 30,
+      "taps": 120,
+      "investigate": false,
+      "stats": {
+        "rssKiB": {
+          "early": 299952,
+          "late": 302048,
+          "change": 2096,
+          "min": 293792,
+          "max": 302144
+        },
+        "threads": {
+          "early": 22,
+          "late": 22,
+          "change": 0,
+          "min": 22,
+          "max": 24
+        }
+      },
+      "home": {
+        "background": 30,
+        "suspended": 0
+      },
+      "leaks": "unavailable"
+    }
+  ]
+}

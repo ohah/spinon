@@ -1,0 +1,75 @@
+{
+  "version": "0.1.0-draft",
+  "files": 166,
+  "sha256": "5e3d772655f95ee7f829dd3102e0237a1d44392215681ef2138e6378a09bbcb3",
+  "images": [
+    {
+      "bundler": "vite",
+      "platform": "web",
+      "steps": 6
+    },
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "steps": 6
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "steps": 6
+    },
+    {
+      "bundler": "rspack",
+      "platform": "web",
+      "steps": 6
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "steps": 6
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "steps": 6
+    }
+  ],
+  "updates": [
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "observations": 21,
+      "recoveries": 3,
+      "changed": [
+        "spacing.css"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "observations": 21,
+      "recoveries": 3,
+      "changed": [
+        "spacing.css"
+      ]
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "observations": 21,
+      "recoveries": 3,
+      "changed": [
+        "spacing.css"
+      ]
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "observations": 21,
+      "recoveries": 3,
+      "changed": [
+        "spacing.css"
+      ]
+    }
+  ]
+}

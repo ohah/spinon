@@ -1,0 +1,11 @@
+--- a/packages/cli/scripts/lifecycle/host.mjs
++++ b/packages/cli/scripts/lifecycle/host.mjs
+@@ -53 +53,7 @@
+-      return {status:result.status,leaks:match?+match[1]:null,bytes:match?+match[2]:null};
++      confirm(pid);
++      const hostRun=spawnSync('/usr/bin/leaks',['--quiet','--noContent','--nostacks',pid],{...options,timeout:90000,maxBuffer:16777216});
++      const log=(hostRun.stdout??'')+(hostRun.stderr??'');
++      writeFileSync(join(root,'host-'+stage+'.txt'),log,{mode:0o600,flag:'wx'});
++      const hmatch=log.match(/(\d+) leaks? for (\d+) total leaked bytes/);
++      return {status:result.status,leaks:match?+match[1]:null,bytes:match?+match[2]:null,
++        host:{status:hostRun.status,leaks:hmatch?+hmatch[1]:null,bytes:hmatch?+hmatch[2]:null}};

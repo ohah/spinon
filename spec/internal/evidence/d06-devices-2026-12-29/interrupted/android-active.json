@@ -1,0 +1,263 @@
+{
+  "platform": "android",
+  "kind": "full",
+  "steps": [
+    {
+      "stage": "initial",
+      "screens": [
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 6c6a5ce8",
+            "활성 0",
+            "여백 48.762 0 24 0",
+            "입력 0 0 0"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ],
+      "scene": {
+        "pid": "18488",
+        "generation": 1,
+        "revision": 1,
+        "frame": 1,
+        "viewport": [
+          411.4285583496094,
+          841.5237426757812
+        ],
+        "scale": 2.625,
+        "node": 20,
+        "bounds": [
+          63,
+          535.5,
+          953.9999389648438,
+          126
+        ]
+      },
+      "memory": {
+        "rssKiB": 207216,
+        "pssKiB": 82386,
+        "nativeKiB": 30357,
+        "threads": 29
+      },
+      "threadList": [
+        {
+          "tid": "18488",
+          "name": "[d3ddbd8e81bc280]"
+        },
+        {
+          "tid": "18489",
+          "name": "[Signal Catcher]"
+        },
+        {
+          "tid": "18490",
+          "name": "[perfetto_hprof_]"
+        },
+        {
+          "tid": "18491",
+          "name": "[ADB-JDWP Connec]"
+        },
+        {
+          "tid": "18492",
+          "name": "[Jit thread pool]"
+        },
+        {
+          "tid": "18493",
+          "name": "[HeapTaskDaemon]"
+        },
+        {
+          "tid": "18494",
+          "name": "[ReferenceQueueD]"
+        },
+        {
+          "tid": "18495",
+          "name": "[FinalizerDaemon]"
+        },
+        {
+          "tid": "18496",
+          "name": "[FinalizerWatchd]"
+        },
+        {
+          "tid": "18497",
+          "name": "[binder:18488_1]"
+        },
+        {
+          "tid": "18498",
+          "name": "[binder:18488_2]"
+        },
+        {
+          "tid": "18501",
+          "name": "[binder:18488_3]"
+        },
+        {
+          "tid": "18517",
+          "name": "[Profile Saver]"
+        },
+        {
+          "tid": "18524",
+          "name": "[RenderThread]"
+        },
+        {
+          "tid": "18533",
+          "name": "[TracingMuxer]"
+        },
+        {
+          "tid": "18541",
+          "name": "[SpinonRender]"
+        },
+        {
+          "tid": "18542",
+          "name": "[spinon-css-casc]"
+        },
+        {
+          "tid": "18543",
+          "name": "[spinon-js-runti]"
+        },
+        {
+          "tid": "18544",
+          "name": "[V8 DefaultWorke]"
+        },
+        {
+          "tid": "18545",
+          "name": "[V8 DefaultWorke]"
+        },
+        {
+          "tid": "18546",
+          "name": "[V8 DefaultWorke]"
+        },
+        {
+          "tid": "18547",
+          "name": "[ProtoLogBackgro]"
+        },
+        {
+          "tid": "18548",
+          "name": "[hwuiTask0]"
+        },
+        {
+          "tid": "18549",
+          "name": "[hwuiTask1]"
+        },
+        {
+          "tid": "18550",
+          "name": "[android.bg]"
+        },
+        {
+          "tid": "18551",
+          "name": "[SurfaceSyncGrou]"
+        },
+        {
+          "tid": "18552",
+          "name": "[binder:18488_4]"
+        },
+        {
+          "tid": "18553",
+          "name": "[binder:18488_5]"
+        },
+        {
+          "tid": "18583",
+          "name": "[binder:18488_4]"
+        }
+      ],
+      "ms": 3506
+    },
+    {
+      "stage": "cycle",
+      "screens": [
+        {
+          "phase": "wide",
+          "labels": [
+            "회전 시험",
+            "세션 6c6a5ce8",
+            "활성 0",
+            "여백 24 0 24 48.762",
+            "입력 0 0 0"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "pressed",
+          "labels": [
+            "회전 시험",
+            "세션 6c6a5ce8",
+            "활성 0",
+            "여백 24 0 24 48.762",
+            "입력 4 4 4"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "active",
+          "labels": [
+            "회전 시험",
+            "세션 6c6a5ce8",
+            "활성 0",
+            "여백 24 0 24 48.762",
+            "입력 4 4 4"
+          ],
+          "width": 2400,
+          "height": 1080,
+          "button": 147,
+          "x": 1264,
+          "y": 672.5
+        },
+        {
+          "phase": "portrait",
+          "labels": [
+            "회전 시험",
+            "세션 6c6a5ce8",
+            "활성 1",
+            "여백 48.762 0 24 0",
+            "입력 4 4 4"
+          ],
+          "width": 1080,
+          "height": 2400,
+          "button": 126,
+          "x": 540,
+          "y": 727
+        }
+      ]
+    }
+  ],
+  "scans": [],
+  "events": [
+    {
+      "type": "built",
+      "generation": 1
+    },
+    {
+      "type": "ready",
+      "generation": 1
+    },
+    {
+      "type": "submitted",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    },
+    {
+      "type": "pending",
+      "generation": 1
+    }
+  ],
+  "restored": true,
+  "exit": 0
+}

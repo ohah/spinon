@@ -1,0 +1,25 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p66427498649e939b"
+  },
+  "origin": "http://127.0.0.1:59957",
+  "entry": "d1a5e4853f9f4161bef75ba55eb3d4346b7415c585fd0bcda6d446bc9a4fbf57",
+  "css": "96d79452f4f15479fa35ff966ff420caf10cf467e6f2a9807d1f79b085dc78f4",
+  "bundle": "b020e6b1279a642b70cec486d5cde6a620b8b72c0a321cb9aa1f0d277680e3cb",
+  "inputs": [
+    "bdbd20065bdf0794e1dab603453ee9806e0199514933299a18addd27761bd05b",
+    "ef04fd9029230baa55221fecb116dc1ac50b3c00298e01287580ff8b3933f884",
+    "43ff7c3f545effa5cd87f58ffbcdf632d58520b86838c5434f1679c9a115775c"
+  ]
+}

@@ -29,6 +29,24 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
     packages/cli/test/touch.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
 
 printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'
-node --test tools/conformance/check.test.mjs
+node --test tools/ci/devices.test.mjs tools/conformance/check.test.mjs
 node tools/conformance/check.mjs
+proof=spec/internal/evidence/d06-devices-2026-12-29
+node tools/ci/devices.mjs --verify "$proof"
+node "$proof/verify.mjs"
+node packages/cli/scripts/lifecycle/check.mjs \
+    "$proof/interrupted/continued" "$proof/interrupted/continued-loop" >/dev/null
+status=0
+node tools/ci/devices.mjs --verify-soak "$proof/soak" || status=$?
+if [ "$status" -ne 2 ]; then
+    printf '장시간 보관본의 예상 종료값은 2, 실제 값은 %s\n' "$status" >&2
+    exit 1
+fi
+node -e '
+    const assert = require("node:assert/strict")
+    const rows = require("./" + process.argv[1]).measurements
+    assert.equal(rows.find(row => row.platform === "ios").leaks, "unavailable")
+' "$proof/soak/summary.json"
+printf '보관한 iOS 누수 판정 불가 상태를 확인했습니다.\n'
+node packages/cli/scripts/burst/verify-pressure.mjs spec/internal/evidence/e05-android-inputs-2026-12-29
 printf '\n저장소 회귀 검사를 마쳤습니다. 새 기기 실행과 출시 적합성 판정은 별도입니다.\n'

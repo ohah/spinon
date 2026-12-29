@@ -1,0 +1,25 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pf509faccb639db83"
+  },
+  "origin": "http://127.0.0.1:60251",
+  "entry": "d5a9794e8efcd3908da9835d49467a572b3d3aaa04669d1ed8dfed6c08574fd0",
+  "css": "96d79452f4f15479fa35ff966ff420caf10cf467e6f2a9807d1f79b085dc78f4",
+  "bundle": "4c20dce6a3d2bf97dfb67bfb23fbd70d9445a3b57e59762ed72545972d3a12ae",
+  "inputs": [
+    "bdbd20065bdf0794e1dab603453ee9806e0199514933299a18addd27761bd05b",
+    "ef04fd9029230baa55221fecb116dc1ac50b3c00298e01287580ff8b3933f884",
+    "43ff7c3f545effa5cd87f58ffbcdf632d58520b86838c5434f1679c9a115775c"
+  ]
+}

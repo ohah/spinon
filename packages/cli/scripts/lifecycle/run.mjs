@@ -77,7 +77,20 @@ function check(screen,phase,count){
 try {
   const {app}=await until('기동',()=>info,1200000);
   assert.match(app,/^dev\.spinon\.preview\.p[a-f0-9]{16}$/);
-  host=ios?simulator(root,id,app):emulator(root,id,app);
+  // 창 방향만 바뀌고 장면은 이전 방향일 수 있다. 화면 크기나 입력 결과 검사는 제출 후 한 번만 한다.
+  let rotationFrame=0;
+  async function submitted(wide,remember=false){
+    const prior=steps.at(-1).scene;
+    const tree=await until('회전 제출',()=>{
+      const scene=inspect();
+      if(!scene||scene.source!=='gpu-submit'||scene.generation!==prior.generation||
+        scene.pid!==prior.pid||scene.frame<Math.max(prior.frame,rotationFrame)+(remember?0:1))return;
+      const [width,height]=scene.viewport;
+      if(wide?width>height:height>width)return scene;
+    });
+    rotationFrame=tree.frame;
+  }
+  host=ios?simulator(root,id,app):emulator(root,id,app,submitted);
   host.start?.();
   await until('첫 제출',inspect);
   const start=performance.now();

@@ -1,0 +1,62 @@
+--- a/packages/cli/scripts/lifecycle/Rotation.swift
++++ b/packages/cli/scripts/lifecycle/Rotation.swift
+@@ -5,2 +5 @@
+-    private static let identifier = "SPINON_TEST_APP"
+-    private let app = XCUIApplication(bundleIdentifier: Rotation.identifier)
++    private let app = XCUIApplication(bundleIdentifier: "SPINON_TEST_APP")
+@@ -35 +34 @@
+-    // 홈 앱의 전면 상태와 두 참조의 백그라운드 상태를 한 표본에서 확인한다.
++    // 실행 중과 일시 정지를 같은 시점의 상태 값에서 판정한다.
+@@ -38 +37,3 @@
+-        let deadline = clock.systemUptime + 5
++        let start = clock.systemUptime
++        let deadline = start + 5
++        var previous = ""
+@@ -41 +42 @@
+-            let before = app.state
++            let cached = app.state
+@@ -43,2 +44,7 @@
+-            let fresh = XCUIApplication(bundleIdentifier: Rotation.identifier).state
+-            let current = app.state
++            let state = XCUIApplication(bundleIdentifier: "SPINON_TEST_APP").state
++            let check = app.state
++            let sample = [cached.rawValue, home.rawValue, state.rawValue, check.rawValue].map(String.init).joined(separator: " ")
++            if sample != previous {
++                print("SPINON_HOME", Int((clock.systemUptime-start)*1000), sample)
++                previous = sample
++            }
+@@ -46,6 +52,3 @@
+-            let samples = [before, fresh, current]
+-            if samples.contains(.notRunning) { return states + ["terminated"] }
+-            if home == .runningForeground && samples.allSatisfy({
+-                $0 == .runningBackground || $0 == .runningBackgroundSuspended
+-            }) {
+-                return states + ["home", current == .runningBackground ? "background" : "suspended"]
++            if home != .runningForeground || (check != .runningBackground && check != .runningBackgroundSuspended) {
++                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
++                continue
+@@ -53,2 +56,9 @@
+-            let state = samples.contains(.runningForeground) ? "foreground" : "unknown"
+-            if states.last != state { states.append(state) }
++            switch state {
++            case .runningBackground: return states + ["background"]
++            case .runningBackgroundSuspended: return states + ["suspended"]
++            case .notRunning: return states + ["terminated"]
++            case .runningForeground:
++                if states.last != "foreground" { states.append("foreground") }
++            default:
++                if states.last != "unknown" { states.append("unknown") }
++            }
+@@ -56 +66 @@
+-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
++            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+--- a/packages/cli/scripts/lifecycle/run.mjs
++++ b/packages/cli/scripts/lifecycle/run.mjs
+@@ -150 +150 @@
+-  const count=short?1:30;
++  const count=short?8:30;
+--- a/packages/cli/scripts/lifecycle/host.mjs
++++ b/packages/cli/scripts/lifecycle/host.mjs
+@@ -18 +18 @@
+-  writeFileSync(join(test,'Tests/Rotation.swift'),swift.replace('SPINON_TEST_APP',app));
++  writeFileSync(join(test,'Tests/Rotation.swift'),swift.replaceAll('SPINON_TEST_APP',app));
