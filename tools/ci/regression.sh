@@ -34,6 +34,8 @@ node tools/conformance/check.mjs
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays
 node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios-cancel-2026-12-29
+node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29
+node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29/repeat
 node packages/cli/scripts/burst/replace/verify.mjs spec/internal/evidence/s08-replaced-frame-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-nodes-2026-12-29 owners
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision

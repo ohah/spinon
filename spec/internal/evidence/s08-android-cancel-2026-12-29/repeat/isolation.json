@@ -1,0 +1,28 @@
+[
+  {
+    "mode": "fixture",
+    "size": 14901664,
+    "sha256": "ef2c2b0ffb79836bc918f1b92a179e5665b6671225e3a72e1a47b2c537c09c5e",
+    "found": [
+      "Ldev/spinon/counter/SpinonActivity;",
+      "Ldev/spinon/counter/CancelTestSurface;",
+      "spinon-cancel.json"
+    ]
+  },
+  {
+    "mode": "preview",
+    "size": 14901664,
+    "sha256": "989896aef6728d9b04d382e076c45de238b039e9bedfaee258d9e76ef534a0a3",
+    "found": [
+      "Ldev/spinon/counter/SpinonActivity;"
+    ]
+  },
+  {
+    "mode": "normal",
+    "size": 14864800,
+    "sha256": "1c7c2312bd05ecdd6d2f7372e8b0e5bbd4161d14b075101f183056eb50874dae",
+    "found": [
+      "Ldev/spinon/counter/SpinonActivity;"
+    ]
+  }
+]

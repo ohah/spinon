@@ -30,6 +30,12 @@ else
 fi
 platform="${SPINON_CLI_PLATFORM:-both}"
 [[ "$platform" = both || "$platform" = android || "$platform" = ios ]]
+android_cancel="${SPINON_ENABLE_S08_ANDROID_CANCEL_FIXTURE_TEST:-0}"
+if [[ "$android_cancel" = 1 ]]; then
+  [[ "$platform" = android && "$mode" = document && "${SPINON_CLI_PREVIEW:-0}" = 1 ]]
+  [[ "${SPINON_CLI_OTA:-0}" != 1 && "${SPINON_CLI_EMBED:-0}" != 1 && "${SPINON_CLI_FRAME_PROBE:-0}" = 1 ]]
+  grep -Fxq '#define SPINON_CLI_FRAME_PROBE 1' "$SPINON_CLI_RENDERER"
+fi
 mkdir "$out"
 if [[ "$mode" = counter ]]; then
   env -u IPHONEOS_DEPLOYMENT_TARGET xcrun --sdk macosx clang++ -std=c++20 -O2 check.cc -framework ImageIO -framework CoreFoundation -framework CoreGraphics -o "$out/check"
@@ -146,6 +152,14 @@ bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
 sources=("$src/${name}Activity.java")
 if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java" "$src/SpinonLocalPage.java" "$src/SpinonPendingTaps.java"); fi
+if [[ "$android_cancel" = 1 ]]; then
+  # 시험용 빌드에서도 터치 리스너 코드는 그대로 쓴다. 표면의 생성 지점 한 곳만 교체한다.
+  [[ "$(grep -Fc 'SurfaceView surface = new SurfaceView(this);' "${sources[0]}")" = 1 ]]
+  sed 's/SurfaceView surface = new SurfaceView(this);/SurfaceView surface = new CancelTestSurface(this);/' \
+    "${sources[0]}" > "$out/SpinonActivity.java"
+  sources[0]="$out/SpinonActivity.java"
+  sources+=("$root/packages/cli/scripts/burst/cancel/CancelTestSurface.java")
+fi
 javac --release 17 -classpath "$jar" -d "$out/classes" "${sources[@]}"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 manifest=AndroidManifest.xml

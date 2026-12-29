@@ -89,7 +89,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** 화면 가운데 한 `button`을 native tap으로 한 번 누른 뒤 놓는다. 별도 fresh session에서 pan threshold를 넘기는 move와 cancel을 넣고, 이어 두 번째 pointer가 활성 gesture 중 들어오는 경우를 실행한다.
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
-- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. [iOS의 취소와 중복 종료](internal/evidence/s08-ios-cancel-2026-12-29/README.md)는 길게 누르기 인식기의 취소와 메서드의 재호출을 구분해 확인했다. 모든 취소의 프레임 ID, Android에서 중복 종료를 전달한 결과와 실기기 검사는 남아 있다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
+- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. [iOS의 취소와 중복 종료](internal/evidence/s08-ios-cancel-2026-12-29/README.md)는 길게 누르기 인식기의 취소와 메서드의 재호출을 구분해 확인했다. [Android의 취소와 중복 종료](internal/evidence/s08-android-cancel-2026-12-29/README.md)는 실제 표면에 취소가 전달된 뒤 시험용 종료 두 건과 첫 정상 탭의 추가 종료 한 건을 구별했다. 여러 접촉이나 대기 중인 탭과 겹치는 취소, 모든 취소의 프레임 ID와 실기기 검사는 남아 있다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
 #### 연속 탭의 선택과 표면 제출
 
@@ -195,6 +195,8 @@ bun run test:conformance:dom --verify "$out"
 버전 0.1.0-draft · X16, J12 · [관찰 순서](internal/0145-layout-observers.md). [교차 영역](internal/evidence/j12-viewport-margin-2026-12-29/README.md) 42행에서 관찰자별 여백과 조상 창, 경계 접촉과 분리를 비교한다. [내용 영역의 기기 픽셀](internal/evidence/j12-device-pixels-2026-12-29/README.md) 21행은 위치만 바뀔 때 선택한 크기 기준과 등록 변경에 따른 알림 횟수를 포함한다. [지정 루트](internal/evidence/j12-observer-root-2026-12-29/README.md)의 37행은 루트 안팎의 잘림과 실제 화면과의 차이를 구분한다. [스크롤 여백](internal/evidence/j12-scroll-margin-2026-12-29/README.md)과 [clip으로 전환](internal/evidence/c13-document-clip-2026-12-29/README.md)은 각 42행으로 안쪽 창과 바깥 창에서 잘리는 위치를 비교한다. [크기 관찰의 취소와 재등록](internal/evidence/j12-resize-batches-2026-12-29/README.md)은 32행에서 같은 전달 차례에 남은 알림을 확인한다. [교차 관찰 옵션](internal/evidence/j12-observer-options-2026-12-29/README.md) 30행에서 임계값과 비율의 단정밀도 변환을 비교한다. Chrome 배율 1·2.625·3을 구분한다. 화면의 최종 합성과 실기기는 평가하지 않는다.
 
 ## 버전·변경 이력
+
+2026-12-29 · SC-INPUT-001의 Android 개별 검사에 취소와 중복 종료를 추가했다. 36종과 함께 보관한 엄격 판정은 해당 실행 시점의 결과를 유지한다.
 
 2026-12-29 · SC-DOM-001, SC-EVENT-001, SC-CSSOM-001, SC-OBSERVE-001에 [네 입력](internal/evidence/x16-dom-observer-options-2026-12-29/matrix.json)을 추가했다. SC-INPUT-001은 이동 후 재입력과 교체 시점의 기각, iOS에서 UIKit 취소와 시험용 중복 종료까지 검사한다. 모든 취소의 프레임과 Android에서의 중복 종료 검사는 남아 있다.
 

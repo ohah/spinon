@@ -109,6 +109,8 @@ S08 [Android의 버튼 이름 전환](../plan/s08-android-accessibility-transiti
 
 S08 [iOS 터치 취소와 중복 종료](../plan/s08-ios-cancel.md)는 UIKit의 취소와 시험 코드의 종료 재전달을 구분해 호출 수와 장면 변화를 대조한다.
 
+S08 [Android 터치 취소와 중복 종료](../plan/s08-android-cancel.md)는 실제 표면에 도착한 취소와 시험용 종료 재전달을 구분해 선택과 호출 수를 대조한다.
+
 S08 [연속 탭 사이의 제출 장면](../plan/s08-tap-frames.md)은 초기 버튼 ID와 실제로 선택한 노드, 장면 순번, GPU 표면 프레임을 각각 비교한다. [교체한 버튼의 입력](../plan/s08-replaced-frame.md)은 제어 순번과 기각 시점의 제출 수를 함께 확인한다.
 
 E05 [iOS에서 연속 탭과 JS 접수](../plan/e05-ios-tap-counters.md)는 시뮬레이터의 실제 버튼 결과, UIKit에서 인식한 탭과 대기열 계수를 대조한다.

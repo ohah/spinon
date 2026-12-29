@@ -13,7 +13,7 @@ const sources=hashes('./',['spinon.json','App.css','App.jsx']);
 function inspect(run,bundler,profile,platform){
   const pan=profile==='pan',cancel=profile==='cancel',replaced=profile==='replace';
   assert(pan||replaced||cancel);
-  if(cancel)assert.equal(platform,'ios');
+  assert(['android','ios'].includes(platform));
   const {steps}=run;
   assert.deepEqual(steps.map(s=>s.action),replaced?
     ['start','replace','fresh','removed']:['start',profile,'first','fresh','removed']);
@@ -25,7 +25,7 @@ function inspect(run,bundler,profile,platform){
   assert.deepEqual(run.sources,sources);
   const specific=platform==='ios'?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java'];
   const expectedSources=hashes('../../../native/',[...specific,'app.h','tap_frames.h']);
-  if(cancel)Object.assign(expectedSources,hashes('../cancel/',['Touch.mm']));
+  if(cancel)Object.assign(expectedSources,hashes('../cancel/',[platform==='ios'?'Touch.mm':'CancelTestSurface.java']));
   assert.deepEqual(run.hostSources,expectedSources);
   const first=steps[0],changed=steps.at(-3);
   const start=first.frames.buttons[0],end=changed.frames.buttons[0];
@@ -34,14 +34,26 @@ function inspect(run,bundler,profile,platform){
   const {x,y,width,height}=first.frame;
   assert([x,y,width,height].every(n=>Number.isFinite(n)&&n>0));
   const pid=first.scene.pid;
+  const sampled=cancel&&platform==='android';
+  if(sampled){
+    // 개발 루프의 직전 관찰과 현재 관찰 사이에 타이머가 버튼을 바꾸면 두 번째 제출만 빠질 수 있다.
+    assert(Array.isArray(run.published));
+    const frames=run.published.length===4?[1,3,4,5]:[1,2,3,4,5];
+    assert.deepEqual(run.published,frames.map((n,i)=>[1,i+1,n,first.scene.sceneKey.sequence+n-1]));
+  }
   let previous=[];
   const events=['start'];
   for(const step of steps){
     const {action,labels,button,ui,scene,frames}=step;
     const initial=action==='start'||action==='pan'||action==='cancel';
     if(cancel){
-      if(action==='cancel')events.push('began','hold','cancelled','late','late','lift');
-      if(!initial)events.push('began','tap');
+      if(platform==='android'){
+        if(action==='cancel')events.push('down','cancel','late','late');
+        if(!initial)events.push('down','up');
+      }else{
+        if(action==='cancel')events.push('began','hold','cancelled','late','late','lift');
+        if(!initial)events.push('began','tap');
+      }
       if(action==='first')events.push('duplicate');
       assert.deepEqual(step.gesture,{pid,events});
     }
@@ -72,13 +84,16 @@ function inspect(run,bundler,profile,platform){
     }
     const pressed=initial?0:action==='removed'?3:tapped?2:1;
     const direct=pressed+Number(!initial&&replaced);
-    const unavailable=cancel&&action!=='start'?(initial?2:3):0;
+    const unavailable=cancel&&platform==='ios'&&action!=='start'?(initial?2:3):0;
     assert.deepEqual(ui,{pid,attempts:direct+unavailable,direct,queued:0,full:0,unavailable,
       cleared:0,expired:0,stale:0,taken:0,depth:0,peak:0});
     assert.deepEqual(scene.scheduler.commands.presented,{accepted:pressed,removed:pressed,failed:0,full:0});
     const frame=initial?1:action==='removed'?5:tapped?4:3;
     assert.equal(scene.frame,frame);
-    assert.equal(scene.revision,frame);
+    if(sampled){
+      assert(positive(scene.revision));
+      assert.deepEqual(run.published[scene.revision-1],[1,scene.revision,frame,scene.sceneKey.sequence]);
+    }else assert.equal(scene.revision,frame);
     const key=first.scene.sceneKey;
     const delta=Math.min(frame-1,3);
     assert.deepEqual(scene.sceneKey,{...key,sequence:key.sequence+frame-1,
@@ -127,7 +142,9 @@ export function verifyReplacement(folder,bundler,profile,platform){
     ...[0,1,2].map(index=>s=>{s[1].frames.trace[3][0][index]++;}),
   );
   if(profile==='cancel')changes.push(
+    s=>{s[1].gesture.events.splice(1,1);},
     s=>{s[1].gesture.events.splice(3,1);},
+    s=>{s[1].gesture.events.reverse();},
     s=>{s[2].gesture.events.pop();},
     s=>{s[3].gesture.pid='0';},
     s=>{s[1].ui.unavailable--;},
@@ -137,12 +154,29 @@ export function verifyReplacement(folder,bundler,profile,platform){
     s=>{s[1].labels=['1 0'];},
     s=>{s[2].frames.trace[2][1][2]++;},
   );
+  if(profile==='cancel'&&platform==='android')changes.push(
+    s=>{s[2].scene.revision++;},
+    s=>{s[1].scene.revision++;},
+    s=>{s[3].frames.trace[2].splice(1,1);},
+  );
   for(const mutate of changes){
     const copy=structuredClone(run);
     mutate(copy.steps);
     assert.throws(()=>inspect(copy,bundler,profile,platform),assert.AssertionError);
   }
-  return {platform,bundler,profile,steps:run.steps.length,controls:changes.length};
+  let controls=changes.length;
+  if(profile==='cancel'&&platform==='android'){
+    for(const mutate of [
+      a=>a.splice(-2,1),a=>a.reverse(),a=>a.push(a.at(-1)),a=>a[0][0]++,
+      a=>a.at(-1)[1]++,a=>a.at(-2)[2]++,a=>a[0][3]++,
+    ]){
+      const copy=structuredClone(run);
+      mutate(copy.published);
+      assert.throws(()=>inspect(copy,bundler,profile,platform),assert.AssertionError);
+      controls++;
+    }
+  }
+  return {platform,bundler,profile,steps:run.steps.length,controls};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   for(const platform of ['android','ios'])for(const bundler of ['vite','rspack'])for(const profile of ['replace','pan']){

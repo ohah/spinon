@@ -14,7 +14,11 @@ function inject(host,id,socket,frame,action){
   assert([...point,up].every(n=>Number.isSafeInteger(n)&&n>0&&n<4096));
   const [a,b]=point.map(String);
   if(action==='cancel'){
-    assert(socket);
+    if(!socket){
+      const at=a+' '+b;
+      host.android('set -e; input motionevent DOWN '+at+'; input motionevent CANCEL '+at);
+      return;
+    }
     execFileSync(process.env.IDB||'idb',
       ['--companion',socket,'ui','tap','--duration','0.45',a,b],
       {stdio:'pipe',timeout:15000,env:(({PATH,HOME,USER,TMPDIR})=>({PATH,HOME,USER,TMPDIR}))(process.env)});

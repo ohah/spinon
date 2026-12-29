@@ -22,7 +22,6 @@ if(ios){
   assert(socket.trim());
 }else assert.match(id,/^emulator-\d+$/);
 const cancel=profile==='cancel';
-if(cancel)assert(ios);
 const changing=cancel||['pan','replace'].includes(profile);
 assert(['vite','rspack'].includes(bundler)&&(changing||['strict','weighted'].includes(profile)));
 if(!ios)assert.equal(execFileSync(adb,['-s',id,'shell','getprop','ro.kernel.qemu'],{encoding:'utf8'}).trim(),'1');
@@ -43,12 +42,16 @@ const hostSources=Object.fromEntries((ios?['ios.mm','ios_taps.h']:['SpinonActivi
 if(changing)for(const name of ['app.h','tap_frames.h']){
   hostSources[name]=digest(readFileSync(new URL('../../native/'+name,import.meta.url)));
 }
-if(cancel)hostSources['Touch.mm']=digest(readFileSync(new URL('cancel/Touch.mm',import.meta.url)));
+if(cancel){
+  const file=ios?'Touch.mm':'CancelTestSurface.java';
+  hostSources[file]=digest(readFileSync(new URL('cancel/'+file,import.meta.url)));
+}
 const record={hostSources,version:'0.1.0-draft',platform,bundler,profile,sources,steps};
 const save=()=>writeFileSync(join(root,'run.json'),JSON.stringify(record,null,2)+'\n');
 const env={...process.env};
 if(changing)env.SPINON_CLI_FRAME_PROBE='1';
-env.SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST=cancel?'1':'0';
+env.SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST=cancel&&ios?'1':'0';
+env.SPINON_ENABLE_S08_ANDROID_CANCEL_FIXTURE_TEST=cancel&&!ios?'1':'0';
 if(ios)env.SIMCTL_CHILD_SPINON_CLI_TAP_PROBE='1';
 if(profile==='weighted')env.SPINON_CLI_WEIGHTED_TASKS='1';
 else delete env.SPINON_CLI_WEIGHTED_TASKS;
@@ -148,7 +151,11 @@ try {
     const {pid,frame,revision,source,sceneKey,scheduler}=data;
     step.scene={pid,frame,revision,source,sceneKey,scheduler};
     step.ui=readTaps(host,app,pid);
-    if(cancel){
+    if(cancel&&!ios){
+      const raw=host.android('run-as',app,'head','-c','1025','files/spinon-cancel.json');
+      assert(Buffer.byteLength(raw)<=1024);
+      step.gesture=JSON.parse(raw);
+    }else if(cancel){
       const base=execFileSync('xcrun',[...simctl,'get_app_container',id,app,'data'],{encoding:'utf8',timeout:10000}).trim();
       step.gesture=JSON.parse(readFileSync(join(base,'tmp','spinon-cancel.json'),'utf8'));
     }
@@ -184,6 +191,8 @@ try {
 } finally {
   if(child.exitCode===null&&!child.signalCode)child.kill('SIGINT');
   const [status]=await done;
+  if(cancel&&!ios)record.published=events.filter(e=>e.type==='document-frame').map(e=>
+    [e.generation,e.revision,e.frame,e.sceneKey?.sequence]);
   record.exit=status;
   save();
   assert.equal(status,0);

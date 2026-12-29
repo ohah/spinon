@@ -31,6 +31,9 @@ export function nativeBuild(platform, code, directory, dev, shell, pick=false, o
     SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST:
       platform==='ios' && document && dev && !pick && !graphTarget && !ota &&
       process.env.SPINON_CLI_FRAME_PROBE==='1' && process.env.SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST==='1' ? '1' : '0',
+    SPINON_ENABLE_S08_ANDROID_CANCEL_FIXTURE_TEST:
+      platform==='android' && document && dev && !pick && !graphTarget && !ota &&
+      process.env.SPINON_CLI_FRAME_PROBE==='1' && process.env.SPINON_ENABLE_S08_ANDROID_CANCEL_FIXTURE_TEST==='1' ? '1' : '0',
     SPINON_CLI_PREVIEW:dev ? '1' : '0', SPINON_CLI_PLATFORM:platform, SPINON_CLI_ID:id,
     SPINON_CLI_FILE:platformActions?.file ? '1' : '0',
     SPINON_CLI_HAPTIC:platformActions?.selection ? '1' : '0',
