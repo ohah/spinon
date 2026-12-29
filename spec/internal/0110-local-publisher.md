@@ -33,6 +33,14 @@ CLI는 Rust 발행기의 종료 코드 0과 `{"ok":true,"data":{...}}`, 종료 �
 
 `pull-url`은 별도 Cargo 빌드와 HTTP 수신을 거친다. 수신 검증기가 돌려준 결과를 읽을 때는 `unpack-stdin` 자료와 종료 상태를 대조한다. HTTP 상태, 전송 중단과 시간 제한은 기존 [스트림 명세](0118-ota-stream.md)를 따른다.
 
+## 수신 도구의 출력 크기
+
+2026-12-30 · 0.1.0-draft · [경계와 미완료 수신](evidence/d03-download-report-2026-12-30/README.md)
+
+[수신 명령](../../packages/cli/src/transfer.mjs)은 unpack-stdin의 표준 출력을 UTF-8로 변환하기 전에 원본 바이트로 센다. 공백과 줄바꿈도 포함해 [동기 명령](../../packages/cli/src/common.mjs)의 출력 한도인 8 MiB까지 읽는다. 넘어가면 출력을 버리고 HTTP 수신과 해당 검증기 실행을 중단한다. 자식의 종료를 확인한 뒤 TOOLCHAIN(4)의 OutputLimit을 반환한다. 이미 발생한 전송 시간 초과와 HTTP 본문 크기 오류는 기존 진단을 유지한다. 검증기 응답이 길어도 사용자 출력이나 다음 실행에 그 일부를 넘기지 않는다.
+
+네트워크 본문은 [전송량 예산](0118-ota-stream.md#개발-명령의-전송량-상한)을 별도로 적용한다. 이 수치는 보관할 출력의 바이트 수다. 전체 프로세스 메모리나 서버가 보내는 묶음의 크기를 이 값으로 제한하지 않는다.
+
 ## 발행
 
 1. [publisher::publish](../../crates/spinon-ota/src/publisher.rs)는 Config.builtin을 발행 기준으로 사용한다. 현재 시각은 Unix 초다. 채널·키 ID·데이터 호환 ID 및 서명, 두 원문 해시와 앱·플랫폼·아키텍처·런타임, 진입 기능, 그래프와 모든 객체를 검사한다. 서명에 포함된 기준 원문 해시가 기준 snapshotId도 묶는다. 별도의 baseSnapshotId 필드를 추가하지 않았다.

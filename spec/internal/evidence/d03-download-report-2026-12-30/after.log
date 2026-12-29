@@ -1,0 +1,17 @@
+✔ 동기 도구의 표준 출력은 8 MiB까지만 허용한다 (58.088375ms)
+exact 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · exact (455.977459ms)
+excess 본문 1바이트, 결과 4 OutputLimit
+ordinary 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · excess (775.1605ms)
+stream 본문 1바이트, 결과 4 OutputLimit
+ordinary 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · stream (807.906542ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2142.503042

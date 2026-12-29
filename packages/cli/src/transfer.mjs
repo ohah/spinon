@@ -7,7 +7,8 @@ import { dirname, join, resolve } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import {openPublisher} from './publisher-tool.mjs';
-import { demand, Diagnostic } from './common.mjs';
+import { demand, Diagnostic, toolOutputLimit } from './common.mjs';
+import { failed } from './publisher-report.mjs';
 import { readReport, wireBudget } from './publisher.mjs';
 
 const networkError = reason => new Diagnostic('PROJECT','OTA 전송을 완료하지 못했습니다.', {reason});
@@ -45,8 +46,20 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   }
   const child = spawn(binary,['unpack-stdin',String(timeout),resolve(options.config),resolve(options.base),path],
     {stdio:['pipe','pipe','ignore'],signal});
-  let out = '';
-  child.stdout.setEncoding('utf8').on('data',chunk=>{ out += chunk; });
+  // HTTP 본문과 별개로 검증기가 보낸 원본 바이트를 센다. UTF-8은 출력이 끝난 뒤 한 번만 푼다.
+  const chunks = [];
+  let reportBytes = 0;
+  child.stdout.on('data',chunk=>{
+    reportBytes += chunk.length;
+    if (reportBytes <= toolOutputLimit) {
+      chunks.push(chunk);
+      return;
+    }
+    chunks.length = 0;
+    child.stdout.destroy();
+    reply.destroy();
+    child.kill('SIGKILL');
+  });
   const closed = new Promise(resolve=>{
     let failure;
     child.on('error',error=>{ failure = error.code || 'EXECUTION'; });
@@ -67,10 +80,12 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   // 검증기가 실패해 입력을 일찍 닫은 경우에도 진단을 먼저 회수한다.
   const error = await pipeline(reply,limit,child.stdin,{signal}).then(()=>null,reason=>reason);
   const status = await closed;
-  const ok = status === 0;
-  const result = {ok,out,error:status};
   if (signal.aborted) throw networkError('Timeout');
   if (error instanceof Diagnostic) throw error;
+  if (reportBytes > toolOutputLimit) failed('OutputLimit');
+  const out = Buffer.concat(chunks,reportBytes).toString('utf8');
+  const ok = status === 0;
+  const result = {ok,out,error:status};
   if (!ok && out) return readReport(result,'unpack-stdin');
   if (error || !reply.complete) throw networkError('Interrupted');
   const report = readReport(result,'unpack-stdin');

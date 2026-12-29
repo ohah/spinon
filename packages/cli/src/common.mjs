@@ -32,9 +32,12 @@ export function demand(valid, code, message, details) {
   if (!valid) throw new Diagnostic(code, message, details);
 }
 
+// 동기 실행과 스트림 검증기의 표준 출력에 같은 바이트 한도를 적용한다.
+export const toolOutputLimit = 8*1024*1024;
+
 export function run(bin, args, options = {}) {
   const result = spawnSync(bin, args, {
-    encoding:'utf8', timeout:15000, maxBuffer:8*1024*1024, ...options,
+    encoding:'utf8', timeout:15000, maxBuffer:toolOutputLimit, ...options,
   });
   return { ok:result.status === 0 && !result.error, out:result.stdout?.trim() || '',
     error:result.error?.code || (result.signal ? 'INTERRUPTED' : result.status),
