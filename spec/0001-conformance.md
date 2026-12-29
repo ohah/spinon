@@ -53,6 +53,8 @@ D01 [로컬 안내문과 플랫폼 WebView](../plan/d01-local-web.md)는 화면 
 
 S11 [iOS의 지연된 접근성 동작](../plan/s11-accessibility-lifetime.md)은 터치와 구분한 시험 호출로 이전 객체의 수명과 새 버튼·링크 처리 횟수를 다시 확인한다.
 
+X16 [조합 종료 재검사](../plan/x16-composition-end.md)는 변경 전과 수정 후의 편집 횟수와 화면 값, 기존 키보드 표시 자료를 함께 대조한다.
+
 X16 [속성 조회와 제거 재검사](../plan/x16-attribute-namespace.md)는 내장 V8의 초기 실패 기록과 수정 후 두 번의 탭을 함께 확인한다.
 
 X16 [키보드와 이름공간 재검사](../plan/x16-input-namespace.md)는 자료와 비교기 누락 시 성공 판정을 제거하고 독립 행을 계속 검사한다.

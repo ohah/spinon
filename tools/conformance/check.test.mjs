@@ -70,9 +70,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,3);
-  assert.equal(keys.files,517);
-  assert.equal(keys.checks,4);
+  assert.equal(keys.paths.length,4);
+  assert.equal(keys.files,669);
+  assert.equal(keys.checks,5);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,10);
@@ -83,9 +83,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,69);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),4823);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),84);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,70);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),4975);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),85);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -105,7 +105,8 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const raw=readFileSync(index);
   raw[0]^=1;
   writeFileSync(index,raw);
-  const key=join(last('SC-KEYBOARD-001'),'after/rspack/1.png');
+  const keyboard=catalog.find(r=>r.id==='SC-KEYBOARD-001');
+  const key=join(dir,keyboard.paths[2],'after/rspack/1.png');
   const image=readFileSync(key);
   image[image.length-1]^=1;
   writeFileSync(key,image);
@@ -127,6 +128,41 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.ok(failed.every(x=>!x.results));
   assert.equal(result.rows.at(-1).checks,7);
   assert.deepEqual(result.rows.at(-1).results,{web:'pass',android:'pass',ios:'pass'});
+});
+
+test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 내용 검사에서 거부한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-KEYBOARD-001');
+  const record=item.paths.at(-1);
+  assert.equal(record,'spec/internal/evidence/u06-composition-end-2026-12-29');
+  const [script,path]=item.commands.at(-1);
+  assert.equal(path,record);
+  assert.equal(script,'packages/cli/scripts/composition/verify.mjs');
+  const dir=workspace(t);
+  cpSync(join(root,record),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,152);
+  function run(status){
+    const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8'});
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  run(0);
+  for(const [platform,version,change] of [
+    ['android','before',r=>r.field.value='K'],
+    ['ios','before',r=>r.field.revision=3],
+    ['android','after',r=>r.field.value='한'],
+    ['ios','after',r=>r.tree.find(row=>row.label?.startsWith('State ')).label='State 3 한 K'],
+  ]){
+    const file=join(dir,version,'marked',platform,'finish.json');
+    const data=readFileSync(file),record=JSON.parse(data);
+    change(record);
+    writeFileSync(file,JSON.stringify(record,null,2)+'\n');
+    assert.notDeepEqual(fingerprint(dir),original);
+    run(1);
+    writeFileSync(file,data);
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(0);
 });
 
 test('DOM의 첫 실패 로그와 수정 후 화면을 함께 보존한다',t=>{
