@@ -11,6 +11,7 @@
 #include <atomic>
 #include <algorithm>
 #include "app.h"
+#include "ios_taps.h"
 #include <vector>
 #ifdef SPINON_LOCAL_PAGE
 #include "local_page.h"
@@ -70,10 +71,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   NSUInteger _epoch;
   // 직전 탭의 결과를 넘기는 동안 시작한 단일 터치도 시작 장면을 보존한다.
   NSUInteger _pressing;
-  NSUInteger _waitingEpoch;
-  uint64_t _waitingRevision;
-  CGPoint _waitingPoint;
-  CFTimeInterval _waitingUntil;
+  SpinonPendingTaps _waiting;
   std::atomic<uint64_t> _controlRevision;
   BOOL _lastDrawSucceeded;
   NSUInteger _down;
@@ -269,7 +267,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   _dragging = NO;
   _down = 0;
   _pressing = 0;
-  _waitingEpoch = 0;
+  _waiting.clear();
   _backStart = 0;
   [self stopCoast];
 }
@@ -334,6 +332,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     _fileName = _fileData = nil;
     _fileStatus = 0;
 #endif
+    _waiting.clear();
+    _down = _pressing = 0;
     ++_epoch;
     _size = CGSizeZero;
     [self updateFrames:NO];
@@ -404,13 +404,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     [self syncControls:controls revision:revision];
     if (!more || !self->_ready) [self stopCoast];
     else self->_coast.paused = NO;
-    BOOL pending = self->_waitingEpoch == epoch && epoch != 0;
-    self->_waitingEpoch = 0;
-    if (pending && self->_ready && more && !self->_down && !self->_dragging && self.window &&
-        CACurrentMediaTime() <= self->_waitingUntil && self->_waitingRevision != revision &&
-        UIApplication.sharedApplication.applicationState == UIApplicationStateActive) {
-      [self press:self->_waitingPoint revision:self->_waitingRevision touch:YES];
-    }
+    if (!self->_ready || !more) self->_waiting.clear();
+    else [self drainTaps];
   });
 }
 
@@ -531,7 +526,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
         NSUInteger epoch = _epoch;
         item.press = ^BOOL{
           SpinonView *view = weakView;
-          if (!view || !view.window || !view->_ready || epoch != view->_epoch ||
+          if (!view || !view.window || !view->_ready || !view->_waiting.empty() || epoch != view->_epoch ||
               revision != view->_controlRevision.load() ||
               UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return NO;
           [view press:CGPointMake(CGRectGetMidX(visible),CGRectGetMidY(visible)) revision:revision touch:NO];
@@ -571,6 +566,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 - (void)edited:(UITextField *)field {
   if (_fields[@(field.tag)] != field || !field.enabled) return;
   [self stopCoast];
+  _waiting.clear();
   uint64_t node = field.tag;
   NSString *value = [field.text copy];
   _ready = NO;
@@ -588,7 +584,11 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 }
 
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
-  if (touch.view != self) [self stopCoast];
+  if (touch.view != self) {
+    _waiting.clear();
+    _down = 0;
+    [self stopCoast];
+  }
   if (gesture == _back) {
     CGFloat x = [touch locationInView:self].x;
     return touch.view == self && x >= 0 && x <= 16;
@@ -604,6 +604,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 
 - (void)back:(UIPanGestureRecognizer *)gesture {
   if (gesture.state == UIGestureRecognizerStateBegan) {
+    _waiting.clear();
     _backStart = _epoch;
     return;
   }
@@ -630,6 +631,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 
 - (void)pan:(UIPanGestureRecognizer *)gesture {
   if (gesture.state == UIGestureRecognizerStateBegan) {
+    _waiting.clear();
     _dragging = _ready || _interrupted;
     _sent = CGPointZero;
     _lastSpeed = 0;
@@ -708,6 +710,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   if (CGSizeEqualToSize(size, _size) && scale == _scale && dark == _dark) return;
   [self stopCoast];
   _dragging = NO;
+  _waiting.clear();
   _size = size;
   _scale = scale;
   _dark = dark;
@@ -782,6 +785,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   [self stopCoast];
   BOOL accept = _ready || (_pressing != 0 && _pressing == _epoch);
   _down = accept && !_interrupted && event.allTouches.count == 1 ? _epoch : 0;
+  if (!_down) _waiting.clear();
   _downRevision = _shownRevision;
   _downPoint = [touches.anyObject locationInView:self];
   [super touchesBegan:touches withEvent:event];
@@ -789,23 +793,36 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
   _down = 0;
+  _waiting.clear();
   [super touchesCancelled:touches withEvent:event];
+}
+
+- (void)drainTaps {
+  if (_waiting.empty() || !_ready) return;
+  if (_dragging || _coast || !self.window ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+    _waiting.clear();
+    return;
+  }
+  auto tap = _waiting.take(_shownRevision, CACurrentMediaTime(), _down != 0);
+  if (tap) [self press:CGPointMake(tap->x, tap->y) revision:tap->revision touch:YES];
 }
 
 - (void)tap:(UITapGestureRecognizer *)gesture {
   NSUInteger down = _down;
   _down = 0;
   if (!down || down != _epoch || gesture.state != UIGestureRecognizerStateEnded ||
-      !_downRevision || !self.window ||
-      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+      !_downRevision || !self.window || _dragging || _coast ||
+      UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+    _waiting.clear();
+    return;
+  }
+  // 다음 접촉 도중 앞선 탭의 제출이 끝났다면 먼저 보류한 입력부터 처리한다.
+  const CFTimeInterval ended = CACurrentMediaTime();
+  [self drainTaps];
   if (!_ready) {
-    // 직전 탭 처리 중에 끝난 한 건만 보관하고 같은 입력 세대에서만 꺼낸다.
-    if (_pressing == down && _waitingEpoch != down) {
-      _waitingEpoch = down;
-      _waitingRevision = _downRevision;
-      _waitingPoint = _downPoint;
-      _waitingUntil = CACurrentMediaTime() + 0.5;
-    }
+    if (_pressing && _pressing == _epoch)
+      _waiting.push(_downPoint.x, _downPoint.y, _downRevision, ended);
     return;
   }
   [self press:_downPoint revision:_downRevision touch:YES];
@@ -814,6 +831,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 #ifdef SPINON_EXTERNAL_LINKS
 - (void)confirmExternal:(NSString *)link epoch:(NSUInteger)epoch {
   if (_epoch != epoch) return;
+  _waiting.clear();
+  _pressing = 0;
   _ready = YES;
   UIViewController *root = self.window.rootViewController;
   if (!root || root.presentedViewController ||
@@ -930,6 +949,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 
 - (void)performAction:(int)kind epoch:(NSUInteger)epoch {
   if (_epoch != epoch || !self.window) return;
+  _waiting.clear();
+  _pressing = 0;
   _ready = YES;
   if (!self.window.isKeyWindow || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
 #ifdef SPINON_HAPTIC

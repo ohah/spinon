@@ -38,6 +38,11 @@ if(mode==='--verify'&&dirname(dir)===localPage&&['vite','rspack'].includes(basen
   source['../../native/SpinonActivity.java']='f4fd8061ca6c2cef065a2dbddfecedbd4a6bd51a6d80a82ded374cd53a06f308';
   source['../../native/ios.mm']='fb1d1bad3dfb7e9b38cad68687af7cc76d6c4e84b3269e3d8ddfb2f9779cb552';
 }
+// 이전 수집에는 보류 입력의 별도 헤더가 없었다.
+if(!previous&&!burst&&archive!=='e07-touch-2026-12-29'&&dirname(dir)!==localPage){
+  const header='../../native/ios_taps.h';
+  source[header]=digest(readFileSync(new URL(header,import.meta.url)));
+}
 const read=name=>readFileSync(join(dir,name));
 const json=name=>JSON.parse(read(name));
 const png=name=>assert.equal(read(name+'.png').subarray(0,8).toString('hex'),'89504e470d0a1a0a');
