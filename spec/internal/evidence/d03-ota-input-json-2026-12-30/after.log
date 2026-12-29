@@ -1,0 +1,147 @@
+✔ OTA JSON은 정수를 반올림하기 전의 표기로 검사한다 (0.651875ms)
+✔ OTA JSON은 같은 객체 안에서 복원한 키를 비교한다 (4.146166ms)
+✔ OTA JSON의 배열과 객체가 공유하는 깊이 한도를 확인한다 (0.418916ms)
+✔ bodyBytes 32767바이트를 서명기와 Rust 수신 기준에 대조한다 (626.43ms)
+ℹ {"field":"bodyBytes","length":32767,"sign":true,"loader":"ok"}
+✔ bodyBytes 32768바이트를 서명기와 Rust 수신 기준에 대조한다 (275.607041ms)
+ℹ {"field":"bodyBytes","length":32768,"sign":true,"loader":"ok"}
+✔ bodyBytes 32769바이트를 서명기와 Rust 수신 기준에 대조한다 (271.222917ms)
+ℹ {"field":"bodyBytes","length":32769,"sign":false,"error":"TypeError"}
+✔ baseBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (401.071833ms)
+ℹ {"field":"baseBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ baseBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (467.048791ms)
+ℹ {"field":"baseBytes","length":4194304,"sign":true,"loader":"ok"}
+✔ baseBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (366.293542ms)
+ℹ {"field":"baseBytes","length":4194305,"sign":false,"error":"TypeError"}
+✔ nextBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (390.858209ms)
+ℹ {"field":"nextBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ nextBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (409.661792ms)
+ℹ {"field":"nextBytes","length":4194304,"sign":true,"loader":"ok"}
+✔ nextBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (364.446042ms)
+ℹ {"field":"nextBytes","length":4194305,"sign":false,"error":"TypeError"}
+✔ base 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (295.892333ms)
+✔ base 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (254.836667ms)
+✔ base 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (338.741834ms)
+✔ base 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (248.242375ms)
+✔ base 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (292.277875ms)
+✔ directory 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (252.615541ms)
+✔ directory 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (254.847708ms)
+✔ directory 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (252.333125ms)
+✔ directory 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (249.317125ms)
+✔ directory 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (262.223667ms)
+✔ 서명 충돌을 해소한 같은 그래프를 Rust에서 발행하고 복구 승인을 그대로 수신한다 (872.519583ms)
+ℹ {"sequence":1,"rollbackSequence":2,"measured":"B","published":"B","received":"B"}
+✔ 입력 JSON base root 거부와 같은 순번 재시도 (724.748958ms)
+ℹ {"part":"base","name":"root","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base escape 거부와 같은 순번 재시도 (611.979959ms)
+ℹ {"part":"base","name":"escape","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base target 거부와 같은 순번 재시도 (635.055833ms)
+ℹ {"part":"base","name":"target","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base feature 거부와 같은 순번 재시도 (503.759625ms)
+ℹ {"part":"base","name":"feature","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base chunk 거부와 같은 순번 재시도 (497.899875ms)
+ℹ {"part":"base","name":"chunk","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base resource 거부와 같은 순번 재시도 (598.677791ms)
+ℹ {"part":"base","name":"resource","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base object 거부와 같은 순번 재시도 (554.116625ms)
+ℹ {"part":"base","name":"object","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base version-decimal 거부와 같은 순번 재시도 (568.264083ms)
+ℹ {"part":"base","name":"version-decimal","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base version-exponent 거부와 같은 순번 재시도 (553.29275ms)
+ℹ {"part":"base","name":"version-exponent","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base size-decimal 거부와 같은 순번 재시도 (635.097125ms)
+ℹ {"part":"base","name":"size-decimal","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base size-overflow 거부와 같은 순번 재시도 (646.412834ms)
+ℹ {"part":"base","name":"size-overflow","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON base surrogate 거부와 같은 순번 재시도 (638.026958ms)
+ℹ {"part":"base","name":"surrogate","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory root 거부와 같은 순번 재시도 (664.077792ms)
+ℹ {"part":"directory","name":"root","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory escape 거부와 같은 순번 재시도 (553.426834ms)
+ℹ {"part":"directory","name":"escape","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory target 거부와 같은 순번 재시도 (629.541083ms)
+ℹ {"part":"directory","name":"target","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory feature 거부와 같은 순번 재시도 (498.707791ms)
+ℹ {"part":"directory","name":"feature","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory chunk 거부와 같은 순번 재시도 (641.015ms)
+ℹ {"part":"directory","name":"chunk","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory resource 거부와 같은 순번 재시도 (610.966042ms)
+ℹ {"part":"directory","name":"resource","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory object 거부와 같은 순번 재시도 (616.834459ms)
+ℹ {"part":"directory","name":"object","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory version-decimal 거부와 같은 순번 재시도 (539.156125ms)
+ℹ {"part":"directory","name":"version-decimal","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory version-exponent 거부와 같은 순번 재시도 (550.519042ms)
+ℹ {"part":"directory","name":"version-exponent","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory size-decimal 거부와 같은 순번 재시도 (602.571583ms)
+ℹ {"part":"directory","name":"size-decimal","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory size-overflow 거부와 같은 순번 재시도 (593.303166ms)
+ℹ {"part":"directory","name":"size-overflow","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON directory surrogate 거부와 같은 순번 재시도 (534.948ms)
+ℹ {"part":"directory","name":"surrogate","rust":"Graph(Format)","node":"TypeError"}
+✔ 입력 JSON 앱 설정 bom 거부 후 원본 복구 (485.643917ms)
+ℹ {"part":"policy","name":"bom","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 앱 설정 channel 거부 후 원본 복구 (658.935958ms)
+ℹ {"part":"policy","name":"channel","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 앱 설정 publicKey 거부 후 원본 복구 (536.153709ms)
+ℹ {"part":"policy","name":"publicKey","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 앱 설정 decimal 거부 후 원본 복구 (590.787125ms)
+ℹ {"part":"policy","name":"decimal","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 앱 설정 exponent 거부 후 원본 복구 (600.804708ms)
+ℹ {"part":"policy","name":"exponent","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 앱 설정 negative-zero 거부 후 원본 복구 (636.608042ms)
+ℹ {"part":"policy","name":"negative-zero","rust":"Format","node":"PROJECT"}
+✔ 입력 JSON 공백과 이스케이프를 보존해 발행하고 원문 그대로 수신한다 (950.664666ms)
+ℹ {"measured":true,"published":true,"pulled":true,"rawEqual":true}
+✔ 서명 앱 대상은 공개 필드와 정확한 플랫폼과 ABI로 한정한다 (4.508667ms)
+✔ 잘못된 파일과 링크를 거부하고 잘못된 설정의 원문을 진단에 남기지 않는다 (0.864083ms)
+✔ 서명 앱의 전송량 한도는 빌드 인자로만 넣고 설정 원문에는 허용하지 않는다 (2.908875ms)
+✔ 앱 설정의 길이는 공백과 다국어를 포함한 UTF-8 원문으로 센다 (7.333458ms)
+✔ 서명이 원본 두 개와 복구 가능 순번을 묶고 같은 출력의 서명은 덮어쓰지 않는다 (24.710292ms)
+✔ 서명 전에 다른 대상·과거 만료·잘못된 키·정수 범위를 거부한다 (12.776458ms)
+✔ release.json 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (12.613333ms)
+ℹ {"name":"release.json","kind":"file","names":["manifest.json","release.json"]}
+✔ release.json 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (13.371208ms)
+ℹ {"name":"release.json","kind":"directory","names":["manifest.json","release.json"]}
+✔ release.json 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (12.3075ms)
+ℹ {"name":"release.json","kind":"link","names":["manifest.json","release.json"]}
+✔ release.json 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (14.130541ms)
+ℹ {"name":"release.json","kind":"dangling","names":["manifest.json","release.json"]}
+✔ release.sig 자리에 file 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (13.230541ms)
+ℹ {"name":"release.sig","kind":"file","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 directory 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (12.639334ms)
+ℹ {"name":"release.sig","kind":"directory","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 link 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (12.947917ms)
+ℹ {"name":"release.sig","kind":"link","names":["manifest.json","release.sig"]}
+✔ release.sig 자리에 dangling 항목이 있으면 기존 출력과 반대편 이름을 보존한다 (13.010042ms)
+ℹ {"name":"release.sig","kind":"dangling","names":["manifest.json","release.sig"]}
+✔ 파일 크기 제한으로 본문이 일부만 기록돼도 같은 폴더에 다시 서명한다 (45.728167ms)
+ℹ {"error":"EFBIG","names":["manifest.json"]}
+✔ 여러 순번을 동시에 서명해도 성공한 한 쌍을 유지한다 (14.1535ms)
+✔ release.json의 stat 실패를 정리하고 같은 순번으로 재시도한다 (12.78575ms)
+ℹ {"name":"release.json","operation":"stat","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.json의 writeFile 실패를 정리하고 같은 순번으로 재시도한다 (13.191875ms)
+ℹ {"name":"release.json","operation":"writeFile","error":"ENOSPC","names":["manifest.json"],"retry":true}
+✔ release.json의 sync 실패를 정리하고 같은 순번으로 재시도한다 (12.14675ms)
+ℹ {"name":"release.json","operation":"sync","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.json의 close 실패를 정리하고 같은 순번으로 재시도한다 (22.723ms)
+ℹ {"name":"release.json","operation":"close","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 stat 실패를 정리하고 같은 순번으로 재시도한다 (11.711209ms)
+ℹ {"name":"release.sig","operation":"stat","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 writeFile 실패를 정리하고 같은 순번으로 재시도한다 (18.441042ms)
+ℹ {"name":"release.sig","operation":"writeFile","error":"ENOSPC","names":["manifest.json"],"retry":true}
+✔ release.sig의 sync 실패를 정리하고 같은 순번으로 재시도한다 (16.860041ms)
+ℹ {"name":"release.sig","operation":"sync","error":"EIO","names":["manifest.json"],"retry":true}
+✔ release.sig의 close 실패를 정리하고 같은 순번으로 재시도한다 (21.140667ms)
+ℹ {"name":"release.sig","operation":"close","error":"EIO","names":["manifest.json"],"retry":true}
+✔ 실패 전에 바뀐 파일과 링크는 정리하지 않는다 (7.159958ms)
+✔ 파일 정리도 실패하면 최초 오류와 정리 오류를 함께 전달한다 (6.199541ms)
+✔ 마지막 동기화 직후 교체된 이름과 짧아진 파일을 성공으로 돌려주지 않는다 (67.85525ms)
+ℹ tests 81
+ℹ suites 0
+ℹ pass 81
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25855.250958

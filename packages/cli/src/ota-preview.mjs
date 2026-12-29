@@ -1,4 +1,5 @@
 import { lstatSync, readFileSync } from 'node:fs';
+import {parseOtaJson} from './ota-json.mjs';
 import { Diagnostic } from './common.mjs';
 import { wireBudget } from './publisher.mjs';
 
@@ -10,7 +11,9 @@ export function readPolicy(path,platform,applicationId,runtimeId,options={}) {
   try {
     const meta=lstatSync(path);
     if (!meta.isFile() || meta.size>32768) throw invalid;
-    policy=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(readFileSync(path)));
+    const raw=readFileSync(path);
+    if(raw.length>32768)throw invalid;
+    policy=parseOtaJson(raw);
   } catch { throw invalid; }
   const architecture={android:'arm64-v8a',ios:'arm64'}[platform];
   if (!architecture || !policy || policy.applicationId!==applicationId || policy.platform!==platform ||

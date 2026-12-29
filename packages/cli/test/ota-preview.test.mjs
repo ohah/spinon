@@ -56,3 +56,15 @@ test('서명 앱의 전송량 한도는 빌드 인자로만 넣고 설정 원문
   assert.throws(()=>read({maxWireBytes:131072}),{code:'PROJECT'});
   assert.throws(()=>policy('100'),{code:'PROJECT'});
 });
+
+test('앱 설정의 길이는 공백과 다국어를 포함한 UTF-8 원문으로 센다',t=>{
+  const {path,read,value}=setup(t);
+  const original=read({dataVersion:'문서'});
+  for(const bytes of [32767,32768,32769]){
+    const raw=original+' '.repeat(bytes-Buffer.byteLength(original));
+    writeFileSync(path,raw);
+    const policy=()=>readPolicy(path,'android','dev.app','1');
+    if(bytes>32768)assert.throws(policy,{code:'PROJECT'});
+    else assert.deepEqual(JSON.parse(policy()),{...value,dataVersion:'문서'});
+  }
+});

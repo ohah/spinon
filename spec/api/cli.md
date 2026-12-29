@@ -380,7 +380,7 @@ node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --max-w
 
 - 선택 인자 --max-wire-bytes는 이 앱이 시작할 때 읽는 [서명된 전송 파일 한 개](../internal/0133-ota-gpu.md#앱별-파일-한도)의 최대 바이트 수다. 예시는 128 KiB다. 생략하면 264 MiB를 유지한다. 1~276824064의 십진 정수만 허용한다. --embed와 --ota-preview가 모두 필요하다. 이 한도는 앱에 넣으며 공유하는 target.json 파일에는 쓰지 않는다.
 - 앱에서 허용한 크기보다 큰 파일은 적용하지 않고 기존 부팅 순서를 따른다. 파일을 기기로 옮기기 전에는 [pack-local --dry-run](#ota-변경-파일-전송)에 같은 한도를 지정해 확인할 수 있다. 미리보기 앱은 이미 기기에 복사된 파일을 사용하므로 이 설정만으로 네트워크 사용량을 제한할 수 없다.
-- iOS에서는 platform을 ios, architecture를 arm64로 설정하고 명령에도 --platform ios를 준다. 출력 경로는 새 디렉터리를 쓴다. 대상, 채널, 데이터 버전, 키 ID와 공개키만 허용한다. 개인키를 넣지 않는다. 검증 설정은 링크를 거치지 않는 최대 32 KiB UTF-8 JSON 일반 파일이다. 앱과 대상 불일치, 정수 32바이트 이외의 공개키, 추가 필드는 PROJECT 오류다.
+- iOS에서는 platform을 ios, architecture를 arm64로 설정하고 명령에도 --platform ios를 준다. 출력 경로는 새 디렉터리를 쓴다. 대상, 채널, 데이터 버전, 키 ID와 공개키만 허용한다. 개인키를 넣지 않는다. 검증 설정은 링크를 거치지 않는 최대 32 KiB UTF-8 JSON 일반 파일이다. [JSON 입력 규칙](ota-recovery.md#json-입력을-고칠-때)에 어긋나는 BOM, 중복 필드와 공개키 숫자 표기 오류도 PROJECT로 거부한다. 앱과 대상 불일치, 정수 32바이트 이외의 공개키, 추가 필드는 PROJECT 오류다.
 - 네트워크, 일반 설정 저장소, 플랫폼 상태와 링크가 꺼진 React 문서 앱에서만 선택한다. 앱이 필수 기능을 준비한 뒤 텍스트가 있는 `<p id="spinon-ota-ready">` 하나를 렌더링해야 한다. 갱신본은 이 신호를 매번 확인한다. 시작 도중 앱을 종료하면 다음 시작에 복구한다.
 - [pack-local](#ota-변경-파일-전송)의 결과를 정지한 앱의 전용 경로에 임시 이름으로 복사하고 같은 폴더에서 spinon-update.spu로 교체한다. Android는 files, iOS는 Library/Application Support다. 앱을 시작하면 파일을 확인하고, 서명된 후보가 유효할 때만 시험 실행한다. [두 플랫폼에서 반복하는 전체 예제](../../packages/cli/scripts/check-ota-app.mjs)는 검증 마지막에 자기 앱의 상태를 손상시켜 내장 복구를 확인한 뒤 설치한 테스트 앱을 지운다. 전용 가상 기기에서 실행한다.
 

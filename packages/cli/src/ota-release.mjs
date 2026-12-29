@@ -2,6 +2,7 @@ import { sign } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import fs from 'node:fs/promises';
 import { join } from 'node:path';
+import {parseOtaJson} from './ota-json.mjs';
 import { digest } from './graph-files.mjs';
 
 // Rust 설치기와 같은 원문 한도를 사용한다. 전송 묶음 전체의 한도와는 별개다.
@@ -24,12 +25,10 @@ async function readManifest(dir){
   }
   const raw=Buffer.concat(parts,length);
   try{
-    // BOM을 조용히 버리거나 잘못된 UTF-8을 대체 문자로 바꾸지 않는다.
-    const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);
-    return {raw,manifest:JSON.parse(text)};
+    return {raw,manifest:parseOtaJson(raw)};
   }catch(error){
     if(!(error instanceof TypeError || error instanceof SyntaxError))throw error;
-    throw new TypeError('manifest.json에는 BOM 없이 올바른 UTF-8 JSON을 사용하세요.');
+    throw new TypeError('manifest.json의 UTF-8 JSON 문법과 중복 필드, 정수 표기를 확인하세요.');
   }
 }
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {generateKeyPairSync,verify} from 'node:crypto';
+import {readPolicy} from '../src/ota-preview.mjs';
+import {generateKeyPairSync,sign,verify} from 'node:crypto';
 import {mkdir,mkdtemp,readFile,readdir,rename,rm,symlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -156,4 +157,126 @@ test('서명 충돌을 해소한 같은 그래프를 Rust에서 발행하고 복
   }
   t.diagnostic(JSON.stringify({sequence:release.sequence,rollbackSequence:release.rollbackSequence,
     measured:measured.snapshotId,published:sent.snapshotId,received:received.snapshotId}));
+});
+
+// Rust도 변경한 원문을 검사하도록 그 해시로 별도 시험 승인을 만든다.
+async function checkRawGraph(input,check,part,raw,release){
+  const body=Buffer.from(JSON.stringify({...release,
+    [part==='base'?'baseSha256':'graphSha256']:digest(raw)}));
+  const signature=sign(null,Buffer.concat([Buffer.from('spinon-ota-release-v1\0'),body]),input.privateKey);
+  await writeFile(join(input.directory,'release.json'),body,{flag:'wx'});
+  await writeFile(join(input.directory,'release.sig'),signature,{flag:'wx'});
+  const reason=rustResult(check);
+  await removeApproval(input);
+  return reason;
+}
+
+async function removeApproval(input){
+  for(const name of ['release.json','release.sig'])await rm(join(input.directory,name));
+}
+
+function rustResult(check){
+  try{return check().snapshotId;}catch(error){return error.details?.reason ?? error.code;}
+}
+
+const graphCases=[
+  ['root','"graphSchemaVersion":1','"graphSchemaVersion":2,"graphSchemaVersion":1'],
+  ['escape','"snapshotId"','"snapshot\\u0049d" \n : "X", "snapshotId"'],
+  ['target','"platform"','"platform":"ios","platform"'],
+  ['feature','"entryChunkId"','"entryChunkId":"a","entryChunkId"'],
+  ['chunk','"dependencies"','"dependencies":[],"dependencies"'],
+  ['resource','"mediaType"','"mediaType":"other","mediaType"'],
+  ['object','"sizeBytes"','"sizeBytes":0,"size\\u0042ytes"'],
+  ['version-decimal','"graphSchemaVersion":1','"graphSchemaVersion":1.000000000000000001'],
+  ['version-exponent','"graphSchemaVersion":1','"graphSchemaVersion":1e0'],
+  ['size-decimal','"sizeBytes":15','"sizeBytes":15.0'],
+  ['size-overflow','"sizeBytes":15','"sizeBytes":18446744073709551616'],
+  ['surrogate','"text/javascript"','"text/\\udc00"'],
+];
+
+for(const part of ['base','directory']){
+  for(const [name,find,replace] of graphCases){
+    test('입력 JSON '+part+' '+name+' 거부와 같은 순번 재시도',async t=>{
+      const {input,check}=await setup(t);
+      const release=await signLocalUpdate(input);
+      await removeApproval(input);
+      const path=join(input[part],'manifest.json');
+      const original=await readFile(path,'utf8');
+      const raw=original.replace(find,replace);
+      assert.notEqual(raw,original);
+      await writeFile(path,raw);
+      const rust=await checkRawGraph(input,check,part,raw,release);
+      const before=await readdir(input.directory);
+      let error;
+      try{await signLocalUpdate(input);}catch(e){error=e;}
+      t.diagnostic(JSON.stringify({part,name,rust,node:error?.name ?? 'accepted'}));
+      assert.ok(error instanceof TypeError);
+      assert.match(error.message,/manifest\.json/);
+      assert.deepEqual(await readdir(input.directory),before);
+      assert.equal(await readFile(path,'utf8'),raw);
+      assert.equal(rust,'Graph(Format)');
+      await writeFile(path,original);
+      assert.deepEqual(await signLocalUpdate(input),release);
+      assert.equal(check().snapshotId,'B');
+    });
+  }
+}
+
+for(const [name,edit] of [
+  ['bom',s=>'\ufeff'+s],
+  ['channel',s=>s.replace('"channel"','"ch\\u0061nnel":"secret","channel"')],
+  ['publicKey',s=>s.replace('"publicKey"','"publicKey":[],"publicKey"')],
+  ['decimal',s=>s.replace(/\[\d+/,'$&.0')],
+  ['exponent',s=>s.replace(/\[\d+/,'$&E+0')],
+  ['negative-zero',s=>s.replace(/\[\d+/,'[-0')],
+]){
+  test('입력 JSON 앱 설정 '+name+' 거부 후 원본 복구',async t=>{
+    const {input,config,check}=await setup(t);
+    await signLocalUpdate(input);
+    const read=()=>readPolicy(config,'ios','app','r1');
+    const original=await readFile(config,'utf8');
+    const raw=edit(original);
+    assert.notEqual(raw,original);
+    await writeFile(config,raw);
+    const rust=rustResult(check);
+    let error;
+    try{read();}catch(e){error=e;}
+    t.diagnostic(JSON.stringify({part:'policy',name,rust,node:error?.code ?? 'accepted'}));
+    assert.equal(error?.code,'PROJECT');
+    assert.doesNotMatch(error.message+JSON.stringify(error),/secret/);
+    assert.equal(rust,'Format');
+    await writeFile(config,original);
+    assert.deepEqual(JSON.parse(read()),JSON.parse(original));
+    assert.equal(check().snapshotId,'B');
+  });
+}
+
+test('입력 JSON 공백과 이스케이프를 보존해 발행하고 원문 그대로 수신한다',async t=>{
+  const {input,config,check}=await setup(t);
+  const escaped='"대상 \\"id\\":1e0, { [ ] } \\\\ \\ud83d\\udcc4"';
+  const expected=JSON.parse(escaped);
+  const raw=async path=>{
+    const text=await readFile(path,'utf8');
+    const bytes=Buffer.from('\n\t'+text.replace('"runtimeId":','"runt\\u0069meId" \r\n : ')+ ' ');
+    await writeFile(path,bytes);
+    return bytes;
+  };
+  const prior=await raw(join(input.base,'manifest.json'));
+  const path=join(input.directory,'manifest.json');
+  const current=Buffer.from((await raw(path)).toString().replace('"B"',escaped));
+  await writeFile(path,current);
+  const policy=await raw(config);
+  assert.deepEqual(JSON.parse(readPolicy(config,'ios','app','r1')),JSON.parse(policy));
+  const approval=await signLocalUpdate(input);
+  assert.equal(approval.baseSha256,digest(prior));
+  assert.equal(approval.graphSha256,digest(current));
+  assert.equal(check().snapshotId,expected);
+  const store=join(input.base,'..','registry'),out=join(input.base,'..','pulled');
+  const options={store,config,base:input.base};
+  assert.equal(localRelease('publish-local',{...options,graph:input.directory}).snapshotId,expected);
+  assert.equal(localRelease('pull-local',{...options,out}).snapshotId,expected);
+  for(const name of ['manifest.json','release.json','release.sig']){
+    assert.deepEqual(await readFile(join(out,name)),await readFile(join(input.directory,name)));
+  }
+  t.diagnostic(JSON.stringify({measured:true,published:true,pulled:true,rawEqual:true}));
 });

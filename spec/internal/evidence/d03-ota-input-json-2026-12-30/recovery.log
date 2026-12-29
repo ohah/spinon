@@ -1,0 +1,9 @@
+B duplicate rejected, approval absent
+B exponent rejected, approval absent
+B EEXIST 1 2 1001
+C duplicate rejected, approval absent
+C exponent rejected, approval absent
+C EEXIST 3 4 1001
+B ready, C pending, high_water=3
+C interrupted, restored B, high_water=4, C replay rejected
+high_water=4, report acknowledged

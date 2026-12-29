@@ -1,0 +1,70 @@
+✖ 입력 JSON base root 거부와 같은 순번 재시도 (8266.101666ms)
+ℹ {"part":"base","name":"root","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base escape 거부와 같은 순번 재시도 (302.916083ms)
+ℹ {"part":"base","name":"escape","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base target 거부와 같은 순번 재시도 (302.80775ms)
+ℹ {"part":"base","name":"target","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base feature 거부와 같은 순번 재시도 (296.186208ms)
+ℹ {"part":"base","name":"feature","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base chunk 거부와 같은 순번 재시도 (324.848917ms)
+ℹ {"part":"base","name":"chunk","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base resource 거부와 같은 순번 재시도 (424.530375ms)
+ℹ {"part":"base","name":"resource","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base object 거부와 같은 순번 재시도 (347.391292ms)
+ℹ {"part":"base","name":"object","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base version-decimal 거부와 같은 순번 재시도 (386.6155ms)
+ℹ {"part":"base","name":"version-decimal","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base version-exponent 거부와 같은 순번 재시도 (420.139333ms)
+ℹ {"part":"base","name":"version-exponent","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base size-decimal 거부와 같은 순번 재시도 (365.376917ms)
+ℹ {"part":"base","name":"size-decimal","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base size-overflow 거부와 같은 순번 재시도 (368.753083ms)
+ℹ {"part":"base","name":"size-overflow","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON base surrogate 거부와 같은 순번 재시도 (394.154291ms)
+ℹ {"part":"base","name":"surrogate","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory root 거부와 같은 순번 재시도 (293.571ms)
+ℹ {"part":"directory","name":"root","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory escape 거부와 같은 순번 재시도 (294.114083ms)
+ℹ {"part":"directory","name":"escape","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory target 거부와 같은 순번 재시도 (362.44425ms)
+ℹ {"part":"directory","name":"target","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory feature 거부와 같은 순번 재시도 (345.136542ms)
+ℹ {"part":"directory","name":"feature","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory chunk 거부와 같은 순번 재시도 (285.417583ms)
+ℹ {"part":"directory","name":"chunk","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory resource 거부와 같은 순번 재시도 (313.90275ms)
+ℹ {"part":"directory","name":"resource","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory object 거부와 같은 순번 재시도 (292.786042ms)
+ℹ {"part":"directory","name":"object","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory version-decimal 거부와 같은 순번 재시도 (307.589875ms)
+ℹ {"part":"directory","name":"version-decimal","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory version-exponent 거부와 같은 순번 재시도 (281.176042ms)
+ℹ {"part":"directory","name":"version-exponent","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory size-decimal 거부와 같은 순번 재시도 (329.018625ms)
+ℹ {"part":"directory","name":"size-decimal","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory size-overflow 거부와 같은 순번 재시도 (332.034875ms)
+ℹ {"part":"directory","name":"size-overflow","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON directory surrogate 거부와 같은 순번 재시도 (275.8775ms)
+ℹ {"part":"directory","name":"surrogate","rust":"Graph(Format)","node":"accepted"}
+✖ 입력 JSON 앱 설정 bom 거부 후 원본 복구 (278.010125ms)
+ℹ {"part":"policy","name":"bom","rust":"Format","node":"accepted"}
+✖ 입력 JSON 앱 설정 channel 거부 후 원본 복구 (311.891292ms)
+ℹ {"part":"policy","name":"channel","rust":"Format","node":"accepted"}
+✖ 입력 JSON 앱 설정 publicKey 거부 후 원본 복구 (318.241375ms)
+ℹ {"part":"policy","name":"publicKey","rust":"Format","node":"accepted"}
+✖ 입력 JSON 앱 설정 decimal 거부 후 원본 복구 (273.626ms)
+ℹ {"part":"policy","name":"decimal","rust":"Format","node":"accepted"}
+✖ 입력 JSON 앱 설정 exponent 거부 후 원본 복구 (252.449542ms)
+ℹ {"part":"policy","name":"exponent","rust":"Format","node":"accepted"}
+✖ 입력 JSON 앱 설정 negative-zero 거부 후 원본 복구 (383.132458ms)
+ℹ {"part":"policy","name":"negative-zero","rust":"Format","node":"accepted"}
+✔ 입력 JSON 공백과 이스케이프를 보존해 발행하고 원문 그대로 수신한다 (926.510791ms)
+ℹ {"measured":true,"published":true,"pulled":true,"rawEqual":true}
+ℹ tests 31
+ℹ suites 0
+ℹ pass 1
+ℹ fail 30
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18700.284583
