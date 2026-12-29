@@ -3,9 +3,9 @@ import { digest } from './graph-files.mjs';
 import { embeddedSource,snapshot,webChunks } from './graph.mjs';
 
 // 개발 서버에서 실제 프로덕션 청크를 다시 빌드한다. 무작위 스냅샷 ID는 변경 판단에 넣지 않는다.
-export async function developmentChunks(directory,platform,bundler,storageId) {
+export async function developmentChunks(directory,platform,bundler,storageId,webButtonTaps='same-button') {
   const start=performance.now();
-  const result=await compile(directory,platform,'production',bundler,true,'document');
+  const result=await compile(directory,platform,'production',bundler,true,'document',undefined,webButtonTaps);
   const {files,shell,images,css,font,sheets,diagnostics,execution}=result;
   const report={renderer:'document',platform,bundler:result.bundler,diagnostics,execution,
     files:Object.keys(files).sort().map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};

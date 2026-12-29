@@ -36,7 +36,7 @@ async function configure(bundler,{project,platform='web',applicationId,runtimeId
   const app=projectInfo(project);
   demand(app.renderer==='document' && !app.framework,'USAGE','React 문서 앱이 필요합니다.');
   const start=performance.now();
-  const {config,read}=await documentConfiguration(app.directory,platform,bundler);
+  const {config,read}=await documentConfiguration(app.directory,platform,bundler,app.webButtonTaps);
   const verify=bundler==='vite'?checkVite(config):undefined;
   let used=false;
   async function write(result,directory) {

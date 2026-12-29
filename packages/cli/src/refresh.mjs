@@ -96,9 +96,13 @@ export function components(dir) {
   return { entry, aliases, sources, hot, key: digest(JSON.stringify(ids)) };
 }
 
-export function devCompiler(compile, dir, platform, bundler, renderer) {
-  const build = part => compile(dir, platform, 'development', bundler, false, renderer,
-    part ?? (renderer === 'document' ? { inspect: true } : undefined));
+export function devCompiler(compile, dir, platform, bundler, renderer, webButtonTaps) {
+  // 교체 대상과 입력 일치 여부를 확인하는 호출자에게 마지막 인자로 같은 모듈 정보를 전달한다.
+  const build = part => {
+    const options = part ?? (renderer === 'document' ? { inspect:true } : undefined);
+    return compile(dir,platform,'development',bundler,false,renderer,
+      webButtonTaps===undefined ? options : {...options,webButtonTaps});
+  };
   let host;
   return async () => {
     if (renderer !== 'document') return build();

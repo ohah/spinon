@@ -1,0 +1,218 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 499450,
+      "sha256": "080dd6051213888e5e2a1b28f794bdc1fe4198798f6d539252daaceb849e1c79"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 855331,
+      "sha256": "bf8d0e85a20ab439c226c82379440bcceb7c23505e4dc9108c283a2399b96290"
+    },
+    {
+      "name": "index.html",
+      "bytes": 414,
+      "sha256": "7828895679a88a973355fb4a8a81286b4217bd7b19e4f77880989f2a39a5807d"
+    }
+  ],
+  "records": [
+    {
+      "action": "pan",
+      "lines": [
+        "터치 확인",
+        "호출 0 0 0",
+        "대상 0",
+        "처음"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchmove",
+          true,
+          1,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchcancel",
+          true,
+          0,
+          "처음",
+          "대상 0"
+        ]
+      ]
+    },
+    {
+      "action": "two",
+      "lines": [
+        "터치 확인",
+        "호출 0 0 0",
+        "대상 0",
+        "처음"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchstart",
+          true,
+          2,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchend",
+          true,
+          1,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchend",
+          true,
+          0,
+          "처음",
+          "대상 0"
+        ]
+      ]
+    },
+    {
+      "action": "first",
+      "lines": [
+        "터치 확인",
+        "호출 1 0 0",
+        "대상 3",
+        "교체"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "touchend",
+          true,
+          0,
+          "처음",
+          "대상 0"
+        ],
+        [
+          "click",
+          true,
+          0,
+          "처음",
+          "대상 0"
+        ]
+      ]
+    },
+    {
+      "action": "during",
+      "lines": [
+        "터치 확인",
+        "호출 1 0 0",
+        "대상 19",
+        "교체"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "교체",
+          "대상 13"
+        ]
+      ]
+    },
+    {
+      "action": "ready",
+      "lines": [
+        "터치 확인",
+        "호출 1 0 0",
+        "대상 81",
+        "최종"
+      ],
+      "events": []
+    },
+    {
+      "action": "fresh",
+      "lines": [
+        "터치 확인",
+        "호출 1 0 1",
+        "대상 81",
+        "최종"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "최종",
+          "대상 81"
+        ],
+        [
+          "touchend",
+          true,
+          0,
+          "최종",
+          "대상 81"
+        ],
+        [
+          "click",
+          true,
+          0,
+          "최종",
+          "대상 81"
+        ]
+      ]
+    },
+    {
+      "action": "removed",
+      "lines": [
+        "터치 확인",
+        "호출 1 0 1",
+        "대상 81",
+        "최종"
+      ],
+      "events": [
+        [
+          "touchstart",
+          true,
+          1,
+          "최종",
+          "대상 81"
+        ],
+        [
+          "touchend",
+          true,
+          0,
+          "최종",
+          "대상 81"
+        ],
+        [
+          "click",
+          true,
+          0,
+          "최종",
+          "대상 81"
+        ]
+      ]
+    }
+  ]
+}

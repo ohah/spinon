@@ -64,6 +64,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
   alias['@spinon/platform/native$'] = require.resolve('@spinon/platform/native');
   alias['@spinon/platform$'] = require.resolve('@spinon/platform');
   alias['@spinon/platform/png$'] = require.resolve('@spinon/platform/png');
+  alias['spinon-touch$'] = require.resolve('./web-touch.mjs');
   alias['@spinon/platform/touch$'] = require.resolve('@spinon/platform/touch');
   alias['@spinon/router$'] = require.resolve('@spinon/router');
   for (const pkg of ['react','react-dom','react-reconciler','scheduler']) alias[pkg] = dirname(require.resolve(pkg));

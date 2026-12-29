@@ -46,12 +46,12 @@ test('잘못된 옵션은 검사 전에 거부한다',()=>{
   assert.equal(check(root,'--strict','--strict').code,1);
 });
 
-test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차이를 반환한다',()=>{
+test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치 부분 판정을 반환한다',()=>{
   const saved=check(root);
   assert.equal(saved.code,0);
   assert.equal(saved.reproduced,true);
   assert.equal(saved.conformant,false);
-  assert.deepEqual(saved.counts,{pass:31,fail:3,partial:2,blocked:5,na:1});
+  assert.deepEqual(saved.counts,{pass:31,fail:2,partial:3,blocked:5,na:1});
   assert.deepEqual(saved.rows.map(r=>r.id),catalog.map(r=>r.id));
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
@@ -64,8 +64,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.checks,13);
-  assert.deepEqual(input.results,{web:'fail',android:'partial',ios:'partial'});
+  assert.equal(input.checks,14);
+  assert.deepEqual(input.results,{web:'partial',android:'partial',ios:'partial'});
   const names=strict.rows.find(r=>r.id==='SC-A11Y-001');
   assert.equal(names.checks,3);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
@@ -83,9 +83,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,70);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),4975);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),85);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,71);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5074);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),86);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{

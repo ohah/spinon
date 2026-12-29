@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { join, relative, isAbsolute } from 'node:path';
 import { build } from 'vite';
-import { appShell, nameFor } from './bundle.mjs';
+import { appShell, nameFor, touchEntry } from './bundle.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { demand, Diagnostic } from './common.mjs';
 
@@ -45,7 +45,7 @@ function localName(name) {
 }
 
 // 생성한 진입점과 컴파일러가 참조하는 런타임은 CLI에서 고정한 한 인스턴스로 통일한다.
-export async function compileFramework(directory,platform,mode,framework,bundler='vite') {
+export async function compileFramework(directory,platform,mode,framework,bundler='vite',webButtonTaps) {
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러를 확인하세요.');
   demand(['vue','svelte'].includes(framework),'USAGE','프레임워크 이름을 확인하세요.');
   const mobile = platform !== 'web';
@@ -54,7 +54,8 @@ export async function compileFramework(directory,platform,mode,framework,bundler
   const entry = join(directory,'.spinon-entry.mjs');
   const file = 'App.'+framework;
   const start = performance.now();
-  const js = bootstrap(framework,mobile);
+  const js = (!mobile && webButtonTaps==='same-button' ? "import 'spinon:touch';\n" : '') +
+    bootstrap(framework,mobile);
   let chunk;
   let problem;
   const plugin = {
@@ -62,6 +63,7 @@ export async function compileFramework(directory,platform,mode,framework,bundler
     enforce:'pre',
     resolveId(id) {
       if (id===entry) return '\0spinon:entry.mjs';
+      if (id==='spinon:touch') return touchEntry;
       if (id==='spinon:app') return join(directory,file);
       if (id==='vue') id=mobile ? '@vue/runtime-core' : '@vue/runtime-dom';
       if (/^(@spinon\/(vue|svelte|router|platform)|@vue\/runtime-(core|dom)|svelte)(\/|$)/.test(id)) {

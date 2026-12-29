@@ -1,0 +1,48 @@
+{
+  "bundler": "rspack",
+  "chunks": false,
+  "setting": "default",
+  "product": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "start": "대상 0",
+      "replaced": false,
+      "lines": [
+        "터치 확인",
+        "호출 1 0 0",
+        "대상 5"
+      ],
+      "events": [
+        [
+          "pointerdown",
+          "touch",
+          true,
+          "처음"
+        ],
+        [
+          "click",
+          "touch",
+          true,
+          "처음"
+        ]
+      ]
+    },
+    {
+      "start": "대상 5",
+      "replaced": true,
+      "lines": [
+        "터치 확인",
+        "호출 1 0 0",
+        "대상 12"
+      ],
+      "events": [
+        [
+          "pointerdown",
+          "touch",
+          true,
+          "교체"
+        ]
+      ]
+    }
+  ]
+}

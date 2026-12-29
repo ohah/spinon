@@ -278,5 +278,9 @@
   "spec/internal/evidence/u06-composition-end-2026-12-29": {
     "files": 152,
     "sha256": "f87174db572f2b5631958d90883f824b7d62cd66059eb329a0c727ccd31d17cf"
+  },
+  "spec/internal/evidence/s08-button-taps-2026-12-29": {
+    "files": 99,
+    "sha256": "05e0d5236c4551251b848b0a30dc6af20f637da10c60a6e558f4f5ab174557e0"
   }
 }

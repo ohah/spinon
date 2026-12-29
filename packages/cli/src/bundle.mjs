@@ -14,6 +14,7 @@ const router = require.resolve('@spinon/router');
 const platformModule = require.resolve('@spinon/platform');
 const remotePng = require.resolve('@spinon/platform/png');
 const touch = require.resolve('@spinon/platform/touch');
+export const touchEntry = require.resolve('./web-touch.mjs');
 const extension = require.resolve('@spinon/platform/native');
 const rendererCore = createRequire(documentHost).resolve('@spinon/renderer');
 const adapters = new Map([
@@ -26,6 +27,7 @@ const adapters = new Map([
   [extension,'spinon/native.mjs'],
   [remotePng,'spinon/png.mjs'],
   [touch,'spinon/touch.mjs'],
+  [touchEntry,'spinon/web-touch.mjs'],
   [platformModule,'spinon/platform.mjs'],
   [router,'spinon/router.mjs'],
   ...['receiver','vue-router','tanstack','svelte'].map(key=>[
@@ -79,6 +81,7 @@ export function spinonPlugin(directory, mobile, renderer, part) {
       if (part?.host && id === 'spinon:refresh') return runtime;
       if (part?.aliases?.has(id)) return part.aliases.get(id);
       if (id === join(directory,'.spinon-entry.jsx')) return '\0spinon:entry.jsx';
+      if (id === 'spinon:touch') return touchEntry;
       if (id === 'spinon:host') return '\0' + id;
       if (id === 'spinon:app') return join(directory,'App.jsx');
       if (id === '@spinon/react/local-web-view' && renderer === 'document') return localWebView;
@@ -105,16 +108,16 @@ export function spinonPlugin(directory, mobile, renderer, part) {
   };
 }
 
-export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer, part) {
-  return prepare(directory,platform,mode,bundler,graph,renderer,part,false);
+export async function compile(directory, platform, mode, bundler='vite', graph=false, renderer, part, webButtonTaps=part?.webButtonTaps) {
+  return prepare(directory,platform,mode,bundler,graph,renderer,part,false,webButtonTaps);
 }
 
 // 호스트 프로그램이 번들러를 소유할 때도 동일한 모듈 경계와 출력 검사를 쓴다.
-export function documentConfiguration(directory,platform,bundler) {
-  return prepare(directory,platform,'production',bundler,true,'document',undefined,true);
+export function documentConfiguration(directory,platform,bundler,webButtonTaps='same-button') {
+  return prepare(directory,platform,'production',bundler,true,'document',undefined,true,webButtonTaps);
 }
 
-async function prepare(directory,platform,mode,bundler,graph,renderer,part,external) {
+async function prepare(directory,platform,mode,bundler,graph,renderer,part,external,webButtonTaps) {
   demand(!renderer || (renderer === 'document' && (!graph || mode==='production')),
     'USAGE','문서 그래프는 프로덕션 빌드에서만 사용할 수 있습니다.');
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
@@ -153,9 +156,12 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   const png=graph && mobile && renderer==='document' ? pngModules(directory) : undefined;
   // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
   const virtual = '\0spinon:entry.jsx';
-  const entrySource = part?.host ? bootstrap(mobile) : part?.key
+  const entry = part?.host ? bootstrap(mobile) : part?.key
     ? part.entry
     : plugin.load(virtual) + (graph && mobile && !renderer ? '\nglobalThis.example.counter();\n' : '');
+  // 변경 모듈을 적용할 때는 최초 호스트의 등록을 유지한다.
+  const entrySource = !mobile && renderer==='document' && !part?.key && webButtonTaps==='same-button'
+    ? "import 'spinon:touch';\n"+entry : entry;
   let chunk;
   try {
     if (bundler==='rspack') {

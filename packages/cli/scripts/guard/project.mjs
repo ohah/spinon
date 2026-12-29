@@ -6,7 +6,11 @@ const [dir,mode]=process.argv.slice(2);
 assert.ok(dir&&['on','off','mobile'].includes(mode));
 mkdirSync(dir,{mode:0o700});
 const load=name=>readFileSync(new URL('../gesture/'+name,import.meta.url),'utf8');
-for(const name of ['spinon.json','App.css'])writeFileSync(join(dir,name),load(name));
+// 수동 등록과 마지막 해제를 비교할 때에는 문서 앱의 기본 등록을 끈다.
+const config=JSON.parse(load('spinon.json'));
+if(mode!=='mobile')config.webButtonTaps='browser';
+writeFileSync(join(dir,'spinon.json'),mode==='mobile'?load('spinon.json'):JSON.stringify(config));
+writeFileSync(join(dir,'App.css'),load('App.css'));
 const trace=`
 let first;
 window.addEventListener('pointerdown',event=>{

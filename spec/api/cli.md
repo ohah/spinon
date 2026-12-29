@@ -84,6 +84,21 @@ node packages/cli/src/main.mjs profile --platform web --json
 
 [단일 번들 카운터](../internal/0136-css-counter.md)는 [같은 App.jsx](../../packages/cli/examples/counter/App.jsx)와 App.css로 개발 세션에서 요소 관계와 텍스트를 읽고 버튼을 두 번 활성화한다. 색과 크기, 블록·Flex 배치를 Chrome과 두 모바일의 [실행 기록](../internal/evidence/s10-css-counter-2026-12-28/README.md)에서 확인할 수 있다.
 
+### 웹 문서 앱의 터치 대상
+
+0.1.0-draft · [이벤트 처리](platform.md#웹-터치-중-버튼-교체) · [변경 전후 실행](../internal/evidence/s08-button-taps-2026-12-29/README.md)
+
+웹에서 버튼을 누른 사이에 다른 버튼으로 교체되면 손을 떼도 새 버튼을 실행하지 않는다. 앱이 다시 지정되는 클릭을 필요로 하면 spinon.json에서 다음과 같이 설정한다.
+
+```json
+{"schemaVersion":1,"renderer":"document","entry":"App.jsx","webButtonTaps":"browser"}
+```
+
+- webButtonTaps를 생략하거나 same-button을 지정하면 시작 모듈이 보호 기능을 설치한다. browser는 자동 설치를 생략한다. 문서 앱 이외의 설정이나 다른 값은 PROJECT 오류다. 설정을 바꾼 뒤에는 개발 서버를 다시 시작하거나 다시 빌드한다.
+- 웹 build, analyze, dev 및 React 문서 앱의 웹 청크와 Vite·Rspack 플러그인에서 같은 설정을 쓴다. 모바일 문서 앱에는 이 모듈을 추가하지 않는다. 이미 빌드한 웹 앱은 다시 빌드할 때 동작이 달라진다.
+
+### 문서 앱 빌드 예제
+
 `build --renderer document`는 [같은 React 예제](../../packages/cli/examples/document/App.jsx)와 [App.css](../../packages/cli/examples/document/App.css)를 웹과 모바일 화면으로 빌드한다. 새 프로젝트를 만들면 `spinon.json`에 `"renderer":"document"`가 기록돼 build와 analyze가 같은 렌더러를 사용한다. 기존 프로젝트도 두 명령에 `--renderer document`를 지정하면 해당 실행에 적용된다.
 
 ```sh

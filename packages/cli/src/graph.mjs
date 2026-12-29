@@ -170,9 +170,9 @@ export async function writeGraph(result,out,applicationId,runtimeId,embedded,sta
     chunks:chunks.length,objects:graph.files.size};
 }
 
-export async function buildWebChunks(directory,out,bundler,storageId) {
+export async function buildWebChunks(directory,out,bundler,storageId,webButtonTaps='same-button') {
   const start=performance.now();
-  const result=await compile(directory,'web','production',bundler,true,'document');
+  const result=await compile(directory,'web','production',bundler,true,'document',undefined,webButtonTaps);
   return writeWebChunks(result,out,storageId,start);
 }
 

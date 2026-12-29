@@ -159,6 +159,8 @@ export default function App() {
     o.framework = framework;
   }
   if (command === 'dev') o.renderer ??= renderer;
+  if (platform==='web' && (o.renderer ?? renderer)==='document')
+    o.webButtonTaps = info.webButtonTaps ?? 'same-button';
   demand(!o.inspector || (o.renderer === 'document' && platform !== 'web' && !o.chunks),
     'USAGE','--inspector는 모바일 단일 문서 번들의 dev에서 사용하세요.');
   demand(!o.pick || o.renderer === 'document','USAGE','--pick은 문서 앱 개발에서만 사용할 수 있습니다.');
@@ -182,7 +184,7 @@ export default function App() {
   demand(!existsSync(out) && !lstatSync(out,{throwIfNoEntry:false}),'PROJECT','기존 경로를 덮어쓰지 않습니다.');
   if (o.chunks) {
     const {buildWebChunks} = await import('./graph.mjs');
-    return emit(await buildWebChunks(dir,out,o.bundler,storageId));
+    return emit(await buildWebChunks(dir,out,o.bundler,storageId,o.webButtonTaps));
   }
   if (graph) {
     const {buildGraph} = await import('./graph.mjs');
@@ -192,8 +194,8 @@ export default function App() {
   const start = performance.now();
   const mode = analyze ? 'development' : 'production';
   const bundle = framework
-    ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework,o.bundler)
-    : await compile(dir,platform,mode,o.bundler,false,o.renderer ?? renderer);
+    ? await (await import('./frameworks.mjs')).compileFramework(dir,platform,mode,framework,o.bundler,o.webButtonTaps)
+    : await compile(dir,platform,mode,o.bundler,false,o.renderer ?? renderer,undefined,o.webButtonTaps);
   if (platform==='web' && storageId) (await import('./settings.mjs')).addSettings(bundle,storageId);
   const built = performance.now();
   try { writeBundle(out,bundle); }

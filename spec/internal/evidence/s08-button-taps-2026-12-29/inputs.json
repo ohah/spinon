@@ -1,0 +1,14 @@
+{
+  "baseline": "d62e5e671460d6bbfb37c2b0e72fdab88462e2a0",
+  "files": {
+    "../gesture/App.jsx": "70deb944a0606f74a0f378e956467c8dd299034fbb63a97e0d9642f878587f9f",
+    "../gesture/App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e",
+    "../gesture/spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "../gesture/web.mjs": "7e66b7e98a00de3c043a51a8c0d16e58a22424f9c31555ce85e4c676f96e0437"
+  },
+  "dev.mjs": "2c0d34c5b30d5b64ab8a9f6275c474611c80760e70b877d6adc25f1d9ae88062",
+  "App.vue": "ca786240fb1d7f1703e69b3a3d86e28571cfccdfef8f50ed6c21ab73316d5591",
+  "App.svelte": "a57c849c5e135329c1f77890d9247765a545c81f656b307051826fa86554656a",
+  "../../src/web-touch.mjs": "c5fb77891ac58af0b5aa259cde02dc996a3c772b5e08aba472e89e7a2f16d1fe",
+  "../../../platform/src/touch.mjs": "23c1b44e6a6d90960d8c8fd97ec878a047c351dc599a35b7f1c8056ca1b89c03"
+}

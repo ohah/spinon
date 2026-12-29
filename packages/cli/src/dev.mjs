@@ -182,10 +182,10 @@ export async function dev(directory, device, options, emit) {
       return documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file));
     },()=>{changed = Date.now();});
     const compileApp = options.framework
-      ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler)
-      : devCompiler(compile,directory,device.platform,options.bundler,options.renderer);
+      ? () => compileFramework(directory,device.platform,'development',options.framework,options.bundler,options.webButtonTaps)
+      : devCompiler(compile,directory,device.platform,options.bundler,options.renderer,options.webButtonTaps);
     const build = async () => {
-      if (options.chunks) return developmentChunks(directory,device.platform,options.bundler,options.storageId);
+      if (options.chunks) return developmentChunks(directory,device.platform,options.bundler,options.storageId,options.webButtonTaps);
       const bundle=await compileApp();
       if (options.inspector) {
         const {debugScript} = await import('./inspector.mjs');
