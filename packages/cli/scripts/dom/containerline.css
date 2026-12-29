@@ -1,0 +1,18 @@
+body { margin: 0; }
+.page { display: block; width: 272px; padding: 16px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: grid; width: 272px; grid-template-columns: 40px 224px;
+  grid-template-rows: 208px; gap: 8px; background-color: #eef2ff; }
+#box.next { grid-template-columns: 80px 184px; grid-template-rows: 168px; }
+#rail { grid-row: 1 / 2; grid-column: 1 / 2; background-color: #eeb854; }
+#inner { display: block; grid-row: 1; grid-column: 2; container: tile / size;
+  box-sizing: border-box; padding: 8px; border: 8px solid #22344a; background-color: #bbe6cc; }
+#box.next #inner { grid-row: auto / -1; grid-column: -2 / span 1; }
+#one { width: 25cqw; height: 100cqh; background-color: #a15228; }
+#two { width: 25cqi; height: 50cqb; background-color: #d19a39; }
+#three { width: 8px; height: 220px; background-color: #226f46; }
+#four { width: 35px; height: 12px; background-color: #5167bf; }
+@container tile (height: 0px) { #four { filter: blur(1px); } }
+@container tile (width >= 160px) and (height >= 160px) { #four { width: 72px; } }
+@container (width: 192px) { #three { background-color: #762f6a; } }

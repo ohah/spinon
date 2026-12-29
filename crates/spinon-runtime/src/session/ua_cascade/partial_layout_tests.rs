@@ -323,17 +323,48 @@ fn measured_grid_tracks_follow_placement_and_changes_in_the_same_layout() {
     let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();
     let ids = divs(&doc);
     let (warm, _seen) = worker(false);
+    let lines = [
+        ("grid-column:2;grid-row:1", 48., 192.),
+        ("grid-column:auto/3;grid-row:auto/2", 48., 192.),
+        ("grid-column:2/span 1;grid-row:1/span 1", 48., 192.),
+        ("grid-column:span 1/3;grid-row:span 1/2", 48., 192.),
+        ("grid-column:1/span 2;grid-row:1", 0., 240.),
+        ("grid-column:span 2/3;grid-row:1", 0., 240.),
+        ("grid-column:-2;grid-row:-2", 48., 192.),
+        ("grid-column:-2/-1;grid-row:-2/-1", 48., 192.),
+        ("grid-column:-3/span 2;grid-row:auto/-1", 0., 240.),
+        ("grid-column:span 2/-1;grid-row:span 1/-1", 0., 240.),
+        ("grid-column:1/-1;grid-row:-2/2", 0., 240.),
+        ("grid-column:auto/-2;grid-row:-2/span 1", 0., 8.),
+        ("grid-column:-3;grid-row:1", 0., 8.),
+        ("grid-column:2/auto;grid-row:1/auto", 48., 192.),
+    ]
+    .into_iter()
+    .map(|(style, x, w)| (40., 224., 208., style, x, w, 176.));
     for (a, b, row, style, x, w, h) in [
         (40., 224., 208., "", 48., 192., 176.),
         (80., 184., 168., "", 88., 152., 136.),
         (40.5, 223.5, 207.5, "", 48.5, 191.5, 175.5),
         (40., 32., 32., "", 48., 0., 0.),
+    ]
+    .into_iter()
+    .chain(lines)
+    .chain([
+        (
+            80.,
+            184.,
+            168.,
+            "grid-column:-2/span 1;grid-row:auto/-1",
+            88.,
+            152.,
+            136.,
+        ),
         (40., 224., 208., "grid-column:1/3", 0., 240., 176.),
         (80., 184., 168., "grid-column:1/3", 0., 240., 136.),
         (40., 224., 208., "width:144px;height:120px", 48., 112., 88.),
         (80., 184., 168., "width:144px;height:120px", 88., 112., 88.),
         (40., 224., 208., "", 48., 192., 176.),
-    ] {
+    ]) {
         change(
             &mut doc,
             ids[0],
@@ -380,12 +411,34 @@ fn measured_grid_rejects_implicit_and_intrinsic_tracks() {
     for (index, style) in [
         (2, "grid-column:2 / 4"),
         (2, "grid-row:auto"),
+        (2, "grid-column:3"),
+        (2, "grid-row:-1"),
+        (2, "grid-column:auto/1"),
+        (2, "grid-column:auto/-3"),
+        (2, "grid-column:-4/-1"),
+        (2, "grid-column:2/span 2"),
+        (2, "grid-column:span 2/-2"),
+        (2, "grid-column:span 2"),
+        (2, "grid-column:auto/span 1"),
+        (2, "grid-column:span 1/span 1"),
+        (2, "grid-column:2/2"),
+        (2, "grid-column:3/1"),
+        (2, "grid-column:2/-2"),
+        (2, "grid-column:1/span 2147483647"),
+        (2, "grid-column:span 2147483647/3"),
+        (2, "grid-column:1/stop"),
+        (2, "grid-column:span start/3"),
+        (2, "grid-row:span 2/2"),
         (0, "grid-template-columns:40px max-content"),
         (0, "grid-template-rows:auto"),
+        (0, r#"grid-template-areas:"a b c""#),
     ] {
         let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();
         let ids = divs(&doc);
         change(&mut doc, ids[index], style);
+        if style.starts_with("grid-template-areas") {
+            change(&mut doc, ids[2], "grid-column:-2/-1");
+        }
         let (warm, _seen) = worker(false);
         let handle = warm.handle();
         handle

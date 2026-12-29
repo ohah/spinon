@@ -5,7 +5,7 @@ use euclid::default::Size2D;
 use style::{
     properties::{ComputedValues, longhands::box_sizing::computed_value::T as BoxSizing},
     servo_arc::Arc,
-    values::computed::{ContainerType, Display},
+    values::computed::{ContainerType, Display, GridLine, GridTemplateAreas},
 };
 
 use super::{
@@ -127,11 +127,44 @@ fn content_size(
     (px.is_finite() && (0.0..=1_000_000.).contains(&px)).then(|| Au::from_f32_px(px))
 }
 
+// 음수 선은 명시한 영역이 추가한 칸까지 포함해 끝에서 센다.
+// 실제 배치에는 원래의 선을 넘기고 여기서는 고정 트랙 안에 있는지만 확인한다.
+fn inside_tracks(start: GridLine, end: GridLine, tracks: usize, areas: usize) -> bool {
+    if !start.ident.0.as_str().is_empty() || !end.ident.0.as_str().is_empty() {
+        return false;
+    }
+    let Ok(count) = i32::try_from(tracks.max(areas)) else {
+        return false;
+    };
+    let line = |edge: &GridLine| {
+        if edge.is_auto() || edge.is_span {
+            return None;
+        }
+        let n = i64::from(edge.line_num);
+        Some(if n < 0 { i64::from(count) + 2 + n } else { n })
+    };
+    let span = |edge: &GridLine| {
+        if edge.is_auto() {
+            1
+        } else {
+            i64::from(edge.line_num)
+        }
+    };
+    let (first, last) = match (line(&start), line(&end)) {
+        (Some(a), Some(b)) => (a, b),
+        (Some(a), None) => (a, a + span(&end)),
+        (None, Some(b)) => (b - span(&start), b),
+        (None, None) => return false,
+    };
+    first >= 1 && first < last && usize::try_from(last - 1).is_ok_and(|n| n <= tracks)
+}
+
 // 자동 배치와 내재 트랙은 자손의 크기와 서로 영향을 주므로 별도 검증이 필요하다.
 fn fixed_axis(
     tracks: style::values::computed::GridTemplateComponent,
-    start: style::values::computed::GridLine,
-    end: style::values::computed::GridLine,
+    start: GridLine,
+    end: GridLine,
+    areas: usize,
 ) -> bool {
     use style::values::{
         computed::{GridTemplateComponent, TrackBreadth, TrackSize, length_percentage::Unpacked},
@@ -140,14 +173,7 @@ fn fixed_axis(
     let GridTemplateComponent::TrackList(list) = tracks else {
         return false;
     };
-    if start.is_span
-        || end.is_span
-        || !start.ident.0.as_str().is_empty()
-        || !end.ident.0.as_str().is_empty()
-        || start.line_num < 1
-        || end.line_num <= start.line_num
-        || (end.line_num - 1) as usize > list.values.len()
-    {
+    if !inside_tracks(start, end, list.values.len(), areas) {
         return false;
     }
     list.values.iter().all(|track| {
@@ -160,14 +186,20 @@ fn fixed_axis(
 }
 
 fn explicit_grid(parent: &ComputedValues, item: &ComputedValues) -> bool {
+    let (columns, rows) = match parent.clone_grid_template_areas() {
+        GridTemplateAreas::Areas(value) => (value.0.width as usize, value.0.strings.len()),
+        GridTemplateAreas::None => (0, 0),
+    };
     fixed_axis(
         parent.clone_grid_template_columns(),
         item.clone_grid_column_start(),
         item.clone_grid_column_end(),
+        columns,
     ) && fixed_axis(
         parent.clone_grid_template_rows(),
         item.clone_grid_row_start(),
         item.clone_grid_row_end(),
+        rows,
     )
 }
 
