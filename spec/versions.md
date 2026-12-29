@@ -34,4 +34,6 @@ node packages/cli/src/main.mjs build --project ./my-counter --platform web --out
 
 ## 라이선스
 
+[모바일 Rust 패키지 표](internal/0160-mobile-rust.md)에서 Android와 iOS Simulator의 문서 앱에 선택된 일반 의존성 202종과 각 선언을 비교할 수 있습니다. 최종 실행 파일의 구성과 별도로 연결한 V8, JS와 글꼴 고지는 추가 확인이 필요합니다.
+
 스피논 자체의 배포 라이선스는 이 초안에서 확정되지 않았습니다. 저장소에 포함한 Taffy의 [MIT 원문](../vendor/taffy/LICENSE)과 parley_engine의 [Apache 2.0](../vendor/parley_engine/LICENSE-APACHE) 및 [MIT](../vendor/parley_engine/LICENSE-MIT) 원문을 확인할 수 있습니다. 도구에 포함된 [MarkupSafe](../vendor/stylo/properties/vendored_python/markupsafe/LICENSE.txt)와 [CSS 초기화 비교 자료](../tests/fixtures/css/resets/LICENSES.txt)의 고지도 함께 제공합니다. 버전별 빌드는 이 다섯 파일을 그대로 보관하며 버전 선택 화면에서 출처와 SHA-256 목록을 열 수 있습니다. 이 목록은 배포 앱 전체의 의존성 고지를 대신하지 않습니다.

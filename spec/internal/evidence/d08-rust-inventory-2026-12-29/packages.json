@@ -1,0 +1,26 @@
+[
+  {
+    "target": "aarch64-linux-android",
+    "ota": false,
+    "packages": 190,
+    "sha256": "db514dd04a369a7dad2217913e9158e72cf957de99b9107dd63bf9607774a7d2"
+  },
+  {
+    "target": "aarch64-linux-android",
+    "ota": true,
+    "packages": 191,
+    "sha256": "87a582566a4aa1a2d776ef4bc2ac7c69d390627435274251d67c3c2b431e68c6"
+  },
+  {
+    "target": "aarch64-apple-ios-sim",
+    "ota": false,
+    "packages": 182,
+    "sha256": "1d167ab564f5cc5e35c9c88f7260acae6f59e7267780de48b5eedca27c68074b"
+  },
+  {
+    "target": "aarch64-apple-ios-sim",
+    "ota": true,
+    "packages": 183,
+    "sha256": "148259409e2ef032d230808e18f57c2443052b753141ae1bf2fef20e866423af"
+  }
+]
