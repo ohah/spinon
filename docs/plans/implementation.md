@@ -142,7 +142,7 @@ Xcode build phase가 Bun 번들 → Rust 정적 라이브러리 → V8 C++ 어�
 | 테스트 층 | 위치·실행기 | 확인 대상 |
 | --- | --- | --- |
 | Rust 단위·통합 | 각 crate의 `tests/`, `cargo test --locked --workspace` | 코어 트리·우선순위 선택기, Taffy 레이아웃 입력·오류·프레임, 기존 행/열 기준 비교, 런타임 세션·취소·큐, FFI 버퍼·ABI 변환을 각각 검사 |
-| JS/TS 패키지 | `examples/bootstrap/*.test.ts`, `bun test` | 현재 예제 JS의 호스트 콜백과 역방향 이벤트 호출 |
+| JS/TS 패키지 | `examples/bootstrap/*.test.ts`, `bun run test:js` (Node V8) | 현재 예제 JS의 호스트 콜백과 역방향 이벤트 호출 |
 | 공통 적합성 | `tests/conformance/`, Bun 실행기와 Rust fixture 소비 | 동일 앱 시나리오의 트리 revision, 이벤트, 프레임 기대값 |
 | 웹 통합 | Playwright 브라우저 테스트 | DOM 호스트, Vite/Rspack 번들, 웹 기준 출력 |
 | Android 통합 | Gradle instrumentation | APK 실행, surface 수명, 터치·접근성 이벤트, Rust/V8 연결 |

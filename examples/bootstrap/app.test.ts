@@ -1,8 +1,12 @@
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { Assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
-import { readFacade } from "./read-facade";
+import { readFacade } from "./read-facade.ts";
+
+// 별도 VM에서 생성된 배열과 객체는 다른 프로토타입을 쓰지만 원소와 속성은 엄격히 비교한다.
+const assert = new Assert({ strict: true, skipPrototype: true });
 
 test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤트를 확인한다", () => {
   const source = readFileSync("app.js", "utf8");
@@ -321,10 +325,10 @@ test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤�
 
   const context = { spinon: host, TypeError };
   runInNewContext(`${facadeSource}\n${source}`, context);
-  expect(Object.hasOwn(host.__internal, "getNodeWrapper")).toBe(false);
-  expect(Object.hasOwn(host.__internal, "registerNodeWrapper")).toBe(false);
-  expect(Object.hasOwn(host.__internal, "unregisterNodeWrapper")).toBe(false);
-  expect(batches.slice(0, 5)).toEqual([
+  assert.strictEqual(Object.hasOwn(host.__internal, "getNodeWrapper"), false);
+  assert.strictEqual(Object.hasOwn(host.__internal, "registerNodeWrapper"), false);
+  assert.strictEqual(Object.hasOwn(host.__internal, "unregisterNodeWrapper"), false);
+  assert.deepStrictEqual(batches.slice(0, 5), [
     [
       {
         type: "createElement",
@@ -351,20 +355,20 @@ test("예제 번들이 HostDocument 커밋·rollback·getter 재진입·이벤�
     [],
     [{ type: "setText", node: 2, data: "ready" }],
   ]);
-  expect(batches.slice(5, -1).every((batch) => batch.length <= 1)).toBe(true);
-  expect(createdNodes).toEqual([[1, "view"]]);
-  expect(texts).toEqual(["문서 revision 1 · 노드 2"]);
-  expect(eventHandler).toBeDefined();
+  assert.strictEqual(batches.slice(5, -1).every((batch) => batch.length <= 1), true);
+  assert.deepStrictEqual(createdNodes, [[1, "view"]]);
+  assert.deepStrictEqual(texts, ["문서 revision 1 · 노드 2"]);
+  assert.notStrictEqual(eventHandler, undefined);
 
   eventHandler?.(7);
-  expect(batches.at(-1)).toEqual([
+  assert.deepStrictEqual(batches.at(-1), [
     { type: "setText", node: 2, data: "이벤트:7" },
   ]);
-  expect(createdNodes).toEqual([
+  assert.deepStrictEqual(createdNodes, [
     [1, "view"],
     [8, "text"],
   ]);
-  expect(texts.at(-1)).toBe(`이벤트:7 · 문서 revision ${documentRevision}`);
+  assert.strictEqual(texts.at(-1), `이벤트:7 · 문서 revision ${documentRevision}`);
 });
 
 test("DOM façade가 노드 ID 한도 오류를 QuotaExceededError로 전달한다", () => {
@@ -401,8 +405,8 @@ test("DOM façade가 노드 ID 한도 오류를 QuotaExceededError로 전달한�
     caught = error;
   }
 
-  expect(caught).toBeInstanceOf(context.DOMException);
-  expect((caught as Error & { name: string }).name).toBe("QuotaExceededError");
+  assert.ok(caught instanceof context.DOMException);
+  assert.strictEqual((caught as Error & { name: string }).name, "QuotaExceededError");
 });
 
 test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호스트로 넘기지 않는다", () => {
@@ -435,17 +439,17 @@ test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호�
   const context = { spinon: host } as { spinon: typeof host; document: Document };
   runInNewContext(readFacade(), context);
   const doc = context.document;
-  expect(doc.getElementById("없음")).toBeNull();
-  expect(doc.childNodes.item(-1)).toBeNull();
-  expect(doc.childNodes[2147483648]).toBeUndefined();
-  expect(wrappers.size).toBe(0);
+  assert.strictEqual(doc.getElementById("없음"), null);
+  assert.strictEqual(doc.childNodes.item(-1), null);
+  assert.strictEqual(doc.childNodes[2147483648], undefined);
+  assert.strictEqual(wrappers.size, 0);
   const found = doc.getElementById("같음");
-  expect([...wrappers.keys()]).toEqual([3]);
-  expect(found).toBe(wrappers.get(3));
-  expect(doc.getElementById("같음")).toBe(found);
+  assert.deepStrictEqual([...wrappers.keys()], [3]);
+  assert.strictEqual(found, wrappers.get(3));
+  assert.strictEqual(doc.getElementById("같음"), found);
   children[1].reverse();
-  expect(doc.getElementById("같음")).toBe(wrappers.get(4));
-  expect([...wrappers.keys()]).toEqual([3, 4]);
+  assert.strictEqual(doc.getElementById("같음"), wrappers.get(4));
+  assert.deepStrictEqual([...wrappers.keys()], [3, 4]);
 });
 
 test("깊은 경로의 순서와 루트 조회는 중간 wrapper나 새 ID를 요구하지 않는다", () => {
@@ -473,10 +477,10 @@ test("깊은 경로의 순서와 루트 조회는 중간 wrapper나 새 ID를 �
   runInNewContext(readFacade(), context);
   const doc = context.document;
   const end = doc.getElementById("끝")!;
-  expect(end.getRootNode()).toBe(doc);
-  expect(end.compareDocumentPosition(doc)).toBe(10);
-  expect(doc.compareDocumentPosition(end)).toBe(20);
-  expect([...wrappers.keys()]).toEqual([depth]);
+  assert.strictEqual(end.getRootNode(), doc);
+  assert.strictEqual(end.compareDocumentPosition(doc), 10);
+  assert.strictEqual(doc.compareDocumentPosition(end), 20);
+  assert.deepStrictEqual([...wrappers.keys()], [depth]);
 });
 
 test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 호스트 값을 다시 읽는다", () => {
@@ -495,7 +499,7 @@ test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 �
       },
       commitDocumentBatch(operations: Array<{ value: string }>) {
         attempts++;
-        expect(operations).toHaveLength(1);
+        assert.strictEqual(operations.length, 1);
         if (attempts === 1) throw Object.assign(Error("호스트 한도"), { name: "QuotaExceededError" });
         value = operations[0].value;
       },
@@ -505,17 +509,17 @@ test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 �
   runInNewContext(readFacade(), context);
   const element = context.document.documentElement;
   const tokens = element.classList;
-  expect(() => tokens.remove("먼저", "공 백")).toThrow();
-  expect(attempts).toBe(0);
-  expect(() => tokens.add("다음", "마지막")).toThrow("호스트 한도");
-  expect(attempts).toBe(1);
-  expect(tokens.value).toBe(" 먼저  뒤 ");
-  expect([...tokens]).toEqual(["먼저", "뒤"]);
+  assert.throws(() => tokens.remove("먼저", "공 백"));
+  assert.strictEqual(attempts, 0);
+  assert.throws(() => tokens.add("다음", "마지막"), /호스트 한도/);
+  assert.strictEqual(attempts, 1);
+  assert.strictEqual(tokens.value, " 먼저  뒤 ");
+  assert.deepStrictEqual([...tokens], ["먼저", "뒤"]);
   value = "외부  변경";
-  expect(tokens).toBe(element.classList);
-  expect(tokens.toggle("새것", true)).toBe(true);
-  expect(attempts).toBe(2);
-  expect(value).toBe("외부 변경 새것");
+  assert.strictEqual(tokens, element.classList);
+  assert.strictEqual(tokens.toggle("새것", true), true);
+  assert.strictEqual(attempts, 2);
+  assert.strictEqual(value, "외부 변경 새것");
 });
 
 test("textContent는 ID를 예약하기 전에 한도를 검사하고 자식 교체 전체를 한 번에 요청한다", () => {
@@ -546,28 +550,28 @@ test("textContent는 ID를 예약하기 전에 한도를 검사하고 자식 교
   const doc = context.document;
   const box = doc.documentElement;
   const huge = "가".repeat(1_048_577);
-  expect(() => doc.createElement("a".repeat(1025))).toThrow();
-  expect(() => doc.createTextNode(huge)).toThrow();
-  expect(() => { box.textContent = huge; }).toThrow();
+  assert.throws(() => doc.createElement("a".repeat(1025)));
+  assert.throws(() => doc.createTextNode(huge));
+  assert.throws(() => { box.textContent = huge; });
   count = 255;
-  expect(() => { box.textContent = "교체"; }).toThrow();
-  expect(reserved).toBe(0);
-  expect(commits).toHaveLength(0);
+  assert.throws(() => { box.textContent = "교체"; });
+  assert.strictEqual(reserved, 0);
+  assert.strictEqual(commits.length, 0);
   count = 2;
-  expect(() => { box.textContent = "처음"; }).toThrow("묶음 거부");
+  assert.throws(() => { box.textContent = "처음"; }, /묶음 거부/);
   box.textContent = "다음";
   const removed = [
     { type: "remove", parent: 1, node: 2 },
     { type: "remove", parent: 1, node: 3 },
   ];
-  expect(commits).toEqual([
+  assert.deepStrictEqual(commits, [
     [...removed, { type: "createText", id: 300, data: "처음" }, { type: "append", parent: 1, node: 300 }],
     [...removed, { type: "createText", id: 301, data: "다음" }, { type: "append", parent: 1, node: 301 }],
   ]);
   count = 256;
   box.textContent = "";
-  expect(commits[2]).toHaveLength(256);
-  expect(reserved).toBe(2);
+  assert.strictEqual(commits[2].length, 256);
+  assert.strictEqual(reserved, 2);
 });
 
 test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다", () => {
@@ -602,30 +606,30 @@ test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다
     try { call(); } catch (e) { return (e as Error).name; }
     return "오류 없음";
   };
-  expect(problem(rect)).toBe("InvalidStateError");
-  expect(problem(() => style.width)).toBe("InvalidStateError");
+  assert.strictEqual(problem(rect), "InvalidStateError");
+  assert.strictEqual(problem(() => style.width), "InvalidStateError");
   stage = "detached";
-  expect(rect().x).toBe(0);
-  expect(style.width).toBe("");
-  expect(style.zIndex).toBe("");
+  assert.strictEqual(rect().x, 0);
+  assert.strictEqual(style.width, "");
+  assert.strictEqual(style.zIndex, "");
   stage = "keywords";
-  expect(style.zIndex).toBe("-3");
-  expect(style.fontWeight).toBe("700");
-  expect(style.pointerEvents).toBe("none");
-  expect(style.getPropertyValue("POINTER-EVENTS")).toBe("none");
-  expect(style.borderStyle).toBe("solid none");
-  expect(Array.from(style)).toEqual(["border-bottom-style","border-left-style","border-right-style",
+  assert.strictEqual(style.zIndex, "-3");
+  assert.strictEqual(style.fontWeight, "700");
+  assert.strictEqual(style.pointerEvents, "none");
+  assert.strictEqual(style.getPropertyValue("POINTER-EVENTS"), "none");
+  assert.strictEqual(style.borderStyle, "solid none");
+  assert.deepStrictEqual(Array.from(style), ["border-bottom-style","border-left-style","border-right-style",
     "border-top-style","font-weight","isolation","pointer-events","z-index"]);
-  expect(problem(() => { style.zIndex = "1"; })).toBe("NoModificationAllowedError");
+  assert.strictEqual(problem(() => { style.zIndex = "1"; }), "NoModificationAllowedError");
   stage = "fragment";
-  expect(problem(rect)).toBe("NotSupportedError");
+  assert.strictEqual(problem(rect), "NotSupportedError");
   stage = "transform";
-  expect(problem(rect)).toBe("NotSupportedError");
-  expect(style.width).toBe("12px");
+  assert.strictEqual(problem(rect), "NotSupportedError");
+  assert.strictEqual(style.width, "12px");
   stage = "empty";
-  expect(rect().x).toBe(15);
-  expect(style.width).toBe("0px");
-  expect(problem(() => context.getComputedStyle(box, "::after"))).toBe("NotSupportedError");
+  assert.strictEqual(rect().x, 15);
+  assert.strictEqual(style.width, "0px");
+  assert.strictEqual(problem(() => context.getComputedStyle(box, "::after")), "NotSupportedError");
 });
 
 // 장면 교체 시점과 타이머 실행 순서를 제어하는 내부 JS 검사다.
@@ -658,7 +662,7 @@ function observerSession(rejectFirst = false) {
   };
   const context = { spinon: host, queueMicrotask: (fn: () => void) => errors.push(fn) } as unknown as Window & typeof globalThis;
   const install = runInNewContext(readFacade(), context);
-  expect(context.ResizeObserver).toBeUndefined();
+  assert.strictEqual(context.ResizeObserver, undefined);
   const frame = install.observers((...flags: boolean[]) => signals.push(flags), (fn: () => void) => {
     if (rejectFirst) {
       rejectFirst = false;
@@ -679,71 +683,71 @@ test("한 장면을 모두 읽을 때까지 대기하며 늦은 제출을 계속
   b.observe(first);
   b.observe(second);
   a.observe(first, {box:"border-box"});
-  expect(() => b.observe(first, {box:"pixel" as ResizeObserverBoxOptions})).toThrow();
-  expect(() => b.observe({} as Element)).toThrow();
+  assert.throws(() => b.observe(first, {box:"pixel" as ResizeObserverBoxOptions}));
+  assert.throws(() => b.observe({} as Element));
   signals.length = 0;
   values[1].stamp = "2";
   for(let i=0;i<6;i++) frame(i);
-  expect(signals).toEqual([[true,true],[true,true]]);
-  expect(sizes).toEqual([]);
+  assert.deepStrictEqual(signals, [[true,true],[true,true]]);
+  assert.deepStrictEqual(sizes, []);
   values[0].stamp = "2";
   frame(10);
-  expect(sizes).toEqual([[20,20]]);
-  expect(errors.shift()).toThrow("첫 콜백");
+  assert.deepStrictEqual(sizes, [[20,20]]);
+  assert.throws(errors.shift(), /첫 콜백/);
   values[0].content[2] = 12;
   values[1].stamp = "대기";
   frame(11);
-  expect(sizes).toHaveLength(1);
+  assert.strictEqual(sizes.length, 1);
   values[1].stamp = "분리";
   frame(12);
   frame(13);
-  expect(sizes).toEqual([[20,20],[12,0]]);
-  expect(errors).toHaveLength(0);
+  assert.deepStrictEqual(sizes, [[20,20],[12,0]]);
+  assert.strictEqual(errors.length, 0);
   a.disconnect();
   b.disconnect();
-  expect(signals.at(-1)).toEqual([false,false]);
+  assert.deepStrictEqual(signals.at(-1), [false,false]);
 });
 
 test("경계를 맞댄 상자, 임계값, 대기열 소비와 콜백 중 해제를 구분한다", () => {
   const {context, frame, timers, values, first, signals} = observerSession();
   const seen: number[] = [];
   const create = (options: IntersectionObserverInit) => new context.IntersectionObserver(() => {}, options);
-  expect(() => create({threshold:-1})).toThrow();
-  expect(() => create({threshold:Number.NaN})).toThrow();
-  expect(create({root:first}).root).toBe(first);
-  expect(create({root:context.document}).root).toBe(context.document);
-  expect(() => create({root:{} as Element})).toThrow();
-  expect(() => create({rootMargin:"1em"})).toThrow();
-  expect(create({rootMargin:"1px"}).rootMargin).toBe("1px 1px 1px 1px");
+  assert.throws(() => create({threshold:-1}));
+  assert.throws(() => create({threshold:Number.NaN}));
+  assert.strictEqual(create({root:first}).root, first);
+  assert.strictEqual(create({root:context.document}).root, context.document);
+  assert.throws(() => create({root:{} as Element}));
+  assert.throws(() => create({rootMargin:"1em"}));
+  assert.strictEqual(create({rootMargin:"1px"}).rootMargin, "1px 1px 1px 1px");
   const watch = new context.IntersectionObserver((entries, self) => {
     seen.push(...entries.map(entry => entry.intersectionRatio));
     self.disconnect();
   }, {threshold:[1,0.5,0]});
-  expect(watch.thresholds).toEqual([0,0.5,1]);
+  assert.deepStrictEqual(watch.thresholds, [0,0.5,1]);
   watch.observe(first);
   watch.observe(first);
   values[0].rect[0] = -30;
   frame(8);
   const [entry] = watch.takeRecords();
-  expect(entry.isIntersecting).toBe(true);
-  expect(entry.intersectionRatio).toBe(0);
-  expect(entry.time).toBe(8);
-  expect(watch.takeRecords()).toEqual([]);
+  assert.strictEqual(entry.isIntersecting, true);
+  assert.strictEqual(entry.intersectionRatio, 0);
+  assert.strictEqual(entry.time, 8);
+  assert.deepStrictEqual(watch.takeRecords(), []);
   timers.shift()!();
   values[0].rect[0] = -25;
   frame(9);
-  expect(timers).toHaveLength(0);
+  assert.strictEqual(timers.length, 0);
   values[0].rect[0] = -15;
   frame(10);
   frame(11);
-  expect(timers).toHaveLength(1);
-  expect(seen).toEqual([]);
+  assert.strictEqual(timers.length, 1);
+  assert.deepStrictEqual(seen, []);
   timers.shift()!();
-  expect(seen).toEqual([0.5]);
+  assert.deepStrictEqual(seen, [0.5]);
   values[0].rect[0] = 0;
   frame(12);
-  expect(timers).toHaveLength(0);
-  expect(signals.at(-1)).toEqual([false,false]);
+  assert.strictEqual(timers.length, 0);
+  assert.deepStrictEqual(signals.at(-1), [false,false]);
 });
 
 test("교차 전달 예약 실패 시 같은 장면을 다시 읽고 한 작업으로 모아 보낸다", () => {
@@ -755,31 +759,31 @@ test("교차 전달 예약 실패 시 같은 장면을 다시 읽고 한 작업�
   b.observe(first);
   resize.observe(first);
   a.observe(first);
-  expect(() => frame(1)).toThrow("타이머 가득 참");
-  expect(signals.at(-1)).toEqual([true,true]);
-  expect(a.takeRecords()).toEqual([]);
-  expect(trace).toEqual([]);
+  assert.throws(() => frame(1), /타이머 가득 참/);
+  assert.deepStrictEqual(signals.at(-1), [true,true]);
+  assert.deepStrictEqual(a.takeRecords(), []);
+  assert.deepStrictEqual(trace, []);
   frame(2);
   frame(3);
-  expect(timers).toHaveLength(1);
-  expect(trace).toEqual(["크기"]);
+  assert.strictEqual(timers.length, 1);
+  assert.deepStrictEqual(trace, ["크기"]);
   timers.shift()!();
-  expect(trace).toEqual(["크기","교차1","교차2"]);
+  assert.deepStrictEqual(trace, ["크기","교차1","교차2"]);
 });
 
 test("임계값과 등록 한도를 넘을 때 기존 관찰과 해제한 자리를 보존한다", () => {
   const {context, first, second, frame} = observerSession();
   let calls = 0;
   const thresholds = Array(257).fill(0.5);
-  expect(() => new context.IntersectionObserver(() => {}, {threshold:thresholds})).toThrow();
+  assert.throws(() => new context.IntersectionObserver(() => {}, {threshold:thresholds}));
   const watches = Array.from({length:512}, () => new context.ResizeObserver(() => calls++));
   for(const observer of watches) observer.observe(first);
-  expect(() => watches[0].observe(second)).toThrow();
+  assert.throws(() => watches[0].observe(second));
   watches[0].observe(first);
   watches[1].unobserve(first);
   watches[1].observe(second);
   frame(1);
-  expect(calls).toBe(512);
+  assert.strictEqual(calls, 512);
   for(const observer of watches) observer.disconnect();
 });
 
@@ -792,12 +796,12 @@ test("교차 여백의 CSS 입력을 네 변으로 펼치고 경계 밖 값과 �
     ["1e2px/**/-1.5px +.5%", "100px -2px 0.5% -2px"],
     ["1px 2% 3px 4%", "1px 2% 3px 4%"],
     ["20.1234567%", "20.1235% 20.1235% 20.1235% 20.1235%"],
-  ]) expect(create(input).rootMargin).toBe(expected);
+  ]) assert.strictEqual(create(input).rootMargin, expected);
   for (const input of ["0", "1px2px", "1px-2px", "2em", "3px,", "calc(1px + 2px)", "1px ".repeat(5)]) {
-    expect(() => create(input)).toThrow(expect.objectContaining({ name:"SyntaxError", code:12 }));
+    assert.throws(() => create(input), { name:"SyntaxError", code:12 });
   }
-  expect(() => create("1e30px")).toThrow(expect.objectContaining({name:"NotSupportedError"}));
-  expect(() => create(Symbol() as unknown as string)).toThrow();
+  assert.throws(() => create("1e30px"), {name:"NotSupportedError"});
+  assert.throws(() => create(Symbol() as unknown as string));
 });
 
 test("뷰포트 밖의 조상 창은 여백과 별개이며 축마다 백분율의 기준을 다시 잡는다", () => {
@@ -810,30 +814,30 @@ test("뷰포트 밖의 조상 창은 여백과 별개이며 축마다 백분율�
   const plain = watch("0px"), expand = watch("10% 0px 0px 20%"), shrink = watch("-100%");
   Object.assign(values[0], {viewport:[320,160],scale:2.625,rect:[-40,0,80,64],clip:[-24,null,96,null]});
   frame(1);
-  expect(plain.takeRecords()[0].intersectionRatio).toBe(0.5);
+  assert.strictEqual(plain.takeRecords()[0].intersectionRatio, 0.5);
   const [entry] = expand.takeRecords();
-  expect(entry.intersectionRatio).toBe(Math.fround(0.8));
-  expect(entry.intersectionRect.x).toBe(-24);
-  expect(entry.rootBounds!.x).toBe(-64);
-  expect(entry.rootBounds!.y).toBe(-16);
+  assert.strictEqual(entry.intersectionRatio, Math.fround(0.8));
+  assert.strictEqual(entry.intersectionRect.x, -24);
+  assert.strictEqual(entry.rootBounds!.x, -64);
+  assert.strictEqual(entry.rootBounds!.y, -16);
   const [empty] = shrink.takeRecords();
-  expect(empty.rootBounds!.width).toBe(0);
-  expect(empty.rootBounds!.height).toBe(0);
-  expect(empty.isIntersecting).toBe(false);
+  assert.strictEqual(empty.rootBounds!.width, 0);
+  assert.strictEqual(empty.rootBounds!.height, 0);
+  assert.strictEqual(empty.isIntersecting, false);
   Object.assign(values[0], {stamp:"2",viewport:[32,16]});
   frame(2);
   // 세로로 16px만 남으면서 0.5 아래로 내려가 한 번 알린다.
   const changed = expand.takeRecords();
-  expect(changed).toHaveLength(1);
-  expect(changed[0].intersectionRatio).toBeCloseTo((32 + 16/2.625)*16/(80*64), 7);
+  assert.strictEqual(changed.length, 1);
+  assert.ok(Math.abs(changed[0].intersectionRatio - ((32 + 16/2.625)*16/(80*64))) < 5e-8);
   frame(2.5);
-  expect(expand.takeRecords()).toEqual([]);
+  assert.deepStrictEqual(expand.takeRecords(), []);
   expand.unobserve(first);
   expand.observe(first);
   frame(3);
   const [small] = expand.takeRecords();
-  expect(small.rootBounds!.x).toBeCloseTo(-16/2.625, 7);
-  expect(small.rootBounds!.y).toBeCloseTo(-4/2.625, 7);
+  assert.ok(Math.abs(small.rootBounds!.x - (-16/2.625)) < 5e-8);
+  assert.ok(Math.abs(small.rootBounds!.y - (-4/2.625)) < 5e-8);
 });
 
 test("계산 스타일의 번호와 순회는 현재 장면에서 사용할 수 있는 개별 속성만 보여 준다", () => {
@@ -844,39 +848,39 @@ test("계산 스타일의 번호와 순회는 현재 장면에서 사용할 수 
     "overflow-x":"hidden","overflow-y":"hidden",opacity:null});
   const expected = ["display","height","margin-bottom","margin-left","margin-right","margin-top",
     "overflow-x","overflow-y","position","width"];
-  expect(style.length).toBe(expected.length);
-  expect(Array.from(style)).toEqual(expected);
-  expect(Object.keys(style)).toEqual(expected.map((_,i) => String(i)));
-  expect(style.margin).toBe("0px 1px 2px 3px");
-  expect(style.overflow).toBe("hidden");
-  expect(style[2]).toBe("margin-bottom");
-  expect(Object.getOwnPropertyDescriptor(style, "2")).toEqual({
+  assert.strictEqual(style.length, expected.length);
+  assert.deepStrictEqual(Array.from(style), expected);
+  assert.deepStrictEqual(Object.keys(style), expected.map((_,i) => String(i)));
+  assert.strictEqual(style.margin, "0px 1px 2px 3px");
+  assert.strictEqual(style.overflow, "hidden");
+  assert.strictEqual(style[2], "margin-bottom");
+  assert.deepStrictEqual(Object.getOwnPropertyDescriptor(style, "2"), {
     value:"margin-bottom",writable:false,configurable:true,enumerable:true,
   });
-  expect(Reflect.set(style,"2","a")).toBe(true);
-  expect(Reflect.defineProperty(style,"2",{value:"a"})).toBe(true);
-  expect(Reflect.deleteProperty(style,"2")).toBe(false);
-  expect(style[2]).toBe("margin-bottom");
-  expect(Reflect.has(style,"01")).toBe(false);
-  expect(Reflect.has(style,String(style.length))).toBe(false);
-  expect(style.item(-1)).toBe("");
-  expect(style.item(2**32)).toBe("display");
+  assert.strictEqual(Reflect.set(style,"2","a"), true);
+  assert.strictEqual(Reflect.defineProperty(style,"2",{value:"a"}), true);
+  assert.strictEqual(Reflect.deleteProperty(style,"2"), false);
+  assert.strictEqual(style[2], "margin-bottom");
+  assert.strictEqual(Reflect.has(style,"01"), false);
+  assert.strictEqual(Reflect.has(style,String(style.length)), false);
+  assert.strictEqual(style.item(-1), "");
+  assert.strictEqual(style.item(2**32), "display");
   const iterator = style[Symbol.iterator]();
-  expect(iterator.next().value).toBe("display");
+  assert.strictEqual(iterator.next().value, "display");
   box.stamp = "대기";
-  expect(() => style.length).toThrow(expect.objectContaining({name:"InvalidStateError"}));
-  expect(() => style[0]).toThrow(expect.objectContaining({name:"InvalidStateError"}));
+  assert.throws(() => style.length, {name:"InvalidStateError"});
+  assert.throws(() => style[0], {name:"InvalidStateError"});
   box.stamp = "분리";
-  expect(iterator.next().done).toBe(true);
-  expect(style.length).toBe(0);
-  expect(style.item(0)).toBe("");
-  expect(style[0]).toBeUndefined();
-  expect(Object.keys(style)).toEqual([]);
+  assert.strictEqual(iterator.next().done, true);
+  assert.strictEqual(style.length, 0);
+  assert.strictEqual(style.item(0), "");
+  assert.strictEqual(style[0], undefined);
+  assert.deepStrictEqual(Object.keys(style), []);
   box.stamp = "2";
   Object.assign(box,{margin:null});
-  expect(style.length).toBe(expected.length-4);
-  expect(style.margin).toBe("");
-  expect(style.item(2)).toBe("overflow-x");
+  assert.strictEqual(style.length, expected.length-4);
+  assert.strictEqual(style.margin, "");
+  assert.strictEqual(style.item(2), "overflow-x");
 });
 
 test("내용 기기 픽셀 알림은 테두리 원점을 맞추고 선택한 크기가 바뀔 때만 보낸다", () => {
@@ -889,7 +893,7 @@ test("내용 기기 픽셀 알림은 테두리 원점을 맞추고 선택한 크
   a.observe(first);
   b.observe(first, {box:"device-pixel-content-box"});
   c.observe(first, {box:"border-box"});
-  expect(() => b.observe(first, {box:"unknown" as ResizeObserverBoxOptions})).toThrow();
+  assert.throws(() => b.observe(first, {box:"unknown" as ResizeObserverBoxOptions}));
   const value = values[0];
   Object.assign(value, {scale:2.625, rect:[0,0,32,49], content:[3,1,10,31]});
   frame(1);
@@ -897,24 +901,24 @@ test("내용 기기 픽셀 알림은 테두리 원점을 맞추고 선택한 크
   value.rect[0] = 2;
   frame(3);
   frame(4);
-  expect(css).toEqual([26]);
-  expect(border).toEqual([26]);
-  expect(physical).toEqual([26,27]);
+  assert.deepStrictEqual(css, [26]);
+  assert.deepStrictEqual(border, [26]);
+  assert.deepStrictEqual(physical, [26,27]);
   Object.assign(value,{scale:3});
   frame(5);
-  expect(physical).toEqual([26,27,30]);
+  assert.deepStrictEqual(physical, [26,27,30]);
   b.observe(first,{box:"content-box"});
   frame(6);
-  expect(physical).toEqual([26,27,30,30]);
+  assert.deepStrictEqual(physical, [26,27,30,30]);
   value.stamp = "분리";
   frame(7);
   frame(8);
-  expect(physical).toEqual([26,27,30,30,0]);
+  assert.deepStrictEqual(physical, [26,27,30,30,0]);
   value.stamp = "2";
   frame(9);
-  expect(css).toEqual([26,0,30]);
-  expect(border).toEqual([26,0,30]);
-  expect(physical).toEqual([26,27,30,30,0,30]);
+  assert.deepStrictEqual(css, [26,0,30]);
+  assert.deepStrictEqual(border, [26,0,30]);
+  assert.deepStrictEqual(physical, [26,27,30,30,0,30]);
 });
 
 test("지정 루트의 안쪽 경계와 여백은 바깥 창을 무시하고 같은 제출 장면만 읽는다", () => {
@@ -930,31 +934,31 @@ test("지정 루트의 안쪽 경계와 여백은 바깥 창을 무시하고 같
   const local = watch(first), expanded = watch(first, "0px 0px 0px 20%");
   const self = watch(second);
   frame(1);
-  for(const observer of [visible,doc,local,expanded,self]) expect(observer.takeRecords()).toEqual([]);
+  for(const observer of [visible,doc,local,expanded,self]) assert.deepStrictEqual(observer.takeRecords(), []);
   values[0].stamp = "2";
   frame(2);
-  expect(visible.takeRecords()[0].isIntersecting).toBe(false);
-  expect(doc.takeRecords()[0].isIntersecting).toBe(false);
+  assert.strictEqual(visible.takeRecords()[0].isIntersecting, false);
+  assert.strictEqual(doc.takeRecords()[0].isIntersecting, false);
   const [entry] = local.takeRecords();
-  expect(entry.rootBounds!.x).toBe(-76);
-  expect(entry.rootBounds!.width).toBe(92);
-  expect(entry.intersectionRatio).toBeCloseTo(26/40);
-  expect(expanded.takeRecords()[0].intersectionRatio).toBe(1);
+  assert.strictEqual(entry.rootBounds!.x, -76);
+  assert.strictEqual(entry.rootBounds!.width, 92);
+  assert.ok(Math.abs(entry.intersectionRatio - (26/40)) < 0.005);
+  assert.strictEqual(expanded.takeRecords()[0].intersectionRatio, 1);
   const [empty] = self.takeRecords();
-  expect(empty.boundingClientRect.width).toBe(0);
-  expect(empty.rootBounds!.width).toBe(0);
-  expect(empty.isIntersecting).toBe(false);
+  assert.strictEqual(empty.boundingClientRect.width, 0);
+  assert.strictEqual(empty.rootBounds!.width, 0);
+  assert.strictEqual(empty.isIntersecting, false);
   frame(3);
-  expect(local.takeRecords()).toEqual([]);
+  assert.deepStrictEqual(local.takeRecords(), []);
   values[0].stamp = "대기";
   frame(4);
-  expect(local.takeRecords()).toEqual([]);
+  assert.deepStrictEqual(local.takeRecords(), []);
   values[0].stamp = "분리";
   frame(5);
-  expect(local.takeRecords()[0].isIntersecting).toBe(false);
+  assert.strictEqual(local.takeRecords()[0].isIntersecting, false);
   values[0].stamp = "2";
   frame(6);
-  expect(local.takeRecords()[0].isIntersecting).toBe(true);
+  assert.strictEqual(local.takeRecords()[0].isIntersecting, true);
 });
 
 test("스크롤 여백은 각 창에 적용하고 보고하는 루트 경계는 그대로 둔다", () => {
@@ -968,28 +972,28 @@ test("스크롤 여백은 각 창에 적용하고 보고하는 루트 경계는 
   };
   const local = watch(first,"8px","4px"), doc = watch(context.document,"16px");
   const none = watch(null,"0%"), shrink = watch(first,"-8px");
-  expect(local.scrollMargin).toBe("8px 8px 8px 8px");
-  expect(none.scrollMargin).toBe("0px 0px 0px 0px");
-  expect(() => watch(first,"1000001px")).toThrow();
-  expect(() => watch(first,"auto")).toThrow();
+  assert.strictEqual(local.scrollMargin, "8px 8px 8px 8px");
+  assert.strictEqual(none.scrollMargin, "0px 0px 0px 0px");
+  assert.throws(() => watch(first,"1000001px"));
+  assert.throws(() => watch(first,"auto"));
   const getter=Object.getOwnPropertyDescriptor(context.IntersectionObserver.prototype,"scrollMargin")!.get!;
-  expect(() => getter.call({})).toThrow();
+  assert.throws(() => getter.call({}));
   values[0].stamp = "대기";
   frame(1);
-  expect(doc.takeRecords()).toEqual([]);
+  assert.deepStrictEqual(doc.takeRecords(), []);
   values[0].stamp = "1";
   frame(2);
   const [entry]=local.takeRecords();
-  expect([entry.rootBounds!.x,entry.rootBounds!.width]).toEqual([4,104]);
-  expect([entry.intersectionRect.x,entry.intersectionRect.width]).toEqual([-4,100]);
+  assert.deepStrictEqual([entry.rootBounds!.x,entry.rootBounds!.width], [4,104]);
+  assert.deepStrictEqual([entry.intersectionRect.x,entry.intersectionRect.width], [-4,100]);
   const [view]=doc.takeRecords();
-  expect(view.intersectionRect.x).toBe(-8);
-  expect(view.rootBounds!.x).toBe(0);
-  expect(none.takeRecords()[0].intersectionRect.x).toBe(8);
-  expect(shrink.takeRecords()[0].intersectionRatio).toBeCloseTo(0.4);
+  assert.strictEqual(view.intersectionRect.x, -8);
+  assert.strictEqual(view.rootBounds!.x, 0);
+  assert.strictEqual(none.takeRecords()[0].intersectionRect.x, 8);
+  assert.ok(Math.abs(shrink.takeRecords()[0].intersectionRatio - (0.4)) < 0.005);
   Object.assign(values[0], {"overflow-x":"clip","overflow-y":"clip"});
   frame(3);
-  expect(doc.takeRecords()[0].intersectionRect.x).toBe(8);
+  assert.strictEqual(doc.takeRecords()[0].intersectionRect.x, 8);
   doc.disconnect();
   local.disconnect();
   none.disconnect();
@@ -1009,8 +1013,8 @@ test("10% 경계는 단정밀도 비율과 임계값으로 비교한다", () => 
     while (timers.length) timers.shift()!();
     counts.push(result.length);
   }
-  expect(counts).toEqual([1,1,2,3,3]);
-  expect(result).toEqual([0.11,0.09,0.1].map(Math.fround));
+  assert.deepStrictEqual(counts, [1,1,2,3,3]);
+  assert.deepStrictEqual(result, [0.11,0.09,0.1].map(Math.fround));
   obs.disconnect();
 });
 
@@ -1024,10 +1028,10 @@ test("임계값을 한 번 읽고 매번 새 동결 목록으로 노출한다", 
     }
   }};
   const watch = new context.IntersectionObserver(() => {}, options as unknown as IntersectionObserverInit);
-  expect(reads).toBe(1);
-  expect(watch.thresholds).toEqual([0.2,0.2,1].map(Math.fround));
-  expect(watch.thresholds).not.toBe(watch.thresholds);
-  expect(Object.isFrozen(watch.thresholds)).toBe(true);
-  expect(() => new context.IntersectionObserver(() => {}, {delay:1} as IntersectionObserverInit)).toThrow();
-  expect(() => new context.IntersectionObserver(() => {}, {trackVisibility:true} as IntersectionObserverInit)).toThrow();
+  assert.strictEqual(reads, 1);
+  assert.deepStrictEqual(watch.thresholds, [0.2,0.2,1].map(Math.fround));
+  assert.notStrictEqual(watch.thresholds, watch.thresholds);
+  assert.strictEqual(Object.isFrozen(watch.thresholds), true);
+  assert.throws(() => new context.IntersectionObserver(() => {}, {delay:1} as IntersectionObserverInit));
+  assert.throws(() => new context.IntersectionObserver(() => {}, {trackVisibility:true} as IntersectionObserverInit));
 });
