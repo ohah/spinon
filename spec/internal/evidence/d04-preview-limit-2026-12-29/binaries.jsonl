@@ -1,0 +1,4 @@
+{"bundler":"vite","platform":"android","binary":"c7ba21274c13ce8dc63e9793bd31129c72e1ea45e7bc7b45adcb27625ed2cbda","policy":"1ac0308b3da17a0561e5f8ea6f9e552ad5cca65e6b11311b234d8ca861fd7a9c"}
+{"bundler":"vite","platform":"ios","binary":"f52420edbeb2f3b05a94c193693b77f87299d9cc983303838ad3805cb7e91b91","policy":"2b1c8a392e13d5461b60e4091569733b694cc9395be4736ec1c738e409e2240c"}
+{"bundler":"rspack","platform":"android","binary":"e7ece6f369bdc4da133ff32acbf6b62c901ae752157851b3ca6b0721bef7ee0d","policy":"9806dc5bfaad00f245aae89d613c16068045f8b2800c21ab94c3e15d6620db90"}
+{"bundler":"rspack","platform":"ios","binary":"1e6e27db3a86a51dfb797e7d92ab4758bb733b7db03036bbe6515794e8145935","policy":"91245c27b0dd667544d0e979dd9fdab331afd3fe6d88d8e7673d949bd565303e"}

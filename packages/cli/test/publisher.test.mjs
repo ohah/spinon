@@ -88,7 +88,7 @@ test('저장 위치가 사용 중이면 서버에 요청하지 않고 기존 항
   t.diagnostic(JSON.stringify({requests:calls,skipped:5}));
 });
 
-test('묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다',()=>{
+test('전송량 상한은 지원하는 명령의 10진 정수로 제한한다',()=>{
   for(const [command,key] of [['pack-local','--graph'],['pull-url','--url']]){
     const args=[command,'--config','target','--base','base','--out','out',key,'http://127.0.0.1:1/'];
     for(const n of ['0','01','-1','+1',' 1','1.5','1e1','276824065','999999999999']){
@@ -98,6 +98,11 @@ test('묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한�
     assert.equal(invoke(2,...args,'--max-wire-bytes=1','--max-wire-bytes=2').code,'USAGE');
   }
   assert.equal(invoke(2,'publish-local','--max-wire-bytes=1').code,'USAGE');
+  const graph=['graph','--platform','android','--app-id','dev.app','--runtime-id','1',
+    '--out','unused','--max-wire-bytes=1'];
+  for(const flags of [[],['--embed'],['--ota-preview','missing'],['--embed','--ota-preview','missing','--max-wire-bytes=2']]){
+    assert.equal(invoke(2,...graph,...flags).code,'USAGE');
+  }
 });
 
 test('저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명령에 지정할 수 없다',()=>{

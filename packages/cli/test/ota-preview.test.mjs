@@ -41,3 +41,18 @@ test('잘못된 파일과 링크를 거부하고 잘못된 설정의 원문을 �
       error=>error.code==='PROJECT' && !JSON.stringify(error).includes('secret'));
   }
 });
+
+test('서명 앱의 전송량 한도는 빌드 인자로만 넣고 설정 원문에는 허용하지 않는다',t=>{
+  const {path,read,value}=setup(t);
+  const original=read();
+  const policy=n=>readPolicy(path,'android','dev.app','1',{'max-wire-bytes':n});
+  for(const n of ['1','131072','276824064']){
+    assert.deepEqual(JSON.parse(policy(n)),{...value,maxWireBytes:Number(n)});
+  }
+  for(const n of ['0','-1','01','1e1',' 1','276824065']){
+    assert.throws(()=>policy(n),{code:'USAGE'});
+  }
+  assert.equal(readPolicy(path,'android','dev.app','1'),original);
+  assert.throws(()=>read({maxWireBytes:131072}),{code:'PROJECT'});
+  assert.throws(()=>policy('100'),{code:'PROJECT'});
+});

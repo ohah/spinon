@@ -15,6 +15,7 @@ mise exec -- bun run test:ci
 | --- | --- |
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
+| [서명 앱의 한도](../../spec/internal/evidence/d04-preview-limit-2026-12-29/README.md) | 같은 서명에서 큰 파일의 거부와 재시도, 앱 재시작과 복구 상태의 기록 비교 |
 | [적합성 검사](../../spec/0009-conformance-scenarios.md) | 저장한 자료와 비교기 재현, 손상·누락 검출 및 엄격 판정의 알려진 차이 확인 |
 | [DOM 앱 36종](../../spec/internal/evidence/x16-dom-observer-options-2026-12-29/README.md) | 웹·Android·iOS 두 번들러의 화면·입력 기록과 기존 Chrome 원본 및 954개 항목의 수와 순서 검증 |
 

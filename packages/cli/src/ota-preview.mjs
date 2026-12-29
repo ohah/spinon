@@ -1,8 +1,10 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { Diagnostic } from './common.mjs';
+import { wireBudget } from './publisher.mjs';
 
 // 허용한 공개 필드만 직렬화한다. 설정 원문과 서명키는 패키지에 복사하지 않는다.
-export function readPolicy(path,platform,applicationId,runtimeId) {
+export function readPolicy(path,platform,applicationId,runtimeId,options={}) {
+  const limit=options['max-wire-bytes']===undefined ? undefined : wireBudget(options);
   const invalid = new Diagnostic('PROJECT','서명 앱의 대상과 공개키 설정을 확인하세요.');
   let policy;
   try {
@@ -20,5 +22,7 @@ export function readPolicy(path,platform,applicationId,runtimeId) {
         s.isWellFormed() && !/\p{Cc}/u.test(s) && Buffer.byteLength(s)<=4096) ||
       !Array.isArray(publicKey) || publicKey.length!==32 ||
       !publicKey.every(v=>Number.isInteger(v) && v>=0 && v<=255)) throw invalid;
+  // 공유하는 발행 대상 설정의 필드 검사가 끝난 뒤 앱에만 넣는다.
+  if (limit!==undefined) config.maxWireBytes=limit;
   return JSON.stringify(config);
 }

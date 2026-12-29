@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import {appLimit,sizeControl} from './ota-size-control.mjs';
 import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -13,9 +14,10 @@ import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
 const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
-assert.ok(['plain','styles','font'].includes(profile));
+assert.ok(['plain','styles','font','limit'].includes(profile));
 const font=profile==='font';
-const styles=profile==='styles'||font;
+const limited=profile==='limit';
+const styles=profile==='styles'||font||limited;
 const fontId='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
 const sample='.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }';
@@ -43,6 +45,7 @@ async function prepare(dir,platform) {
     publicKey:[...Buffer.from(publicKey.export({format:'jwk'}).x,'base64url')]}));
   if(font)writeFileSync(join(project,'face.ttf'),ttf);
   const ids={},packets={},graphs={};
+  let size;
   for (const [index,key] of [...'ABCDEF'].entries()) {
     const out=join(dir,key);
     const padding=key==='A'?28:key==='F'?36:44;
@@ -70,7 +73,8 @@ export default function App(){
     ${font?'<p className="sample">{label?"XXXXXX":"XXXX"}</p>':''}<button onClick={load}>열기</button>
   </div>
 }`);
-    const build=key==='A' ? run('graph','--embed','--ota-preview',policy,'--app-id',applicationId,
+    const build=key==='A' ? run('graph','--embed','--ota-preview',policy,
+      ...(limited?['--max-wire-bytes',String(appLimit)]:[]),'--app-id',applicationId,
       '--runtime-id',runtimeId,'--project',project,'--out',out,'--platform',platform,'--bundler',bundler) :
       await writeGraph(await compile(project,platform,'production',bundler,true,'document'),out,
         applicationId,runtimeId,undefined,performance.now());
@@ -99,6 +103,14 @@ export default function App(){
     packets[key]=readFileSync(file);
     assert.equal(report.wireBytes,packets[key].length);
     graphs[key].wireBytes=report.wireBytes;
+    if(limited){
+      assert.ok(report.wireBytes<=appLimit);
+      if(key==='B'){
+        const control=sizeControl(dir,packets.B,report);
+        packets.large=control.large;
+        size=control.report;
+      }
+    }
     if (styles && key==='F') {
       const {objects}=graphs.F;
       const changed=Object.keys(objects).filter(id=>objects[id]!==graphs.B.objects[id]);
@@ -111,13 +123,13 @@ export default function App(){
   }
   packets.forged=Buffer.from(packets.C);
   packets.forged[8+packets.forged.readUInt32BE(4)]^=1;
-  return {ids,packets,graphs};
+  return {ids,packets,graphs,size};
 }
 
 for (const [platform,id] of [['android',android],['ios',ios]]) {
   const path=join(output,platform);
   mkdirSync(path);
-  const {ids,packets,graphs}=await prepare(path,platform);
+  const {ids,packets,graphs,size}=await prepare(path,platform);
   const out=join(path,'A');
   const host=mobile(platform,out,JSON.parse(readFileSync(join(out,'preview.json'))),id,socket);
   try {
@@ -131,7 +143,7 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
     const state=()=>apple?readFileSync(join(directory,stateFile),'utf8'):
       host.android('run-as',app,'cat','files/'+stateFile);
     const observations=[];
-    const save=()=>writeFileSync(join(path,'result.json'),JSON.stringify({bundler,platform,device,graphs,observations},null,2)+'\n');
+    const save=()=>writeFileSync(join(path,'result.json'),JSON.stringify({bundler,platform,device,graphs,observations,size},null,2)+'\n');
     const scale=apple?1:device.scale;
     function put(name,data) {
       if (apple) {
@@ -188,6 +200,16 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
       else host.android('am','start','-W','-n',app+'/dev.spinon.counter.SpinonActivity');
     }
     await stage('builtin','A',0,[]);
+    if(limited){
+      restart('large');
+      await stage('over','A',0,[]);
+      const file='spinon-update.spu';
+      const remains=apple?existsSync(join(directory,file)):
+        host.android('run-as',app,'ls','-1','files').split(/\s+/).includes(file);
+      assert.equal(remains,false);
+      size.removed=true;
+      save();
+    }
     restart('B');
     await stage('signed','B',1,[],true);
     restart();
@@ -209,6 +231,6 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
     await stage('next','F',9,errors,true);
     restart('corrupt');
     await stage('corrupt','A',0,[]);
-    assert.equal(observations.length,21);
+    assert.equal(observations.length,limited?23:21);
   } finally { host.close(); }
 }

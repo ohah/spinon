@@ -11,7 +11,8 @@ const stages=[
   ['timeout','B',6,9,2],['pending','E',7,10,2],['recover','B',8,11,3],
   ['next','F',9,12,3],['corrupt','A'],
 ];
-export const screenshots=stages.flatMap(([name])=>name==='pending'?[name]:[name,name+'-tap']);
+const stageNames=items=>items.flatMap(([name])=>name==='pending'?[name]:[name,name+'-tap']);
+export const screenshots=stageNames(stages);
 
 function checkGraphs(graphs,font){
   assert.deepEqual(Object.keys(graphs).sort(),[...'ABCDEF']);
@@ -46,7 +47,29 @@ function checkGraphs(graphs,font){
   assert.deepEqual(transfer,{changed,reused:new Set(Object.values(objects)).size-1,fetched:1});
 }
 
-export function checkUpdate(dir,bundler,platform,data,font){
+function checkSize(data,limit){
+  const {size,graphs}=data;
+  assert.equal(size.limit,limit);
+  assert.equal(size.removed,true);
+  const {normal,raw,header}=size;
+  for(const hash of [size.encodedDigest,size.rawDigest])assert.match(hash,/^[0-9a-f]{64}$/);
+  assert.notEqual(size.encodedDigest,size.rawDigest);
+  assert.equal(normal.snapshotId,graphs.B.snapshotId);
+  assert.equal(normal.wireBytes,graphs.B.wireBytes);
+  for(const [key,graph] of Object.entries(graphs))if(key!=='A')assert.ok(graph.wireBytes<=limit);
+  const base=new Set(Object.values(graphs.A.objects));
+  const ids=[...new Set(Object.values(graphs.B.objects))];
+  const fetched=ids.filter(id=>!base.has(id)).length;
+  assert.equal(normal.fetchedObjects,fetched);
+  assert.equal(normal.reusedObjects,ids.length-fetched);
+  assert.ok(Number.isSafeInteger(normal.gzipObjects)&&normal.gzipObjects>0&&normal.gzipObjects<=fetched);
+  assert.ok(Number.isSafeInteger(normal.fetchedBytes)&&normal.fetchedBytes>0);
+  assert.ok(Number.isSafeInteger(header)&&header>=76&&header+5*fetched<normal.wireBytes);
+  assert.deepEqual(raw,{...normal,wireBytes:header+5*fetched+normal.fetchedBytes,gzipObjects:0});
+  assert.ok(raw.wireBytes>limit);
+}
+
+export function checkUpdate(dir,bundler,platform,data,font,limit){
   assert.equal(data.platform,platform);
   assert.equal(data.bundler,bundler);
   assert.ok(['android','ios'].includes(platform)&&['vite','rspack'].includes(bundler));
@@ -54,13 +77,20 @@ export function checkUpdate(dir,bundler,platform,data,font){
   assert.equal(data.device.scale,platform==='ios'?3:2.625);
   const {graphs,observations}=data;
   checkGraphs(graphs,font);
-  assert.deepEqual(observations.map(row=>row.name),screenshots);
+  // 한도 시험에서는 내장 앱으로 한 번 더 부팅한다. 실패 보고의 시도 번호도 한 칸 이동한다.
+  const sequence=stages.slice();
+  const shift=limit===undefined?0:1;
+  if(shift){
+    checkSize(data,limit);
+    sequence.splice(1,0,['over','A',0,2,0]);
+  }
+  assert.deepEqual(observations.map(row=>row.name),stageNames(sequence));
   const reports=['javascript','timeout','interrupted'].map((reason,i)=>({
     reason,snapshotId:graphs['CDE'[i]].snapshotId,fallback:graphs.B.snapshotId,
-    highWater:4+2*i,attempt:6+2*i,
+    highWater:4+2*i,attempt:6+2*i+shift,
   }));
   let index=0;
-  for(const [step,key,highWater,attempt,failures] of stages){
+  for(const [step,key,highWater,originalAttempt,failures] of sequence){
     for(const tapped of step==='pending'?[false]:[false,true]){
       const row=observations[index++];
       const label=(key==='F'?'B':key)+(tapped?'+':'');
@@ -79,6 +109,7 @@ export function checkUpdate(dir,bundler,platform,data,font){
       if(step==='corrupt'){
         assert.equal(row.state,null);
       }else{
+        const attempt=['builtin','over'].includes(step)?originalAttempt:originalAttempt+shift;
         const trial=!tapped&&['signed','pending','next'].includes(step);
         assert.deepEqual(row.state,{highWater,attempt,trial,starting:!tapped&&key!=='A',
           reports:reports.slice(0,failures)});

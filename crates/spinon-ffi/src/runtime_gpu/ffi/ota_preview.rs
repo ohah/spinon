@@ -23,7 +23,26 @@ struct Policy {
     channel: String,
     data_version: String,
     public_key: [u8; 32],
+    #[serde(default = "default_wire_limit")]
+    max_wire_bytes: u64,
 }
+
+fn default_wire_limit() -> u64 {
+    MAX_WIRE
+}
+
+impl Policy {
+    fn parse(bytes: &[u8]) -> Result<Self, &'static str> {
+        let policy: Self = serde_json::from_slice(bytes).map_err(|_| "서명 앱 대상 오류")?;
+        if !(1..=MAX_WIRE).contains(&policy.max_wire_bytes) {
+            return Err("서명 앱의 전송량 한도가 잘못되었습니다");
+        }
+        Ok(policy)
+    }
+}
+
+#[cfg(test)]
+mod tests;
 
 pub(in crate::runtime_gpu) struct Pending {
     recovery: Recovery,
@@ -32,7 +51,7 @@ pub(in crate::runtime_gpu) struct Pending {
 
 // 앱이 정지한 동안 전용 디렉터리에 교체한 파일 한 개만 소비한다.
 // 잘못된 전송 파일은 기존 승인 상태로 부팅하는 데 영향을 주지 않는다.
-fn receive(root: &Path, recovery: &mut Recovery) {
+fn receive(root: &Path, recovery: &mut Recovery, max_wire_bytes: u64) {
     let path = root.join("spinon-update.spu");
     let Ok(info) = fs::symlink_metadata(&path) else {
         return;
@@ -40,7 +59,7 @@ fn receive(root: &Path, recovery: &mut Recovery) {
     if !info.is_file() || recovery.builtin_only() {
         return;
     }
-    if info.len() <= MAX_WIRE
+    if info.len() <= max_wire_bytes
         && let Ok(input) = fs::File::open(&path)
     {
         // 연속 실행이 중단된 경우 복구를 먼저 마치고 파일은 다음 시작에서 처리한다.
@@ -92,7 +111,10 @@ fn launch(
     let problem = |e| format!("서명 앱 시작 실패 {e:?}");
     let mut recovery =
         Recovery::open_embedded(config, bundle.manifest, bundle.objects).map_err(problem)?;
-    receive(root, &mut recovery);
+    recovery
+        .set_wire_limit(policy.max_wire_bytes)
+        .map_err(problem)?;
+    receive(root, &mut recovery, policy.max_wire_bytes);
     let mut boot = recovery.begin(now().map_err(problem)?).map_err(problem)?;
     loop {
         let attempt = boot.attempt;
@@ -227,7 +249,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_new_ota_preview(
     unsafe {
         new_html_host(source, source_length, output, capacity, |html| {
             let bundle = embedded::container(target, payload, std::env::consts::OS)?;
-            let policy = serde_json::from_slice(policy).map_err(|_| "서명 앱 대상 오류")?;
+            let policy = Policy::parse(policy)?;
             launch(
                 html,
                 Path::new(directory),

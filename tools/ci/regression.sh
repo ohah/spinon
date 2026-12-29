@@ -31,6 +31,7 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
 printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'
 node --test tools/ci/devices.test.mjs tools/conformance/check.test.mjs
 node tools/conformance/check.mjs
+node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays
 node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios-cancel-2026-12-29
