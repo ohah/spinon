@@ -19,3 +19,24 @@ console.log(all.length, elements.length)
 - Node의 lastChild, previousSibling, isConnected와 Document·Element의 childElementCount, firstElementChild, lastElementChild를 제공한다. Element·Text의 previousElementSibling, nextElementSibling은 Text를 건너뛴다. 일치하는 관계가 없으면 null이다. 문서 자신은 연결 상태다.
 - document.getElementById('app')은 현재 문서에 연결된 요소 중 같은 id를 가진 첫 요소를 문서 순서로 찾는다. 빈 문자열과 실패는 null, 누락 인수와 잘못된 수신자는 TypeError다. 별도 인덱스 없이 깊이 우선으로 방문하고 반환할 요소만 JS 객체로 만든다.
 - 직접 자식 요소의 순번과 형제는 형제 수에 비례해 읽을 수 있다. 전체 요소 목록 반복 시 반복적인 선형 검색으로 비용이 제곱까지 증가할 수 있다. ID 검색의 순회 스택은 깊이에 비례한다. 조회로 스타일·레이아웃을 요청하지 않는다. 별도 문서, 모든 Web IDL 속성 기술자와 플랫폼 객체 특수 동작, 실기기 비용은 미검증이다.
+
+## 태그와 클래스로 자손 찾기
+
+2026-12-29 · 0.1.0-draft · [계획](../../plan/j10-descendant-collections.md) · [실행 결과](evidence/j10-descendants-2026-12-29/README.md)
+
+```js
+const box = document.createElement('div')
+const labels = box.getElementsByClassName('label active')
+const spans = box.getElementsByTagName('span')
+const title = document.createElement('span')
+title.className = 'active label'
+box.appendChild(title)
+console.log(labels[0] === title, spans.length) // true 1
+title.classList.remove('active')
+console.log(labels.length, spans.length) // 0 1
+```
+
+- Document와 Element의 두 메서드는 현재 문서 순서의 HTMLCollection을 반환한다. 요소 자신과 Text는 제외하며 Document에서는 루트 요소도 포함한다. 분리된 요소의 자손도 찾는다. [정적인 querySelectorAll](0140-selectors.md)과 달리 이미 반환된 목록도 변경 뒤 다시 읽으면 새 결과가 보인다.
+- getElementsByTagName은 HTML 태그의 ASCII 대소문자를 구분하지 않고 별표 하나는 모든 요소를 뜻한다. getElementsByClassName은 HTML 공백으로 나눈 모든 클래스 토큰을 포함해야 일치한다. 중복과 순서는 결과에 영향을 주지 않는다. 대소문자를 구분하며 빈 토큰 목록은 아무것도 찾지 않는다. 두 메서드 모두 선택자 문법을 해석하지 않는다.
+- 같은 수신자와 메서드에서 문자열로 바꾼 인수가 완전히 일치하면 아직 보관 중인 목록을 다시 받는다. 일치할 수 있는 태그가 같아도 검색어의 대소문자가 다르면 다른 목록이다. 잘못된 수신자, 누락 인수와 Symbol은 TypeError다. 사용자 문자열 변환 중 발생한 변경과 예외는 그대로 반영한다.
+- 모바일은 순회 중 노드 번호만 쌓고, 결과를 꺼낼 때 해당 노드의 래퍼를 얻는다. 목록은 기준 요소를 유지하고 검색 캐시는 목록을 약하게 참조한다. 같은 검색어로 새 목록을 만든 뒤 이전 정리 통지가 와도 새 항목을 지우지 않는다. 정리 시점은 보장하지 않는다. 길이와 인덱스를 매번 읽으며 큰 문서에서 전체 반복은 자손 수의 제곱에 비례할 수 있다. 별도 네임스페이스·호환 모드의 이름 처리와 실기기 성능은 검증하지 않았다.

@@ -63,6 +63,8 @@ C21·C06.6b [테두리와 제약이 있는 기준 상자](../plan/c21-content-bo
 
 C21·C06.6b [상자의 크기를 기준으로 한 조건과 길이](../plan/c21-container-size.md)는 크기가 확정된 조상과 이름, 축별 단위 및 변경 후 재계산을 Chrome과 대조한다.
 
+J10 [태그와 클래스 검색](../plan/j10-descendant-collections.md)은 문서 순서와 변경 뒤의 라이브 목록을 Chrome과 대조한다.
+
 J10 [요소 안팎의 삽입](../plan/j10-adjacent.md)은 기존 노드 이동과 텍스트 생성, 인수 변환·실패 뒤의 상태를 대조한다.
 
 J10·J11 [속성 순서와 반영](../plan/j10-attribute-order.md)은 이름 순서, 값 갱신과 삭제·재삽입, 복제·비교, 오류와 원자적 복구를 분리한다.

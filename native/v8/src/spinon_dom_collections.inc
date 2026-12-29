@@ -20,15 +20,15 @@ R"SPINONJS(
     }
   }
 
-  function elementAt(parent, index) {
+  function elementAt(source, index) {
     if (index < 0 || index > 0x7fffffff) return null;
-    for (const id of elementsOf(nodeId(parent))) if (index-- === 0) return wrap(id);
+    for (const id of listedElements(source)) if (index-- === 0) return wrap(id);
     return null;
   }
 
-  function elementCount(parent) {
+  function elementCount(source) {
     let count = 0;
-    for (const id of elementsOf(nodeId(parent))) count++;
+    for (const id of listedElements(source)) count++;
     return count;
   }
 
@@ -52,10 +52,9 @@ R"SPINONJS(
     return null;
   }
 
-  // ID 검색은 문서 순서대로 진행한다. 깊이에 따른 JS 재귀와 분리된 노드 등록을 피한다.
-  function findId(value) {
-    if (value === "") return null;
-    const stack = [elementsOf(0)];
+  // 자손은 문서 순서대로 순회한다. 결과를 실제로 읽을 때만 wrapper를 만든다.
+  function *descendantIds(root) {
+    const stack = [elementsOf(root)];
     while (stack.length) {
       const step = stack[stack.length - 1].next();
       if (step.done) {
@@ -63,16 +62,29 @@ R"SPINONJS(
         continue;
       }
       const id = step.value;
-      if (read(query.attribute, id, 0, "id").text === value) return wrap(id);
+      yield id;
       stack.push(elementsOf(id));
+    }
+  }
+
+  function *listedElements({parent, matches}) {
+    const root = nodeId(parent);
+    if (!matches) yield* elementsOf(root);
+    else for (const id of descendantIds(root)) if (matches(id)) yield id;
+  }
+
+  function findId(value) {
+    if (value === "") return null;
+    for (const id of descendantIds(0)) {
+      if (read(query.attribute, id, 0, "id").text === value) return wrap(id);
     }
     return null;
   }
 
-  function namedChild(parent, name) {
+  function namedChild(source, name) {
     if (!name) return null;
     let candidate;
-    for (const id of elementsOf(nodeId(parent))) {
+    for (const id of listedElements(source)) {
       // Chrome 159는 같은 이름의 name보다 id를 우선한다.
       if (read(query.attribute, id, 0, "id").text === name) return wrap(id);
       if (candidate === undefined && read(query.attribute, id, 0, "name").text === name) candidate = id;
@@ -156,15 +168,65 @@ R"SPINONJS(
     constructor() { throw new TypeError("HTMLCollection은 직접 만들 수 없습니다"); }
     get length() { return elementCount(owner(elementOwners, this)); }
     item(index) {
-      const parent = owner(elementOwners, this);
+      const source = owner(elementOwners, this);
       requireArguments(arguments.length, 1, "item");
-      return elementAt(parent, index >>> 0);
+      return elementAt(source, index >>> 0);
     }
     namedItem(name) {
-      const parent = owner(elementOwners, this);
+      const source = owner(elementOwners, this);
       requireArguments(arguments.length, 1, "namedItem");
-      return namedChild(parent, toDOMString(name));
+      return namedChild(source, toDOMString(name));
     }
+  }
+
+  function elementList(parent, matches) {
+    const source = {parent, matches};
+    const list = indexed(Object.create(HTMLCollection.prototype),
+      () => elementCount(source), index => elementAt(source, index), name => namedChild(source, name),
+      function *names() {
+        for (const id of listedElements(source)) {
+          yield read(query.attribute, id, 0, "id").text;
+          yield read(query.attribute, id, 0, "name").text;
+        }
+      });
+    elementOwners.set(list, source);
+    return list;
+  }
+
+  function tagFilter(name) {
+    if (name === "*") return () => true;
+    const tag = asciiLower(name);
+    return id => asciiLower(read(query.nodeInfo, id).text) === tag;
+  }
+
+  function classesFilter(name) {
+    const required = classTokens(name);
+    if (!required.size) return () => false;
+    return id => {
+      const actual = classTokens(read(query.attribute, id, 0, "class").text);
+      for (const token of required) if (!actual.has(token)) return false;
+      return true;
+    };
+  }
+
+  // 긴 수명의 문서가 서로 다른 검색의 목록을 붙잡지 않도록 한다.
+  const searches = new WeakMap();
+  const releaseSearch = new FinalizationRegistry(({owner, key, ref}) => {
+    const cache = owner.deref();
+    if (cache && cache.get(key) === ref) cache.delete(key);
+  });
+  function searchList(parent, name, byClass) {
+    let cache = searches.get(parent);
+    if (!cache) searches.set(parent, cache = new Map());
+    // 일치 조건이 같더라도 철자나 공백이 다른 요청은 별도 목록이다.
+    const key = (byClass ? "c" : "t") + name;
+    const existing = cache.get(key)?.deref();
+    if (existing) return existing;
+    const list = elementList(parent, byClass ? classesFilter(name) : tagFilter(name));
+    const ref = new WeakRef(list);
+    cache.set(key, ref);
+    releaseSearch.register(list, {owner: new WeakRef(cache), key, ref});
+    return list;
   }
 
   function collection(parent, elementsOnly) {
@@ -173,15 +235,7 @@ R"SPINONJS(
     let list = cache.get(parent);
     if (list) return list;
     if (elementsOnly) {
-      list = indexed(Object.create(HTMLCollection.prototype),
-        () => elementCount(parent), index => elementAt(parent, index), name => namedChild(parent, name),
-        function *names() {
-          for (const id of elementsOf(nodeId(parent))) {
-            yield read(query.attribute, id, 0, "id").text;
-            yield read(query.attribute, id, 0, "name").text;
-          }
-        });
-      elementOwners.set(list, parent);
+      list = elementList(parent);
     } else {
       list = indexed(Object.create(NodeList.prototype),
         () => read(query.childCount, id).value, index => childAt(parent, index));
@@ -210,9 +264,19 @@ R"SPINONJS(
       return value;
     }
     Object.defineProperties(type.prototype, Object.getOwnPropertyDescriptors({
+      getElementsByTagName(name) {
+        parent(this);
+        requireArguments(arguments.length, 1, "getElementsByTagName");
+        return searchList(this, toDOMString(name), false);
+      },
+      getElementsByClassName(names) {
+        parent(this);
+        requireArguments(arguments.length, 1, "getElementsByClassName");
+        return searchList(this, toDOMString(names), true);
+      },
       get children() { return collection(parent(this), true); },
-      get childElementCount() { return elementCount(parent(this)); },
-      get firstElementChild() { return elementAt(parent(this), 0); },
+      get childElementCount() { return elementCount({parent: parent(this)}); },
+      get firstElementChild() { return elementAt({parent: parent(this)}, 0); },
       get lastElementChild() {
         let last;
         for (const id of elementsOf(nodeId(parent(this)))) last = id;

@@ -307,3 +307,38 @@ test("상대 위치 삽입 거부 시 텍스트와 이동 요청을 재시도하
   expect(child.parentNode).toBe(root);
   expect(f.reserved()).toBe(0);
 });
+
+test("깊은 태그와 클래스 검색은 결과를 꺼낼 때만 자손 래퍼를 등록한다", () => {
+  const f = fixture(["글자"], 12000, "green blue green", "class");
+  const tags = f.root.getElementsByTagName("diV");
+  const selected = f.root.getElementsByClassName("blue green");
+  expect(tags.length).toBe(11999);
+  expect(selected.length).toBe(11999);
+  expect(f.document.getElementsByTagName("*").length).toBe(12000);
+  expect(f.root.getElementsByClassName("red").length).toBe(0);
+  expect(tags.namedItem("없는 ID")).toBeNull();
+  expect(f.document.getElementById("없는 ID")).toBeNull();
+  expect(f.wrappers.size).toBe(1);
+  expect(selected.item(11998)).toBe(tags[11998]);
+  expect(f.wrappers.size).toBe(2);
+  expect(f.batches).toHaveLength(0);
+  expect(f.reserved()).toBe(0);
+});
+
+test("같은 기준의 태그·클래스·직계 목록은 서로 다른 검색과 소유자를 분리한다", () => {
+  const f = fixture(["A"], 3, "div", "class");
+  const source = f.root;
+  const tags = source.getElementsByTagName("div");
+  const classes = source.getElementsByClassName("div");
+  expect(tags).not.toBe(classes);
+  expect(tags).not.toBe(source.getElementsByTagName("DIV"));
+  expect(tags).not.toBe(source.children);
+  expect(source.children.length).toBe(1);
+  expect(tags.length).toBe(2);
+  expect(classes.length).toBe(2);
+  expect(source.getElementsByClassName("div")).toBe(classes);
+  expect(source.getElementsByTagName("div")).toBe(tags);
+  expect(tags.item(0)!.getElementsByTagName("div")).not.toBe(tags);
+  expect(tags.item(0)!.getElementsByTagName("div")[0]).toBe(classes.item(1));
+  expect(f.batches).toHaveLength(0);
+});
