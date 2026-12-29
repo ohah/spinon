@@ -1,6 +1,7 @@
 // 기본 빌드와 버전별 빌드의 정적 링크를 검사한다. 외부 요청이나 브라우저 실행은 하지 않는다.
 import assert from 'node:assert/strict';
-import {base as versionBase} from './version-site.mjs';
+import {noticeSnapshot,verifyNotices} from './notices.mjs';
+import {base as versionBase, version} from './version-site.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +49,12 @@ for (const name of readdirSync(site, {recursive: true})) {
 }
 for (const [name, file, id] of refs) assert.ok(ids.get(file)?.has(id), name + ' → ' + file + '#' + id);
 if(base===versionBase){
+  const notices=noticeSnapshot(root,version);
+  verifyNotices(site,notices);
+  const page=readFileSync(within(site,'versions.html'),'utf8');
+  for(const name of notices.keys()){
+    if(name!=='index.json')assert.ok(page.includes('href="'+base+'notices/'+name+'"'),name);
+  }
   const status=JSON.parse(readFileSync(within(site,'status.json'),'utf8'));
   assert.deepEqual(Buffer.from(status.content,'base64'),readFileSync(resolve(root,'spec/STATUS.md')));
 }

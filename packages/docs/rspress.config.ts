@@ -18,7 +18,7 @@ export default defineConfig({
   route: { extensions: ['.md', '.mdx'] },
   markdown: {
     remarkPlugins: [[repositoryLinks, { root: repositoryRoot }]],
-    rehypePlugins: [[archiveAnchors, { root: repositoryRoot }]],
+    rehypePlugins: [[archiveAnchors, { root: repositoryRoot, noticeBase: process.env.SPINON_NOTICE_BASE }]],
   },
   lang: 'ko',
   title: '스피논 문서',

@@ -1,0 +1,40 @@
+{
+  "version": "0.1.0-draft",
+  "files": [
+    {
+      "name": "Taffy",
+      "source": "vendor/taffy/LICENSE",
+      "file": "taffy.txt",
+      "sizeBytes": 1100,
+      "sha256": "f97daf1a0124413dccf399a4e6626b4b74acd05282f80b6d64ac82225650b77a"
+    },
+    {
+      "name": "parley_engine Apache",
+      "source": "vendor/parley_engine/LICENSE-APACHE",
+      "file": "parley-apache.txt",
+      "sizeBytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+      "name": "parley_engine MIT",
+      "source": "vendor/parley_engine/LICENSE-MIT",
+      "file": "parley-mit.txt",
+      "sizeBytes": 1058,
+      "sha256": "90add54c7f70850e6b573b0e74bf6f03bc0f19b3e8d6e1ddc4b5483d26d6133a"
+    },
+    {
+      "name": "MarkupSafe",
+      "source": "vendor/stylo/properties/vendored_python/markupsafe/LICENSE.txt",
+      "file": "markupsafe.txt",
+      "sizeBytes": 1474,
+      "sha256": "6baf29b91ec1ad4fce1bfd2e27abf84547d8f73e99f087ee9c63d3ae3296c7b2"
+    },
+    {
+      "name": "CSS 초기화 비교 자료",
+      "source": "tests/fixtures/css/resets/LICENSES.txt",
+      "file": "css-resets.txt",
+      "sizeBytes": 17248,
+      "sha256": "d78e0782dd6fc57fc4140ea845eed77609f9abf66c98c53d0bd6d10b36940b1e"
+    }
+  ]
+}

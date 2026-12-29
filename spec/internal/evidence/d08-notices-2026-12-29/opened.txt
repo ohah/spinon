@@ -1,0 +1,5 @@
+/spinon/versions/0.1.0-draft/notices/taffy.txt
+/spinon/versions/0.1.0-draft/notices/parley-apache.txt
+/spinon/versions/0.1.0-draft/notices/parley-mit.txt
+/spinon/versions/0.1.0-draft/notices/markupsafe.txt
+/spinon/versions/0.1.0-draft/notices/css-resets.txt

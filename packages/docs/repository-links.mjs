@@ -1,5 +1,6 @@
 import { realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { noticePath } from './notices.mjs';
 
 const repository = 'https://github.com/ohah/spinon';
 
@@ -81,9 +82,11 @@ export function repositoryLinks({ root }) {
 
 // 옛 근거에는 Markdown과 함께 직접 작성한 a 태그도 있다.
 // HTML 파싱 뒤 실제 링크만 보고 코드 블록 속 예시는 건드리지 않는다.
-export function archiveAnchors({ root }) {
+export function archiveAnchors({ root, noticeBase }) {
   return (tree, file) => {
-    if (!relative(root, file.path).startsWith('spec/internal/evidence/')) return;
+    const page = relative(root, file.path);
+    const versionPage = noticeBase && page === 'spec/versions.md';
+    if (!versionPage && !page.startsWith('spec/internal/evidence/')) return;
     const ids = new Set();
     const links = [];
     function visit(node) {
@@ -94,6 +97,13 @@ export function archiveAnchors({ root }) {
     visit(tree);
     for (const node of links) {
       const href = node.properties.href;
+      // 텍스트 원문은 Rspress의 문서 경로 검사가 끝난 뒤 생성한다.
+      if (versionPage) {
+        const prefix = repository + '/blob/main/';
+        const notice = href.startsWith(prefix) && noticePath(href.slice(prefix.length));
+        if (notice) node.properties.href = noticeBase + notice;
+        continue;
+      }
       if (href.startsWith('#')) {
         const id = decodeURIComponent(href.slice(1));
         if (!ids.has(id)) {

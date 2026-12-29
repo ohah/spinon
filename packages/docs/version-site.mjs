@@ -1,4 +1,5 @@
 // 한 버전의 문서를 새 디렉터리에 만든다. 기존 배포 폴더나 다른 버전은 수정하지 않는다.
+import {noticeSnapshot, verifyNotices, writeNotices} from './notices.mjs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
@@ -35,7 +36,7 @@ export function standalone(name,html){
 
 function execute(command,args,site){
   const result=spawnSync(command,args,{cwd:root,stdio:'inherit',env:{
-    ...process.env,SPINON_DOC_BASE:base,SPINON_DOC_OUT_DIR:site,
+    ...process.env,SPINON_DOC_BASE:base,SPINON_DOC_OUT_DIR:site,SPINON_NOTICE_BASE:base,
   }});
   if(result.error)throw result.error;
   if(result.status!==0)throw Error('문서 실행 실패 '+args.join(' '));
@@ -45,6 +46,7 @@ export function build(args){
   const {out,site}=prepare(args);
   const status=join(root,'spec/STATUS.md');
   const bytes=readFileSync(status);
+  const notices=noticeSnapshot(root,version);
   execute('bun',['run','docs:build'],site);
   if(!bytes.equals(readFileSync(status)))throw Error('빌드 중 상태 대장이 변경됐습니다.');
   for(const name of readdirSync(join(root,'spec/public'))){
@@ -54,10 +56,13 @@ export function build(args){
   }
   const write=(file,data)=>writeFileSync(file,data+'\n',{flag:'wx'});
   write(join(site,'status.json'),JSON.stringify({content:bytes.toString('base64')}));
+  writeNotices(site,notices);
   execute(process.execPath,['packages/docs/check-site.mjs'],site);
+  verifyNotices(site,noticeSnapshot(root,version));
   const index=join(out,'spinon');
   write(join(index,'versions.json'),JSON.stringify({
-    versions:[{version,base,stage:'draft',statusSha256:digest(bytes)}],
+    versions:[{version,base,stage:'draft',statusSha256:digest(bytes),
+      noticesSha256:digest(notices.get('index.json'))}],
   },null,2));
   // 검사를 통과한 경우에만 시작 페이지를 노출한다.
   write(join(index,'index.html'),[
@@ -69,6 +74,7 @@ export function build(args){
     '<main><h1>스피논 문서 버전</h1>',
     '<p><a href="'+base+'versions.html">'+version+' 문서 열기</a></p>',
     '<p><a href="'+base+'roadmap.html">저장된 로드맵 보기</a></p>',
+    '<p><a href="'+base+'notices/index.json">보관한 고지 원문 목록과 해시</a></p>',
     '<p><small>출시 전 초안입니다. 공식 지원 범위는 버전별 API 목록에서 확인하세요.</small></p></main></html>',
   ].join('\n'));
   console.log(JSON.stringify({site,version,base,statusSha256:digest(bytes)}));
