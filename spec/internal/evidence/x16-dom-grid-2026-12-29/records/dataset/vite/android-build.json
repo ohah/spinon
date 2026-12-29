@@ -1,0 +1,35 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pa2d46bd3b251b4b3"
+  },
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 390076,
+      "sha256": "5a9dc257e8622f54eaff78e6f09eb17b79d096bcb86cce21f788290cfb37663c"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 664748,
+      "sha256": "6d3b8e4458c314fc04c79cd3e25e44b18be92d62c8476a012b1c197373650386"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 529,
+      "sha256": "2aad909293329e2d5ac00df1384e74518a0511e074a41f43b9b420872cbe4ece"
+    }
+  ],
+  "source": "d883e04e4e06595c05d2476d0fb97cbe3760876bbc71107a4700654dc79a52e8",
+  "input": "29f33f4afbcb60034f6e34d0bafa9a37e57adca3915221c4a304c799f1e64388",
+  "css": "24b82b6cb1d32debfd25165ed32674aee00deba7e836afb1c2d65dec88e83721"
+}

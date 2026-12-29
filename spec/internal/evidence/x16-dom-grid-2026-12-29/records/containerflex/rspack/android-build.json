@@ -1,0 +1,35 @@
+{
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.pde4f38bc6822ee26"
+  },
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 465546,
+      "sha256": "4d4d8256cf1183753c4d596e64cb4d25d4c419ef85ca0336634943b0ab948aa3"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 553450,
+      "sha256": "5d26eaf40d2e28db8be1b68e023d840e1320f51e25a5c0de0b0f2f0280d075ee"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 1191,
+      "sha256": "a401c4a1c3796f5616bf703d028798bd534b0ec914d72b273d6e9fab1a16ae80"
+    }
+  ],
+  "source": "26577919a9e2a2359b4baa885ba95f79605a90dab55d1dccab2c8fb3249c707c",
+  "input": "41e878cea23c8f24f935ea1196dc264e749ef9a65fb80803274f4a2c23fc8ef8",
+  "css": "1cbc000350168d0566dcad6b007750b9a66be8aa60e068f4653d21eeba4ad4d3"
+}

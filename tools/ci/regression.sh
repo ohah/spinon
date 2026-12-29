@@ -50,7 +50,8 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-auto-tr
 node packages/cli/scripts/dom/verify-grid-implicit.mjs --verify spec/internal/evidence/c21-grid-auto-tracks-2026-12-29/implicit.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-custom-event-2026-12-29 custom
-node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-observer-options-2026-12-29
+node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-grid-2026-12-29
+node tools/conformance/dom.mjs --verify-options spec/internal/evidence/x16-dom-observer-options-2026-12-29
 node tools/conformance/dom.mjs --verify-delivery spec/internal/evidence/x16-dom-observer-delivery-2026-12-29
 proof=spec/internal/evidence/d06-devices-2026-12-29
 node tools/ci/devices.mjs --verify "$proof"

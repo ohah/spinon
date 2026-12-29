@@ -1,0 +1,34 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pedd743ab32a5cbb5"
+  },
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 472094,
+      "sha256": "64178e7e5fe950da1ecef1a9ba0b2f1bf4c80b57f3ad26f18531a81747258904"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 562679,
+      "sha256": "fb44eb19d866afe6bc04442e580dc113ffb351cd3a12afed1d24a059bcace453"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 983,
+      "sha256": "e381c3e27b33d6cd7757c5a428f909d4855d22d3d05a77a0a94e8007efd1fc76"
+    }
+  ],
+  "source": "1207becc6e96b3217b3ac54a4714092e9505cb093e14d532b6ff158e2455b7f7",
+  "input": "2ad1041236f5c720d97a8bdb939046cbb4805c3a321d4d9252e8001088717126"
+}

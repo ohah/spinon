@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attributeCases, cases, clipCases, collectionCases, containerCases, deliveryCases, observerCases, originalCases, styleCases } from './dom-inputs.mjs';
+import { attributeCases, cases, clipCases, collectionCases, containerCases, deliveryCases, observerCases, optionCases, originalCases, styleCases } from './dom-inputs.mjs';
 import { fingerprint } from './catalog.mjs';
 
 const root = fileURLToPath(new URL('../../',import.meta.url));
@@ -17,6 +17,7 @@ const archived = new Map([
   ['--verify-containers',containerCases], ['--verify-observers',observerCases],
   ['--verify-attributes',attributeCases], ['--verify-clips',clipCases],
   ['--verify-collections',collectionCases], ['--verify-delivery',deliveryCases],
+  ['--verify-options',optionCases],
 ]);
 
 export function parse(args) {
@@ -36,11 +37,12 @@ export function parse(args) {
 
 function files(name) {
   const list = ['chrome.json'];
-  if (['layout','inline','computed','containers','containerbox','containerflow','indices','margins','pixels','roots','dataset','containerauto','containerflex','keywords','scrollmargin','scrollclip','containercolumn','containergrid','batches','displays','precision'].includes(name)) list.push('chrome-2.625.json','chrome-3.json');
+  if (['layout','inline','computed','containers','containerbox','containerflow','indices','margins','pixels','roots','dataset','containerauto','containerflex','keywords','scrollmargin','scrollclip','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','names','batches','displays','precision'].includes(name)) list.push('chrome-2.625.json','chrome-3.json');
   for (const p of ['web','android','ios']) {
     list.push(p+'-build.json');
     for (const step of ['initial','run1','run2']) list.push(p+'-'+step+'.json',p+'-'+step+'.png');
   }
+  if (name==='aria') list.push('web-initial.png.txt','web-run1.png.txt','web-run2.png.txt');
   return list;
 }
 

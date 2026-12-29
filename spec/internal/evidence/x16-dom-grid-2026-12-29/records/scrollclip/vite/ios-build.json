@@ -1,0 +1,35 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pbcb42d475ada1c11"
+  },
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 394566,
+      "sha256": "cf5ab623cdd82bdf33fd40ff163d4c2a214209e03fe1f132a042a4c41fee1a48"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 667979,
+      "sha256": "b966ddbcd921f6e869ab155bea60dd108ff7a421f411a4909fe8efdcb9121ff6"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 820,
+      "sha256": "dcc3ca59fd1044d3881ffdad37d81e5685d6b21b9557c90f43305e7c6138eedc"
+    }
+  ],
+  "source": "577ea6e2b316f9e6a2eba2a33622ce75000b13a28bd9ee072eef4672310b7cf7",
+  "input": "0ff7b565437fd2cdee20d9307bd2dd00101cb62dcd0e7cbb4be2f044e8a90259",
+  "css": "67ef23a5379a010fd720b789599be2df334e6892e2f8315386e2cb38c62bd6db"
+}

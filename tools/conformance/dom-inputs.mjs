@@ -1,6 +1,6 @@
 // 입력 이름은 고정한다. 사용자 경로나 저장한 JSON에서 실행 파일을 고르지 않는다.
 export const groups = [
-  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집, 분리 복제와 동등성, 같은 문서의 복사와 분리, 일괄 편집과 위치 지정 삽입, 속성 순서', cases:[
+  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집, 분리 복제와 동등성, 같은 문서의 복사와 분리, 일괄 편집과 위치 지정 삽입, 속성 순서와 접근성 문자열', cases:[
     ['order',25,'j10-node-order-2026-12-28'],
     ['text',23,'j10-text-content-2026-12-28'],
     ['editing',38,'j10-dom-editing-2026-12-29'],
@@ -9,10 +9,12 @@ export const groups = [
     ['children',34,'j10-children-2026-12-29'],
     ['adjacent',31,'j10-adjacent-2026-12-29'],
     ['attributes',25,'j10-attribute-order-2026-12-29'],
+    ['aria',53,'j10-aria-reflection-2026-12-29'],
   ]},
-  {id:'SC-QUERY-001', scope:'자식 및 자손 목록과 클래스 토큰, 선택자, 배율별 상자 조회와 사용자 데이터', cases:[
+  {id:'SC-QUERY-001', scope:'자식 및 자손 목록, 이름 검색과 클래스 토큰, 선택자, 배율별 상자 조회와 사용자 데이터', cases:[
     ['collections',28,'j11-dom-collections-2026-12-28'],
     ['descendants',26,'j10-descendants-2026-12-29'],
+    ['names',21,'j10-document-names-2026-12-29'],
     ['tokens',27,'j11-class-list-2026-12-28'],
     ['selectors',21,'j11-selectors-2026-12-28'],
     ['layout',17,'j11-layout-read-2026-12-28'],
@@ -23,7 +25,7 @@ export const groups = [
     ['custom',26,'j12-custom-event-2026-12-29'],
     ['inputs',37,'j12-input-events-2026-12-29'],
   ]},
-  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 표시 유형과 키워드·자동 높이·Flex 양축·Grid 배분과 기준 상자 변경', cases:[
+  {id:'SC-CSSOM-001', scope:'인라인 선언과 계산값 열거, 표시 유형과 키워드·자동 높이·Flex 양축·Grid의 선과 반복 및 자동 배치, 기준 상자 변경', cases:[
     ['inline',27,'c29-inline-style-2026-12-29'],
     ['computed',27,'c29-resolved-box-2026-12-29'],
     ['containers',18,'c21-size-2026-12-29'],
@@ -34,6 +36,9 @@ export const groups = [
     ['containerflex',18,'c21-flex-containers-2026-12-29'],
     ['containercolumn',18,'c21-column-containers-2026-12-29'],
     ['containergrid',18,'c21-grid-containers-2026-12-29'],
+    ['containerline',18,'c21-grid-lines-2026-12-29'],
+    ['containerrepeat',18,'c21-grid-repeat-2026-12-29'],
+    ['containerimplicit',18,'c21-grid-auto-tracks-2026-12-29'],
     ['displays',19,'c29-computed-display-2026-12-29'],
     ['keywords',28,'c29-computed-keywords-2026-12-29'],
   ]},
@@ -76,3 +81,11 @@ const delivery = [
   'batches',...collections.slice(26),
 ];
 export const deliveryCases = delivery.map(name=>cases.find(item=>item.name===name));
+const options = [
+  'order','text','editing','clone','owners','children','adjacent','attributes',
+  'collections','descendants','tokens','selectors','layout','dataset','events','custom','inputs',
+  'inline','computed','containers','containerbox','containerflow','indices','containerauto','containerflex',
+  'containercolumn','containergrid','displays','keywords','margins','pixels','precision','batches','roots',
+  'scrollmargin','scrollclip',
+];
+export const optionCases = options.map(name=>cases.find(item=>item.name===name));

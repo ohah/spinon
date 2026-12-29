@@ -119,6 +119,10 @@
     "files": 44,
     "sha256": "8eb05418b75d8d5e879a04c863dfe548317a0ac9c001e099275cd4e11c93c924"
   },
+  "spec/internal/evidence/j10-aria-reflection-2026-12-29": {
+    "files": 55,
+    "sha256": "c7c90ee9b90593a7dc5ce7ae40278af92f576ab0bc64247fa5648013a54238c3"
+  },
   "spec/internal/evidence/j11-dom-collections-2026-12-28": {
     "files": 57,
     "sha256": "bc8d7f33d793fd03f0b14971b16f4f6381f4363582ef345883ea59a3c7c39eac"
@@ -126,6 +130,10 @@
   "spec/internal/evidence/j10-descendants-2026-12-29": {
     "files": 50,
     "sha256": "a3e873b1bcbff950e6c57b054f19c7e4df796240cdf02b6452b86f93f5533fe1"
+  },
+  "spec/internal/evidence/j10-document-names-2026-12-29": {
+    "files": 48,
+    "sha256": "925542569b8192d8c9d17da581935cd0fe2f2dfe4e57a6912d94082240925b04"
   },
   "spec/internal/evidence/j11-class-list-2026-12-28": {
     "files": 57,
@@ -194,6 +202,18 @@
   "spec/internal/evidence/c21-grid-containers-2026-12-29": {
     "files": 50,
     "sha256": "d6edd068999383b5e53f48402ee7e6a6f613ba1aa37e82e697291ff0ccef9003"
+  },
+  "spec/internal/evidence/c21-grid-lines-2026-12-29": {
+    "files": 49,
+    "sha256": "3633f29497b258c322cdadb20068b8f0445ceefcd11e94d32f98eaaf8e701311"
+  },
+  "spec/internal/evidence/c21-grid-repeat-2026-12-29": {
+    "files": 49,
+    "sha256": "5cd6c01a435a012b5ca1379a72aa9f564a96aa0d4d8930099479df2767c3c347"
+  },
+  "spec/internal/evidence/c21-grid-auto-tracks-2026-12-29": {
+    "files": 49,
+    "sha256": "20cbe15df61b49fd51b1ddcb5a646becf1b33ca61319c0da7d7af9512801d7fc"
   },
   "spec/internal/evidence/c29-computed-display-2026-12-29": {
     "files": 48,

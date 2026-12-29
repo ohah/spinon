@@ -1,0 +1,7 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "문서 확인"
+  - paragraph
+    - StaticText "일치 53 · 1회"
+  - button "다시 검사" [ref=e2]
+    - StaticText "검사"

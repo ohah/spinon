@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/s08-catalog-names-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-dom-grid-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -162,7 +162,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12, C21, C29 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [첫 묶음](internal/evidence/x16-dom-matrix-2026-12-29/README.md) · [확장 계획](../plan/x16-dom-style.md) · [구조 복제와 CSSOM을 포함한 결과](internal/evidence/x16-dom-style-2026-12-29/README.md) · [일괄 편집과 상자 조건 계획](../plan/x16-dom-containers.md) · [14종 결과](internal/evidence/x16-dom-containers-2026-12-29/README.md) · [상자와 관찰자 계획](../plan/x16-dom-observers.md) · [19종 결과](internal/evidence/x16-dom-observers-2026-12-29/README.md)
 
-Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 36종 954행 × 번들러 2개 × 플랫폼 3개, 모두 216개 앱이다. [문서 안의 복사와 분리, 사용자 정의 이벤트, 표시 유형과 교차 임계값](../plan/x16-dom-observer-options.md)과 [실행 기록](internal/evidence/x16-dom-observer-options-2026-12-29/README.md)을 함께 확인한다.
+Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 41종 1082행 × 번들러 2개 × 플랫폼 3개, 모두 246개 앱이다. [이름 검색과 접근성 속성, 고정 Grid](../plan/x16-dom-grid.md)의 [실행 기록](internal/evidence/x16-dom-grid-2026-12-29/README.md)을 함께 확인한다. 웹 접근성 이름은 초기·첫째·둘째 실행의 Chrome 접근성 트리 원문도 필요하다.
 
 ```sh
 bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"
@@ -171,7 +171,7 @@ bun run test:conformance:dom --verify "$out"
 
 - --run은 build 아래에 각 앱을 빌드하고 records에 브라우저 입력 결과·앱별 빌드 기록·초기 상태·두 차례의 관찰값과 화면을 복사한다. 수집 중 잘못된 입력이나 불일치가 생기면 해당 단계에서 중지한다. 전부 성공한 뒤에만 matrix.json을 쓴다.
 - --verify는 지정한 결과의 records와 matrix.json을 다시 검사한다. 두 모드 모두 현재의 앱 소스, 보존한 Chrome 기대값과 비교한다. 파일 지문은 실행 후 바뀐 파일을 구별하는 데 사용한다. 이 동작은 외부의 기록 출처를 인증하지 않는다.
-- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify-collections는 [요소 삽입과 자손 검색](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 포함한 29종 788행을 검사한다. --verify-delivery는 [세로축과 Grid, 크기 관찰 취소](internal/evidence/x16-dom-observer-delivery-2026-12-29/README.md)를 포함한 32종 856행을 검사한다. --verify의 입력 36종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
+- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify-collections는 [요소 삽입과 자손 검색](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 포함한 29종 788행을 검사한다. --verify-delivery는 [세로축과 Grid, 크기 관찰 취소](internal/evidence/x16-dom-observer-delivery-2026-12-29/README.md)를 포함한 32종 856행을 검사한다. --verify-options는 [문서와 이벤트, 표시와 임계값](internal/evidence/x16-dom-observer-options-2026-12-29/README.md)을 포함한 36종 954행을 검사한다. --verify의 입력 41종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
 - test:conformance는 위와 별도로 저장소의 시나리오별 고정 자료를 재검사한다. 다섯 시나리오의 웹·모바일 판정은 각 입력과 배율의 관찰 범위에만 유효하다. 한 시나리오에서 자료나 비교기 하나가 실패하면 해당 행에 성공을 기록하지 않고 다음 행을 검사한다.
 
 ### SC-DOM-001 · 문서 노드와 텍스트 편집
@@ -196,7 +196,9 @@ bun run test:conformance:dom --verify "$out"
 
 ## 버전·변경 이력
 
-2026-12-29 · [현재 기록](internal/evidence/s08-catalog-names-2026-12-29/README.md)에서 SC-INPUT-001의 Android 취소와 중복 종료 두 차례 및 SC-ASYNC-001의 이름 검색 추가 뒤 실행을 확인한다.
+2026-12-29 · [현재 기록](internal/evidence/x16-dom-grid-2026-12-29/README.md)은 SC-DOM-001의 접근성 문자열, SC-QUERY-001의 이름 검색, SC-CSSOM-001의 Grid 선·반복·자동 배치를 포함한다. 각 입력의 검사와 OS의 보조 기술 동작은 구별한다.
+
+2026-12-29 · [이름 검색 뒤의 비동기 검사](internal/evidence/s08-catalog-names-2026-12-29/README.md)에서 SC-INPUT-001의 Android 취소와 중복 종료 두 차례 및 SC-ASYNC-001의 이름 검색 추가 뒤 실행을 확인한다.
 
 2026-12-29 · SC-INPUT-001의 Android 개별 검사에 취소와 중복 종료를 추가했다. 36종과 함께 보관한 엄격 판정은 해당 실행 시점의 결과를 유지한다.
 
