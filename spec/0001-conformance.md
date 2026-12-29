@@ -73,6 +73,8 @@ X13 [선택한 요소의 CSS 값](../plan/x13-resolved-style.md)은 두 상자 �
 
 X13 [모바일 조사와 JS 대기열](../plan/x13-queue.md)은 두 앱 설정의 버튼 입력과 실제 큐 계수, CLI·MCP 조회 결과를 비교한다.
 
+E05 [Android의 보류 입력 기한](../plan/e05-android-tap-expiry.md)은 느린 입력 처리 중 기한이 지난 세 건과 새 입력을 구분한다.
+
 E05 [명령 출처와 포화 관측](../plan/e05-task-sources.md)은 대기 중인 작업과 선택 횟수를 호출자 기록과 JS의 실제 처리 순서에 대조한다.
 
 C29 [제출한 상자의 여백과 배경 조회](../plan/c29-resolved-box.md)는 클래스 변경·복원 전후의 계산값과 읽기 권한을 브라우저와 대조한다.

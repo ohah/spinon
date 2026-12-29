@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: observation=시작=0 0+ 2+ 3+ 2- 1- 이동취소=0 0+ 3+ 1- 직접취소=0 0+ 261+ 262+ 1+ 1- 다중접촉=0
+INSTRUMENTATION_CODE: 0

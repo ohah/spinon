@@ -49,6 +49,12 @@ if(early||localPage||archived('e07-ios-burst-2026-12-29/gesture')){
 if(!previous&&!early&&!localPage){
   const header='../../native/ios_taps.h';
   source[header]=digest(readFileSync(new URL(header,import.meta.url)));
+  if(archived('e07-ios-burst-2026-12-29/gesture')||archived('e07-moving-content-2026-12-29/gesture')){
+    source['../../native/SpinonActivity.java']='09c72e2808d0e475779bd34b1557169bfe6a4a59bd75aa4364204fbf91f49af7';
+  }else{
+    const queue='../../native/SpinonPendingTaps.java';
+    source[queue]=digest(readFileSync(new URL(queue,import.meta.url)));
+  }
 }
 const read=name=>readFileSync(join(dir,name));
 const json=name=>JSON.parse(read(name));

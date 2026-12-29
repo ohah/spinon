@@ -26,7 +26,6 @@ import android.text.TextWatcher;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.inputmethod.BaseInputConnection;
-import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import org.json.JSONArray;
@@ -88,18 +87,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private boolean lastDrawSucceeded;
     private long shownRevision, downRevision, pressing;
     // 메인 큐에서만 접근한다. 실행 중인 한 건과 별도로 짧은 연타 세 건을 보관한다.
-    private final ArrayDeque<PendingTap> waitingTaps = new ArrayDeque<>(3);
-
-    private static final class PendingTap {
-        final float x, y;
-        final long revision, until;
-        PendingTap(float x, float y, long revision) {
-            this.x = x;
-            this.y = y;
-            this.revision = revision;
-            until = SystemClock.uptimeMillis() + 500;
-        }
-    }
+    private final SpinonPendingTaps waitingTaps = new SpinonPendingTaps();
     private boolean ready, tracking, dragging, syncing;
     private FrameLayout frame;
     private final HashMap<Long,View> elements = new HashMap<>();
@@ -342,8 +330,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private void press(float px, float py, long revision, boolean touch) {
         if (!resumed || revision == 0 || (!touch && revision != shownRevision)) return;
         if (!ready || !waitingTaps.isEmpty()) {
-            if (touch && (ready || (pressing != 0 && epoch == pressing)) && waitingTaps.size() < 3) {
-                waitingTaps.addLast(new PendingTap(px, py, revision));
+            if (touch && (ready || (pressing != 0 && epoch == pressing))) {
+                waitingTaps.push(px, py, revision, SystemClock.uptimeMillis());
             }
             return;
         }
@@ -353,13 +341,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private void drainTaps() {
         // 다음 터치가 진행 중이면 단일 탭인지 확인한 뒤 먼저 끝난 것부터 보낸다.
         if (!ready || tracking || dragging || !resumed) return;
-        while (!waitingTaps.isEmpty()) {
-            PendingTap tap = waitingTaps.removeFirst();
-            if (SystemClock.uptimeMillis() <= tap.until && tap.revision != shownRevision) {
-                startPress(tap.x, tap.y, tap.revision, true);
-                return;
-            }
-        }
+        SpinonPendingTaps.Tap tap = waitingTaps.take(shownRevision, SystemClock.uptimeMillis());
+        if (tap != null) startPress(tap.x, tap.y, tap.revision, true);
     }
 
     private void startPress(float px, float py, long revision, boolean touch) {

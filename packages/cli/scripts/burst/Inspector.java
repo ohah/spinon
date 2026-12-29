@@ -88,6 +88,17 @@ public final class Inspector extends Instrumentation {
             check("ABCDAALR");
             send("B",0);
             check("ABCDAALRB");
+            // B, C, D의 기한이 모두 지나고 L의 핸들러가 끝나기 전에 E를 보낸다.
+            long first = SystemClock.uptimeMillis();
+            send("LBCD",0);
+            long last = SystemClock.uptimeMillis();
+            SystemClock.sleep(530);
+            long next = SystemClock.uptimeMillis();
+            send("E",0);
+            long elapsed = SystemClock.uptimeMillis() - first;
+            trace.append(" wait=").append(next-last).append(" total=").append(elapsed);
+            if (next-last<=500 || elapsed>=800) throw new AssertionError("기한 비교 조건");
+            check("ABCDAALRBLE");
             output.putString("observation",trace.toString().trim());
             finish(0,output);
         } catch(Throwable failure) {

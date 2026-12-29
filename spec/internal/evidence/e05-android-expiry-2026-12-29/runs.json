@@ -1,0 +1,63 @@
+{
+  "version": "0.1.0-draft",
+  "sources": {
+    "packages/cli/scripts/burst/App.jsx": "19ec23afa923970dfbb6cd7163ff9634e7e108821db82b9c2cca9f64300ed2b9",
+    "packages/cli/scripts/burst/App.css": "0eefe12648b721151d6c92aea0e5420e20cb302359f53d17a0210b940a438115",
+    "packages/cli/scripts/burst/Inspector.java": "bf1fc86f5b4e9cdc1a734ba1b11c038300d33f4bae830947dafa5b52de3b28a9",
+    "packages/cli/scripts/burst/android.sh": "daeb241e5e5fe58d08b52c25a4ac3944733ff5b020d4de80afcf10e92d054bd3",
+    "packages/cli/scripts/burst/spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "packages/cli/native/SpinonActivity.java": "ea535bf2aa1b78832787050879bc0e91a521f56f802f86f7265cc1903a0b1268",
+    "packages/cli/native/SpinonPendingTaps.java": "c530125e13199078bf2c9e5204898877a4301e20704487a90787bc0c694c0a09",
+    "spikes/js-compat/counter-app/build.sh": "718645890f44255d76814f530196e5209cf18e1aa582a9506e06b9a6786c7244"
+  },
+  "runs": [
+    {
+      "bundler": "vite",
+      "stage": "before",
+      "js": "0406184e50c688e2a7cd769594ad83b25fa6be1ac15ca2e33907072891cd7d26",
+      "apk": "528a2483afb42e2f88087e64517f452f4e36663ec6c7fe3e11cfe59628c31615",
+      "png": "f4cd5498d468e36fc705c3b83f94dfb0f22ad7e71d87b4d090ae8eef9f4384ba",
+      "text": "e1787ea8bb4d99badc680aab92bda5d760feda95eb24f580691774119012963d"
+    },
+    {
+      "bundler": "vite",
+      "stage": "first",
+      "js": "0406184e50c688e2a7cd769594ad83b25fa6be1ac15ca2e33907072891cd7d26",
+      "apk": "320be8eee3fedc3f581e00656b41c03bb8e7936bbb113961770881dd77c5cf40",
+      "png": "08776f0e16c865cc4ba06373c1290c7fb9d8dcc7397eb68558d49fe3d93f95c1",
+      "text": "a85274178fc8e88d024a3f2526bc22715eb6a061f0f3e301b2cfc2bd47ac5fc4"
+    },
+    {
+      "bundler": "vite",
+      "stage": "again",
+      "js": "0406184e50c688e2a7cd769594ad83b25fa6be1ac15ca2e33907072891cd7d26",
+      "apk": "320be8eee3fedc3f581e00656b41c03bb8e7936bbb113961770881dd77c5cf40",
+      "png": "4d8085b22260d30ee4d882e8eed08761bb745e1f8536ad6a6a519afec70887de",
+      "text": "ca0ac25c274fd160df3ca95379f7f6a571fa51bfb7b1d1171da36ab442c8ea8f"
+    },
+    {
+      "bundler": "rspack",
+      "stage": "before",
+      "js": "6e2e3d465045b10d66406d3ee63d9e3b471915a6b98ff8a51fb5e0e3be080923",
+      "apk": "5d95ba2df61b6be2770a84f5e7fdc0354e0bcdf3230605255ccd5c4b397ad6fd",
+      "png": "f925af8e8ebc37910d38953ed83d40845a989936081d4fa92bc22f56a40f4e2f",
+      "text": "59fefdf3731161d8fac1d8ffc0f1cc6e3b66522ccb97050a77d42efdb195d91b"
+    },
+    {
+      "bundler": "rspack",
+      "stage": "first",
+      "js": "6e2e3d465045b10d66406d3ee63d9e3b471915a6b98ff8a51fb5e0e3be080923",
+      "apk": "b8a9002c261c13c3939065683444951300c4d3662656334ae9e97997e5285524",
+      "png": "db4b5f1567bce324847e3f6aba7ff3265fa10cb1996b6e1652948d59ddcb0360",
+      "text": "0ce9fa727bb90a508e5b1548ff37facaaa399fc858aed929aaa6d98b2136de35"
+    },
+    {
+      "bundler": "rspack",
+      "stage": "again",
+      "js": "6e2e3d465045b10d66406d3ee63d9e3b471915a6b98ff8a51fb5e0e3be080923",
+      "apk": "b8a9002c261c13c3939065683444951300c4d3662656334ae9e97997e5285524",
+      "png": "25eeaf784113fa28b10386a1188862451020039ef86955ffae2498dd40567194",
+      "text": "d3c91d43bf64d4792fb9434723277ea3c022bbab41875e10d27caef816d23977"
+    }
+  ]
+}

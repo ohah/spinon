@@ -140,7 +140,7 @@ lib="$obj/buildtools/third_party"
 bt="$sdk/build-tools/36.0.0"
 jar="$sdk/platforms/android-36/android.jar"
 sources=("$src/${name}Activity.java")
-if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java" "$src/SpinonLocalPage.java"); fi
+if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java" "$src/SpinonLocalPage.java" "$src/SpinonPendingTaps.java"); fi
 javac --release 17 -classpath "$jar" -d "$out/classes" "${sources[@]}"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class
 manifest=AndroidManifest.xml
