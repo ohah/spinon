@@ -52,6 +52,7 @@ export function attributes(type, props, sourceAttribute) {
   const attrs = new Map();
   let click = null;
   let change = null;
+  let readOnly;
   let viewport = null;
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children') continue;
@@ -86,6 +87,15 @@ export function attributes(type, props, sourceAttribute) {
       if (value == null) continue;
       const style = inlineStyle(type, value);
       if (style) attrs.set(key, style);
+      continue;
+    }
+    if (type === 'input' && (key === 'readOnly' || key === 'readonly')) {
+      if (value == null) continue;
+      if (readOnly !== undefined || typeof value !== 'boolean') {
+        throw new TypeError('readOnly에는 불리언 하나가 필요합니다');
+      }
+      readOnly = value;
+      if (value) attrs.set('readonly', '');
       continue;
     }
     if (type === 'input' && (key === 'inputMode' || key === 'inputmode')) {
@@ -136,7 +146,7 @@ export function attributes(type, props, sourceAttribute) {
       attrs.set(key === 'className' ? 'class' : key, value);
     }
   }
-  return { attrs, viewport, click: attrs.has('disabled') ? null : click, change: attrs.has('disabled') ? null : change };
+  return { attrs, viewport, click: attrs.has('disabled') ? null : click, change: readOnly || attrs.has('disabled') ? null : change };
 }
 
 export function remove(parent, child) {

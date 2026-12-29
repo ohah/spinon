@@ -45,7 +45,9 @@ node packages/cli/scripts/keyboard/screen.mjs spec/internal/evidence/u06-keyboar
 node packages/cli/scripts/keyboard/screen-controls.mjs spec/internal/evidence/u06-keyboard-screen-2026-12-29
 node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-composition-end-2026-12-29
 node packages/cli/scripts/selection/verify.mjs spec/internal/evidence/u06-selection-2026-12-29
-node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-selection-2026-12-29/composition --current
+node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-selection-2026-12-29/composition
+node packages/cli/scripts/readonly/verify.mjs spec/internal/evidence/u06-readonly-2026-12-30
+node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-readonly-2026-12-30/composition --current
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays
 node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios-cancel-2026-12-29

@@ -1,0 +1,8 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Read only"
+  - textbox "Code" [ref=e2]: A💙한
+    - StaticText "A💙한"
+  - paragraph
+    - StaticText "State 0 0 A💙한"
+  - button "Next" [ref=e3]

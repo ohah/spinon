@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 import {picture} from '../png/input.mjs';
 
@@ -18,6 +19,11 @@ const runner='packages/cli/scripts/labelled-by/run.mjs';
 const inputs=Object.fromEntries(['packages/renderer/src/document.mjs',controls+'.rs',controls+'/names.rs',
   controls+'/list.rs',controls+'/references.rs','packages/cli/scripts/record-host.mjs',runner]
   .map(key=>[key,digest(readFileSync(new URL('../../../../'+key,import.meta.url)))]));
+// 이 기록에서는 읽기 전용 입력을 추가하기 전의 속성 검사와 컨트롤을 사용했다.
+if(root===fileURLToPath(new URL('../../../../spec/internal/evidence/u08-labelled-by-2026-12-30',import.meta.url))){
+  inputs['packages/renderer/src/document.mjs']='af8f5aaf9e42edbddefb130544a9eea133b22b866f84dd5c0338fa7ddedf5dd8';
+  inputs[controls+'.rs']='69e11680750abd9982c51cf45fb93f4c84fefc94e7f4e6a4a62741b4a5d94073';
+}
 const initial={...inputs,
   [controls+'.rs']:'4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3',
   [controls+'/list.rs']:'3acfc55add4580af3fd0578d7fb663708f52568f994a549d23fc22cf52c5ff34',

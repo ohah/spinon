@@ -58,10 +58,47 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 @property(nonatomic, copy) NSDictionary *pendingControl;
 @property(nonatomic) NSUInteger pendingEpoch;
 @property(nonatomic) BOOL finishPosted;
+@property(nonatomic) BOOL spinonReadOnly;
+- (void)lockEditing:(BOOL)locked;
 @property(nonatomic, copy) void (^onUnmark)(void);
 @end
 
 @implementation SpinonField
+- (void)lockEditing:(BOOL)locked {
+  if (self.spinonReadOnly == locked) return;
+  self.spinonReadOnly = locked;
+  if (locked) {
+    self.pendingControl = nil;
+    self.markedValue = nil;
+    if (self.markedTextRange) [self unmarkText];
+  }
+  // 첫 응답자와 선택을 유지하고 시스템 입력기만 분리한다.
+  self.inputView = locked ? [[UIView alloc] initWithFrame:CGRectZero] : nil;
+  if (self.isFirstResponder) [self reloadInputViews];
+}
+
+- (void)insertText:(NSString *)text {
+  if (!self.spinonReadOnly) [super insertText:text];
+}
+
+- (void)deleteBackward {
+  if (!self.spinonReadOnly) [super deleteBackward];
+}
+
+- (void)replaceRange:(UITextRange *)range withText:(NSString *)text {
+  if (!self.spinonReadOnly) [super replaceRange:range withText:text];
+}
+
+- (void)setMarkedText:(NSString *)text selectedRange:(NSRange)range {
+  if (!self.spinonReadOnly) [super setMarkedText:text selectedRange:range];
+}
+
+- (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
+  if (self.spinonReadOnly && (action == @selector(cut:) || action == @selector(paste:) ||
+      action == @selector(delete:))) return NO;
+  return [super canPerformAction:action withSender:sender];
+}
+
 - (void)unmarkText {
   [super unmarkText];
   if (self.onUnmark) self.onUnmark();
@@ -524,6 +561,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       [removed removeObject:node];
       field.frame = frame;
       field.enabled = enabled;
+      [field lockEditing:[control[@"readOnly"] boolValue]];
       field.placeholder = control[@"placeholder"];
       field.accessibilityLabel = control[@"label"];
       if (field.markedTextRange) {
@@ -668,7 +706,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 
 - (void)edited:(UITextField *)field {
   SpinonField *editor = _fields[@(field.tag)];
-  if (editor != field || !field.enabled) return;
+  if (editor != field || !field.enabled || editor.spinonReadOnly) return;
   // UIKit은 조합 종료 시에도 같은 문자열로 편집 알림을 보낼 수 있다.
   if (!field.markedTextRange && [field.text isEqualToString:editor.markedValue]) {
     [self finishComposition:editor];
@@ -687,6 +725,12 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
     [self finish:epoch success:self->_app->edit(node, text.data(), text.size())];
   });
+}
+
+- (BOOL)textField:(UITextField *)field shouldChangeCharactersInRange:(NSRange)range
+    replacementString:(NSString *)text {
+  SpinonField *editor = _fields[@(field.tag)];
+  return editor == field && field.enabled && !editor.spinonReadOnly;
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)field {

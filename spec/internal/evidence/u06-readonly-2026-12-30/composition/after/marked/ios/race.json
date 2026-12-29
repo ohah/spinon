@@ -1,0 +1,93 @@
+{
+  "sample": {
+    "start": -1,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 5,
+    "type": 0,
+    "value": "KM끝",
+    "action": 0,
+    "app": "KM끝",
+    "step": "race",
+    "focus": true,
+    "end": -1
+  },
+  "field": {
+    "start": -1,
+    "caret": 3,
+    "ready": true,
+    "original": true,
+    "revision": 5,
+    "type": 0,
+    "value": "KM끝",
+    "action": 0,
+    "app": "KM끝",
+    "step": "race",
+    "focus": true,
+    "end": -1
+  },
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Composition",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Code",
+      "value": "KM끝",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "State 4 K중끝 KM끝",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "Reset",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 226,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    }
+  ],
+  "png": "6c20c74d391c860ccf611b0459a670ad6b80dbb9e1073c2dac41b9be144ad781"
+}

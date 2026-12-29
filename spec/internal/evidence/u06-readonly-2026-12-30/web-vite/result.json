@@ -1,0 +1,968 @@
+{
+  "platform": "web",
+  "bundler": "vite",
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "inputs": {
+    "App.jsx": "929f1667b627072e28f26217f8e5887ae20dc015590b7df12b0d9e11322b545f",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0",
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 499738,
+      "sha256": "e15840254e28c584ee277a22e314b2b4d3b950ec6bdcdecd073286e0e9dfb2fb"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 855722,
+      "sha256": "9babdb4ae2fd4c1ff30ce320354977c274bd4c0a91340177a0c7c9f13249d11c"
+    },
+    {
+      "name": "index.html",
+      "bytes": 687,
+      "sha256": "51365c1eef8a21c19267f25bdbe8f97a5626670ca6012004992de603e7439c1e"
+    }
+  ],
+  "frames": [
+    {
+      "phase": 0,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 0 0 A💙한Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "A💙한"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 0 0 A💙한",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 1,
+        "attr": "",
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 0 0 A💙한",
+        "value": "A💙한"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 0 0 A💙한Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "A💙한"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 0 0 A💙한",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 1,
+        "attr": "",
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 0 0 A💙한",
+        "value": "A💙한"
+      },
+      "png": "592ff8381deef8a30568c87bf823a0e71ebe4babd23971bac992c07e56494568",
+      "snapshot": "215d0c8ced9138f472ba8c4f51a201a989079cb2458bb9b18907ae5705150193"
+    },
+    {
+      "phase": 1,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 1 0 BNext",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 1 0 B",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 1,
+        "attr": "",
+        "caret": 1,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 1 0 B",
+        "value": "B"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 1 0 BNext",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 1 0 B",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 1,
+        "attr": "",
+        "caret": 1,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 1 0 B",
+        "value": "B"
+      },
+      "png": "5b55c26e3386e66d1acbb8d5ba8c6b8ac7f1e61f8bd23cf7ff045a12609bce2b",
+      "snapshot": "6ce2a36e6d4e8b3797a0cbd478c9d68bbe0bfb581e084818c2dc55ba0516e446"
+    },
+    {
+      "phase": 2,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 2 0 BNext",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 2 0 B",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 1,
+        "attr": null,
+        "caret": 1,
+        "enabled": true,
+        "focused": true,
+        "locked": false,
+        "same": true,
+        "status": "State 2 0 B",
+        "value": "B"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 2 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 2 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 3,
+        "attr": null,
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": false,
+        "same": true,
+        "status": "State 2 2 B73",
+        "value": "B73"
+      },
+      "png": "b518b6f6ae8b97bc08146d11351f23298506c40cf225dddbcc57c7b5672a68da",
+      "snapshot": "4f464ba0dc572b7a119c7b8eebebbc2410366d7ddf8373b10a7f52e7b2da0ebe"
+    },
+    {
+      "phase": 3,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 3 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 3 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 3,
+        "attr": "",
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 3 2 B73",
+        "value": "B73"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 3 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 3 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 3,
+        "attr": "",
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": true,
+        "same": true,
+        "status": "State 3 2 B73",
+        "value": "B73"
+      },
+      "png": "efb4f440340f2ecd42eebd3b591033f8721330c9c05148a43fcc7e1b04001440",
+      "snapshot": "c8cad25ec6ed4f3479a0fdbf92f58807132b0093b69815687e454c1c086f1e33"
+    },
+    {
+      "phase": 4,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 4 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": false,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 4 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 3,
+        "attr": "",
+        "caret": 3,
+        "enabled": false,
+        "focused": false,
+        "locked": true,
+        "same": true,
+        "status": "State 4 2 B73",
+        "value": "B73"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 4 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": false,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 4 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 3,
+        "attr": "",
+        "caret": 3,
+        "enabled": false,
+        "focused": false,
+        "locked": true,
+        "same": true,
+        "status": "State 4 2 B73",
+        "value": "B73"
+      },
+      "png": "1d427e4309172fd89001a36b42de4566a5e38b0a48c0b31ee908237268a2ecaa",
+      "snapshot": "b3c866515fb2483a359646896ed46f2a1e52aeeead840d050ab524baf448c3f0"
+    },
+    {
+      "phase": 5,
+      "before": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 5 2 B73Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B73"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 5 2 B73",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "selection": {
+        "anchor": 3,
+        "attr": null,
+        "caret": 3,
+        "enabled": true,
+        "focused": true,
+        "locked": false,
+        "same": true,
+        "status": "State 5 2 B73",
+        "value": "B73"
+      },
+      "after": [
+        {
+          "enabled": true,
+          "frame": {
+            "height": 256,
+            "width": 1280,
+            "x": 0,
+            "y": 0
+          },
+          "label": "Read onlyState 5 4 B7373Next",
+          "parent": "main",
+          "tag": "div"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 28
+          },
+          "label": "Read only",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 64
+          },
+          "label": "Code",
+          "parent": "div",
+          "tag": "input",
+          "value": "B7373"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 36,
+            "width": 1224,
+            "x": 28,
+            "y": 128
+          },
+          "label": "State 5 4 B7373",
+          "parent": "div",
+          "tag": "p"
+        },
+        {
+          "enabled": true,
+          "frame": {
+            "height": 52,
+            "width": 264,
+            "x": 28,
+            "y": 164
+          },
+          "label": "Next",
+          "parent": "div",
+          "tag": "button",
+          "value": ""
+        }
+      ],
+      "field": {
+        "anchor": 5,
+        "attr": null,
+        "caret": 5,
+        "enabled": true,
+        "focused": true,
+        "locked": false,
+        "same": true,
+        "status": "State 5 4 B7373",
+        "value": "B7373"
+      },
+      "png": "1e5018eea66342dc732ea599f45741ac1a990dbba4ee6ec04dec1614512b70b8",
+      "snapshot": "38e035fd713d87fed2463f037ce50542d1ca5a3a732c4e86d47ce3600479bd1c"
+    }
+  ]
+}

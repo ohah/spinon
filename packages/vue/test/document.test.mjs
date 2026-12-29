@@ -182,6 +182,23 @@ test('사용자 데이터가 바뀌면 해당 속성만 반영하고 내부 예�
   assert.throws(()=>fixture().root.mount({render:()=>h('p',{'data-spinon-source':'42'})}),TypeError);
 });
 
+test('읽기 전용의 빈 속성과 해제를 실제 입력 처리기에 반영한다',async()=>{
+  const {root,batches,dispatch}=fixture();
+  const locked=ref(''), values=[];
+  root.mount({render:()=>h('input',{readonly:locked.value,onInput:e=>values.push(e.target.value)})});
+  assert.ok(batches[0].some(op=>op.name==='readonly'&&op.value===''));
+  dispatch(1,'처음');
+  locked.value=false;
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'removeAttribute',node:1,name:'readonly'}]);
+  dispatch(1,'허용');
+  locked.value=true;
+  await root.flush();
+  dispatch(1,'다시 잠금');
+  assert.deepEqual(values,['허용']);
+  root.unmount();
+});
+
 test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다',async()=>{
   const {root,batches}=fixture();
   const mode=ref('email');

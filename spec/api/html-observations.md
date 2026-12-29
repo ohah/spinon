@@ -12,12 +12,27 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 onChange, 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 앱의 직접 선택 지정 |
+| input | 한 줄 문자열 값과 onChange, [읽기 전용](#읽기-전용-입력), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 앱의 직접 선택 지정 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
+
+## 읽기 전용 입력
+
+2026-12-30 추가 · 0.1.0-draft
+
+한 줄 입력에서 사용자가 값을 선택할 수 있게 두고 수정을 막으려면 React에서는 `readOnly`를 사용한다. 아래 입력은 확인 중에도 앱이 새로 받은 코드를 표시한다. 확인이 끝나면 같은 입력란에서 다시 편집할 수 있다.
+
+```jsx
+<input type="text" value={code} readOnly={checking}
+  onChange={event => setCode(event.target.value)} />
+```
+
+Vue는 `:readonly="checking"`, Svelte는 `readonly={checking}`으로 쓴다. 모바일에서는 불리언을 사용한다. 문자열 `"false"`를 넘기면 오류가 난다. 속성을 빼거나 false로 바꾸면 편집을 허용한다. disabled도 켜면 입력란은 비활성 상태가 된다.
+
+모바일에서 처음 쓸 때는 편집기를 포함해 [다시 빌드](../0004-runtime-build.md)한다. [입력 계약](../internal/0109-document-controls.md#읽기-전용-입력)과 [웹·모바일 비교](../internal/evidence/u06-readonly-2026-12-30/README.md)는 한 줄 텍스트 입력에 한정한다. 시스템 키보드와 선택 메뉴는 기기마다 다를 수 있다.
 
 ## 키보드 선택
 

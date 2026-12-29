@@ -25,6 +25,7 @@ const variants = {
   badTag:'<main>내용</main>',
   badRoot:'<div>하나</div><p>둘</p>',
   badAttribute:'<div title="제목">본문</div>',
+  locked:'<script>let locked=$state(true);let value=$state("처음");export function change(v){locked=v}</script><input {value} readonly={locked} oninput={e=>value=e.target.value}/>',
   input:'<script>let value = $state("처음")</script><input {value} oninput={e=>value=e.target.value}/>',
 };
 
@@ -220,6 +221,25 @@ test('컴파일한 사용자 데이터 속성을 수정하고 삭제하며 도�
   assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
   await root.unmount();
   assert.throws(()=>fixture().root.mount(examples.reservedData),TypeError);
+});
+
+test('컴파일한 읽기 전용 입력에서 해제한 동안만 이벤트를 전달한다',async()=>{
+  const {root,batches,dispatch}=fixture();
+  const view=root.mount(examples.locked);
+  assert.ok(batches[0].some(op=>op.name==='readonly'&&op.value===''));
+  dispatch(1,'무시');
+  view.change(false);
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'removeAttribute',node:1,name:'readonly'}]);
+  dispatch(1,'허용');
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'setAttribute',node:1,name:'value',value:'허용'}]);
+  view.change(true);
+  await root.flush();
+  dispatch(1,'잠금');
+  await root.flush();
+  assert.equal(batches.length,4);
+  await root.unmount();
 });
 
 test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다',async()=>{

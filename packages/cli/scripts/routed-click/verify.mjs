@@ -18,6 +18,9 @@ const archive=digest(builds.sort().map(key=>digest(readFileSync(join(root,key,'b
 function recordedRuntime(framework){
   const hashes=runtime(framework);
   if(archive)hashes['packages/renderer/src/document.mjs']='1590d94a40deb620f85fb19d1b4734cc506a5f71b575a4d44c951d69374272f5';
+  if(archive&&framework==='vue'){
+    hashes['packages/vue/src/document.mjs']='d16ddcf86fe64723230a1c2dda6dd27545bcdf077838f5e542951639d588f7ec';
+  }
   return hashes;
 }
 // 07635add7의 처리기와 입력 경로다. 링크는 문서 리스너를 거치지 않았다.

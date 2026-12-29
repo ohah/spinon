@@ -696,6 +696,22 @@ fn text_edits_require_the_same_live_enabled_renderer_field() {
     );
     b.commit_renderer(&[Operation::SetAttribute {
         node: input,
+        name: "readonly".into(),
+        value: "false".encode_utf16().collect(),
+    }])
+    .unwrap();
+    let locked = render_key(&b);
+    assert_eq!(b.presented_text_target(key, field), None);
+    assert_eq!(b.presented_text_target(locked, field), None);
+    b.commit_renderer(&[Operation::RemoveAttribute {
+        node: input,
+        name: "readonly".into(),
+    }])
+    .unwrap();
+    assert_eq!(b.presented_text_target(locked, field), None);
+    assert_eq!(b.presented_text_target(render_key(&b), field), Some(input));
+    b.commit_renderer(&[Operation::SetAttribute {
+        node: input,
         name: "disabled".into(),
         value: vec![],
     }])

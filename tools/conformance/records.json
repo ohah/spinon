@@ -291,6 +291,10 @@
     "files": 95,
     "sha256": "c8ca844b780e4092b5c6b93fb0d37011067539745365a07636802a20116d79d3"
   },
+  "spec/internal/evidence/u06-readonly-2026-12-30": {
+    "files": 198,
+    "sha256": "dc841919dad05a06c09c34b4d040c322d07cc77e2987cde8f43dc5ea66562642"
+  },
   "spec/internal/evidence/u06-selection-2026-12-29": {
     "files": 502,
     "sha256": "7735830c192109ac3a3cba7c94fc2b023e5bd1d156adce685d9c1dfcdf63c929"

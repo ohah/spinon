@@ -463,6 +463,34 @@ test('사용자 데이터는 문자열만 전달하고 도구와 플랫폼의 �
   }
 });
 
+test('읽기 전용 입력은 선택 가능한 같은 노드에서 이전 변경을 차단하고 최신 처리기를 복구한다',()=>{
+  const {root,batches,event}=fixture();
+  const values=[];
+  const show=(key,props)=>root.render(h('input',{type:'text',value:'A💙한',...props,
+    onChange:e=>values.push(key+e.target.value)}));
+  show('a',{});
+  event(1,'1');
+  show('b',{readOnly:true});
+  assert.deepEqual(batches.at(-1),[{type:'setAttribute',node:1,name:'readonly',value:''}]);
+  event(1,'2');
+  show('c',{readonly:false,disabled:true});
+  event(1,'3');
+  show('d',{readonly:true});
+  event(1,'4');
+  show('e',{readOnly:null});
+  assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:1,name:'readonly'}]);
+  event(1,'5');
+  root.unmount();
+  assert.deepEqual(values,['a1','e5']);
+  for(const [tag,props] of [['input',{readonly:true,readOnly:false}],['input',{readonly:false,readOnly:true}],
+    ['button',{readOnly:true}],['div',{readonly:true}],
+    ...['',1,'false',{},Symbol()].map(readOnly=>['input',{readOnly}])]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h(tag,props)),TypeError);
+    assert.deepEqual(f.batches,[]);
+  }
+});
+
 test('입력 모드만 바꿔도 같은 한 줄 입력과 문자열 값을 유지한다',()=>{
   const {root,batches}=fixture();
   const show=attrs=>root.render(h('input',{type:'text',value:'A73',...attrs}));

@@ -618,8 +618,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         if (editor.isFocused()) getSystemService(InputMethodManager.class).restartInput(editor);
     }
 
-    private void applyInput(EditText editor, String value, String mode, String action) {
-        keyboardHint(editor, mode, action);
+    private void applyInput(DocumentField editor, String value, String mode, String action) {
+        if (!editor.readOnly) keyboardHint(editor, mode, action);
         if (!TextUtils.equals(value, editor.getText())) {
             // 앱이 값을 바꿨을 때만 HTML 입력처럼 선택을 풀고 새 문자열 끝으로 옮긴다.
             editor.setText(value);
@@ -631,7 +631,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         for (PendingInput pending : text.getSpans(0, text.length(), PendingInput.class)) text.removeSpan(pending);
     }
 
-    private void syncInput(EditText editor, long node, String value, String mode, String action) {
+    private void syncInput(DocumentField editor, long node, String value, String mode, String action) {
         Editable text = editor.getText();
         clearPendingInput(text);
         if (BaseInputConnection.getComposingSpanStart(text) < 0) {
@@ -645,12 +645,12 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     // 조합 범위만 사라지면 TextWatcher가 호출되지 않는다. 같은 편집에서 뒤따르는
     // 문자열 변경과 새 조합을 먼저 처리하고 아직 유효한 마지막 응답만 반영한다.
     private final class PendingInput implements SpanWatcher {
-        private final EditText editor;
+        private final DocumentField editor;
         private final long node, token = epoch;
         private final String original, value, mode, action;
         private boolean posted;
 
-        PendingInput(EditText editor, long node, String value, String mode, String action) {
+        PendingInput(DocumentField editor, long node, String value, String mode, String action) {
             this.editor = editor;
             this.node = node;
             original = editor.getText().toString();
@@ -677,15 +677,64 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         }
     }
 
+    private final class DocumentField extends EditText {
+        private final boolean pick;
+        private final android.text.method.KeyListener original;
+        private final android.text.InputFilter[] filters;
+        private boolean readOnly;
+
+        DocumentField(boolean pick) {
+            super(SpinonActivity.this);
+            this.pick = pick;
+            setSingleLine(true);
+            setInputType(InputType.TYPE_CLASS_TEXT);
+            original = getKeyListener();
+            filters = getFilters();
+            if (pick) setFocusable(false);
+        }
+
+        @Override public boolean dispatchTouchEvent(MotionEvent event) {
+            return !pick && super.dispatchTouchEvent(event);
+        }
+
+        void lockEditing(boolean locked) {
+            if (readOnly == locked) return;
+            readOnly = locked;
+            int start = getSelectionStart(), end = getSelectionEnd();
+            clearPendingInput(getText());
+            if (locked) {
+                BaseInputConnection.removeComposingSpans(getText());
+                // 이전 InputConnection이 남아 있어도 본문 교체를 허용하지 않는다.
+                setFilters(new android.text.InputFilter[]{(src, from, to, dest, lo, hi) ->
+                    syncing ? null : dest.subSequence(lo, hi)});
+                setKeyListener(null);
+                setTextIsSelectable(true);
+            } else {
+                setFilters(filters);
+                setTextIsSelectable(false);
+                setKeyListener(original);
+            }
+            setShowSoftInputOnFocus(!locked);
+            setFocusableInTouchMode(!pick);
+            setFocusable(!pick);
+            if (start >= 0 && end >= 0) setSelection(start, end);
+            if (isFocused()) {
+                InputMethodManager ime = getSystemService(InputMethodManager.class);
+                if (locked) ime.hideSoftInputFromWindow(getWindowToken(), 0);
+                ime.restartInput(this);
+            }
+        }
+
+        @Override public boolean performAccessibilityAction(int action, Bundle args) {
+            if (readOnly && (action == AccessibilityNodeInfo.ACTION_SET_TEXT ||
+                    action == AccessibilityNodeInfo.ACTION_PASTE || action == AccessibilityNodeInfo.ACTION_CUT)) return false;
+            return super.performAccessibilityAction(action, args);
+        }
+    }
+
     private EditText field(long node) {
         // 선택 중에도 값과 안내 문구를 그리되 터치는 아래 표면이 받는다.
-        boolean pick = preview() && picking();
-        EditText view = pick ? new EditText(this) {
-            @Override public boolean dispatchTouchEvent(MotionEvent event) { return false; }
-        } : new EditText(this);
-        view.setSingleLine(true);
-        view.setInputType(InputType.TYPE_CLASS_TEXT);
-        if (pick) view.setFocusable(false);
+        DocumentField view = new DocumentField(preview() && picking());
         view.setBackground(null);
         view.setTextColor(0xff172942);
         view.setHintTextColor(0xff657286);
@@ -695,7 +744,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
             public void afterTextChanged(Editable s) {
-                if (syncing || elements.get(node) != view || !view.isEnabled() || !holder.getSurface().isValid()) return;
+                if (syncing || view.readOnly || elements.get(node) != view || !view.isEnabled() || !holder.getSurface().isValid()) return;
                 long token = invalidateFrame();
                 String text = s.toString();
                 render.post(() -> complete(token, edit(host, node, text)));
@@ -881,7 +930,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 }
             }
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
-            if (view instanceof EditText editor) {
+            if (view instanceof DocumentField editor) {
+                editor.lockEditing(c.optBoolean("readOnly"));
                 editor.setHint(c.getString("placeholder"));
                 syncInput(editor, node, c.getString("value"), c.optString("inputMode"), c.optString("enterKeyHint"));
             }

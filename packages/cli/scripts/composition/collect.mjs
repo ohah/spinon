@@ -6,6 +6,7 @@ import {join,resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {mobile} from '../record-host.mjs';
 import {digest} from '../../src/graph-files.mjs';
+import {steps as readOnlySteps,nextPhase} from '../readonly/driver.mjs';
 import {steps as selectionSteps} from '../selection/steps.mjs';
 import {simctl} from '../../src/common.mjs';
 
@@ -18,9 +19,10 @@ const pkg=JSON.parse(read('out/preview.json'));
 assert.match(pkg.id,/^dev\.spinon\.preview\.p[a-f0-9]{16}$/);
 const focused=mode==='selection-focused';
 const selection=mode==='selection'||focused;
-const direct=(mode==='selection'&&android)||mode==='before-direct'||mode==='after-direct';
+const locked=mode==='readonly';
+const direct=((locked||mode==='selection')&&android)||mode==='before-direct'||mode==='after-direct';
 const plain=mode==='plain';
-assert.ok(selection||plain||mode==='before'||mode==='after'||(android&&direct));
+assert.ok(locked||selection||plain||mode==='before'||mode==='after'||(android&&direct));
 assert.equal(!!build.hashes.fixture,!plain);
 if(android)assert.match(id,/^emulator-\d+$/);
 else assert.ok(platform==='ios'&&socket&&process.env.SPINON_SIM_DEVICE_SET);
@@ -71,7 +73,7 @@ async function checkMarked(){
       readFileSync(join(docs,'ime.json'),'utf8');
     return data?JSON.parse(data):null;
   };
-  const observe=()=>host.observe('Composition',{focus:true});
+  const observe=()=>host.observe(locked?'Read only':'Composition',{focus:true});
   const tap=row=>{
     const {x,y,width,height}=row.frame;
     host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
@@ -79,7 +81,7 @@ async function checkMarked(){
   const box=await wait(()=>observe().find(r=>r.label==='Code'));
   if(!direct)tap(box);
   await sleep(810);
-  const steps=selection?selectionSteps.map(s=>s.step):['start','first','second','finish'];
+  const steps=locked?readOnlySteps:selection?selectionSteps.map(s=>s.step):['start','first','second','finish'];
   if(mode.startsWith('after'))steps.push('again','race','same','done','hint','accept','draft','cancel','fast','hold','old');
   for(const step of steps){
     // Android의 화면 입력기는 시험용 연결의 조합을 끝낼 수 있다. 포커스 검사는
@@ -92,6 +94,10 @@ async function checkMarked(){
     if(selection&&step==='tick'){
       tap(observe().find(r=>r.label==='Tick'));
       await wait(()=>observe().some(r=>r.label==='State 0 abcd abcd 1'));
+    }
+    if(locked&&nextPhase.has(step)){
+      tap(observe().find(r=>r.label==='Next'));
+      await wait(()=>observe().some(r=>r.label?.startsWith('State '+nextPhase.get(step)+' ')));
     }
     if(step==='old'){
       tap(observe().find(r=>r.label==='Reset'));
@@ -113,7 +119,7 @@ async function checkMarked(){
     const tree=observe();
     const status=tree.find(r=>r.label?.startsWith('State '));
     console.log(step,field.value,field.start,field.end,field.app,field.type,field.action,
-      field.focus,...(selection?[field.anchor]:[]),field.caret,field.revision,status?.label);
+      field.focus,...(selection||locked?[field.anchor]:[]),field.caret,field.revision,status?.label);
     const file=join(root,step+'.png');
     host.capture(file);
     save(step,{sample,field,tree,png:digest(readFileSync(file))});

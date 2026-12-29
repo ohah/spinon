@@ -173,6 +173,9 @@ pub(super) fn controls(
             "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h});
         if kind == "input" {
+            if attr("readonly").is_some() {
+                control["readOnly"] = json!(true);
+            }
             if let Some(mode) = attr("inputmode").as_deref().and_then(input_mode) {
                 control["inputMode"] = json!(mode);
             }

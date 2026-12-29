@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
-import {beforeSelection} from '../burst/recorded-host.mjs';
+import {beforeSelection,recordedEditor} from '../burst/recorded-host.mjs';
 import {fixture} from '../composition/fixture.mjs';
 import {reference,expected} from './expected.mjs';
 import {steps} from './steps.mjs';
 
-assert.equal(process.argv.length,3);
+const recordedCopy=process.argv[3]==='--recorded';
+assert.ok(process.argv.length===3||process.argv.length===4&&recordedCopy);
 const root=resolve(process.argv[2]);
 const local=name=>readFileSync(new URL(name,import.meta.url));
 const inputs={'App.jsx':digest(local('App.jsx')),'App.css':digest(local('../keyboard/App.css'))};
@@ -56,7 +57,7 @@ function inspect(version,bundler,platform,focused){
     const source=local('../../native/'+(android?'SpinonActivity.java':'ios.mm')).toString();
     const now=fixture(platform,source,true).hashes;
     assert.deepEqual(hashes,before?
-      {source:beforeSelection[platform],driver:now.driver,fixture:previous[platform]}:now);
+      {source:beforeSelection[platform],driver:now.driver,fixture:previous[platform]}:recordedEditor(root,platform,now,true,recordedCopy));
     assert.match(binary,/^[0-9a-f]{64}$/);
     const id=version+'/'+platform;
     if(!focused)binaries.set(id,binary);

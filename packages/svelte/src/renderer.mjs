@@ -59,7 +59,7 @@ export function project(node) {
       if (!match) throw new TypeError('Svelte style에는 CSS 변수 한 개가 필요합니다');
       props.style = { [match[1]]: match[2] };
     } else if (key === 'class') props.className = value;
-    else if (key === 'disabled' && value === '') props.disabled = true;
+    else if ((key === 'disabled' || key === 'readonly') && value === '') props[key] = true;
     else props[key] = value;
   }
   if (children.length) props.children = true;

@@ -13,8 +13,17 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 ## 편집기와 이벤트
 
 - 웹은 React DOM, Android는 EditText, iOS는 UITextField를 쓴다. 모바일은 앱 렌더러 소유이며 type이 생략되거나 text인 input과 `display: block`, 명시한 너비와 높이가 있는 평면 상자를 대상으로 한다. 다른 일반 HTML 경로의 입력 제한은 유지한다. 배경·테두리는 GPU에서 그리고 내부 글자·선택·조합과 키보드는 OS에 맡긴다. 편집기 글꼴·안쪽 여백·색상은 플랫폼 기본값과 호스트 설정을 쓴다.
-- 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
-- [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상은 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
+- 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 편집 가능한 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
+- [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. input의 onChange에 제공하는 target과 currentTarget은 같은 value 객체다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상과 읽기 전용 입력의 편집을 처리하지 않는다. DOM 합성 이벤트, composition 이벤트, 키 단위 취소는 제공하지 않는다.
+
+## 읽기 전용 입력
+
+2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#읽기-전용-입력) · [관찰값](evidence/u06-readonly-2026-12-30/README.md)
+
+- 모바일 공통 렌더러는 input의 readOnly 또는 readonly 하나에 불리언을 받는다. true이면 값이 빈 readonly 속성을 만들고 false·null·undefined 또는 생략이면 제거한다. Vue와 Svelte 어댑터는 소문자 빈 속성을 true로 바꾼다. 양쪽 표기를 동시에 값과 함께 쓰거나 문자열을 전달하거나 다른 요소에 적용하면 TypeError다.
+- 앱이 지정한 값은 적용한다. 읽기 전용 동안 변경 처리기를 분리하고 해제하면 최신 처리기를 사용한다. 런타임은 표시한 장면과 현재 노드를 대조하며, 네임스페이스 없는 readonly 속성이 있으면 속성의 문자열 값에 관계없이 사용자 편집을 거부한다. disabled 처리는 독립적이다.
+- Android는 같은 EditText에서 키 입력을 분리하고 선택을 허용한다. 입력 필터는 잠그기 전에 얻은 연결의 본문 변경도 막는다. 잠금을 풀 때 원래 필터와 키 처리를 복원하고 키보드 힌트를 적용한다. iOS는 UITextField의 사용자 편집과 잘라내기·붙여넣기·삭제 메뉴를 막고 선택과 복사를 허용한다.
+- 잠글 때 남은 조합 표시와 보류한 편집기 갱신을 정리한다. 포커스 이동과 조합 종료의 순서, 실기기의 키보드와 클립보드 동작은 이 비교로 확정하지 않는다.
 
 ## 키보드 힌트
 
@@ -81,7 +90,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 [C 선언](../../crates/spinon-ffi/include/spinon_ffi.h)과 [구현](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)은 c04-runtime-gpu 사용 시 유효하다. 호스트, 표면, 렌더 큐와 오류 버퍼의 수명은 0108과 같다.
 
 1. draw 성공 뒤 같은 큐에서 `spinon_runtime_gpu_host_controls(host)`를 호출한다. 방금 제출한 장면과 일치하는 문서가 없거나 실패하면 null이다. 성공하면 UTF-8 JSON 배열을 복사하고 원본을 `spinon_runtime_gpu_controls_free`로 한 번만 반환한다. 이 배열은 편집 중인 값을 담으므로 로그로 남기지 않는다.
-2. 각 항목은 내부 노드 번호 id, kind, label, value, placeholder, disabled와 표면 기준 물리 픽셀 x·y·width·height를 담는다. 일반 문서 순서로 input, button, a, img, p의 배치 상자를 찾고 [요소별 이름](#빈-이름과-대체-이름)을 선택한다. 변환된 상자와 면적 없는 상자는 제외한다. Android는 프레임의 시스템 여백, iOS는 안전 영역과 배율을 반영한다. 플랫폼 접근성 트리에 일반 뷰 또는 UIAccessibilityElement를 노출한다.
+2. 각 항목은 내부 노드 번호 id, kind, label, value, placeholder, disabled와 표면 기준 물리 픽셀 x·y·width·height를 담는다. 읽기 전용 입력에만 불리언 readOnly를 true로 추가한다. 일반 문서 순서로 input, button, a, img, p의 배치 상자를 찾고 [요소별 이름](#빈-이름과-대체-이름)을 선택한다. 변환된 상자와 면적 없는 상자는 제외한다. Android는 프레임의 시스템 여백, iOS는 안전 영역과 배율을 반영한다. 플랫폼 접근성 트리에 일반 뷰 또는 UIAccessibilityElement를 노출한다.
 3. `spinon_runtime_gpu_host_edit_text(host, id, text, length, timeout_ms, output, capacity)`는 null이 아닌 UTF-16 버퍼와 유닛 수(0~1,048,576)를 받는다. 0인 제한 시간·용량, 잘못된 포인터·ID, 미제출·만료 장면, 소유권·종류·상태 불일치, JS 예외와 레이아웃 실패는 0 이외의 오류다. 호출 내내 읽기·쓰기 버퍼가 유효해야 한다. 한 장면은 편집과 탭 중 한 번만 소비한다. 성공(0)하면 새 draw와 컨트롤 조회가 필요하다. 실패한 이벤트는 재전송하지 않는다.
 4. 표면에서 끌기를 시작하면 scroll_target_at으로 대상을 정하고 이후 scroll_by와 draw로 갱신한다. 드래그와 탭을 구분한다. Android 문서 모드는 회전과 크기 변경 때 같은 세션의 표면을 다시 연결한다. OS가 프로세스를 종료하면 앱을 새로 시작한다.
 

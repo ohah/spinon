@@ -171,10 +171,9 @@ impl HostDocumentBridge {
         };
         if current.owner() != self.renderer
             || !is_text_input(input)
-            || input
-                .attributes()
-                .keys()
-                .any(|attr| attr.namespace().is_none() && attr.local_name() == "disabled")
+            || input.attributes().keys().any(|attr| {
+                attr.namespace().is_none() && matches!(attr.local_name(), "disabled" | "readonly")
+            })
         {
             return None;
         }

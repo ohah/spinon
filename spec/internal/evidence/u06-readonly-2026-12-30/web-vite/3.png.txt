@@ -1,0 +1,8 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Read only"
+  - textbox "Code" [ref=e2]: B73
+    - StaticText "B73"
+  - paragraph
+    - StaticText "State 3 2 B73"
+  - button "Next" [ref=e3]

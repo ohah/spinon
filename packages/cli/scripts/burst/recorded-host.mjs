@@ -12,6 +12,23 @@ export const beforeSelection=Object.freeze({
   android:'1b6c2f0c511adcb945dd72b103298c03b781855fd03700ffabf4637411d3081d',
   ios:'83b3736914edc5106f80953ede091848a0e9442684cb008e5f393dc292ac4e2b',
 });
+// 354fd879e의 선택·조합 기록과 전송 순번 실험만 당시 편집기의 지문을 사용한다.
+const editable=Object.freeze({
+  android:'1b3d245447f2788b4ddc1283b3c06e06f8daedd23fea50b22f18b528ec5ffee9',
+  ios:'c7f1bb4bba36bdcc298b73e20b2772bb7580005e4b3da9358a451f9f8d9109e2',
+});
+export function recordedEditor(root,platform,now,selection,recordedCopy=false){
+  const target=join(evidence,'u06-selection-2026-12-29',selection?'':'composition');
+  if(!recordedCopy&&resolve(root)!==target)return now;
+  const fixture=selection?{
+    android:'6d8cf33066d6b4e84b431803e86663cd5c598e18a58b481ce688822e29a41f9b',
+    ios:'04c1fb9cfa54d308e5fc51ba92711f381a73d78d2e7c726561e32d814bba9455',
+  }:{
+    android:'9f1df549ff7440c4e04f30022594dce6ca09710f0a05421b427c84c74d79168a',
+    ios:'9e8466a6f7cb3b4384e74ae83ceaf63d3d0f9c4ca0db12b7f1f55fb00489212e',
+  };
+  return {source:editable[platform],driver:now.driver,fixture:fixture[platform]};
+}
 const records=new Map();
 const oldFrames=new Map();
 function frame(platform,hash,...path){
@@ -58,6 +75,7 @@ for(const platform of ['android','ios']){
     }
     for(const profile of ['retained','evicted','moved']){
       controls.set(join(evidence,'e05-tap-window-2026-12-30',platform,profile+'-'+bundler),platform);
+      add(platform,editable[platform],'e05-tap-window-2026-12-30',platform,profile+'-'+bundler);
     }
     for(const profile of ['replace','pan']){
       frame(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);

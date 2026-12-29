@@ -10,6 +10,7 @@ root.render(<div>검색<button onClick={submit}>찾기</button></div>);
 root.unmount();
 ```
 
+- 한 줄 입력의 [읽기 전용](0109-document-controls.md#읽기-전용-입력)은 readOnly로 지정한다. 활성 상태로 선택할 수 있고 사용자 편집은 앱으로 전달하지 않는다.
 - 한 줄 입력의 [키보드 힌트](0109-document-controls.md#키보드-힌트)는 inputMode 또는 inputmode로 지정한다. 문서 속성 이름은 inputmode이며 문자열 대소문자는 유지한다.
 - 세 문서 어댑터가 공유하는 [사용자 데이터 속성](0158-dom-dataset.md)은 문자열을 전달한다. 값이 null이나 undefined로 바뀌면 속성을 제거한다.
 - 빈 문서 또는 한 루트 요소와 그 아래 텍스트·혼합 자식을 허용한다. div, button, span, input, img, p, a, ul, li의 id·className·aria-label·[aria-labelledby](0109-document-controls.md#다른-요소를-가리키는-이름)와 input의 type·value·placeholder, img의 src·alt, a의 href는 문자열이다. input·button의 disabled는 불리언이다. div와 p의 [dir](../api/cli.md#문단의-방향)은 ltr과 rtl을 받는다. button에 `data-spinon-back="true"`를 지정하면 [Android 시스템 뒤로 가기와 iOS 가장자리 입력](../api/router.md#android-시스템-뒤로-가기)의 대상이 될 수 있다. null과 undefined는 속성을 제거한다. img와 input은 자식을 받지 않는다.

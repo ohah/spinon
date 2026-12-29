@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,5);
-  assert.equal(keys.files,1171);
-  assert.equal(keys.checks,7);
+  assert.equal(keys.paths.length,6);
+  assert.equal(keys.files,1369);
+  assert.equal(keys.checks,9);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,12);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,80);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6555);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),103);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,81);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6753);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),105);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -145,12 +145,13 @@ test('입력의 순서와 실제 선택, 조합 범위, 제출 번호와 앱 원
   cpSync(join(root,path),dir,{recursive:true});
   const expected=fingerprint(dir);
   assert.equal(expected.files,502);
-  function run(status){
-    const proc=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
+  function run(status,flags=['--recorded']){
+    const proc=spawnSync(process.execPath,[join(root,script),dir,...flags],{cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(proc.error);
     assert.equal(proc.status,status,proc.stderr);
     if(status)assert.match(proc.stderr,/ERR_ASSERTION/);
   }
+  run(1,[]);
   run(0);
   for(const [relative,change] of [
     ['web/vite/expand',r=>r.field.caret=2],
@@ -177,11 +178,55 @@ test('입력의 순서와 실제 선택, 조합 범위, 제출 번호와 앱 원
   run(0);
 });
 
+test('읽기 전용을 잠그고 풀 때 앱·편집기·실행 파일과 조합 회귀를 각각 확인한다',t=>{
+  const row=catalog.find(r=>r.id==='SC-KEYBOARD-001');
+  const path='spec/internal/evidence/u06-readonly-2026-12-30';
+  assert.equal(row.paths.at(-1),path);
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,198);
+  const [app,composition]=row.commands.slice(-2);
+  assert.deepEqual(app,['packages/cli/scripts/readonly/verify.mjs',path]);
+  assert.deepEqual(composition,['packages/cli/scripts/composition/verify.mjs',path+'/composition','--current']);
+  function run([script,where,...args],status){
+    const result=spawnSync(process.execPath,[join(root,script),dir+where.slice(path.length),...args],
+      {cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  }
+  run(app,0);
+  run(composition,0);
+  for(const [target,relative,change] of [
+    [app,'web-vite/result',r=>r.frames[0].field.locked=false],
+    [app,'android-rspack/result',r=>r.frames[3].after.find(x=>x.label==='Code').value='B7373'],
+    [app,'ios-vite/result',r=>r.frames[5].after.find(x=>x.label==='Code').value='B73'],
+    [app,'editor-android/late',r=>r.field.value+='끝'],
+    [app,'editor-ios/attempt',r=>r.sample.cut=true],
+    [app,'payload',r=>r['android-rspack'].host=r['android-vite'].host],
+    [app,'payload',r=>r['editor-android'].binary=r['android-vite'].binary],
+    [app,'payload',r=>r['ios-rspack']['app.js']=r['ios-vite']['app.js']],
+    [composition,'composition/after/marked/android/hold',r=>r.sample.start=-1],
+    [composition,'composition/after/marked/ios/hold',r=>r.field.value='KHK'],
+  ]){
+    const file=join(dir,relative+'.json'),bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    assert.notDeepEqual(fingerprint(dir),original);
+    try{run(target,1);}finally{writeFileSync(file,bytes);}
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(app,0);
+  run(composition,0);
+});
+
 test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 내용 검사에서 거부한다',t=>{
   const item=catalog.find(row=>row.id==='SC-KEYBOARD-001');
-  const record=item.paths.at(-1);
-  assert.equal(record,'spec/internal/evidence/u06-composition-end-2026-12-29');
-  const [script,path]=item.commands.at(-1);
+  const record='spec/internal/evidence/u06-composition-end-2026-12-29';
+  assert.ok(item.paths.includes(record));
+  const [script,path]=item.commands.find(([,p])=>p===record);
   assert.equal(path,record);
   assert.equal(script,'packages/cli/scripts/composition/verify.mjs');
   const dir=workspace(t);
