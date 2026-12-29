@@ -162,7 +162,13 @@ pub struct AttributeName {
 impl AttributeName {
     pub fn new(namespace: Option<String>, local_name: impl Into<String>) -> Option<Self> {
         let local_name = local_name.into();
-        valid_name(&local_name).then_some(Self {
+        // 이름공간 없는 속성은 HTML 공백만 구분한다. 생성 문법과 대소문자는 작성자가 정한다.
+        let valid = if namespace.is_none() {
+            !local_name.is_empty() && !local_name.contains(['\0', '\t', '\n', '\u{c}', '\r', ' '])
+        } else {
+            valid_name(&local_name)
+        };
+        valid.then_some(Self {
             namespace,
             local_name,
         })

@@ -17,6 +17,8 @@ mod generated_tests;
 mod reservation_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod types_tests;
 
 pub use collection::CollectionPlan;
 pub use generated::{GeneratedBox, GeneratedPlace};

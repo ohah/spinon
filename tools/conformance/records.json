@@ -322,5 +322,9 @@
   "spec/internal/evidence/s08-web-presentation-2026-12-30": {
     "files": 11,
     "sha256": "5a32ba6686b8f13015e0e95a7702fba26a55098fc17fc52469efac56c77c1987"
+  },
+  "spec/internal/evidence/j10-attribute-names-2026-12-30": {
+    "files": 280,
+    "sha256": "c8ad968f856c6c08aaa6e67bc02707b2d6ec2f537f1aba0511e597d4dd125b6a"
   }
 }

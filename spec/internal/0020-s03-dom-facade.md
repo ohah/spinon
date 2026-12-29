@@ -4,7 +4,7 @@
 
 아래는 최초 시제품의 범위다. 이후 [자식 목록](0137-dom-collections.md), [텍스트 변경](0139-text-content.md), [노드 순서와 예외 번호](0146-node-order.md)를 추가했다.
 
-이 문서는 S03.2 시점의 기록이다. 이후 [노드 수명](0021-s03-dom-node-lifecycle.md)과 [J11 자식 컬렉션·ID 검색](0137-dom-collections.md)에서 보존 방식과 노출 범위가 바뀌었다. [자식 교체와 텍스트 변경](0151-dom-editing.md), [복제와 동등성](0154-dom-copy.md), [일괄 편집과 HTMLDocument](0156-dom-children.md), [속성 순서와 반영](0154-dom-copy.md#속성-목록)은 이후의 별도 계약이다.
+이 문서는 S03.2 시점의 기록이다. 이후 [노드 수명](0021-s03-dom-node-lifecycle.md)과 [J11 자식 컬렉션·ID 검색](0137-dom-collections.md)에서 보존 방식과 노출 범위가 바뀌었다. [자식 교체와 텍스트 변경](0151-dom-editing.md), [복제와 동등성](0154-dom-copy.md), [일괄 편집과 HTMLDocument](0156-dom-children.md), [속성 순서와 반영](0154-dom-copy.md#속성-목록), [HTML 속성 이름](0154-dom-copy.md#html-속성-이름)은 이후의 별도 계약이다.
 
 ## 목적과 비교 기준
 

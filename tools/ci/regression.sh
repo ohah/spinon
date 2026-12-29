@@ -64,6 +64,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+attr_dir=spec/internal/evidence/j10-attribute-names-2026-12-30
+node packages/cli/scripts/verify-dom.mjs "$attr_dir" attrnames
+node packages/cli/scripts/dom/verify-attribute-names.mjs "$attr_dir"
+for kind in attributes attrspace dataset clone; do
+  node packages/cli/scripts/verify-dom.mjs "$attr_dir/$kind" "$kind"
+done
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-lines-2026-12-29 containerline
 node packages/cli/scripts/dom/verify-grid-lines.mjs --verify spec/internal/evidence/c21-grid-lines-2026-12-29/lines.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-repeat-2026-12-29 containerrepeat

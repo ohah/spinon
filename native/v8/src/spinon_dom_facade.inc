@@ -142,7 +142,13 @@ R"SPINONJS(
 
   function getAttributeValue(node, name) {
     requireNodeType(node, 1, "Element");
-    const result = read(query.attribute, nodeId(node), 0, attributeName(name));
+    return exactAttributeValue(node, asciiLower(toDOMString(name)));
+  }
+
+  function exactAttributeValue(node, key) {
+    // 쓰기 문법을 검사하지 않는다. 호스트가 보관할 수 없는 이름은 일치할 수 없다.
+    if (!storedAttributeName(key)) return null;
+    const result = read(query.attribute, nodeId(node), 0, key);
     return result.exists ? result.text : null;
   }
 
@@ -153,19 +159,23 @@ R"SPINONJS(
 
   function setAttributeValue(node, name, value) {
     requireNodeType(node, 1, "Element");
-    const key = attributeName(name);
+    // 값의 문자열 변환도 이름 문법 검사 전에 끝내야 한다.
+    const raw = toDOMString(name);
+    const text = toDOMString(value);
+    const key = attributeName(raw);
     commit([{
       type: "setAttribute",
       node: nodeId(node),
       name: key,
-      value: toDOMString(value),
+      value: text,
     }], "InvalidCharacterError");
     if (key === "style") serializedStyle.delete(node);
   }
 
   function removeAttributeValue(node, name) {
     requireNodeType(node, 1, "Element");
-    removeExactAttribute(node, attributeName(name));
+    const key = asciiLower(toDOMString(name));
+    if (exactAttributeValue(node, key) !== null) removeExactAttribute(node, key);
   }
 
   function removeExactAttribute(node, key) {
@@ -228,9 +238,12 @@ R"SPINONJS(
     return value.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
   }
 
-  function attributeName(value) {
-    const name = toDOMString(value);
-    if (!/^[A-Za-z_:][A-Za-z0-9_.:-]*$/.test(name)) {
+  function storedAttributeName(key) {
+    return key.length > 0 && key.length <= 1024 && key.isWellFormed() && !/[\0\t\n\f\r ]/.test(key);
+  }
+
+  function attributeName(name) {
+    if (!storedAttributeName(name) || /[\/=>]/.test(name)) {
       fail("InvalidCharacterError", "속성 이름이 지원 범위에 맞지 않습니다");
     }
     return asciiLower(name);
@@ -507,13 +520,13 @@ R"SPINONJS(
     toggleAttribute(name, force = undefined) {
       requireNodeType(this, 1, "Element");
       requireArguments(arguments.length, 1, "toggleAttribute");
-      const key = attributeName(name);
+      const key = attributeName(toDOMString(name));
       // 이름 변환 중의 변경도 반영하고, 이미 원하는 상태면 기존 값을 보존한다.
-      const present = getAttributeValue(this, key) !== null;
+      const present = exactAttributeValue(this, key) !== null;
       const desired = force === undefined ? !present : !!force;
       if (desired !== present) {
         if (desired) setAttributeValue(this, key, "");
-        else removeAttributeValue(this, key);
+        else removeExactAttribute(this, key);
       }
       return desired;
     }

@@ -45,7 +45,25 @@ item.hasAttributes() // true
 - getAttributeNames는 호출 시점의 속성 이름을 순서대로 담은 새 배열을 돌려준다. 배열을 바꿔도 요소는 그대로다. hasAttributes는 속성이 하나 이상인지 확인한다. 둘 다 모바일에서는 13번 조회의 이름 전체를 읽는다. 이름공간이 있는 속성과 HTML 밖의 요소는 NotSupportedError로 거부한다.
 - [코어의 요소](../../crates/spinon-core/src/document/types.rs)는 기존 키 순서의 맵과 별도로 등록한 이름 순서를 보관한다. 값만 바꾸면 자리가 유지되고 삭제한 이름을 다시 추가하면 끝으로 간다. 삭제 시 순서 목록을 한 번 훑는다. 실패한 묶음에서는 값과 순서가 모두 복구된다. 복제할 때 순서를 유지하며 동등성을 비교할 때는 속성의 순서를 무시한다.
 - toggleAttribute(name, force)는 실행 후 속성이 있는지를 반환한다. force를 생략하거나 undefined를 주면 반전한다. 그 외에는 불리언으로 변환한다. 새로 추가하면 빈 문자열을 넣고 이미 원하는 상태라면 기존 값을 유지하며 쓰기를 요청하지 않는다. 이름을 문자열로 바꾸는 동안 요소가 변경될 수 있어 변환 뒤의 상태를 읽는다.
-- [모바일의 기존 속성 범위](0020-s03-dom-facade.md)를 따른다. 이름은 영문자·콜론·밑줄로 시작하고 이후에는 숫자·점·하이픈도 허용한다. 영문 대문자는 소문자로 바꾼다. 웹에서 허용하는 일부 이름도 모바일에서는 InvalidCharacterError가 날 수 있다. 인수 생략이나 Symbol 이름, 잘못된 수신자는 TypeError다. 원래 작성자의 권한과 문서 한도는 유지한다.
+- 이름은 아래의 일반 속성 규칙을 따른다. 작성자의 권한과 문서 한도는 유지한다.
+
+## HTML 속성 이름
+
+[문자별 수집 결과](evidence/j10-attribute-names-2026-12-30/README.md) · [모바일 구현](../../native/v8/src/spinon_dom_facade.inc)
+
+```js
+const title = document.createElement('p')
+title.setAttribute('분류-Key', '책')
+title.getAttribute('분류-KEY')         // '책'
+title.getAttributeNS(null, '분류-Key') // null
+title.getAttributeNames()             // ['분류-key']
+title.removeAttribute('빈 이름')       // 해당 속성이 없어 그대로 둔다
+```
+
+- 일반 속성 메서드는 ASCII 대문자만 소문자로 바꾼다. 한글, 숫자로 시작하는 이름, 콜론, 기호, 수직 탭과 줄바꿈 없는 공백도 쓸 수 있다. 유니코드 정규화는 하지 않는다. 프레임워크의 속성 작성 조건은 [별도](0158-dom-dataset.md)다.
+- setAttribute와 toggleAttribute는 빈 이름, NUL, HTML 공백(탭·LF·FF·CR·U+0020), `/`, `=`, `>`를 포함한 이름을 InvalidCharacterError로 거부한다. 모바일에서는 UTF-16 코드 단위 1,024개 초과와 짝이 없는 대리 문자도 같은 오류로 거부한다.
+- getAttribute, hasAttribute, removeAttribute는 이름 생성 문법을 검사하지 않는다. 일치하는 속성이 없으면 각각 null, false, undefined를 반환한다. 삭제할 속성이 없으면 쓰기를 요청하지 않는다.
+- 수신자와 필수 인수 개수를 확인한 뒤 이름과 값을 차례로 문자열로 변환한다. setAttribute는 그 뒤에 이름 문법을 검사한다. 잘못된 수신자, 인수 누락, 문자열로 변환할 수 없는 Symbol은 TypeError다. 사용자 정의 변환 중의 변경은 유지되며 변환에서 던진 오류는 그대로 전달된다.
 
 ## 이름공간으로 속성 조회와 제거
 
@@ -65,7 +83,7 @@ item.hasAttribute("title") // false
 - 두 인수가 필요하다. 이름공간에 null, undefined 또는 빈 문자열을 전달하면 이름공간이 없는 속성을 찾는다. 그 외의 이름공간은 일치하지 않는다. 별표에는 와일드카드 의미가 없다. 로컬 이름은 문자열로 변환해 저장한 철자와 그대로 비교하며 콜론을 기준으로 나누지 않는다.
 - getAttributeNS는 없으면 null, 있으면 값이 비어 있어도 문자열을 반환한다. hasAttributeNS는 존재 여부를 불리언으로 반환한다. removeAttributeNS는 일치할 때만 기존 작성 권한을 확인하는 변경을 요청한다. 성공하거나 맞는 이름이 없으면 undefined를 반환한다. 변경을 거부한 호스트의 오류는 호출자에게 전달한다.
 - 수신자와 인자 개수를 먼저 확인한 뒤 두 인수를 앞에서부터 변환한다. 이름공간이 달라도 로컬 이름을 변환한다. 잘못된 수신자와 필수 인수 누락, Symbol은 TypeError다. 변환 중의 예외는 그대로 전달한다. 변환이 끝난 시점의 상태를 읽는다.
-- [모바일 속성 조회](../../crates/spinon-runtime/src/host/document/query.rs)는 UTF-16 코드 단위 1,024개까지 이름을 받는다. 그보다 긴 이름, 빈 이름, 짝이 맞지 않는 UTF-16, 공백 문자나 널 문자가 있는 이름은 현재 호스트에서 일치하지 않는다. 일반 setAttribute의 이름 제한은 유지한다. 다른 이름공간을 가진 속성의 작성과 setAttributeNS는 포함하지 않는다.
+- [모바일 속성 조회](../../crates/spinon-runtime/src/host/document/query.rs)는 UTF-16 코드 단위 1,024개까지 이름을 받는다. 그보다 긴 이름, 빈 이름, 짝이 맞지 않는 UTF-16, HTML 공백이나 널 문자가 있는 이름은 현재 호스트에서 일치하지 않는다. 다른 이름공간을 가진 속성의 작성과 setAttributeNS는 포함하지 않는다.
 
 ## 같은 문서의 복사와 분리
 

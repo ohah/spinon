@@ -48,7 +48,7 @@ React / Vue / Svelte 어댑터 ─┐
 
 `DocumentRevision`은 성공한 문서 상태 변경 묶음마다 한 번 증가합니다. `RenderTreeRevision`은 변경 전이나 후에 내부 `HostRoot`와 연결된 트리에 영향을 준 변경 묶음마다 한 번 증가합니다. 분리 노드 생성·수정은 문서 revision만 올립니다. 빈 묶음과 실질적으로 같은 순서를 만드는 삽입·같은 값 쓰기는 두 revision을 바꾸지 않습니다. 연결 노드의 모든 속성·텍스트·상태 변경은 현재 보수적으로 표시 revision도 올립니다.
 
-`HostNodeKind`는 `Element`와 `Text`이고 요소 자식 목록에는 두 종류가 같은 순서로 들어갑니다. `HostParent::Root`는 비표시 앱 루트를 나타내며, 루트 아래 형제는 여러 `OwnerId`가 소유할 수 있습니다. 요소 부모·자식 및 `insertBefore` 참조 노드는 변경 묶음의 소유자와 같아야 합니다. 여러 Owner의 루트 자식 순서는 각각 다른 문서 변경 묶음으로 직렬화합니다. 요소 namespace·로컬 이름과 속성 namespace·로컬 이름은 정확한 문자열로 보관합니다. 현재 Rust 경계는 이름을 비었는지·공백/NUL이 있는지만 검사합니다. HTML/XML 이름 정규화, HTML 태그 허용 목록과 대소문자 규칙은 JS façade/제품 명세에서 정합니다.
+`HostNodeKind`는 `Element`와 `Text`이고 요소 자식 목록에는 두 종류가 같은 순서로 들어갑니다. `HostParent::Root`는 비표시 앱 루트를 나타내며, 루트 아래 형제는 여러 `OwnerId`가 소유할 수 있습니다. 요소 부모·자식 및 `insertBefore` 참조 노드는 변경 묶음의 소유자와 같아야 합니다. 여러 Owner의 루트 자식 순서는 각각 다른 문서 변경 묶음으로 직렬화합니다. 요소 namespace·로컬 이름과 속성 namespace·로컬 이름은 정확한 문자열로 보관합니다. Rust는 빈 이름과 NUL을 거부합니다. 요소와 이름공간이 있는 속성은 유니코드 공백도 거부합니다. [이름공간이 없는 속성](0154-dom-copy.md#html-속성-이름)은 HTML 공백인 탭·LF·FF·CR·U+0020만 추가로 거부합니다. HTML/XML 이름 정규화, HTML 태그 허용 목록과 대소문자 규칙은 JS façade/제품 명세에서 정합니다.
 
 `DomString`은 문자열을 UTF-16 코드 단위로 보관해 단독 서로게이트를 포함한 원래 값을 보존합니다. 텍스트·속성 값을 Rust `String` 또는 화면 글꼴 문자열로 자동 변환하지 않습니다. `to_string_lossy()`는 개발 진단용이며 DOM getter 대체로 쓰지 않습니다.
 

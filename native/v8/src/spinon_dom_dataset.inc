@@ -30,8 +30,7 @@ R"SPINONJS(
     function lookup(key) {
       if (typeof key !== "string") return null;
       const name = dataAttribute(key);
-      if (name === null || name.length > 1024 || !/^data-[a-z0-9_.:-]*$/.test(name)) return null;
-      return getAttributeValue(element, name);
+      return name === null ? null : exactAttributeValue(element, name);
     }
     function write(key, value) {
       // 문자열 변환은 이름 검증에 앞서며 재진입할 수 있다.
@@ -61,7 +60,7 @@ R"SPINONJS(
       },
       deleteProperty(target, key) {
         if (typeof key !== "string") return Reflect.deleteProperty(target, key);
-        if (lookup(key) !== null) removeAttributeValue(element, dataAttribute(key));
+        if (lookup(key) !== null) removeExactAttribute(element, dataAttribute(key));
         return true;
       },
       ownKeys(target) {

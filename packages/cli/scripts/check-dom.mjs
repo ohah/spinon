@@ -13,11 +13,12 @@ import {browser,mobile} from './record-host.mjs';
 import {simctl} from '../src/common.mjs';
 import {digest} from '../src/graph-files.mjs';
 
-const [dir,android,ios,socket,bundler,kind]=process.argv.slice(2);
+const [dir,android,ios,socket,bundler,kind,control]=process.argv.slice(2);
+assert.ok(control===undefined||control==='--before-names'&&kind==='attrnames'&&bundler==='vite');
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -118,7 +119,8 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     for(const n of [1,2]) {
       const {x,y,width,height}=button;
       host.tap(...[x+width/2,y+height/2].map(v=>String(Math.round(v))));
-      button=await capture('run'+n,'일치 '+reference.checks.length+' · '+n+'회');
+      const expected=control==='--before-names'&&!web?'실패 Error 한글 이름 InvalidCharacterError':'일치 '+reference.checks.length+' · '+n+'회';
+      button=await capture('run'+n,expected);
     }
   } finally {await host.close();}
 }

@@ -82,17 +82,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(keys.checks,9);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
-  assert.equal(dom.paths.length,12);
-  assert.equal(dom.files,936);
-  assert.equal(dom.checks,19);
+  assert.equal(dom.paths.length,13);
+  assert.equal(dom.files,1216);
+  assert.equal(dom.checks,25);
   assert.deepEqual(dom.results,{web:'pass',android:'pass',ios:'pass'});
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,81);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),6753);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),105);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,82);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),7033);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),111);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -117,7 +117,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const image=readFileSync(key);
   image[image.length-1]^=1;
   writeFileSync(key,image);
-  rmSync(join(last('SC-DOM-001'),'before/v8.log'));
+  rmSync(join(last('SC-DOM-001'),'before/vite/ios-run1.json'));
   rmSync(join(last('SC-QUERY-001'),'descendants/vite/chrome.json'));
   // 실제 CLI 검사기는 원본 경로에서 읽되, 임시 경로에 표면 검사기를 넣지 않아 실행 실패를 유도한다.
   symlinkSync(join(root,'packages'),join(dir,'packages'),'dir');
@@ -304,10 +304,51 @@ test('일반 요소 생성의 Chrome 결과와 각 번들러 입력을 대조한
   assert.ok(json('vite/android-run1').some(v=>v.label==='일치 21 · 1회'));
 });
 
+test('속성 이름의 문자별 비교와 전후 앱에서 잘못된 기록을 검출한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-DOM-001');
+  const extra='spec/internal/evidence/j10-attribute-names-2026-12-30';
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,280);
+  const script='packages/cli/scripts/dom/verify-attribute-names.mjs';
+  assert.ok(item.paths.includes(extra));
+  assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
+  const run=code=>{
+    const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,code,result.stderr);
+    if(code)assert.match(result.stderr,/AssertionError/);
+  };
+  run(0);
+  for(const [name,change] of [
+    ['vite/chrome.json',data=>{data.checks[1][1][61][0]='ok';}],
+    ['vite/chrome.json',data=>{data.checks[17][2].reverse();}],
+    ['before/vite/ios-run1.json',data=>{data.length=0;}],
+    ['before/vite/android-build.json',data=>{data.files[0].bytes++;}],
+    ['payload.json',data=>{data['before/vite'].android.dex='0'.repeat(64);}],
+    ['payload.json',data=>{data.rspack.ios['app.js']='1'.repeat(64);}],
+    ['before/vite/web-run2.png',null],
+  ]){
+    const file=join(dir,name);
+    const raw=readFileSync(file);
+    if(change){
+      const data=JSON.parse(raw);
+      change(data);
+      writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    }else writeFileSync(file,raw.subarray(1));
+    assert.notEqual(fingerprint(dir).sha256,expected.sha256);
+    run(1);
+    writeFileSync(file,raw);
+  }
+  assert.deepEqual(fingerprint(dir),expected);
+  run(0);
+});
+
 test('DOM의 첫 실패 로그와 수정 후 화면을 함께 보존한다',t=>{
   const item=catalog.find(row=>row.id==='SC-DOM-001');
-  const extra=item.paths.at(-1);
-  assert.equal(extra,'spec/internal/evidence/j10-attribute-namespace-2026-12-29');
+  const extra='spec/internal/evidence/j10-attribute-namespace-2026-12-29';
+  assert.ok(item.paths.includes(extra));
   const dir=workspace(t);
   cpSync(join(root,extra),dir,{recursive:true});
   const expected=fingerprint(dir);

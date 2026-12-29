@@ -41,7 +41,7 @@ DOM 호환 계층만으로 `react-dom`이나 브라우저 DOM을 직접 호출�
 | 노드 생성 | [`document.createElement()`의 이름과 생성 옵션](internal/0137-dom-collections.md#일반-요소의-이름과-생성-옵션), `document.createTextNode()` | 지원 태그·노드 종류, HTML 이름의 대소문자 처리, 잘못된 이름의 예외와 문서 소속 규칙 |
 | 자식 변경 | `appendChild()`, `insertBefore()`, `removeChild()` | 기존 부모에서 이동, `insertBefore(node, null)`과 nullable 인자 `undefined`의 끝 삽입, 삽입한/제거한 노드 반환, 순환·잘못된 참조의 동기 `DOMException`, 실패 시 기존 트리 보존 |
 | 트리 읽기·쓰기 | `nodeType`, `nodeName`, `parentNode`, `firstChild`, `nextSibling`, `textContent`, `Text.data`/`nodeValue` | `textContent`의 getter·setter와 자식 교체 의미, `Text.data`의 getter·setter, 노드 종류별 `nodeValue`, 요소와 텍스트가 섞인 순서, 노드 이름·종류 상수, 분리된 노드의 수명, 변경 직후 읽기 |
-| 기본 속성 | [속성 목록과 추가·제거](internal/0154-dom-copy.md#속성-목록), `getAttribute()`, `setAttribute()`, `removeAttribute()`, `id`, `className` | JavaScript 문자열 인수의 변환, 속성 이름의 대소문자, `id`·`className`과 `id`·`class` 속성의 반영 관계, 지원 CSS 선택자에 미치는 효과 |
+| 기본 속성 | [HTML 속성 이름과 조회](internal/0154-dom-copy.md#html-속성-이름), [속성 목록과 추가·제거](internal/0154-dom-copy.md#속성-목록), `getAttribute()`, `setAttribute()`, `removeAttribute()`, `id`, `className` | JavaScript 문자열 인수의 변환, 속성 이름의 대소문자, `id`·`className`과 `id`·`class` 속성의 반영 관계, 지원 CSS 선택자에 미치는 효과 |
 | 예외 객체 | 제한된 `DOMException` 생성·발생 | 생성자 기본값, 읽기 전용 `name`·`message`, `code`·상수와 표준 오류 메시지의 지원 범위를 명시 |
 
 Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계이며 JavaScript `document.createElement()`와 일대일 대응하지 않습니다. S03.2 내부 시제품은 분리된 `Element` wrapper와 논리 노드를 만들고 함수 반환 뒤의 동기 조회에서 보이게 하며, 내부 callback에서 ID 예약·커밋을 연결합니다. 이는 공개 DOM API 적합성이나 모든 인수·오류 계약의 결정이 아닙니다. 프레임워크 변경 묶음은 중간 상태를 앱이 관찰할 수 없을 때만 합칠 수 있습니다. 공개 이름 정규화·예외 호환 표는 아직 결정되지 않았습니다.

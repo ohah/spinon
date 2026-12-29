@@ -477,8 +477,7 @@ test("이름공간 조회의 변환과 거절이 다른 이름의 삭제로 이�
 
 test("이름공간 조회는 호스트에서 허용하지 않는 이름과 정확히 1,024단위인 이름을 구분한다", () => {
   const rejects = [
-    "\0", " ", "\t", "\n", "\u0085", "\u00a0", "\u1680", "\u200a", "\u2028", "\u2029",
-    "\u202f", "\u205f", "\u3000", "\ud800", "\udfff", "가".repeat(1025),
+    "", "\0", " ", "\t", "\n", "\f", "\r", "\ud800", "\udfff", "가".repeat(1025),
   ];
   for (const name of rejects) {
     const f = fixture([], 1, "읽으면 안 됨", name);
@@ -487,12 +486,33 @@ test("이름공간 조회는 호스트에서 허용하지 않는 이름과 정�
     f.root.removeAttributeNS("", name);
     assert.deepStrictEqual(f.batches, []);
   }
-  for (const name of ["t\u200bt", "t\ufefft", "가".repeat(1022) + "😀"]) {
+  const accepted = [
+    "\v", "\u0085", "\u00a0", "\u1680", "\u200a", "\u2028", "\u2029", "\u202f", "\u205f", "\u3000",
+    "t\u200bt", "t\ufefft", "가".repeat(1022) + "😀",
+  ];
+  for (const name of accepted) {
     const f = fixture([], 1, "원본", name);
+    assert.strictEqual(f.root.getAttribute(name), "원본");
     assert.strictEqual(f.root.getAttributeNS("", name), "원본");
     assert.strictEqual(f.root.hasAttributeNS(null, name), true);
     f.root.removeAttributeNS(null, name);
     assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name }]]);
+  }
+});
+
+test("기존 속성은 생성 문법과 무관하게 조회하고 없는 이름에는 삭제 요청을 보내지 않는다", () => {
+  for (const key of ["a/b", "a=b", "a>b"]) {
+    const f = fixture([], 1, "원본", key);
+    const el = f.root;
+    assert.strictEqual(el.getAttribute(key), "원본");
+    assert.strictEqual(el.hasAttribute(key), true);
+    assert.throws(() => el.setAttribute(key, "변경"), { name: "InvalidCharacterError" });
+    assert.throws(() => el.toggleAttribute(key), { name: "InvalidCharacterError" });
+    el.removeAttribute("없는 이름");
+    el.removeAttribute("없는키");
+    assert.deepStrictEqual(f.batches, []);
+    el.removeAttribute(key);
+    assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name: key }]]);
   }
 });
 
