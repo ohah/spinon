@@ -165,7 +165,10 @@ R"SPINONJS(
 
   function removeAttributeValue(node, name) {
     requireNodeType(node, 1, "Element");
-    const key = attributeName(name);
+    removeExactAttribute(node, attributeName(name));
+  }
+
+  function removeExactAttribute(node, key) {
     commit([{
       type: "removeAttribute",
       node: nodeId(node),
@@ -687,6 +690,7 @@ R"SPINONJS(
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"
 #include "spinon_dom_aria.inc"
+#include "spinon_dom_attribute_namespace.inc"
 #include "spinon_dom_selectors.inc"
 #include "spinon_dom_layout.inc"
 #include "spinon_dom_inline_style.inc"

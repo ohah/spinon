@@ -47,6 +47,26 @@ item.hasAttributes() // true
 - toggleAttribute(name, force)는 실행 후 속성이 있는지를 반환한다. force를 생략하거나 undefined를 주면 반전한다. 그 외에는 불리언으로 변환한다. 새로 추가하면 빈 문자열을 넣고 이미 원하는 상태라면 기존 값을 유지하며 쓰기를 요청하지 않는다. 이름을 문자열로 바꾸는 동안 요소가 변경될 수 있어 변환 뒤의 상태를 읽는다.
 - [모바일의 기존 속성 범위](0020-s03-dom-facade.md)를 따른다. 이름은 영문자·콜론·밑줄로 시작하고 이후에는 숫자·점·하이픈도 허용한다. 영문 대문자는 소문자로 바꾼다. 웹에서 허용하는 일부 이름도 모바일에서는 InvalidCharacterError가 날 수 있다. 인수 생략이나 Symbol 이름, 잘못된 수신자는 TypeError다. 원래 작성자의 권한과 문서 한도는 유지한다.
 
+## 이름공간으로 속성 조회와 제거
+
+0.1.0-draft · [비교 기준](../../plan/j10-attribute-namespace.md) · [내부 V8 구현](../../native/v8/src/spinon_dom_attribute_namespace.inc)
+
+HTML 요소의 이름공간과 일반 속성의 이름공간은 다르다. 웹은 브라우저의 구현을 사용한다. 모바일 문서 앱은 현재 이름공간 없이 저장한 속성에 다음 동작을 제공한다.
+
+```js
+const item = document.createElement("li")
+item.setAttribute("TITLE", "설정")
+item.getAttributeNS(null, "title") // "설정"
+item.hasAttributeNS(null, "TITLE") // false
+item.removeAttributeNS("", "title")
+item.hasAttribute("title") // false
+```
+
+- 두 인수가 필요하다. 이름공간에 null, undefined 또는 빈 문자열을 전달하면 이름공간이 없는 속성을 찾는다. 그 외의 이름공간은 일치하지 않는다. 별표에는 와일드카드 의미가 없다. 로컬 이름은 문자열로 변환해 저장한 철자와 그대로 비교하며 콜론을 기준으로 나누지 않는다.
+- getAttributeNS는 없으면 null, 있으면 값이 비어 있어도 문자열을 반환한다. hasAttributeNS는 존재 여부를 불리언으로 반환한다. removeAttributeNS는 일치할 때만 기존 작성 권한을 확인하는 변경을 요청한다. 성공하거나 맞는 이름이 없으면 undefined를 반환한다. 변경을 거부한 호스트의 오류는 호출자에게 전달한다.
+- 수신자와 인자 개수를 먼저 확인한 뒤 두 인수를 앞에서부터 변환한다. 이름공간이 달라도 로컬 이름을 변환한다. 잘못된 수신자와 필수 인수 누락, Symbol은 TypeError다. 변환 중의 예외는 그대로 전달한다. 변환이 끝난 시점의 상태를 읽는다.
+- [모바일 속성 조회](../../crates/spinon-runtime/src/host/document/query.rs)는 UTF-16 코드 단위 1,024개까지 이름을 받는다. 그보다 긴 이름, 빈 이름, 짝이 맞지 않는 UTF-16, 공백 문자나 널 문자가 있는 이름은 현재 호스트에서 일치하지 않는다. 일반 setAttribute의 이름 제한은 유지한다. 다른 이름공간을 가진 속성의 작성과 setAttributeNS는 포함하지 않는다.
+
 ## 같은 문서의 복사와 분리
 
 [문서 메서드](../../native/v8/src/spinon_dom_facade.inc)는 모바일의 현재 문서가 만든 Element와 Text를 받는다. 웹은 브라우저가 제공하는 문서에서 실행한다. [비교 기준](../../plan/j10-document-nodes.md)은 Chrome 159 표준 모드다.

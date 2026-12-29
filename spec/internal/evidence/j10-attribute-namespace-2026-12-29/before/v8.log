@@ -1,0 +1,2 @@
+I/v8      : <unknown>:58948: Uncaught SyntaxError: Invalid regular expression: /[\0\p{White_Space}]/u: Invalid property name in character class
+E/SpinonDocument: V8 Isolate를 만들지 못했습니다

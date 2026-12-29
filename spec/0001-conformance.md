@@ -63,6 +63,8 @@ D03 [전송량과 재사용 크기](../plan/d03-transfer-sizes.md)는 실제 전
 
 D03 [수신 중단 시점의 크기](../plan/d03-download-size.md)는 HTTP 길이 선언과 실제로 확인한 본문 일부를 구분하고 중단과 재시도 결과를 대조한다.
 
+J10 [이름공간을 구별하는 속성 조회와 제거](../plan/j10-attribute-namespace.md)는 HTML 속성의 정확한 철자와 빈 값, 인수 변환에 따른 변경을 Chrome과 비교한다.
+
 J10 [이름공간 검색](../plan/j10-namespace.md)은 같은 HTML 태그에서 로컬 이름의 대소문자와 별표, 목록의 갱신과 순서를 Chrome과 대조한다.
 
 J10 [접근성 속성의 읽기와 쓰기](../plan/j10-aria-reflection.md)는 Chrome에서 확인한 문자열 접근자와 속성 사이의 변경을 대조한다.

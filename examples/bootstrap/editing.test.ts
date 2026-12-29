@@ -441,3 +441,57 @@ test("이름공간 검색은 요소의 저장된 이름을 그대로 읽고 필�
   assert.strictEqual(f.reserved(), 0);
   assert.deepStrictEqual(f.batches, []);
 });
+
+test("이름공간 없는 속성의 조회와 제거에서 대소문자를 접지 않는다", () => {
+  const f = fixture([], 1, "", "mixedCase");
+  const el = f.root;
+  assert.strictEqual(el.getAttributeNS(null, "mixedCase"), "");
+  assert.strictEqual(el.hasAttributeNS("", "mixedCase"), true);
+  for (const [ns, name] of [[null, "mixedcase"], ["*", "mixedCase"], ["urn:x", "mixedCase"]] as const) {
+    assert.strictEqual(el.getAttributeNS(ns, name), null);
+    assert.strictEqual(el.hasAttributeNS(ns, name), false);
+    el.removeAttributeNS(ns, name);
+  }
+  assert.deepStrictEqual(f.batches, []);
+  el.removeAttributeNS("", "mixedCase");
+  assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name: "mixedCase" }]]);
+  assert.strictEqual(f.reserved(), 0);
+});
+
+test("이름공간 조회의 변환과 거절이 다른 이름의 삭제로 이어지지 않는다", () => {
+  const f = fixture([], 1, "보존");
+  const el = f.root;
+  let count = 0;
+  const name = { toString() { count++; return "title"; } } as unknown as string;
+  assert.throws(() => el.removeAttributeNS.call({}, null, name), { name: "TypeError" });
+  assert.throws(() => el.removeAttributeNS(Symbol() as unknown as string, name), { name: "TypeError" });
+  assert.strictEqual(count, 0);
+  el.removeAttributeNS("urn:x", name);
+  assert.strictEqual(count, 1);
+  assert.deepStrictEqual(f.batches, []);
+  f.reject();
+  assert.throws(() => el.removeAttributeNS(null, name), /묶음 거부/);
+  assert.strictEqual(el.getAttributeNS("", "title"), "보존");
+  assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name: "title" }]]);
+});
+
+test("이름공간 조회는 호스트에서 허용하지 않는 이름과 정확히 1,024단위인 이름을 구분한다", () => {
+  const rejects = [
+    "\0", " ", "\t", "\n", "\u0085", "\u00a0", "\u1680", "\u200a", "\u2028", "\u2029",
+    "\u202f", "\u205f", "\u3000", "\ud800", "\udfff", "가".repeat(1025),
+  ];
+  for (const name of rejects) {
+    const f = fixture([], 1, "읽으면 안 됨", name);
+    assert.strictEqual(f.root.getAttributeNS(null, name), null);
+    assert.strictEqual(f.root.hasAttributeNS("", name), false);
+    f.root.removeAttributeNS("", name);
+    assert.deepStrictEqual(f.batches, []);
+  }
+  for (const name of ["t\u200bt", "t\ufefft", "가".repeat(1022) + "😀"]) {
+    const f = fixture([], 1, "원본", name);
+    assert.strictEqual(f.root.getAttributeNS("", name), "원본");
+    assert.strictEqual(f.root.hasAttributeNS(null, name), true);
+    f.root.removeAttributeNS(null, name);
+    assert.deepStrictEqual(f.batches, [[{ type: "removeAttribute", node: 1, name }]]);
+  }
+});
