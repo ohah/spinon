@@ -1,0 +1,7 @@
+[
+  {"name":"default","families":{}},
+  {"name":"serif-only","families":{"serif":"Courier"}},
+  {"name":"standard-a","families":{"serif":"Courier","standard":"Helvetica"}},
+  {"name":"standard-b","families":{"serif":"Courier","standard":"Georgia"}},
+  {"name":"fresh","families":{}}
+]

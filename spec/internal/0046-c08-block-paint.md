@@ -65,3 +65,5 @@ Android API 37 emulator 및 iOS 26.2 Simulator에서는 layout=ready, 동일 fix
 2026-12-28 · S08 · `0.1.0-draft`. [전용 코드](../../crates/spinon-ffi/src/runtime_gpu/ffi/fixtures/s08.rs)는 s08-block-fixture-test와 C 헤더의 GPU, 검증, S08 조건을 켠 경우에만 연결한다. [예제](../../tools/css-reference/s08/block.h)는 spinon_runtime_gpu_host_s08_new로 만든 호스트에 기존 C08 JS를 한 번 평가한다. CSS 뷰포트를 유지하고 배율만 바꾼 뒤 draw하고 spinon_runtime_gpu_host_s08_observe에 환경 번호와 버퍼, 길이를 전달한다. 성공은 0이고 JSON에 실제 문서 ID 순서의 nodes, 장면의 boxes와 변경 번호가 있다. 배치의 키가 다르거나 아직 제출하지 않은 경우 또는 이전 환경을 지목하면 -12다. 잘못된 포인터 인자나 길이 0은 -1, 버퍼 부족은 -3이다. 호스트는 같은 직렬 작업자에서 한 번 해제한다.
 
 [6회 실행](evidence/s08-block-2026-12-28/README.md)은 웹의 PNG, Android PixelCopy, iOS Metal 표면 표본에서 일치했다. [0009](../0009-conformance-scenarios.md)의 모든 문자열 일치 조건에서는 두 모바일의 기본 글꼴이 다르다. 앱의 기본 글꼴이나 공개 지원 계약은 바꾸지 않았다.
+
+[표준 글꼴 대조](evidence/s08-font-default-2026-12-29/README.md)에서는 Chrome의 standard 설정에 따라 달라지는 일곱 요소를 확인했다. 모바일 계산값의 초기 글꼴은 Stylo 0.22.0의 serif다. 선언을 직접 받았거나 그 선언을 상속한 두 요소는 설정에 영향받지 않았다. 계산값만으로 실제로 선택한 글꼴이나 글자 폭을 알 수 없다.
