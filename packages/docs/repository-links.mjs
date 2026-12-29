@@ -1,8 +1,14 @@
 import { realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
+import archives from './archive-links.json' with { type: 'json' };
 import { noticePath } from './notices.mjs';
 
 const repository = 'https://github.com/ohah/spinon';
+
+// 현재 트리에서 동명의 파일을 찾더라도 당시 인용한 행과 파일은 그대로 유지한다.
+const pinned = new Map(archives.map(({ page, commit, links }) => [
+  page, new Map(links.map(([url, target]) => [url, repository + '/blob/' + commit + '/' + target])),
+]));
 
 function relative(root, target) {
   const name = path.relative(root, target);
@@ -32,6 +38,13 @@ function rewrite(node, file, root, raw = false) {
   const [, pathname, suffix] = /^([^?#]+)(.*)$/.exec(url);
   const page = relative(root, file);
   const archived = page.startsWith('spec/internal/evidence/');
+  if (archived && node.type === 'link') {
+    const original = pinned.get(page)?.get(url);
+    if (original) {
+      node.url = original;
+      return;
+    }
+  }
   let dest = decodeURIComponent(pathname);
   if (dest.startsWith('/')) {
     if (!archived) return;

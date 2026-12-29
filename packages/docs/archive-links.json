@@ -1,0 +1,380 @@
+[
+  {
+    "page": "spec/internal/evidence/c04-12-document-canvas-background-plan-review-20-2026-10-18.md",
+    "commit": "84606ecf41afe59db762a6d43dc35fde50dc6733",
+    "links": [
+      ["../../../../plan/c04-12-document-canvas-background.md", "plan/c04-12-document-canvas-background.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c07-1-min-max-sizing-precomparison-2026-10-10.md",
+    "commit": "a24a14cf056b2d57353ee09beb76c3d8de83bd6d",
+    "links": [
+      ["../../tests/fixtures/css/c07/min-max-sizing-inventory.json", "tests/fixtures/css/c07/min-max-sizing-inventory.json", 1],
+      ["../../tests/fixtures/css/c07/min-max-sizing.html", "tests/fixtures/css/c07/min-max-sizing.html", 1],
+      ["../../tests/fixtures/css/references/c07-min-max-sizing-v1.json", "tests/fixtures/css/references/c07-min-max-sizing-v1.json", 1],
+      ["../../tools/css-reference/capture-c07-min-max-sizing.mjs", "tools/css-reference/capture-c07-min-max-sizing.mjs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c09-block-formatting-precomparison-2026-10-10.md",
+    "commit": "bb20825d85e924cb806f8b87de2f7dea0c8cfbfa",
+    "links": [
+      ["../../tests/fixtures/css/c09/block-formatting-inventory.json", "tests/fixtures/css/c09/block-formatting-inventory.json", 1],
+      ["../../tests/fixtures/css/c09/block-formatting.html", "tests/fixtures/css/c09/block-formatting.html", 1],
+      ["../../tools/css-reference/capture-c09-block-formatting.mjs", "tools/css-reference/capture-c09-block-formatting.mjs", 1],
+      ["../../tools/css-reference/chromium-session.mjs", "tools/css-reference/chromium-session.mjs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-anonymous-grid-text-computed-line-height-runtime-2026-10-31/roadmap-pr-diff-review-30.md",
+    "commit": "9d8180d1de85bf85ffb2f2b2b6a0ac786c0e6ef1",
+    "links": [
+      ["../../../../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-auto-repeat-named-line-implicit-fallback-runtime-2026-10-23/README.md",
+    "commit": "098a2501cef5885031bbd829df58228bb6cdcd6d",
+    "links": [
+      ["../../../plan/c11-4-auto-repeat-named-line-implicit-fallback.md", "plan/c11-4-auto-repeat-named-line-implicit-fallback.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-auto-repeat-neighbors-2026-10-20/implementation-review-20.md",
+    "commit": "6fcce3d9abd92b8b23a03f813f942de740d4fbb0",
+    "links": [
+      ["../../../../crates/spinon-ffi/src/runtime_gpu/fixtures/c11_4.rs:340", "crates/spinon-ffi/src/runtime_gpu/fixtures/c11_4.rs#L340", 1],
+      ["../../../../crates/spinon-layout/src/grid.rs:368", "crates/spinon-layout/src/grid.rs#L368", 1],
+      ["../../../../crates/spinon-layout/src/grid.rs:417", "crates/spinon-layout/src/grid.rs#L417", 1],
+      ["../../../../crates/spinon-layout/src/grid.rs:428", "crates/spinon-layout/src/grid.rs#L428", 1],
+      ["../../../../crates/spinon-layout/src/grid.rs:711", "crates/spinon-layout/src/grid.rs#L711", 1],
+      ["../../../../crates/spinon-layout/src/grid_auto_placement/axis.rs:27", "crates/spinon-layout/src/grid_auto_placement/axis.rs#L27", 1],
+      ["../../../../crates/spinon-layout/src/grid_auto_placement/dense_column.rs:35", "crates/spinon-layout/src/grid_auto_placement/dense_column.rs#L35", 1],
+      ["../../../../crates/spinon-layout/src/grid_auto_placement/dense_column.rs:384", "crates/spinon-layout/src/grid_auto_placement/dense_column.rs#L384", 1],
+      ["../../../../crates/spinon-layout/src/grid_auto_placement/dense_column.rs:467", "crates/spinon-layout/src/grid_auto_placement/dense_column.rs#L467", 1],
+      ["../../../../crates/spinon-layout/src/taffy_style/grid.rs:71", "crates/spinon-layout/src/taffy_style/grid.rs#L71", 1],
+      ["../../../../crates/spinon-layout/src/taffy_style/grid.rs:79", "crates/spinon-layout/src/taffy_style/grid.rs#L79", 1],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/grid_values.rs:249", "crates/spinon-style-to-layout/src/projection/style_values/grid_values.rs#L249", 1],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/grid_values/tests.rs:339", "crates/spinon-style-to-layout/src/projection/style_values/grid_values/tests.rs#L339", 1],
+      ["../../../../crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs:359", "crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs#L359", 1],
+      ["../../../../crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs:405", "crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs#L405", 1],
+      ["../../../../crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs:450", "crates/spinon-style/src/stylo_dom/cascade/incremental/grid.rs#L450", 1],
+      ["../../../../platforms/android/app/src/main/java/dev/spinon/bootstrap/C0410RuntimeGpuDemo.java:126", "platforms/android/app/src/main/java/dev/spinon/bootstrap/C0410RuntimeGpuDemo.java#L126", 1],
+      ["../../../../platforms/ios/Sources/C0410RuntimeGpuDemo.swift:16", "platforms/ios/Sources/C0410RuntimeGpuDemo.swift#L16", 1],
+      ["../../../../tools/css-reference/capture-c11-4-auto-repeat-neighbors-simulator.mjs:1", "tools/css-reference/capture-c11-4-auto-repeat-neighbors-simulator.mjs#L1", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-cyclic-minmax-max-content-mixed-text-image-span-runtime-2026-10-23/README.md",
+    "commit": "52cad7f7b780079d607abf8e88cd927133270dbc",
+    "links": [
+      ["../../../plan/c11-4-cyclic-minmax-max-content-mixed-text-image-span.md", "plan/c11-4-cyclic-minmax-max-content-mixed-text-image-span.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-cyclic-percent-minmax-runtime-2026-10-22/README.md",
+    "commit": "6a337c3135d91ae59257a2cb3b5ff0ca0aad0e4b",
+    "links": [
+      ["../../../plan/c11-4-cyclic-percent-minmax.md", "plan/c11-4-cyclic-percent-minmax.md", 1],
+      ["../../../plan/c11-4-cyclic-percent-minmax.md#규범-계산", "plan/c11-4-cyclic-percent-minmax.md#규범-계산", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-cyclic-row-percentage-auto-repeat-precomparison-2026-10-25/plan-review-20.md",
+    "commit": "5166454da31f200e1ac6c9dcdbe61dc0e4389ae2",
+    "links": [
+      ["../../../../../plan/c11-4-cyclic-percentage-auto-repeat-row-axis.md", "plan/c11-4-cyclic-percentage-auto-repeat-row-axis.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-five-fit-runtime-row-assertion-pass04-2026-11-28/implementation-review-final-20-pass04.md",
+    "commit": "c73ca097862e2d443910757dd1954b4ba267cac5",
+    "links": [
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", 1],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding.rs", 3],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_distribution.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/fit_content_span_distribution.rs", 1],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/remediation_tests.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/rounding/remediation_tests.rs", 4],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs", 1],
+      ["../../../../crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum/full_matrix.rs", "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/five_fit_mixed_auto_minimum/full_matrix.rs", 4],
+      ["../../../../crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/dynamic.rs", "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/repeated_text_span/three_fit_auto_minimum/dynamic.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-implicit-intrinsic-auto-tracks-2026-10-20/README.md",
+    "commit": "98d4910539f0cc69ee8065f266038f1e996c03ce",
+    "links": [
+      ["../../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-nested-grid-depth-two-runtime-2026-10-21/README.md",
+    "commit": "892510ed599a3fbf668949ed590fc37a1f623d51",
+    "links": [
+      ["../../../plan/c11-4-nested-grid-depth-two.md", "plan/c11-4-nested-grid-depth-two.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-plan-status-sync-2026-10-30/README.md",
+    "commit": "f85c8f8af7e2e30538c88dcf751fe50678fab7cf",
+    "links": [
+      ["../../../plan/c11-4-grid-track-sizing.md", "plan/c11-4-grid-track-sizing.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-roadmap-code-sync-2026-10-23/README.md",
+    "commit": "af23eded0853732379b2f46a1d72b74ba6bfe8f4",
+    "links": [
+      ["../../STATUS.md", "spec/STATUS.md", 1],
+      ["../../public/roadmap.html", "spec/public/roadmap.html", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-fit-content-calc-runtime-2026-11-30/current-source-pass25/README.md",
+    "commit": "7712e4a99d7e9701c7b252a1b0596fc67b3a7109",
+    "links": [
+      ["/spinon/roadmap.html", "spec/public/roadmap.html", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-minmax-calc-subtraction-runtime-2026-12-18/implementation-runtime-review-20.md",
+    "commit": "ba817ccaa84162962b371a56e831d1636b6e9cc1",
+    "links": [
+      ["../../../../../plan/c11-4-root-html-minmax-calc-subtraction-runtime.md", "plan/c11-4-root-html-minmax-calc-subtraction-runtime.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-repeated-intrinsic-tail-permutations-precomparison-2026-11-08/README.md",
+    "commit": "5428aee676358b71b6ddf5f8d0da6697afb7e469",
+    "links": [
+      ["/spinon/tests/fixtures/css/c11/root-html-grid-repeated-intrinsic-tail-permutations-precomparison.html", "tests/fixtures/css/c11/root-html-grid-repeated-intrinsic-tail-permutations-precomparison.html", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-repeated-text-autoplacement-two-fit-content-implementation-2026-11-10/implementation-runtime-review-20.md",
+    "commit": "352e6c0b41a9fd4442eeaa5205f18dc1c94accc4",
+    "links": [
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/track_trace/tests.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-fit-content-positions-4-6-runtime-2026-11-09/implementation-runtime-review-20.md",
+    "commit": "884b07962375566350476c565f2456af1d65e922",
+    "links": [
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/profiles.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/profiles.rs", 2],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text.rs", 1],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", 4],
+      ["../../../../crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/positions_4_6/rejections.rs", "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/positions_4_6/rejections.rs", 2],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs", 1],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs", 1],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/validation_helpers.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/validation_helpers.rs", 2]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-root-html-repeated-text-row-span-fit-content-positions-4-6-runtime-2026-11-09/pr-diff-review-30.md",
+    "commit": "884b07962375566350476c565f2456af1d65e922",
+    "links": [
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/profiles.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/profiles.rs", 2],
+      ["../../../../crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", "crates/spinon-layout/src/grid/root_html_fit_content_auto_rows/repeated_text/span.rs", 15],
+      ["../../../../crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/positions_4_6/rejections.rs", "crates/spinon-runtime/src/session/tests/root_html_grid_fit_content_auto_rows/later_fit_content_row_span/positions_4_6/rejections.rs", 3],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows.rs", 6],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/repeated_text.rs", 2],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/validation_helpers.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_fit_content_auto_rows/validation_helpers.rs", 6]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-4-word-spacing-post-merge-2026-10-31/README.md",
+    "commit": "e34da9554f50653f62096e7cc8c9ffd4afea8eca",
+    "links": [
+      ["../../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-ios-build-flags-2026-10-13/README.md",
+    "commit": "d489361eee9331ba8ecec44002660ac2f4b4125e",
+    "links": [
+      ["../../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-root-html-grid-auto-row-calc-runtime-2026-11-03/implementation-runtime-review-20.md",
+    "commit": "7464e2ca469e5e7b7f35fc837f9adfedca6a0b3a",
+    "links": [
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests.rs", "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-root-html-grid-fit-content-percentage-runtime-2026-11-03-pass02/implementation-runtime-review-20.md",
+    "commit": "e631b0e1db352ed0832efb0c67b1fb44e64141ea",
+    "links": [
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests/fit_content.rs", "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests/fit_content.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-root-html-grid-fit-content-percentage-runtime-2026-11-03-pass02/pr-diff-review-user-20.md",
+    "commit": "e631b0e1db352ed0832efb0c67b1fb44e64141ea",
+    "links": [
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests/fit_content.rs", "crates/spinon-style-to-layout/src/projection/style_values/grid_values/root_html_grid_track_tests/fit_content.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c11-root-html-grid-fit-content-precomparison-2026-11-03/named-area-admission-boundary.md",
+    "commit": "0232adc24652e19a07b275c24f198b6f37c023f4",
+    "links": [
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_named_area.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_named_area.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-2-absolute-block-precomparison-2026-10-11.md",
+    "commit": "0e01ff15757953b9533fa39f45ba4f5473ce2ef4",
+    "links": [
+      ["../../tests/fixtures/css/c12/position-absolute-block-inventory.json", "tests/fixtures/css/c12/position-absolute-block-inventory.json", 1],
+      ["../../tests/fixtures/css/c12/position-absolute-block.html", "tests/fixtures/css/c12/position-absolute-block.html", 1],
+      ["../../tests/fixtures/css/c12/runtime-position-absolute-block.js", "tests/fixtures/css/c12/runtime-position-absolute-block.js", 1],
+      ["../../tests/fixtures/css/references/c12-2-position-absolute-block-v1.json", "tests/fixtures/css/references/c12-2-position-absolute-block-v1.json", 1],
+      ["../../tools/css-reference/capture-c12-2-absolute-block.mjs", "tools/css-reference/capture-c12-2-absolute-block.mjs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-4-worker-stack-residency-2026-10-11/c124-android-20261011T133542636Z-83651b09/README.md",
+    "commit": "17e9955ec121c25a73f5135edf4f0ee0884eee82",
+    "links": [
+      ["../c12-4-concurrent-session-stack-cost-2026-10-11/c124-android-20261011T133542636Z-83651b09/README.md", "spec/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11/c124-android-20261011T133542636Z-83651b09/README.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-4-worker-stack-residency-2026-10-11/c124-ios-20261011T133411607Z-5ce8ad7a/README.md",
+    "commit": "17e9955ec121c25a73f5135edf4f0ee0884eee82",
+    "links": [
+      ["../c12-4-concurrent-session-stack-cost-2026-10-11/c124-ios-20261011T133411607Z-5ce8ad7a/README.md", "spec/internal/evidence/c12-4-concurrent-session-stack-cost-2026-10-11/c124-ios-20261011T133411607Z-5ce8ad7a/README.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-5-sticky-plan-review-20-2026-10-26.md",
+    "commit": "9bc5d7d080eebb7f556d990b5b67f4c828447dce",
+    "links": [
+      ["../../../../plan/c12-5-sticky-positioning.md", "plan/c12-5-sticky-positioning.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-5-sticky-runtime-2026-10-26/final-source-implementation-review-20-2026-10-26.md",
+    "commit": "9bc5d7d080eebb7f556d990b5b67f4c828447dce",
+    "links": [
+      ["../../../../tests/fixtures/css/c12/position-sticky-parent-content-edge.html:6-35", "tests/fixtures/css/c12/position-sticky-parent-content-edge.html#L6-L35", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c12-5-sticky-runtime-2026-10-26/post-fix-implementation-review-20-2026-10-26.md",
+    "commit": "9bc5d7d080eebb7f556d990b5b67f4c828447dce",
+    "links": [
+      ["../../../../tests/fixtures/css/c12/position-sticky-parent-content-edge.html:29", "tests/fixtures/css/c12/position-sticky-parent-content-edge.html#L29", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c13-2-scroll-implementation-review-2026-10-15.md",
+    "commit": "c65997a708a03aa046261d33a5933bc8f277ee1d",
+    "links": [
+      ["evidence/c13-2-scroll-container-implementation-2026-10-15/README.md", "spec/internal/evidence/c13-2-scroll-container-implementation-2026-10-15/README.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c13-3-ios-wheel-delivery-oracle-2026-10-18/harness/README.md",
+    "commit": "ceb3ef5272b456c2ecd66a59b5ba9a5c6d3c0045",
+    "links": [
+      ["../c13-3-ios-recognizer-event-pairing-2026-10-21/README.md", "spec/internal/evidence/c13-3-ios-recognizer-event-pairing-2026-10-21/README.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c13-3-style-invalidation-2026-10-15/20261015T111411692Z-d846f2a9/README.md",
+    "commit": "31efb7d901797e6a636e61bee1765386bf15633e",
+    "links": [
+      ["../../../../tools/css-reference/capture-c13-3-style-invalidation-simulators.mjs", "tools/css-reference/capture-c13-3-style-invalidation-simulators.mjs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c13-3-style-invalidation-2026-10-15/20261015T112615633Z-3abc0b5e/README.md",
+    "commit": "31efb7d901797e6a636e61bee1765386bf15633e",
+    "links": [
+      ["../../../../tools/css-reference/capture-c13-3-style-invalidation-simulators.mjs", "tools/css-reference/capture-c13-3-style-invalidation-simulators.mjs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/c18-4-async-image-oracle-image-path-review-30-2026-10-16.md",
+    "commit": "6c2c0bb5ad17c0659792ae48bfff18144711f103",
+    "links": [
+      ["./c18-4-async-image-oracle-scoped-build-agent-browser.png", "spec/internal/evidence/c18-4-async-image-oracle-2026-10-16/c18-4-async-image-oracle-scoped-build-agent-browser.png", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/image-ratio/README.md",
+    "commit": "cb7a44e6e470a40066fc9dab086490c7d3b0bd6a",
+    "links": [
+      ["../../../../crates/spinon-layout/src/grid/flex_items.rs", "crates/spinon-layout/src/grid/flex_items.rs", 1],
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_direct_text_aspect_ratio.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_direct_text_aspect_ratio.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/image-size-math/README.md",
+    "commit": "fceb654a16eaa820fd286f48b57c2f28e5a2ffbb",
+    "links": [
+      ["../../../../crates/spinon-style-to-layout/src/projection/style_values/root_html_grid_images.rs", "crates/spinon-style-to-layout/src/projection/style_values/root_html_grid_images.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/r05-android-physical-sample-collection-plan-review-2026-10-09.md",
+    "commit": "ec1dc22a79d95da708342033d1b40489d28bd0e0",
+    "links": [
+      ["../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/roadmap-tailnet-sync-pr1213-2026-11-06/README.md",
+    "commit": "fb7faf314dcacf5cefab8439f8520ca9bcb1978b",
+    "links": [
+      ["../../STATUS.md", "spec/STATUS.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/runtime-gpu-fixture-module-boundary-implementation-review-2026-10-14.md",
+    "commit": "6bfc973ea3b355134a9eebd114d517930f88cd8f",
+    "links": [
+      ["../runtime-gpu-fixture-module-boundary-2026-10-14/README.md", "spec/internal/evidence/runtime-gpu-fixture-module-boundary-2026-10-14/README.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/s02-layout-revision-gate-2026-10-04.md",
+    "commit": "325fd1c1bb35b35be6d7401ab32eb88fdf06cc31",
+    "links": [
+      ["../../../../tests/fixtures/css/s04/layout-revision-gate.v1.json", "tests/fixtures/css/s04/layout-revision-gate.v1.json", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/s03-node-lifecycle-contract-fixture-2026-10-04.md",
+    "commit": "e33f44da66d20c2419257692c757e629d1d5f4c5",
+    "links": [
+      ["../../../../tests/fixtures/dom/s03/node-lifecycle-limits-v1.rs", "tests/fixtures/dom/s03/node-lifecycle-limits-v1.rs", 1],
+      ["../../../../tests/fixtures/dom/s03/node-lifecycle-v1.rs", "tests/fixtures/dom/s03/node-lifecycle-v1.rs", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/s03-scan-pilot-observability-implementation-risk-review-20-2026-10-26.md",
+    "commit": "7095748ab9c9c0c5d7d52f37e8e29adb05c62541",
+    "links": [
+      ["../../../../plan/s03-3-pilot-scan-observability.md", "plan/s03-3-pilot-scan-observability.md", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/s04-asymmetric-y-precomparison-2026-10-07.md",
+    "commit": "02f59ac9c28436227edfd10d689ece45cd0c16d7",
+    "links": [
+      ["../../../../tests/fixtures/css/references/s04-asymmetric-y-v1-chromium-154.0.8037.98-f7ffacb8763c-06ff4aab2ac9-ccffd5c5fe77.json", "tests/fixtures/css/references/s04-asymmetric-y-v1-chromium-154.0.8037.98-f7ffacb8763c-06ff4aab2ac9-ccffd5c5fe77.json", 1]
+    ]
+  },
+  {
+    "page": "spec/internal/evidence/s04-hit-test-precomparison-2026-10-07.md",
+    "commit": "aec59c39c807f84cff35305d9faaccc35c2a6f8b",
+    "links": [
+      ["../../../../tests/fixtures/css/s04/hit-test.v1.json", "tests/fixtures/css/s04/hit-test.v1.json", 1]
+    ]
+  }
+]

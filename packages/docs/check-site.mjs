@@ -1,4 +1,5 @@
 // 기본 빌드와 버전별 빌드의 정적 링크를 검사한다. 외부 요청이나 브라우저 실행은 하지 않는다.
+import archives from './archive-links.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import {noticeSnapshot,verifyNotices} from './notices.mjs';
 import {base as versionBase, version} from './version-site.mjs';
@@ -17,6 +18,15 @@ const refs = [];
 let local = 0;
 let repository = 0;
 let absent = 0;
+let historical = 0;
+const expected = new Map();
+for (const { page, commit, links } of archives) {
+  const file = page.slice('spec/'.length, -3) + '.html';
+  for (const [, target, count] of links) {
+    const key = file + ' ' + new URL('https://github.com/ohah/spinon/blob/' + commit + '/' + target).href;
+    expected.set(key, (expected.get(key) ?? 0) + count);
+  }
+}
 function within(dir, name) {
   const path = resolve(dir, name);
   const rel = relative(dir, path);
@@ -39,6 +49,11 @@ for (const name of readdirSync(site, {recursive: true})) {
       if (url.hash && file.endsWith('.html')) refs.push([name, file, decodeURIComponent(url.hash.slice(1))]);
       local++;
     } else if (url.origin === 'https://github.com') {
+      const key = name.split(sep).join('/') + ' ' + url.href;
+      if (expected.has(key)) {
+        expected.set(key, expected.get(key) - 1);
+        historical++;
+      }
       const found = /^\/ohah\/spinon\/(?:blob|tree)\/main\/(.*)/.exec(url.pathname);
       if (found) {
         within(root, decodeURIComponent(found[1]));
@@ -47,6 +62,7 @@ for (const name of readdirSync(site, {recursive: true})) {
     }
   }
 }
+for (const [key, remaining] of expected) assert.equal(remaining, 0, key);
 for (const [name, file, id] of refs) assert.ok(ids.get(file)?.has(id), name + ' → ' + file + '#' + id);
 if(base===versionBase){
   const notices=noticeSnapshot(root,version);
@@ -86,4 +102,4 @@ for(const [,source,url] of pairs){
   assert.ok(url.startsWith(base));
   assert.deepEqual(readFileSync(within(site,url.slice(base.length))),readFileSync(within(root,source)));
 }
-console.log(JSON.stringify({pages: ids.size, local, repository, fragments: refs.length, absent}));
+console.log(JSON.stringify({pages: ids.size, local, repository, fragments: refs.length, historical, absent}));

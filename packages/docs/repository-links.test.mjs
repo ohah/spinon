@@ -91,3 +91,38 @@ test('과거 원시 링크와 행 참조는 저장소로, 같은 페이지의 �
   const lines = prepareLinks(link('../../STATUS.md#L2-L5'), archive, root);
   assert.equal(lines.url, 'https://github.com/ohah/spinon/blob/main/spec/STATUS.md?plain=1#L2-L5');
 });
+
+test('보관 기록에서 인용한 커밋의 한 줄과 범위를 연결하고 다른 문서와 주소를 구분한다', t => {
+  const { root, archive } = fixture(t);
+  const folder = join(root, 'spec/internal/evidence');
+  const page = join(folder, 'c11-4-auto-repeat-neighbors-2026-10-20/implementation-review-20.md');
+  const url = '../../../../crates/spinon-layout/src/grid.rs:368';
+  const repo = 'https://github.com/ohah/spinon/blob/';
+  assert.equal(prepareLinks(link(url), page, root).url,
+    repo + '6fcce3d9abd92b8b23a03f813f942de740d4fbb0/crates/spinon-layout/src/grid.rs#L368');
+  const sticky = join(folder, 'c12-5-sticky-runtime-2026-10-26/final-source-implementation-review-20-2026-10-26.md');
+  const target = 'tests/fixtures/css/c12/position-sticky-parent-content-edge.html';
+  assert.equal(prepareLinks(link('../../../../' + target + ':6-35'), sticky, root).url,
+    repo + '9bc5d7d080eebb7f556d990b5b67f4c828447dce/' + target + '#L6-L35');
+  for (const other of [url + '?a', url + '#L1', url + '0', '../' + url, url.replace(':', '%3A')]) {
+    assert.equal(prepareLinks(link(other), page, root).type, 'emphasis');
+  }
+  assert.equal(prepareLinks(link(url), archive, root).type, 'emphasis');
+  assert.equal(prepareLinks({ type: 'image', url }, page, root).type, 'emphasis');
+  assert.throws(() => prepareLinks({ type: 'definition', url }, page, root), /찾지 못했/);
+});
+
+test('옛 경로의 깊이가 달라도 확인한 원문에만 연결하고 같은 이름의 로컬 주소는 숨긴다', async t => {
+  const { root } = fixture(t);
+  const page = join(root, 'spec/internal/evidence/c04-12-document-canvas-background-plan-review-20-2026-10-18.md');
+  const path = 'plan/c04-12-document-canvas-background.md';
+  const url = '../../../../' + path;
+  const { archiveAnchors } = await import('./repository-links.mjs');
+  const anchor = { tagName: 'a', properties: { href: url } };
+  archiveAnchors({ root })(anchor, { path: page });
+  assert.equal(anchor.properties.href,
+    'https://github.com/ohah/spinon/blob/84606ecf41afe59db762a6d43dc35fde50dc6733/' + path);
+  const local = prepareLinks(link('/Users/sample/' + path), page, root);
+  assert.equal(local.type, 'emphasis');
+  assert.ok(!JSON.stringify(local).includes('/Users/'));
+});
