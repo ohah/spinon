@@ -148,3 +148,11 @@ Android 16/API 36 ARM64 에뮬레이터와 iPhone 17 Pro / iOS 26.2 Simulator에
 - [Blink 메인 스레드 스케줄러](https://chromium.googlesource.com/chromium/src/+/f10bbdb7693a6ab4f54dd4a73cf68e3c218507a2/third_party/blink/renderer/platform/scheduler/main_thread/main_thread_scheduler_impl.cc) — 입력·컴포지터 중심의 별도 동적 정책. 2026-09-30 확인.
 - [Chromium Blink의 작업 스케줄링 지침](https://chromium.googlesource.com/chromium/src/+/master/third_party/blink/renderer/platform/scheduler/TaskSchedulingInBlink.md) — task source 분류, 입력 우선순위, 비선점 작업, starvation·백그라운드 정책에 관한 내부 문서. 2026-09-30 확인.
 - [WHATWG HTML 이벤트 루프](https://html.spec.whatwg.org/multipage/webappapis.html) — task와 microtask의 별도 실행 모델 참고. 이 문서로 Spinon 이벤트 루프 적합성을 주장하지 않는다.
+
+## Android의 단일 탭 통계
+
+개발 앱에서 대상 Activity에 spinon-taps 인수를 하나만 지정해 dump를 요청하면 메인 스레드에서 PID와 현재 계수를 읽는다. 좌표, 시간, 기기 식별자와 텍스트는 포함하지 않는다. 통계는 Activity 생성 때 0부터 시작한다. 조회는 만료나 꺼냄을 실행하지 않는다.
+
+- attempts는 단일 탭으로 분류해 press에 보낸 터치 수다. 접근성 동작, 드래그와 취소된 접촉은 포함하지 않는다. direct는 바로 전달, queued는 보류, full은 용량 초과, unavailable은 비활성·표시 순번 없음·대기 불가를 센다. 네 수의 합은 attempts와 같다.
+- queued는 taken(꺼냄), expired(500ms 초과), stale(대기한 순번이 현재 순번보다 앞서지 않음), cleared(취소·비활성 등으로 제거), depth(잔여)의 합이다. peak는 보류 깊이의 최댓값이다. 기한은 보류하거나 꺼내는 시점에 검사한다.
+- direct와 taken은 렌더 단계로 넘기는 수다. 이후 대상이 바뀌거나 렌더 단계에서 거부할 수 있다. [같은 버튼을 유지하는 통제 실험](evidence/e05-android-tap-counters-2026-12-29/README.md)에서 안정된 단계마다 이 합, 클릭 결과와 JS의 presented 접수 수를 별도로 대조한다. 두 대기열의 계수는 같은 시점에 읽은 값이 아니다.

@@ -51,4 +51,5 @@ node -e '
 printf '보관한 iOS 누수 판정 불가 상태를 확인했습니다.\n'
 node packages/cli/scripts/lifecycle/verify-threads.mjs
 node packages/cli/scripts/burst/verify-pressure.mjs spec/internal/evidence/e05-android-inputs-2026-12-29
+node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-android-tap-counters-2026-12-29
 printf '\n저장소 회귀 검사를 마쳤습니다. 새 기기 실행과 출시 적합성 판정은 별도입니다.\n'

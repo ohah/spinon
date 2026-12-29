@@ -95,6 +95,17 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
 
     private int keyboardHeight;
 
+    // 개발 앱에서 명시적으로 요청한 경우에만 UI 스레드에서 숫자만 읽는다.
+    @Override public void dump(String prefix, java.io.FileDescriptor fd,
+                               java.io.PrintWriter writer, String[] args) {
+        if (args != null && args.length == 1 && "spinon-taps".equals(args[0]) && preview()) {
+            writer.println(prefix + "spinon-taps " + android.os.Process.myPid() + " " +
+                    waitingTaps.counters());
+            return;
+        }
+        super.dump(prefix, fd, writer, args);
+    }
+
     private void sendPlatform() {
         if (!platformEvents() || isDestroyed()) return;
         boolean active = resumed;
@@ -328,13 +339,20 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void press(float px, float py, long revision, boolean touch) {
-        if (!resumed || revision == 0 || (!touch && revision != shownRevision)) return;
+        if (touch) waitingTaps.recordAttempt();
+        if (!resumed || revision == 0 || (!touch && revision != shownRevision)) {
+            if (touch) waitingTaps.recordUnavailable();
+            return;
+        }
         if (!ready || !waitingTaps.isEmpty()) {
             if (touch && (ready || (pressing != 0 && epoch == pressing))) {
                 waitingTaps.push(px, py, revision, SystemClock.uptimeMillis());
+            } else if (touch) {
+                waitingTaps.recordUnavailable();
             }
             return;
         }
+        if (touch) waitingTaps.recordDirect();
         startPress(px, py, revision, touch);
     }
 

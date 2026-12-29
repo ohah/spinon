@@ -29,7 +29,9 @@ for(const file of ['spinon.json','App.jsx','App.css']){
 const cli=fileURLToPath(new URL('../../src/main.mjs',import.meta.url));
 const flags=['--project',project,'--platform','android','--device',id,'--json'];
 const events=[],steps=[];
-const record={version:'0.1.0-draft',platform:'android',bundler,profile,sources,steps};
+const hostSources=Object.fromEntries(['SpinonActivity.java','SpinonPendingTaps.java'].map(name=>
+  [name,digest(readFileSync(new URL('../../native/'+name,import.meta.url)))]));
+const record={hostSources,version:'0.1.0-draft',platform:'android',bundler,profile,sources,steps};
 const save=()=>writeFileSync(join(root,'run.json'),JSON.stringify(record,null,2)+'\n');
 const env={...process.env};
 if(profile==='weighted')env.SPINON_CLI_WEIGHTED_TASKS='1';
@@ -97,6 +99,13 @@ try {
       [cli,'inspect','tree',...flags,'--session',session],{encoding:'utf8',timeout:20000}));
     const {pid,frame,revision,source,sceneKey,scheduler}=data;
     step.scene={pid,frame,revision,source,sceneKey,scheduler};
+    // 앱의 개발용 dump에서 카운터 한 줄만 채택한다. 시스템 진단 본문은 저장하지 않는다.
+    const response=host.android('dumpsys','activity',app+'/dev.spinon.counter.SpinonActivity','spinon-taps');
+    const lines=response.split(/\r?\n/).map(s=>s.trim()).filter(s=>s.startsWith('spinon-taps '));
+    assert.equal(lines.length,1,'개발 앱의 탭 통계가 한 줄이어야 합니다');
+    const match=/^spinon-taps ([1-9]\d*) (\{.*\})$/.exec(lines[0]);
+    assert(match&&match[1]===pid,'같은 앱 프로세스의 탭 통계가 필요합니다');
+    step.ui={pid:match[1],...JSON.parse(match[2])};
     save();
     host.capture(join(root,index+'.png'));
     console.log(profile,bundler,index,result.labels[0],scheduler?.policy,scheduler?.commands.presented.accepted);

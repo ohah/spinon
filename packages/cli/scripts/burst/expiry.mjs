@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../src/graph-files.mjs';
 
@@ -13,7 +13,13 @@ assert.equal(data.version,'0.1.0-draft');
 const sources=['App.jsx','App.css','Inspector.java','android.sh','spinon.json'].map(f=>'packages/cli/scripts/burst/'+f);
 sources.push('packages/cli/native/SpinonActivity.java','packages/cli/native/SpinonPendingTaps.java',
   'spikes/js-compat/counter-app/build.sh');
-assert.deepEqual(data.sources,Object.fromEntries(sources.map(p=>[p,digest(readFileSync(join(root,p)))])));
+const expected=Object.fromEntries(sources.map(p=>[p,digest(readFileSync(join(root,p)))]));
+// UI 계수를 넣기 전의 고정 자료에만 당시 사용한 호스트 지문을 적용한다.
+if(resolve(dir)===join(root,'spec/internal/evidence/e05-android-expiry-2026-12-29')){
+  expected['packages/cli/native/SpinonActivity.java']='ea535bf2aa1b78832787050879bc0e91a521f56f802f86f7265cc1903a0b1268';
+  expected['packages/cli/native/SpinonPendingTaps.java']='c530125e13199078bf2c9e5204898877a4301e20704487a90787bc0c694c0a09';
+}
+assert.deepEqual(data.sources,expected);
 const bundlers=['vite','rspack'];
 const stages=['before','first','again'];
 assert.deepEqual(data.runs.map(s=>[s.bundler,s.stage]),bundlers.flatMap(b=>stages.map(stage=>[b,stage])));
