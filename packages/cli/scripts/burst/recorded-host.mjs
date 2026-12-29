@@ -33,6 +33,12 @@ function add(platform,hash,...path){
 const transitions='s08-android-accessibility-transitions-2026-12-29';
 add('android',android,transitions);
 const reasons='e05-tap-reasons-2026-12-29';
+const controls=new Map([[join(evidence,reasons,'diagnostic','tree'),'android']]);
+// ec41fba63까지의 모바일 컨트롤 지문이다. 다른 경로와 플랫폼은 현재 지문으로 대조한다.
+export function recordedControls(folder,platform,live){
+  return controls.get(resolve(folder))===platform
+    ? '4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3' : live;
+}
 add('android',beforeSelection.android,reasons,'diagnostic','tree');
 for(const platform of ['android','ios']){
   const current=platform==='ios'?ios:android;
@@ -48,6 +54,10 @@ for(const platform of ['android','ios']){
     }
     for(const profile of ['replace','resize','rename']){
       add(platform,beforeSelection[platform],reasons,platform,profile+'-'+bundler);
+      controls.set(join(evidence,reasons,platform,profile+'-'+bundler),platform);
+    }
+    for(const profile of ['retained','evicted','moved']){
+      controls.set(join(evidence,'e05-tap-window-2026-12-30',platform,profile+'-'+bundler),platform);
     }
     for(const profile of ['replace','pan']){
       frame(platform,current,'s08-replaced-frame-2026-12-29',platform,profile+'-'+bundler);

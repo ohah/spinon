@@ -99,7 +99,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 2026-12-29 · 0.1.0-draft · [계산](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/names.rs) · [비교](evidence/u08-control-names-2026-12-29/README.md)
 
-일반 문서의 button, a, img와 input은 aria-label이 없거나 비었거나 ASCII 공백 문자만 있으면 다른 이름을 찾는다. 그 밖의 명시적 이름은 원문을 유지한다. 이 규칙은 각 장면을 제출할 때 다시 적용한다.
+일반 문서의 button, a, img와 input에서 아래의 ID 참조 이름을 얻지 못하면 aria-label을 사용한다. aria-label이 없거나 비었거나 ASCII 공백 문자만 있으면 다른 이름을 찾는다. 그 밖의 명시적 이름은 원문을 유지한다. 이 규칙은 각 장면을 제출할 때 다시 적용한다.
 
 | 요소 | 대체 이름 | 대체 이름도 비어 있을 때 |
 | --- | --- | --- |
@@ -108,7 +108,20 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 | img | alt | 그림을 모바일 목록에서 제외한다 |
 | input | placeholder | 이름이 빈 편집기를 유지한다 |
 
-예를 들어 `<a href="#help" aria-label="">안내 보기</a>`의 이름은 안내 보기다. 편집기 값은 이름에 들어가지 않는다. 그림의 alt와 입력기의 placeholder는 각자의 역할에서만 사용한다. 문단은 기존의 aria-label, alt, placeholder, 본문 순서를 유지한다. 이름이 없어도 앱 오류를 발생시키지 않는다. 본문을 읽을 때 텍스트 노드를 이어 붙인다. 중첩된 이미지나 별도 레이블을 포함한 일반 이름 계산, 공백 정규화 전체, 읽기 프로그램의 발화는 검증하지 않았다.
+예를 들어 `<a href="#help" aria-label="">안내 보기</a>`의 이름은 안내 보기다. 편집기 값은 이름에 들어가지 않는다. 그림의 alt와 입력기의 placeholder는 각자의 역할에서만 사용한다. 문단도 참조 이름이 없으면 기존의 aria-label, alt, placeholder, 본문 순서를 유지한다. 이름이 없어도 앱 오류를 발생시키지 않는다. 본문을 읽을 때 텍스트 노드를 이어 붙인다. 중첩된 이미지나 별도 레이블을 포함한 일반 이름 계산, 공백 정규화 전체, 읽기 프로그램의 발화는 검증하지 않았다.
+
+## 다른 요소를 가리키는 이름
+
+2026-12-30 · 0.1.0-draft · [ID 조회](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/references.rs) · [세 환경 비교](evidence/u08-labelled-by-2026-12-30/README.md)
+
+문서의 아홉 요소에서 문자열 `aria-labelledby`를 설정하거나 지울 수 있다. 모바일은 button, a, img, input, p와 단순 목록의 ul, li를 만들 때 참조 이름을 먼저 찾는다. div와 span도 설명을 제공할 수 있다. 이 속성만으로 새 접근성 요소가 생기지는 않는다.
+
+예를 들어 `<button id="action" aria-label="확인" aria-labelledby="action left">진행</button>`과 `<span id="left">예약</span>`이 있으면 버튼 이름은 ‘확인 예약’이다. left를 지우면 ‘확인’이 된다.
+
+- 같은 제출에서 연결된 노드만 문서 순서로 조회한다. UTF-16 ID가 같으면 첫 요소를 쓴다. HTML 공백으로 나눈 참조를 순서대로 읽고, 없는 대상과 공백뿐인 결과를 건너뛴다. Chrome 159에서 같은 참조를 두 번 쓰면 이름도 두 번 나타났다.
+- 참조 대상에서 다시 aria-labelledby를 따르지 않는다. 공백만 있는 aria-label을 제외한 명시적 이름, 그림의 alt 또는 아홉 요소의 본문을 읽는다. 다른 편집기의 value와 placeholder는 가져오지 않는다. 참조에서 나온 연속 ASCII 공백은 하나로 합치고 양 끝의 한 칸은 유지한다.
+- 레이아웃 상자가 없는 설명을 직접 가리키면 숨긴 자손도 읽는다. 상자가 있는 설명에서는 상자가 없는 자손 요소를 생략한다. CSS 가시성 전반과 일반 중첩 컨트롤의 이름 계산은 범위 밖이다.
+- 참조를 펼칠 때 방문할 노드와 읽는 UTF-16 단위를 합쳐 이름당 1,048,576, 제출당 16,777,216까지 쓴다. 한도를 넘긴 이름은 일부만 내보내지 않고 기존 대체 이름을 사용한다. 이 수치는 문서 브리지가 다루는 값 크기에 맞춘 내부 처리 한도다.
 
 ## 단순 목록
 

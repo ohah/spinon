@@ -1,0 +1,13 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "단계 1 버튼 0 링크 0"
+  - button "신청 확인" [ref=e2]
+    - StaticText "진행"
+  - link "신청 내역" [ref=e3]
+    - StaticText "자세히"
+  - image "신청"
+  - textbox "내역" [ref=e4]
+  - list "내역"
+    - listitem " 이름 찾기 " [level=1, ref=e6]
+      - StaticText "한 줄"
+  - button "다음" [ref=e5]

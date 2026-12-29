@@ -1,0 +1,13 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "단계 4 버튼 0 링크 0"
+  - button "확인 예약" [ref=e2]
+    - StaticText "진행"
+  - link "내역 예약" [ref=e3]
+    - StaticText "자세히"
+  - image "내역 내역"
+  - textbox " 이름 찾기 " [ref=e4]
+  - list "예약"
+    - listitem "내역" [level=1, ref=e6]
+      - StaticText "한 줄"
+  - button "다음" [ref=e5]

@@ -120,7 +120,8 @@ export function attributes(type, props, sourceAttribute) {
     // 전용 속성은 위의 플랫폼·도구별 검증을 통과해야 한다.
     const userData = key.length <= 1024 && /^data-[a-z0-9_.:-]+$/.test(key) &&
       !key.startsWith('data-spinon-');
-    if (!userData && key !== 'id' && key !== 'className' && key !== 'aria-label' && !allowed.includes(key)) {
+    if (!userData && key !== 'id' && key !== 'className' && key !== 'aria-label' &&
+        key !== 'aria-labelledby' && !allowed.includes(key)) {
       throw new TypeError('지원하지 않는 속성 ' + type + '.' + key);
     }
     if (value == null) continue;

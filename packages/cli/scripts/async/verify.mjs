@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {copyFileSync,cpSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,unlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {originalCli} from '../guard/terminal/archive.mjs';
 import {basename,join,resolve} from 'node:path';
@@ -18,12 +18,34 @@ const [path,selected,system]=args;
 const root=resolve(path),file=fileURLToPath(import.meta.url);
 const project=fileURLToPath(new URL('./',import.meta.url));
 const compilers=['vite','rspack'],platforms=['web','ios','android'];
+// J12의 웹 터치 처리기와 모바일 렌더러를 임시 패키지 트리에만 복원한다.
+function originalBuild(temp,platform){
+  const main=originalCli(temp);
+  if(platform==='web')return main;
+  const source=fileURLToPath(new URL('../../../',import.meta.url));
+  const tree=join(temp,'archive','packages');
+  const react=join(tree,'react');
+  const renderer=join(tree,'renderer');
+  const saved=new URL('../../../../spec/internal/evidence/u08-labelled-by-2026-12-30/renderer.mjs.txt',import.meta.url);
+  assert.equal(digest(readFileSync(saved)),'1590d94a40deb620f85fb19d1b4734cc506a5f71b575a4d44c951d69374272f5');
+  assert.ok(lstatSync(react).isSymbolicLink());
+  unlinkSync(react);
+  cpSync(join(source,'react/src'),join(react,'src'),{recursive:true});
+  copyFileSync(join(source,'react/package.json'),join(react,'package.json'));
+  symlinkSync(join(source,'react/node_modules'),join(react,'node_modules'),'dir');
+  mkdirSync(join(renderer,'src'),{recursive:true});
+  copyFileSync(join(source,'renderer/package.json'),join(renderer,'package.json'));
+  copyFileSync(saved,join(renderer,'src/document.mjs'));
+  const modules=join(react,'src/node_modules/@spinon');
+  mkdirSync(modules,{recursive:true});
+  symlinkSync(renderer,join(modules,'renderer'),'dir');
+  return main;
+}
 async function rebuild(platform,bundler,taps){
-  // J12에서 수집한 웹 번들만 당시의 터치 처리기가 필요하다.
-  const archived=platform==='web'&&basename(root)==='j12-routed-async-2026-12-29';
+  const archived=basename(root)==='j12-routed-async-2026-12-29';
   const temp=archived?mkdtempSync(join(tmpdir(),'spinon-async-')):null;
   try{
-    const cli=temp&&pathToFileURL(originalCli(temp));
+    const cli=temp&&pathToFileURL(originalBuild(temp,platform));
     const compiler=cli?(await import(new URL('./bundle.mjs',cli))).compile:compile;
     const dev=cli?(await import(new URL('./refresh.mjs',cli))).devCompiler:devCompiler;
     const {report}=await dev(compiler,project,platform,bundler,'document',taps)();

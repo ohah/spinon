@@ -1,0 +1,1163 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ]
+  },
+  "sources": {
+    "App.jsx": "a76327557b837811b959f01918e30eda5e1ec7ed6a47265a01cd1dcd0a2b6754",
+    "App.css": "1486b27b7be2f03026e776b572f2415db3b5fcb2aaafefd865f2f1ad3febe7e7",
+    "image.png": "e1fba3d4fae2c0157cb399baf6865011de69e53eaea02ebdc8bbe71a7ac50ebe",
+    "spinon.json": "ace6dcef3cdf5bab67fbcbb1ff9239e05757c765d0b90102a2368839b41ee4f9"
+  },
+  "bundle": "1f3d45475ef493eeaaf67d784a9abdac95909a51debb2c98b9f59cef40806a01",
+  "inputs": {
+    "packages/renderer/src/document.mjs": "af8f5aaf9e42edbddefb130544a9eea133b22b866f84dd5c0338fa7ddedf5dd8",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs": "69e11680750abd9982c51cf45fb93f4c84fefc94e7f4e6a4a62741b4a5d94073",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/names.rs": "cb003b42b823854089579b8830d20a33a8cac9b099f4166d9f55e7303f7a309c",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/list.rs": "4dff625b0a8e77b65dbaed84bed4c32755cf57e99d445a34de4ea8172f536af3",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/references.rs": "995c9438ad087a555be545d166109ee928f51f146f70e1becd74c676b0f5137d",
+    "packages/cli/scripts/record-host.mjs": "444d28861f7a34eb860b7f1a5fc49efbd35cb555825484ed49dfd7044483893c",
+    "packages/cli/scripts/labelled-by/run.mjs": "444aa79a1b95fe8be69da4e5c5e6773650bb325b5a3d53bcc9142c97b3434f1c"
+  },
+  "emptyAtLaunch": 0,
+  "steps": [
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 0 버튼 0 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인 예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역 예약",
+        "value": "내역 예약",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "내역 내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": " 이름 찾기 ",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 1 버튼 0 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "신청 확인",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "신청 내역",
+        "value": "신청 내역",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "신청",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": "내역",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": " 이름 찾기 ",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 2 버튼 0 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "안내",
+        "value": "안내",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "도형",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "목록",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "항목",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 3 버튼 0 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "안내",
+        "value": "안내",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "도형",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "목록",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "항목",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 4 버튼 0 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인 예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역 예약",
+        "value": "내역 예약",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "내역 내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": " 이름 찾기 ",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 4 버튼 1 링크 0",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인 예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역 예약",
+        "value": "내역 예약",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "내역 내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": " 이름 찾기 ",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ],
+    [
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.LinearLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.widget.FrameLayout",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400
+        }
+      },
+      {
+        "role": "android.view.SurfaceView",
+        "label": "",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 0,
+          "y": 128,
+          "width": 1080,
+          "height": 2209
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "단계 4 버튼 1 링크 1",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 181,
+          "width": 974,
+          "height": 78
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "확인 예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 291,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역 예약",
+        "value": "내역 예약",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 448,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ImageView",
+        "label": "내역 내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 606,
+          "width": 157,
+          "height": 105
+        }
+      },
+      {
+        "role": "android.widget.EditText",
+        "label": " 이름 찾기 ",
+        "value": "검색",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 742,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.ListView",
+        "label": "예약",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.TextView",
+        "label": "내역",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 900,
+          "width": 682,
+          "height": 126
+        }
+      },
+      {
+        "role": "android.widget.Button",
+        "label": "다음",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 53,
+          "y": 1057,
+          "width": 682,
+          "height": 126
+        }
+      }
+    ]
+  ],
+  "frames": [
+    {
+      "png": "9a3981adf07880d221ac6d235b9617c429f03f4b1e3f3a8a25182cf4aa917c86"
+    },
+    {
+      "png": "b0abe4b15e5e3e41680a4ee76c9859bfea7d727c18ece296fdcb62ac7d202650"
+    },
+    {
+      "png": "f846db48425868f21785e9ef15e441a044e85ac92c9673adb2264b2767281d42"
+    },
+    {
+      "png": "4fbde5b5028ad558e5d2aab0bd0f7a229f81bfdcbf2731d24a18a4d6d006e942"
+    },
+    {
+      "png": "377209f92c980bf703b42dd34897e7df095926fd151c5e460214ba856d9225f3"
+    },
+    {
+      "png": "3fb2ad428488402097a665fcd9c14085e63f9dba91c70e2d9df8558224e455be"
+    },
+    {
+      "png": "d3974b9b8dcbc78d5e1b9fb65ba8ab6ccb175c3b666b11aee571f5322d1efa92"
+    }
+  ]
+}

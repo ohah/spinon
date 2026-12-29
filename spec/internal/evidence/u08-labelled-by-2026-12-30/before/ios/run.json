@@ -1,0 +1,832 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false
+  },
+  "sources": {
+    "App.jsx": "a76327557b837811b959f01918e30eda5e1ec7ed6a47265a01cd1dcd0a2b6754",
+    "App.css": "1486b27b7be2f03026e776b572f2415db3b5fcb2aaafefd865f2f1ad3febe7e7",
+    "image.png": "e1fba3d4fae2c0157cb399baf6865011de69e53eaea02ebdc8bbe71a7ac50ebe",
+    "spinon.json": "ace6dcef3cdf5bab67fbcbb1ff9239e05757c765d0b90102a2368839b41ee4f9"
+  },
+  "bundle": "40348b3daa07d32417aebfe8179aed3870dd86b75e8cc4bc158b9b09a64d6d7b",
+  "inputs": {
+    "packages/renderer/src/document.mjs": "af8f5aaf9e42edbddefb130544a9eea133b22b866f84dd5c0338fa7ddedf5dd8",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs": "4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/names.rs": "cb003b42b823854089579b8830d20a33a8cac9b099f4166d9f55e7303f7a309c",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/list.rs": "3acfc55add4580af3fd0578d7fb663708f52568f994a549d23fc22cf52c5ff34",
+    "packages/cli/scripts/record-host.mjs": "444d28861f7a34eb860b7f1a5fc49efbd35cb555825484ed49dfd7044483893c",
+    "packages/cli/scripts/labelled-by/run.mjs": "3832bd16f5e5e3e1aad0d1809a2e5e3cdb69efbf9683d2f053081f52408b0b4b"
+  },
+  "steps": [
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 0 버튼 0 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 1 버튼 0 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 2 버튼 0 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 3 버튼 0 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 4 버튼 0 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 4 버튼 1 링크 0",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ],
+    [
+      {
+        "label": "스피논",
+        "value": null,
+        "enabled": true,
+        "role": "AXApplication",
+        "frame": {
+          "y": 0,
+          "x": 0,
+          "width": 402,
+          "height": 874
+        }
+      },
+      {
+        "label": "단계 4 버튼 1 링크 1",
+        "value": null,
+        "enabled": true,
+        "role": "AXStaticText",
+        "frame": {
+          "y": 82,
+          "x": 20,
+          "width": 362,
+          "height": 30
+        }
+      },
+      {
+        "label": "확인",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 124,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "안내",
+        "value": null,
+        "enabled": true,
+        "role": "AXLink",
+        "frame": {
+          "y": 184,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "도형",
+        "value": null,
+        "enabled": true,
+        "role": "AXImage",
+        "frame": {
+          "y": 244,
+          "x": 20,
+          "width": 60,
+          "height": 40
+        }
+      },
+      {
+        "label": "검색",
+        "value": "검색",
+        "enabled": true,
+        "role": "AXTextField",
+        "frame": {
+          "y": 296,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      },
+      {
+        "label": "목록",
+        "value": null,
+        "enabled": true,
+        "role": "AXGroup",
+        "frame": {
+          "y": 356,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        },
+        "roleDescription": "list",
+        "rowAtCenter": {
+          "label": "항목",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 356,
+            "x": 20,
+            "width": 260,
+            "height": 48
+          }
+        }
+      },
+      {
+        "label": "다음",
+        "value": null,
+        "enabled": true,
+        "role": "AXButton",
+        "frame": {
+          "y": 416,
+          "x": 20,
+          "width": 260,
+          "height": 48
+        }
+      }
+    ]
+  ],
+  "frames": [
+    {
+      "png": "fdd449bae027d4f0a3854f703e09c4b7828f603ca1de30f72ae2eb3fb3125b10"
+    },
+    {
+      "png": "05ddf50feffe1e7be0ef67ebab19ecf84ac654219ad2df7a1934fdea02de6433"
+    },
+    {
+      "png": "faf1600ad68c209193b6551db26919c8ac51ba950aa3d38f4e5e1c1b7fcd3498"
+    },
+    {
+      "png": "4b30aa056fe2bd23d0f614a072c8ebc09ec4b96bc8aaf149c20d2e3629fcf1e7"
+    },
+    {
+      "png": "7bddda29923c3950e993a8aefa7b2e8515d8622aca2968754426e28cc706075b"
+    },
+    {
+      "png": "1a096c60f9cee2a3b454ad982b8bacbd773794b7b80c3e453b9381def5e8cc7a"
+    },
+    {
+      "png": "5fec2fb6cfe3c7f6ebff497b8f14824a538f5608ace6ced9a26a3f7a33565794"
+    }
+  ]
+}

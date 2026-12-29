@@ -68,8 +68,19 @@ export function recordInputs(framework,bundler) {
   return Object.fromEntries(files.map(name=>[name,digest(readFileSync(new URL(name,project)))]));
 }
 
-// 과거의 완전한 종합 기록일 때만 보존한 당시 검사기를 사용한다.
-// 기록 내용에서 경로나 검증할 해시를 골라 쓰지 않는다. 예제와 런타임은 계속 직접 확인한다.
+// a35b1a6c8의 소스와 직접 대조한 지문이다. 종합 기록 전체가 일치할 때만 적용한다.
+// 새 실행과 변경된 기록에는 현재 어댑터와 렌더러를 사용한다.
+const previousHost='c66ce2879f5ef50d1a9a0f8fe70f3dec190e90d18f031a3b9e9703af402ef777';
+function recordedRenderer(hashes,framework) {
+  hashes['../../../renderer/src/document.mjs']='8f0a517fa504d456c2e37525cc86028c1b252f5e2f7eeb5a850cd1bd10cdf84b';
+  if (framework==='vue') {
+    hashes['../../../vue/src/document.mjs']='3fb7461551bb4eb68ffc7cb06c0b710f4dc092037f09f0cd22926f109c7d6051';
+  } else {
+    hashes['../../../svelte/src/document.mjs']='ffdaa269c5784724d54c353f3345dc8cd1fe76d0c1e784c68bf7b103b71042f6';
+    hashes['../../../svelte/src/renderer.mjs']='bfb2274fa0b6d9230585c9cb61fcdbb19d114af2f6f1a1d6f736a1ea77a27aaf';
+  }
+}
+
 function recordedInputs(framework,matrix,compiler) {
   const hashes = recordInputs(framework,compiler);
   if (!matrix) return hashes;
@@ -79,16 +90,23 @@ function recordedInputs(framework,matrix,compiler) {
   const base = new URL('../../../spec/internal/evidence/x16-tools-2026-12-28/',import.meta.url);
   const archived = key=>digest(readFileSync(new URL(key+'.mjs.txt',base)));
   const id=digest(matrix);
+  if (compiler==='vite' && !framework && id==='0a36a00cdabe0650804e3c3bdf268011891c57c446c3d52e0d754ca52f24c127') {
+    hashes['../../scripts/record-host.mjs']=previousHost;
+    return hashes;
+  }
   const rspack=compiler==='rspack' && [
     'fd922f0ccd2dc31e5089f72116c25ef086634b4c126aecf3fd6815cb0ab9eea1',
     '91382653c2f1d6a9b87624da9e9f0f31dd2674a55aa799f961631a4519fa3946',
   ].includes(id);
   if (framework && (rspack || (compiler==='vite' && id==='aba03f0946727ded6cf0f7e47765ab19f3735e1fe199acda09c86b8c48bb82fb'))) {
+    recordedRenderer(hashes,framework);
+    hashes['../../scripts/record-host.mjs']=previousHost;
     if (rspack) hashes['../../src/rspack.mjs']=archived('55c212034-rspack');
     hashes['../../src/frameworks.mjs']=archived('b85e6c684-frameworks');
     return hashes;
   }
-  if (id!==inputs[0]) return hashes;
+  if (id!==inputs[0] || compiler!=='vite') return hashes;
+  if (framework) recordedRenderer(hashes,framework);
   hashes['../../scripts/check-record.mjs']=archived(inputs[1]+'-check-record');
   hashes['../../scripts/record-host.mjs']=archived('582c5a0ee-record-host');
   if (framework) hashes['../../src/frameworks.mjs']=archived('d72b0c664-frameworks');

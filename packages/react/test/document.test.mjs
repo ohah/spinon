@@ -546,3 +546,27 @@ test('숫자 호출과 제출 화면에서 온 링크 이벤트를 구분한다'
   assert.equal(calls[1].length,1);
   assert.equal(calls[1][0],click);
 });
+
+test('접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다',async()=>{
+  const {root,batches}=fixture();
+  const show=value=>root.render(h('button',{'aria-labelledby':value},'확인'));
+  show('before after');
+  const op=batches[0].find(v=>v.name==='aria-labelledby');
+  assert.equal(op.value,'before after');
+  show('after before');
+  assert.deepEqual(batches[1],[{...op,value:'after before'}]);
+  show(null);
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
+});
+
+test('참조는 문자열만 받고 미지원 ARIA 이름을 열지 않는다',()=>{
+  for(const tag of ['button','a','img','input','ul','li','span']){
+    const {root,batches}=fixture();
+    root.render(h(tag,{'aria-labelledby':'외부'}));
+    assert.equal(batches[0].find(v=>v.name==='aria-labelledby').value,'외부');
+    root.unmount();
+    assert.throws(()=>fixture().root.render(h(tag,{'aria-labelledby':1})),TypeError);
+    assert.throws(()=>fixture().root.render(h(tag,{'aria-label-other':'값'})),TypeError);
+  }
+});

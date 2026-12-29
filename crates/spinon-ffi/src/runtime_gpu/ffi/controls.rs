@@ -3,6 +3,7 @@ mod link;
 mod list;
 mod local_page;
 mod names;
+mod references;
 
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::tap_history::TapRefusal;
@@ -97,6 +98,8 @@ pub(super) fn controls(
             std::iter::once(own).chain(place.ports()),
         ))
     };
+    let has_box = |id| boxes.contains_key(&id);
+    let names = references::References::new(doc, &has_box);
     let mut pending: Vec<_> = doc.root_children().collect();
     pending.reverse();
     while let Some(handle) = pending.pop() {
@@ -114,7 +117,7 @@ pub(super) fn controls(
             continue;
         }
         if kind == "ul"
-            && let Some(list) = list::control(doc, handle, &|node| frame(node, true))
+            && let Some(list) = list::control(doc, handle, &|node| frame(node, true), &names)
         {
             out.push(list);
             continue;
@@ -147,7 +150,9 @@ pub(super) fn controls(
                 .map(|(_, v)| v.to_string_lossy())
         };
         let text = || doc.text_content(handle).map(|t| t.to_string_lossy());
-        let label = names::control_name(kind, attr, text);
+        let label = names
+            .name(element)
+            .unwrap_or_else(|| names::control_name(kind, attr, text));
         if kind == "p" && attr("id").as_deref() == Some("spinon-screen-title") {
             titles.push((visible && !label.trim().is_empty()).then_some(out.len()));
         }

@@ -15,6 +15,7 @@ const variants = {
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
   mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
   enter:'<script>let mode=$state("send");export function change(v){mode=v}</script><input value="A73" enterkeyhint={mode}/>',
+  labelled:'<script>let label=$state("before after");export function change(v){label=v}</script><button aria-labelledby={label}>확인</button>',
   data:'<script>let label=$state("처음");export function change(v){label=v}</script><p data-user-id={label}>자료</p>',
   reservedData:'<p data-spinon-source="42">자료</p>',
   dir:'<script>let dir=$state("RTL");export function change(v){dir=v}</script><p {dir}>글</p>',
@@ -311,4 +312,18 @@ test('처음부터 거절한 문서에서 마운트 효과와 입력을 실행�
   dispatch(1);
   assert.equal(calls,0);
   assert.deepEqual(root.inspect().targets,[]);
+});
+
+test('접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.labelled);
+  const op=batches[0].find(v=>v.name==='aria-labelledby');
+  assert.equal(op.value,'before after');
+  view.change('after before');
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'after before'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
 });

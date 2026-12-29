@@ -439,6 +439,7 @@ test('링크 이동과 취소, 첫 문서 순서와 처리기 연결이 어긋�
     ['svelte-rspack-web/7',r=>r.snapshot='0'.repeat(64)],
     ['svelte-vite-ios/6',r=>r.tree.find(v=>v.label==='Visit').role='AXButton'],
     ['react-vite-android/build',r=>r.runtime['packages/react/src/document.mjs']='0'.repeat(64)],
+    ['vue-vite-ios/build',r=>r.runtime['packages/renderer/src/document.mjs']='0'.repeat(64)],
     ['svelte-vite-android/order',r=>r.steps.reverse()],
     ['mount-before/order',r=>r.steps[0][2]=true],
     ['mount-before/0',r=>r.png='0'.repeat(64)],

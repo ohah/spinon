@@ -1,3 +1,4 @@
+use super::references::References;
 use serde_json::{Value, json};
 use spinon_core::{HostDocumentSnapshot, HostElement, HostNodeHandle, HostNodeKind, NodeId};
 
@@ -17,6 +18,7 @@ fn label(element: &HostElement) -> Option<String> {
 fn row(
     doc: &HostDocumentSnapshot,
     item: HostNodeHandle,
+    names: &References<'_>,
     frame: &impl Fn(NodeId) -> Option<[f32; 4]>,
 ) -> Option<(bool, Value)> {
     let HostNodeKind::Element(li) = doc.node(item)?.kind() else {
@@ -41,8 +43,14 @@ fn row(
     let HostNodeKind::Element(content) = doc.node(text)?.kind() else {
         return None;
     };
-    let name = label(li)
-        .or_else(|| label(content))
+    let name = names
+        .name(li)
+        .or_else(|| label(li))
+        .or_else(|| {
+            (text != item)
+                .then(|| names.name(content).or_else(|| label(content)))
+                .flatten()
+        })
         .or_else(|| doc.text_content(text).map(|t| t.to_string_lossy()))?;
     if name.trim().is_empty() {
         return None;
@@ -58,6 +66,7 @@ pub(super) fn control(
     doc: &HostDocumentSnapshot,
     list: HostNodeHandle,
     frame: &impl Fn(NodeId) -> Option<[f32; 4]>,
+    names: &References<'_>,
 ) -> Option<Value> {
     let HostNodeKind::Element(ul) = doc.node(list)?.kind() else {
         return None;
@@ -65,7 +74,7 @@ pub(super) fn control(
     let [x, y, width, height] = frame(list.id())?;
     let candidates: Vec<_> = doc
         .children(list)?
-        .map(|item| row(doc, item, frame))
+        .map(|item| row(doc, item, names, frame))
         .collect::<Option<_>>()?;
     let rows: Vec<_> = candidates
         .into_iter()
@@ -75,7 +84,7 @@ pub(super) fn control(
         return None;
     }
     Some(
-        json!({"id":list.id().get(),"kind":"ul","label":label(ul).unwrap_or_default(),
+        json!({"id":list.id().get(),"kind":"ul","label":names.name(ul).or_else(|| label(ul)).unwrap_or_default(),
         "disabled":false,"x":x,"y":y,"width":width,"height":height,"items":rows}),
     )
 }

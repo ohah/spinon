@@ -1,0 +1,7 @@
+test runtime_gpu::ffi::controls::references::tests::ignores_non_html_sources_and_never_exposes_field_values_or_injected_scripts ... ok
+test runtime_gpu::ffi::controls::references::tests::direct_hidden_text_is_read_but_hidden_descendants_of_visible_text_are_not ... ok
+test runtime_gpu::ffi::controls::references::tests::first_connected_id_follows_reordering_and_old_snapshot_is_stable ... ok
+test runtime_gpu::ffi::controls::references::tests::reference_expansion_limits_do_not_return_partial_names ... ok
+test runtime_gpu::ffi::controls::references::tests::resolves_in_idref_order_including_self_and_does_not_follow_another_reference ... ok
+test runtime_gpu::ffi::controls::references::tests::uses_utf16_ids_and_html_spaces_without_normalizing_unrelated_keys ... ok
+test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s

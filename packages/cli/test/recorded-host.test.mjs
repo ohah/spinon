@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {recordInputs,verifyMatrix} from '../scripts/html-results.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
+import {recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
 
@@ -35,6 +37,35 @@ test('선택 변경 전의 기각 사유는 당시 호스트와 네 칸 행을 �
     assert.equal(recordedHost(join(reasons,platform,'pan-vite'),platform,live),live);
     assert.equal(recordedHost(join(reasons,'diagnostic/tree'),platform,live),platform==='android'?pin:live);
     assert.equal(recordedFrameSources(capture,platform),null);
+  }
+});
+
+test('문서 참조 이전 컨트롤은 보관된 기각 사유와 창 기록에만 쓴다',()=>{
+  const live='현재';
+  for(const platform of ['android','ios']){
+    const window=join(base,'e05-tap-window-2026-12-30',platform);
+    const capture=join(window,'retained-vite');
+    const original=recordedControls(capture,platform,live);
+    assert.match(original,/^[a-f0-9]{64}$/);
+    assert.equal(recordedControls(join(base,'e05-tap-reasons-2026-12-29',platform,'rename-rspack'),platform,live),original);
+    assert.equal(recordedControls(capture,platform==='ios'?'android':'ios',live),live);
+    for(const path of [capture+'-copy',join(window,'rename-vite'),join(window,'copy','retained-vite')]){
+      assert.equal(recordedControls(path,platform,live),live);
+    }
+  }
+});
+
+test('종합 기록 전체가 달라지면 과거 어댑터 지문을 허용하지 않는다',()=>{
+  const group=join(base,'j18-frameworks-2026-12-28','vite');
+  const original=readFileSync(join(group,'matrix.json'));
+  const changed=Buffer.concat([original,Buffer.from(' ')]);
+  for(const framework of ['vue','svelte']){
+    const path=join(group,framework);
+    const recorded=verifyMatrix(path,framework,original);
+    const renderer='../../../renderer/src/document.mjs';
+    assert.notEqual(recorded.hashes[renderer],recordInputs(framework,'vite')[renderer]);
+    assert.throws(()=>verifyMatrix(path,framework,changed),assert.AssertionError);
+    assert.throws(()=>verifyMatrix(path,framework),assert.AssertionError);
   }
 });
 

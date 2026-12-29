@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../../src/graph-files.mjs';
+import {recordedControls} from '../recorded-host.mjs';
 import {decodeScheduler} from '../../../src/inspect-scheduler.mjs';
 import {renderSources,sizeSources,windowInput,windowProfiles} from './inputs.mjs';
 
@@ -97,6 +98,7 @@ export function verifyWindow(root,platform,bundler,profile){
   const folder=join(root,platform,profile+'-'+bundler);
   const run=JSON.parse(readFileSync(join(folder,'run.json')));
   const args={platform,bundler,profile,...expectedSources(profile,platform)};
+  args.hostSources['controls.rs']=recordedControls(folder,platform,args.hostSources['controls.rs']);
   const check=record=>{
     inspect(record,args);
     for(const step of record.steps){

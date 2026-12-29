@@ -243,3 +243,18 @@ test('숫자 호출과 제출 화면에서 온 링크 이벤트를 구분한다'
   assert.equal(calls[1].length,1);
   assert.equal(calls[1][0],click);
 });
+
+test('접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다',async()=>{
+  const {root,batches}=fixture();
+  const name=ref('before after');
+  root.mount({render:()=>h('button',{'aria-labelledby':name.value},'확인')});
+  const op=batches[0].find(v=>v.name==='aria-labelledby');
+  assert.equal(op.value,'before after');
+  name.value='after before';
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'after before'}]);
+  name.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:op.name}]);
+  await root.unmount();
+});

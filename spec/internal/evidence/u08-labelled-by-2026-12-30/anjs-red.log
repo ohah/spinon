@@ -1,0 +1,13 @@
+✖ 접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다 (6.075458ms)
+✖ 참조는 문자열만 받고 미지원 ARIA 이름을 열지 않는다 (0.495875ms)
+✖ 접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다 (2.189041ms)
+✖ 접근성 이름의 참조를 바꾸고 제거해도 같은 요소를 유지한다 (2.774125ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.958833
+TypeError: 지원하지 않는 속성 button.aria-labelledby

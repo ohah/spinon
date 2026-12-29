@@ -69,6 +69,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-auto-tr
 node packages/cli/scripts/dom/verify-grid-implicit.mjs --verify spec/internal/evidence/c21-grid-auto-tracks-2026-12-29/implicit.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-custom-event-2026-12-29 custom
+node packages/cli/scripts/labelled-by/verify.mjs spec/internal/evidence/u08-labelled-by-2026-12-30
+node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/x16-frameworks-2026-12-28 --verify
+node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/x03-frameworks-2026-12-28 --verify rspack
+node packages/cli/scripts/check-html.mjs spec/internal/evidence/j18-frameworks-2026-12-28/react --verify
+node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/j18-frameworks-2026-12-28/vite --verify
+node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/j18-frameworks-2026-12-28/rspack --verify rspack
 node packages/cli/scripts/routed-click/verify.mjs spec/internal/evidence/j12-routed-click-2026-12-29
 node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-routed-click-2026-12-29/buttons --verify
 node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-grid-2026-12-29
