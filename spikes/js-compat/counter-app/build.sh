@@ -113,8 +113,13 @@ if [[ "$platform" != android ]]; then
   if [[ "$platform" = ios ]]; then
     plutil -replace CFBundleIdentifier -string "$SPINON_CLI_ID" "$app/Info.plist"
   fi
+  ios_source="$src/ios.mm"
+  if [[ "${SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST:-0}" = 1 ]]; then
+    [[ "$platform" = ios && "$mode" = document && "${SPINON_CLI_PREVIEW:-0}" = 1 && "${SPINON_CLI_OTA:-0}" != 1 ]]
+    ios_source="$root/packages/cli/scripts/burst/cancel/Touch.mm"
+  fi
   xcrun --sdk iphonesimulator clang++ -target arm64-apple-ios18.0-simulator \
-    -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" "$src/ios.mm" \
+    -isysroot "$(xcrun --sdk iphonesimulator --show-sdk-path)" -fobjc-arc "${common[@]}" "$ios_source" \
     "$target/aarch64-apple-ios-sim/release/libspinon_ffi.a" "$v8/out/boson-ios-sim/obj/libv8_monolith.a" \
     -framework Metal -framework QuartzCore -framework UIKit -framework CoreText -framework CoreGraphics -framework BrowserEngineCore \
     -framework CoreFoundation -framework Foundation -o "$app/$name"

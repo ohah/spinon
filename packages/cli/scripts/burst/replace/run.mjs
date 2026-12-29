@@ -13,7 +13,12 @@ function inject(host,id,socket,frame,action){
   const up=Math.round(y-height/2);
   assert([...point,up].every(n=>Number.isSafeInteger(n)&&n>0&&n<4096));
   const [a,b]=point.map(String);
-  if(action==='pan'){
+  if(action==='cancel'){
+    assert(socket);
+    execFileSync(process.env.IDB||'idb',
+      ['--companion',socket,'ui','tap','--duration','0.45',a,b],
+      {stdio:'pipe',timeout:15000,env:(({PATH,HOME,USER,TMPDIR})=>({PATH,HOME,USER,TMPDIR}))(process.env)});
+  }else if(action==='pan'){
     if(socket)execFileSync(process.env.IDB||'idb',
       ['--companion',socket,'ui','swipe','--duration','0.12','--delta','24',a,b,a,String(up)],
       {stdio:'pipe',timeout:15000,env:(({PATH,HOME,USER,TMPDIR})=>({PATH,HOME,USER,TMPDIR}))(process.env)});
@@ -35,7 +40,7 @@ function inject(host,id,socket,frame,action){
 }
 
 export async function replacement({root,profile,host,id,socket,observe,until,inspect,steps,save}){
-  const actions=profile==='pan'?['pan','first']:['replace'];
+  const actions=profile==='replace'?['replace']:[profile,'first'];
   let frame;
   for(const action of ['start',...actions,'fresh','removed']){
     const step={action};

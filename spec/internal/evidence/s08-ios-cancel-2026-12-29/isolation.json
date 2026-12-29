@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "fixture",
+    "size": 58550080,
+    "sha256": "e21479c433972d20ca2b1a271a3e5988a718748e54ea97292de80edac87e0ea6",
+    "found": [
+      "SpinonView",
+      "CancelTestView",
+      "CancelTestApp",
+      "CompletedTap",
+      "spinon-cancel.json"
+    ]
+  },
+  {
+    "mode": "preview",
+    "size": 58547328,
+    "sha256": "ff97a83671df01d80c4a4853a03c0df91601d2e0806a3ba4e132d2d0925440bb",
+    "found": [
+      "SpinonView"
+    ]
+  },
+  {
+    "mode": "normal",
+    "size": 58429360,
+    "sha256": "41e4d7d3e0abf10c12d4b00d646b8d9947b5c323cadd0e010d204328fb3d16b0",
+    "found": [
+      "SpinonView"
+    ]
+  }
+]

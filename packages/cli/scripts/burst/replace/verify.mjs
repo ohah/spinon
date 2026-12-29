@@ -11,10 +11,12 @@ const hashes=(prefix,names)=>Object.fromEntries(names.map(name=>
 const sources=hashes('./',['spinon.json','App.css','App.jsx']);
 
 function inspect(run,bundler,profile,platform){
-  const pan=profile==='pan';
+  const pan=profile==='pan',cancel=profile==='cancel',replaced=profile==='replace';
+  assert(pan||replaced||cancel);
+  if(cancel)assert.equal(platform,'ios');
   const {steps}=run;
-  assert.deepEqual(steps.map(s=>s.action),pan?
-    ['start','pan','first','fresh','removed']:['start','replace','fresh','removed']);
+  assert.deepEqual(steps.map(s=>s.action),replaced?
+    ['start','replace','fresh','removed']:['start',profile,'first','fresh','removed']);
   assert.equal(run.version,'0.1.0-draft');
   assert.equal(run.bundler,bundler);
   assert.equal(run.profile,profile);
@@ -22,7 +24,9 @@ function inspect(run,bundler,profile,platform){
   assert.equal(run.exit,0);
   assert.deepEqual(run.sources,sources);
   const specific=platform==='ios'?['ios.mm','ios_taps.h']:['SpinonActivity.java','SpinonPendingTaps.java'];
-  assert.deepEqual(run.hostSources,hashes('../../../native/',[...specific,'app.h','tap_frames.h']));
+  const expectedSources=hashes('../../../native/',[...specific,'app.h','tap_frames.h']);
+  if(cancel)Object.assign(expectedSources,hashes('../cancel/',['Touch.mm']));
+  assert.deepEqual(run.hostSources,expectedSources);
   const first=steps[0],changed=steps.at(-3);
   const start=first.frames.buttons[0],end=changed.frames.buttons[0];
   assert(positive(start)&&positive(end)&&start!==end);
@@ -31,9 +35,16 @@ function inspect(run,bundler,profile,platform){
   assert([x,y,width,height].every(n=>Number.isFinite(n)&&n>0));
   const pid=first.scene.pid;
   let previous=[];
+  const events=['start'];
   for(const step of steps){
     const {action,labels,button,ui,scene,frames}=step;
-    const initial=action==='start'||action==='pan';
+    const initial=action==='start'||action==='pan'||action==='cancel';
+    if(cancel){
+      if(action==='cancel')events.push('began','hold','cancelled','late','late','lift');
+      if(!initial)events.push('began','tap');
+      if(action==='first')events.push('duplicate');
+      assert.deepEqual(step.gesture,{pid,events});
+    }
     const tapped=action==='fresh'||action==='removed';
     assert.deepEqual(labels,[initial?'0 0':tapped?'1 1':'1 0']);
     assert.equal(button,initial?'처음':'교체');
@@ -46,8 +57,8 @@ function inspect(run,bundler,profile,platform){
     const [processId,closed,submissions,refused]=frames.trace;
     assert.equal(processId,Number(pid));
     assert.equal(closed,false);
-    assert.equal(frames.trace.length,pan||initial?3:4);
-    assert.deepEqual(refused,pan||initial?undefined:[[3,2,3]]);
+    assert.equal(frames.trace.length,!replaced||initial?3:4);
+    assert.deepEqual(refused,!replaced||initial?undefined:[[3,2,3]]);
     assert.equal(submissions.length,scene.frame);
     assert(positive(scene.frame)&&scene.frame<=16);
     assert.deepEqual(submissions.slice(0,previous.length),previous);
@@ -60,8 +71,9 @@ function inspect(run,bundler,profile,platform){
       selections.push(row);
     }
     const pressed=initial?0:action==='removed'?3:tapped?2:1;
-    const attempts=pressed+Number(!initial&&!pan);
-    assert.deepEqual(ui,{pid,attempts,direct:attempts,queued:0,full:0,unavailable:0,
+    const direct=pressed+Number(!initial&&replaced);
+    const unavailable=cancel&&action!=='start'?(initial?2:3):0;
+    assert.deepEqual(ui,{pid,attempts:direct+unavailable,direct,queued:0,full:0,unavailable,
       cleared:0,expired:0,stale:0,taken:0,depth:0,peak:0});
     assert.deepEqual(scene.scheduler.commands.presented,{accepted:pressed,removed:pressed,failed:0,full:0});
     const frame=initial?1:action==='removed'?5:tapped?4:3;
@@ -73,7 +85,7 @@ function inspect(run,bundler,profile,platform){
       document:key.document+delta,render:key.render+delta});
     assert.equal(selections.length,pressed);
     if(!initial){
-      const before=pan?steps[1].scene:first.scene;
+      const before=replaced?first.scene:steps[1].scene;
       const expected=[before,changed.scene,steps.at(-2).scene];
       for(const [i,row] of selections.entries()){
         const {frame,sceneKey}=expected[i];
@@ -81,7 +93,7 @@ function inspect(run,bundler,profile,platform){
         assert.equal(row[1],frame+1);
         const control=pan?selections[0][2]:1;
         if(pan)assert(positive(control)&&control>1);
-        const current=control+(i===0?0:i+1+Number(!pan));
+        const current=control+(i===0?0:i+1+Number(replaced));
         assert.deepEqual(row.slice(2,4),[current,current]);
         assert.deepEqual(row.slice(4),[sceneKey.sequence,sceneKey.generation,sceneKey.document,sceneKey.render,
           // 핸들러를 제거해도 버튼은 선택된다. 호출 수와 문서 버전은 그대로다.
@@ -113,6 +125,17 @@ export function verifyReplacement(folder,bundler,profile,platform){
     s=>{s[1].frames.trace.pop();},
     s=>{s[1].frames.trace[3].push([3,2,3]);},
     ...[0,1,2].map(index=>s=>{s[1].frames.trace[3][0][index]++;}),
+  );
+  if(profile==='cancel')changes.push(
+    s=>{s[1].gesture.events.splice(3,1);},
+    s=>{s[2].gesture.events.pop();},
+    s=>{s[3].gesture.pid='0';},
+    s=>{s[1].ui.unavailable--;},
+    s=>{s[2].ui.direct++;},
+    s=>{s[1].frames.trace[2].push([1,2]);},
+    s=>{s[1].scene.sceneKey.sequence++;},
+    s=>{s[1].labels=['1 0'];},
+    s=>{s[2].frames.trace[2][1][2]++;},
   );
   for(const mutate of changes){
     const copy=structuredClone(run);

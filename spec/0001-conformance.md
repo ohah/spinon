@@ -105,6 +105,8 @@ S08 [접근성 전환과 탭 프레임의 일괄 재검사](../plan/s08-catalog-
 
 S08 [Android의 버튼 이름 전환](../plan/s08-android-accessibility-transitions.md)은 최초 조회의 단계와 이름을 함께 판정하고 캐시 상태에 따른 후속 값을 구별한다.
 
+S08 [iOS 터치 취소와 중복 종료](../plan/s08-ios-cancel.md)는 UIKit의 취소와 시험 코드의 종료 재전달을 구분해 호출 수와 장면 변화를 대조한다.
+
 S08 [연속 탭 사이의 제출 장면](../plan/s08-tap-frames.md)은 초기 버튼 ID와 실제로 선택한 노드, 장면 순번, GPU 표면 프레임을 각각 비교한다. [교체한 버튼의 입력](../plan/s08-replaced-frame.md)은 제어 순번과 기각 시점의 제출 수를 함께 확인한다.
 
 E05 [iOS에서 연속 탭과 JS 접수](../plan/e05-ios-tap-counters.md)는 시뮬레이터의 실제 버튼 결과, UIKit에서 인식한 탭과 대기열 계수를 대조한다.

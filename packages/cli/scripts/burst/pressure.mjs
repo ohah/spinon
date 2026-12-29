@@ -21,7 +21,9 @@ if(ios){
   assert.match(id,/^[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}$/i);
   assert(socket.trim());
 }else assert.match(id,/^emulator-\d+$/);
-const changing=['pan','replace'].includes(profile);
+const cancel=profile==='cancel';
+if(cancel)assert(ios);
+const changing=cancel||['pan','replace'].includes(profile);
 assert(['vite','rspack'].includes(bundler)&&(changing||['strict','weighted'].includes(profile)));
 if(!ios)assert.equal(execFileSync(adb,['-s',id,'shell','getprop','ro.kernel.qemu'],{encoding:'utf8'}).trim(),'1');
 const root=resolve(out),project=join(root,'app');
@@ -41,10 +43,12 @@ const hostSources=Object.fromEntries((ios?['ios.mm','ios_taps.h']:['SpinonActivi
 if(changing)for(const name of ['app.h','tap_frames.h']){
   hostSources[name]=digest(readFileSync(new URL('../../native/'+name,import.meta.url)));
 }
+if(cancel)hostSources['Touch.mm']=digest(readFileSync(new URL('cancel/Touch.mm',import.meta.url)));
 const record={hostSources,version:'0.1.0-draft',platform,bundler,profile,sources,steps};
 const save=()=>writeFileSync(join(root,'run.json'),JSON.stringify(record,null,2)+'\n');
 const env={...process.env};
 if(changing)env.SPINON_CLI_FRAME_PROBE='1';
+env.SPINON_ENABLE_S08_IOS_CANCEL_FIXTURE_TEST=cancel?'1':'0';
 if(ios)env.SIMCTL_CHILD_SPINON_CLI_TAP_PROBE='1';
 if(profile==='weighted')env.SPINON_CLI_WEIGHTED_TASKS='1';
 else delete env.SPINON_CLI_WEIGHTED_TASKS;
@@ -144,6 +148,10 @@ try {
     const {pid,frame,revision,source,sceneKey,scheduler}=data;
     step.scene={pid,frame,revision,source,sceneKey,scheduler};
     step.ui=readTaps(host,app,pid);
+    if(cancel){
+      const base=execFileSync('xcrun',[...simctl,'get_app_container',id,app,'data'],{encoding:'utf8',timeout:10000}).trim();
+      step.gesture=JSON.parse(readFileSync(join(base,'tmp','spinon-cancel.json'),'utf8'));
+    }
     if(env.SPINON_CLI_FRAME_PROBE==='1')step.frames=frameSample(host,app,data);
   }
   if(changing){

@@ -16,6 +16,8 @@ sources.push('packages/cli/native/SpinonActivity.java','packages/cli/native/Spin
 const expected=Object.fromEntries(sources.map(p=>[p,digest(readFileSync(join(root,p)))]));
 // UI 계수를 넣기 전의 고정 자료에만 당시 사용한 호스트 지문을 적용한다.
 if(resolve(dir)===join(root,'spec/internal/evidence/e05-android-expiry-2026-12-29')){
+  // iOS 취소 시험 도입 전 기록이다. 다른 폴더는 현재 빌드 스크립트와 비교한다.
+  expected['spikes/js-compat/counter-app/build.sh']='718645890f44255d76814f530196e5209cf18e1aa582a9506e06b9a6786c7244';
   expected['packages/cli/native/SpinonActivity.java']='ea535bf2aa1b78832787050879bc0e91a521f56f802f86f7265cc1903a0b1268';
   expected['packages/cli/native/SpinonPendingTaps.java']='c530125e13199078bf2c9e5204898877a4301e20704487a90787bc0c694c0a09';
 }
