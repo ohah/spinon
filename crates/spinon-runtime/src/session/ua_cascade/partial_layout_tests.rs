@@ -2,6 +2,8 @@ use super::*;
 use crate::host::{DocumentBatchOperation, HostDocumentBridge};
 use spinon_layout::PartialLayoutStats;
 
+mod grid_repeat;
+
 const HTML: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 body { margin:0 }
 .row { display:flex; width:320px; height:160px }
@@ -431,6 +433,11 @@ fn measured_grid_rejects_implicit_and_intrinsic_tracks() {
         (2, "grid-row:span 2/2"),
         (0, "grid-template-columns:40px max-content"),
         (0, "grid-template-rows:auto"),
+        (0, "grid-template-columns:repeat(2,1fr)"),
+        (0, "grid-template-columns:repeat(2,40px auto)"),
+        (0, "grid-template-columns:repeat(2,40px 50%)"),
+        (0, "grid-template-rows:repeat(auto-fill,100px)"),
+        (0, "grid-template-columns:repeat(auto-fit,100px)"),
         (0, r#"grid-template-areas:"a b c""#),
     ] {
         let mut doc = HostDocumentBridge::new_with_root_html(GRID_INPUT).unwrap();

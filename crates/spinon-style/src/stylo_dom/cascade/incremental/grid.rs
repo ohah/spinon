@@ -18,10 +18,9 @@ use super::super::{
     ComputedCssGridAutoColumns, ComputedCssGridAutoFlow, ComputedCssGridAutoRepeat,
     ComputedCssGridAutoRows, ComputedCssGridItemPlacement, ComputedCssGridLayout,
     ComputedCssGridPlacement, ComputedCssGridTrackBreadth, ComputedCssGridTrackLengthPercentage,
-    ComputedCssGridTrackSize, ComputedCssMath, CssCascadeError,
+    ComputedCssGridTrackSize, ComputedCssMath, CssCascadeError, MAX_COMPUTED_GRID_TRACKS,
 };
 
-const MAX_COMPUTED_GRID_TRACKS: usize = 10_000;
 const MAX_COMPUTED_GRID_LINE_METADATA_BYTES: usize = 1024 * 1024;
 
 struct ComputedGridTracks {

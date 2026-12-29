@@ -25,6 +25,8 @@ mod s04;
 mod snapshot;
 mod ua_baseline;
 
+pub(super) const MAX_COMPUTED_GRID_TRACKS: usize = 10_000;
+
 pub(crate) use initial_only::DrawnDeclarations;
 
 pub(crate) use device::{

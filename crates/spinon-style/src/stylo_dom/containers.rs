@@ -168,21 +168,42 @@ fn fixed_axis(
 ) -> bool {
     use style::values::{
         computed::{GridTemplateComponent, TrackBreadth, TrackSize, length_percentage::Unpacked},
-        generics::grid::TrackListValue,
+        generics::grid::{RepeatCount, TrackListValue},
     };
     let GridTemplateComponent::TrackList(list) = tracks else {
         return false;
     };
-    if !inside_tracks(start, end, list.values.len(), areas) {
-        return false;
-    }
-    list.values.iter().all(|track| {
+    let fixed = |size: &TrackSize| {
         matches!(
-            track,
-            TrackListValue::TrackSize(TrackSize::Breadth(TrackBreadth::Breadth(value)))
+            size,
+            TrackSize::Breadth(TrackBreadth::Breadth(value))
                 if matches!(value.unpack(), Unpacked::Length(_))
         )
-    })
+    };
+    // 반복 본문만 확인하고 실제 칸 수를 센다. 트랙 전개는 원래의 배치 경로에 맡긴다.
+    let tracks = list.values.iter().try_fold(0_usize, |total, entry| {
+        let n = match entry {
+            TrackListValue::TrackSize(size) if fixed(size) => 1,
+            TrackListValue::TrackRepeat(repeat) => {
+                let RepeatCount::Number(n) = repeat.count else {
+                    return None;
+                };
+                if n <= 0 || repeat.track_sizes.is_empty() || !repeat.track_sizes.iter().all(fixed)
+                {
+                    return None;
+                }
+                repeat
+                    .track_sizes
+                    .len()
+                    .checked_mul(usize::try_from(n).ok()?)?
+            }
+            _ => return None,
+        };
+        total
+            .checked_add(n)
+            .filter(|v| *v <= super::cascade::MAX_COMPUTED_GRID_TRACKS)
+    });
+    tracks.is_some_and(|count| inside_tracks(start, end, count, areas))
 }
 
 fn explicit_grid(parent: &ComputedValues, item: &ComputedValues) -> bool {
