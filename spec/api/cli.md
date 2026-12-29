@@ -406,7 +406,7 @@ node packages/cli/src/main.mjs pull-local --store ./registry --config ./target.j
 - 수신은 새 폴더에 [설치기](ota-recovery.md)가 읽는 다음 버전 하나를 쓴다. updated가 true이면 snapshotId와 기준에서 재사용한 reusedObjects, 저장소에서 읽은 fetchedObjects를 반환한다. 최신이면 updated는 false, snapshotId는 null이고 폴더를 만들지 않는다. 자동 설치하지 않는다.
 - 필수 옵션 누락은 USAGE(2), 설정·서명·파일 오류는 PROJECT(3), Rust 도구 실행 실패는 TOOLCHAIN(4), 기준·순번·잠금·만료 오류는 STALE(8)이다. [저장소 제약](../internal/0110-local-publisher.md)과 [실행 결과](../internal/evidence/d03-local-publisher-2026-12-28/README.md)를 참조한다.
 
-로컬 OTA 명령은 빌드한 발행기를 명령별 임시 디렉터리에 복사해서 실행한다. 실행 가능한 임시 저장 공간이 필요하다. 발행 도구의 응답과 종료 상태가 맞아야 성공한다. 도구 응답이 비었거나 잘못된 경우 등에는 [실행 오류의 세부 분류](../internal/0110-local-publisher.md#발행-도구의-응답-판정)를 `error.details.reason`에 담는다. 이미 저장했을 수 있어 자동으로 재실행하지 않는다. [실패와 정상 응답 비교](../internal/evidence/d03-publisher-reports-2026-12-30/README.md)
+로컬 OTA 명령은 빌드한 발행기를 명령별 임시 디렉터리에 복사해서 실행한다. 실행 가능한 임시 저장 공간이 필요하다. 병렬 빌드 중 원본이 잠시 사라지면 [실행 전 복사](../internal/0110-local-publisher.md#실행-전-복사)만 최대 네 번 더 시도한다. 임시 폴더 생성 실패, 공간 부족이나 권한 오류는 즉시 Prepare로 보고한다. 발행 도구의 응답과 종료 상태가 맞아야 성공한다. 도구 응답이 비었거나 잘못된 경우 등에는 [실행 오류의 세부 분류](../internal/0110-local-publisher.md#발행-도구의-응답-판정)를 `error.details.reason`에 담는다. 이미 저장했을 수 있어 자동으로 재실행하지 않는다. [실패와 정상 응답 비교](../internal/evidence/d03-publisher-reports-2026-12-30/README.md)
 
 ## 로컬 발행 저장소 정리
 

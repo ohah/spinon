@@ -1,0 +1,107 @@
+{
+  "prepare": [
+    [
+      "입력 JSON base target 거부와 같은 순번 재시도",
+      "입력 JSON directory resource 거부와 같은 순번 재시도"
+    ],
+    [
+      "입력 JSON 공백과 이스케이프를 보존해 발행하고 원문 그대로 수신한다"
+    ]
+  ],
+  "samples": 67001,
+  "missing": 76,
+  "before": [
+    {
+      "mode": "normal",
+      "steps": "bdcx",
+      "status": 0
+    },
+    {
+      "mode": "first",
+      "steps": "bdcm",
+      "status": 4
+    },
+    {
+      "mode": "four",
+      "steps": "bdcm",
+      "status": 4
+    },
+    {
+      "mode": "missing",
+      "steps": "bdcm",
+      "status": 4
+    },
+    {
+      "mode": "folder",
+      "steps": "bd",
+      "status": 4
+    },
+    {
+      "mode": "occupied",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "EACCES",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "ENOSPC",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "empty",
+      "steps": "bdcm",
+      "status": 4
+    }
+  ],
+  "after": [
+    {
+      "mode": "normal",
+      "steps": "bdcx",
+      "status": 0
+    },
+    {
+      "mode": "first",
+      "steps": "bdcmcx",
+      "status": 0
+    },
+    {
+      "mode": "four",
+      "steps": "bdcmcmcmcmcx",
+      "status": 0
+    },
+    {
+      "mode": "missing",
+      "steps": "bdcmcmcmcmcm",
+      "status": 4
+    },
+    {
+      "mode": "folder",
+      "steps": "bd",
+      "status": 4
+    },
+    {
+      "mode": "occupied",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "EACCES",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "ENOSPC",
+      "steps": "bdc",
+      "status": 4
+    },
+    {
+      "mode": "empty",
+      "steps": "bdcmcx",
+      "status": 4
+    }
+  ]
+}

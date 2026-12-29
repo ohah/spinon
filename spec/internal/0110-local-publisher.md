@@ -4,6 +4,14 @@
 
 [CLI](../api/cli.md#로컬-ota-발행과-수신)는 [개발 도구](../../crates/spinon-ota/src/bin/spinon-publish.rs)를 Cargo 기능 local-publisher로 실행한다. 앱 기본 빌드에는 발행 기능을 넣지 않는다. 신뢰하는 로컬 계정의 별도 디렉터리와 기존 [오프라인 복구](0107-offline-recovery.md)의 공개 키와 검증기를 쓴다. 외부에서 저장소를 동시에 수정할 수 없는 환경이 전제다. [계획](../../plan/d03-local-publisher.md) · [비교 결과](evidence/d03-local-publisher-2026-12-28/README.md)
 
+## 실행 전 복사
+
+2026-12-30 · `0.1.0-draft` · [비교 기준](../../plan/d03-publisher-copy.md) · [원본 경로 관찰과 재현](evidence/d03-publisher-copy-2026-12-30/README.md) · [구현](../../packages/cli/src/publisher-tool.mjs)
+
+로컬 명령과 네트워크 수신 검증기는 호출마다 Cargo 빌드를 한 번 실행한다. 빌드 결과가 가리킨 원본에서 명령 전용 경로로 복사하는 동안 ENOENT가 발생하고 임시 폴더가 남아 있으면 1, 4, 16, 64ms를 차례로 요청하며 최대 네 번 더 복사한다. 실제 대기 시간은 실행 환경에 따라 달라진다. 대상 파일을 덮어쓰지 않는다. 원본이 돌아오지 않거나 다른 오류가 난 경우 Prepare로 끝내고 임시 폴더를 정리한다. 정리 실패는 Cleanup이다.
+
+성공적으로 복사한 파일을 한 번만 실행한다. 복사 도중의 대기도 로컬 동기 명령의 제한 시간에 포함한다. 명령을 시작한 뒤 비어 있는 응답, 신호 종료, 저장소 오류 등은 자동 재시도의 사유가 되지 않는다. 같은 작업 폴더와 같은 빌드 설정을 신뢰하고 사용한다. 다른 버전이 같은 경로를 교체하면 복사 전까지 어느 버전인지 보장할 수 없다.
+
 ## 발행 도구의 응답 판정
 
 2026-12-30 · `0.1.0-draft` · [판정기](../../packages/cli/src/publisher-report.mjs) · [고정 입력과 실제 명령](evidence/d03-publisher-reports-2026-12-30/README.md)
