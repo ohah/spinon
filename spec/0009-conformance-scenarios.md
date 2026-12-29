@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-create-element-ns-2026-12-29/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-element-names-2026-12-29/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -191,6 +191,8 @@ bun run test:conformance:dom --verify "$out"
 [속성 조회와 제거](internal/evidence/j10-attribute-namespace-2026-12-29/README.md)는 이름공간을 지정했을 때 로컬 이름의 철자와 빈 값을 구별한다. 일반 속성 목록과 접근성 문자열, 자손 검색도 다시 실행했다. [검사 범위](../plan/x16-attribute-namespace.md)에 따라 초기 Android 실행 실패와 수정 후 기록을 함께 [검증한다](internal/evidence/x16-attribute-namespace-2026-12-29/README.md).
 
 [HTML 요소의 생성과 이름공간 조회](internal/evidence/j10-create-element-ns-2026-12-29/README.md)는 원래 로컬 이름, 일반 태그 검색과 이름공간 검색의 차이, 부모 변경, 잘못된 이름과 인수 변환을 30행으로 비교한다. 검색·복제·선택자도 같은 앱 환경에서 다시 실행해 [재검사](internal/evidence/x16-create-element-ns-2026-12-29/README.md)에 포함한다.
+
+[일반 요소의 이름과 옵션](internal/evidence/j10-element-names-2026-12-29/README.md)은 유니코드 이름과 ASCII 대소문자, 콜론, 옵션 변환 순서, 조회와 복제를 21행으로 확인한다. 초기 Android의 열거 가능 여부 차이와 수정 후 두 플랫폼의 모바일 및 웹 결과를 [함께 검사](internal/evidence/x16-element-names-2026-12-29/README.md)한다.
 
 ### SC-QUERY-001 · 목록·선택자와 상자 조회
 

@@ -541,3 +541,51 @@ test("이름공간 조회는 문서 연결과 실제 부모를 읽고 공개 필
   assert.strictEqual(f.root.getElementsByTagName("mixedcase").length, 0);
   assert.strictEqual(f.batches.length, 0);
 });
+
+test("일반 생성은 이름의 ASCII 대문자만 접고 길이와 문자 경계에서 등록을 남기지 않는다", () => {
+  const f = fixture([]);
+  const create = (name: string) => f.document.createElement(name);
+  for (const name of ["a".repeat(1025), "", ".", "a/", "1", "a ", "a>", "한?", "a\0", "_a\n"]) {
+    assert.throws(() => create(name), { name: "InvalidCharacterError" });
+  }
+  for (const name of ["a\ud800", "a\u3000", "\u00a0b", "a\v", "a\u0085"]) {
+    assert.throws(() => create(name), { name: "NotSupportedError" });
+  }
+  assert.strictEqual(f.reserved(), 0);
+  assert.strictEqual(f.wrappers.size, 1);
+  const name = "한A".repeat(511) + "💙";
+  const made = create(name);
+  create(":ÁB");
+  create("A:!");
+  assert.deepStrictEqual(f.batches.map(batch => (batch[0] as {name: string}).name),
+    ["한a".repeat(511) + "💙", ":Áb", "a:!"]);
+  f.reject();
+  assert.throws(() => create("글A"), { name: "InvalidCharacterError" });
+  assert.strictEqual(f.wrappers.has(100003), false);
+  assert.strictEqual(f.wrappers.get(100000), made);
+});
+
+test("생성 옵션의 변환은 이름 검증보다 먼저 끝나며 미지원 요청은 노드 번호를 얻지 않는다", () => {
+  const f = fixture([]);
+  const proto = Object.getPrototypeOf(Object.getPrototypeOf(f.document));
+  const descriptor = Object.getOwnPropertyDescriptor(proto, "createElement")!;
+  assert.deepStrictEqual([descriptor.value.name, descriptor.value.length, descriptor.writable,
+    descriptor.enumerable, descriptor.configurable], ["createElement", 1, true, true, true]);
+  const create = f.document.createElement.bind(f.document) as (name: unknown, options: unknown) => Element;
+  const trace: string[] = [];
+  const options = {
+    get customElementRegistry() { trace.push("레지스트리"); return undefined; },
+    get is() { trace.push("종류"); return { toString() { trace.push("문자열"); return "custom-name"; } }; },
+  };
+  const name = { toString() { trace.push("이름"); return "BUTTON"; } };
+  assert.throws(() => create(name, options), { name: "NotSupportedError" });
+  assert.deepStrictEqual(trace, ["이름", "레지스트리", "종류", "문자열"]);
+  assert.throws(() => create("?", options), { name: "InvalidCharacterError" });
+  assert.throws(() => create("button", { is: null }), { name: "NotSupportedError" });
+  assert.throws(() => create("?", Symbol()), { name: "TypeError" });
+  assert.throws(() => create("?", { is: Symbol() }), { name: "TypeError" });
+  assert.throws(() => create("?", { get is() { throw new RangeError(); } }), { name: "RangeError" });
+  assert.strictEqual(f.reserved(), 0);
+  assert.deepStrictEqual(f.batches, []);
+  assert.strictEqual(f.wrappers.size, 1);
+});

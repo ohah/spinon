@@ -656,16 +656,6 @@ R"SPINONJS(
       return null;
     }
 
-    createElement(name) {
-      if (this !== document) throw new TypeError("document 객체가 필요합니다");
-      requireArguments(arguments.length, 1, "createElement");
-      const rawName = toDOMString(name);
-      if (rawName.length > 1024 || !/^[A-Za-z][A-Za-z0-9._:-]*$/.test(rawName)) {
-        fail("InvalidCharacterError", "요소 이름이 지원 범위에 맞지 않습니다");
-      }
-      return createHtmlElement(asciiLower(rawName));
-    }
-
     createTextNode(data) {
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 1, "createTextNode");

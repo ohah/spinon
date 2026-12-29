@@ -53,6 +53,7 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-nod
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-document-names-2026-12-29 names
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-aria-reflection-2026-12-29 aria
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-2026-12-29 namespaces
+node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-lines-2026-12-29 containerline

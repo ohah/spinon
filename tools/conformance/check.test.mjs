@@ -75,17 +75,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(keys.checks,5);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
-  assert.equal(dom.paths.length,11);
-  assert.equal(dom.files,841);
-  assert.equal(dom.checks,17);
+  assert.equal(dom.paths.length,12);
+  assert.equal(dom.files,936);
+  assert.equal(dom.checks,19);
   assert.deepEqual(dom.results,{web:'pass',android:'pass',ios:'pass'});
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,72);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5251);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),90);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,73);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),5346);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),92);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -165,15 +165,14 @@ test('조합 종료의 원문과 편집 횟수가 달라지면 파일 지문과 
   run(0);
 });
 
-test('HTML 이름공간의 Chrome 결과와 각 번들러 입력을 대조한다',t=>{
-  const extra=catalog.find(row=>row.id==='SC-DOM-001').paths.at(-2);
-  assert.equal(extra,'spec/internal/evidence/j10-create-element-ns-2026-12-29');
+function verifyInputChanges(t,kind,extra,files){
+  assert.ok(catalog.find(row=>row.id==='SC-DOM-001').paths.includes(extra));
   const dir=workspace(t);
   cpSync(join(root,extra),dir,{recursive:true});
   const expected=fingerprint(dir);
-  assert.equal(expected.files,177);
+  assert.equal(expected.files,files);
   const run=code=>{
-    const proc=spawnSync(process.execPath,['packages/cli/scripts/verify-dom.mjs',dir,'htmlns'],
+    const proc=spawnSync(process.execPath,['packages/cli/scripts/verify-dom.mjs',dir,kind],
       {cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(proc.error);
     assert.equal(proc.status,code,proc.stderr);
@@ -184,8 +183,10 @@ test('HTML 이름공간의 Chrome 결과와 각 번들러 입력을 대조한다
     const path=join(dir,file);
     const raw=readFileSync(path);
     const data=JSON.parse(raw);
-    if(data.checks)data.checks[0][1][0][1]=3;
-    else data.input=(data.input[0]==='a'?'b':'a')+data.input.slice(1);
+    if(data.checks){
+      if(kind==='htmlns')data.checks[0][1][0][1]=3;
+      else data.checks[0][2]=2;
+    }else data.input=(data.input[0]==='a'?'b':'a')+data.input.slice(1);
     writeFileSync(path,JSON.stringify(data,null,2)+'\n');
     assert.notEqual(fingerprint(dir).sha256,expected.sha256);
     run(1);
@@ -193,6 +194,22 @@ test('HTML 이름공간의 Chrome 결과와 각 번들러 입력을 대조한다
   }
   assert.deepEqual(fingerprint(dir),expected);
   run(0);
+}
+
+test('HTML 이름공간의 Chrome 결과와 각 번들러 입력을 대조한다',t=>{
+  verifyInputChanges(t,'htmlns','spec/internal/evidence/j10-create-element-ns-2026-12-29',177);
+});
+
+test('일반 요소 생성의 Chrome 결과와 각 번들러 입력을 대조한다',t=>{
+  verifyInputChanges(t,'localnames','spec/internal/evidence/j10-element-names-2026-12-29',95);
+  const base=join(root,'spec/internal/evidence/j10-element-names-2026-12-29');
+  const json=path=>JSON.parse(readFileSync(join(base,path+'.json'),'utf8'));
+  assert.deepEqual(json('before/chrome'),json('vite/chrome'));
+  const first=json('before/chrome').checks[0];
+  assert.deepEqual(first,['서술자','createElement',1,true,true,true]);
+  const failed=first.with(4,false);
+  assert.ok(json('before/android-run1').some(v=>v.label==='실패 Error 0 '+JSON.stringify(failed)));
+  assert.ok(json('vite/android-run1').some(v=>v.label==='일치 21 · 1회'));
 });
 
 test('DOM의 첫 실패 로그와 수정 후 화면을 함께 보존한다',t=>{

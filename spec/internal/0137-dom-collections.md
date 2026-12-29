@@ -61,6 +61,21 @@ console.log(spans.length) // 0
 - 결과는 현재 문서 순서의 라이브 HTMLCollection이다. Document에서는 루트 요소를 포함하며 Element에서는 자기 자신을 빼고 자손만 찾는다. 같은 수신자에 정규화한 두 인자로 다시 조회하면 보관 중인 같은 목록을 받는다. 이 동작은 [DOM 기준](https://dom.spec.whatwg.org/#concept-getelementsbytagnamens)이 허용하는 선택이다. 일반 태그 검색과 목록 캐시를 구분한다.
 - [내부 조회](../../crates/spinon-runtime/src/host/document/query/structure.rs) 15번은 요소 연결 키와 필드 번호를 받는다. 0은 이름공간이고 1은 로컬 이름이다. HTML의 대문자 태그 이름에서 역변환하지 않는다. 존재하지 않는 키·Text·다른 필드 번호는 거절한다. 이 조회는 저장된 이름만 읽는다. 생성 범위는 아래에 명시한다.
 
+## 일반 요소의 이름과 생성 옵션
+
+2026-12-29 추가 · 0.1.0-draft · [검증 계획](../../plan/j10-element-names.md) · [모바일 실행 전후](evidence/j10-element-names-2026-12-29/README.md)
+
+```js
+const first = document.createElement('글AV')
+const second = document.createElement('A:B')
+console.log(first.localName, first.tagName) // 글av 글AV
+console.log(second.localName, second.prefix) // a:b null
+```
+
+- 일반 생성은 [로컬 이름](https://dom.spec.whatwg.org/#valid-element-local-name) 전체를 검사하고 ASCII 대문자만 소문자로 바꾼다. 콜론은 이름에 포함된다. 예를 들어 A:와 한글-2는 유효하다. 첫 글자가 영문자인 a?는 유효하고 한A?는 InvalidCharacterError다. 이름공간을 지정하는 createElementNS의 콜론과 대소문자 처리는 아래와 같다.
+- 이름을 문자열로 바꾼 뒤 옵션의 customElementRegistry와 is를 순서대로 읽는다. 변환이 실패하면 오류를 전달하고 이름은 검사하지 않는다. 올바르지 않은 이름과 기존 1,024 UTF-16 코드 단위 한도 초과는 InvalidCharacterError다.
+- [모바일 구현](../../native/v8/src/spinon_dom_element_namespace.inc)은 사용자 정의 요소를 등록할 수 없다. null과 undefined 외의 레지스트리 전달은 TypeError이며, is가 undefined 이외의 값이면 문자열 변환과 이름 검사 후 NotSupportedError다. 짝이 맞지 않는 서로게이트와 저장할 수 없는 유니코드 공백도 NotSupportedError다. 해당 경로에서 새 요소를 등록하지 않는다.
+
 ## HTML 이름공간에서 요소 만들기
 
 2026-12-29 추가 · 0.1.0-draft · [대조 계획](../../plan/j10-create-element-ns.md) · [두 번들러와 세 플랫폼의 결과](evidence/j10-create-element-ns-2026-12-29/README.md)

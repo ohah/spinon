@@ -286,5 +286,9 @@
   "spec/internal/evidence/j10-create-element-ns-2026-12-29": {
     "files": 177,
     "sha256": "2f90020c71e6cad0e470696a47d147924c7f7f520e1894a6603d4ba9b95a36be"
+  },
+  "spec/internal/evidence/j10-element-names-2026-12-29": {
+    "files": 95,
+    "sha256": "c8ca844b780e4092b5c6b93fb0d37011067539745365a07636802a20116d79d3"
   }
 }

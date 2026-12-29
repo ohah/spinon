@@ -74,16 +74,25 @@ R"SPINONJS(
     return true;
   }
 
+  const forbiddenNameCharacter = /[\0\t\n\f\r />]/;
+
+  function validElementName(local) {
+    return /^[A-Za-z]/.test(local)
+      ? !forbiddenNameCharacter.test(local)
+      : /^[:_\u0080-\uffff][A-Za-z0-9.:\u0080-\uffff_-]*$/.test(local);
+  }
+
+  function canStoreElementName(local) {
+    return local.length <= 1024 && local.isWellFormed() &&
+      !/[\v\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/.test(local);
+  }
+
   function localPart(space, name, customized) {
     const colon = name.indexOf(":");
     const prefix = colon < 0 ? null : name.slice(0, colon);
     const local = name.slice(colon + 1);
     // 첫 콜론 앞뒤의 문법이 다르다. 이름 오류를 이름공간 오류보다 먼저 보고한다.
-    const forbidden = /[\0\t\n\f\r />]/;
-    const valid = /^[A-Za-z]/.test(local)
-      ? !forbidden.test(local)
-      : /^[:_\u0080-\uffff][A-Za-z0-9.:\u0080-\uffff_-]*$/.test(local);
-    if (!valid || prefix === "" || (prefix !== null && forbidden.test(prefix))) {
+    if (!validElementName(local) || prefix === "" || (prefix !== null && forbiddenNameCharacter.test(prefix))) {
       fail("InvalidCharacterError", "요소의 한정 이름이 올바르지 않습니다");
     }
     const declaration = name === "xmlns" || prefix === "xmlns";
@@ -93,14 +102,28 @@ R"SPINONJS(
       fail("NamespaceError", "이름공간과 접두사가 일치하지 않습니다");
     }
     // Rust의 이름 길이·유니코드 공백 한도도 노드 번호를 얻기 전에 확인한다.
-    if (prefix !== null || space !== htmlNamespace || customized || local.length > 1024 ||
-        !local.isWellFormed() || /[\v\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/.test(local)) {
+    if (prefix !== null || space !== htmlNamespace || customized || !canStoreElementName(local)) {
       fail("NotSupportedError", "현재 문서에 이 요소의 이름과 이름공간을 저장할 수 없습니다");
     }
     return local;
   }
 
   Object.assign(Document.prototype, {
+    createElement(name, options = undefined) {
+      if (this !== document) throw new TypeError("document 객체가 필요합니다");
+      requireArguments(arguments.length, 1, "createElement");
+      const rawName = toDOMString(name);
+      const customized = creationOptions(options);
+      // 일반 생성의 콜론은 로컬 이름에 속한다. 옵션 변환을 마친 뒤에 이름을 검사한다.
+      if (rawName.length > 1024 || !validElementName(rawName)) {
+        fail("InvalidCharacterError", "요소 이름이 지원 범위에 맞지 않습니다");
+      }
+      if (customized || !canStoreElementName(rawName)) {
+        fail("NotSupportedError", "현재 문서에 이 요소의 이름과 생성 옵션을 저장할 수 없습니다");
+      }
+      return createHtmlElement(asciiLower(rawName));
+    },
+
     createElementNS(namespace, qualifiedName, options = undefined) {
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 2, "createElementNS");

@@ -38,7 +38,7 @@ DOM 호환 계층만으로 `react-dom`이나 브라우저 DOM을 직접 호출�
 
 | API 영역 | 첫 단계 후보 | 계약에 필요한 조건 |
 | --- | --- | --- |
-| 노드 생성 | `document.createElement()`, `document.createTextNode()` | 지원 태그·노드 종류, HTML 이름의 대소문자 처리, 잘못된 이름의 예외와 문서 소속 규칙 |
+| 노드 생성 | [`document.createElement()`의 이름과 생성 옵션](internal/0137-dom-collections.md#일반-요소의-이름과-생성-옵션), `document.createTextNode()` | 지원 태그·노드 종류, HTML 이름의 대소문자 처리, 잘못된 이름의 예외와 문서 소속 규칙 |
 | 자식 변경 | `appendChild()`, `insertBefore()`, `removeChild()` | 기존 부모에서 이동, `insertBefore(node, null)`과 nullable 인자 `undefined`의 끝 삽입, 삽입한/제거한 노드 반환, 순환·잘못된 참조의 동기 `DOMException`, 실패 시 기존 트리 보존 |
 | 트리 읽기·쓰기 | `nodeType`, `nodeName`, `parentNode`, `firstChild`, `nextSibling`, `textContent`, `Text.data`/`nodeValue` | `textContent`의 getter·setter와 자식 교체 의미, `Text.data`의 getter·setter, 노드 종류별 `nodeValue`, 요소와 텍스트가 섞인 순서, 노드 이름·종류 상수, 분리된 노드의 수명, 변경 직후 읽기 |
 | 기본 속성 | [속성 목록과 추가·제거](internal/0154-dom-copy.md#속성-목록), `getAttribute()`, `setAttribute()`, `removeAttribute()`, `id`, `className` | JavaScript 문자열 인수의 변환, 속성 이름의 대소문자, `id`·`className`과 `id`·`class` 속성의 반영 관계, 지원 CSS 선택자에 미치는 효과 |
