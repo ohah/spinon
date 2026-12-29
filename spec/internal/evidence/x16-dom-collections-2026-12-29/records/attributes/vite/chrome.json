@@ -1,0 +1,239 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "빈 요소",
+      [],
+      false,
+      false
+    ],
+    [
+      "인수 개수",
+      1,
+      0,
+      0
+    ],
+    [
+      "입력 순서",
+      true,
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      true
+    ],
+    [
+      "배열 독립",
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      [
+        "id"
+      ]
+    ],
+    [
+      "같은 이름",
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      "나중"
+    ],
+    [
+      "순서와 동등성",
+      [
+        "id",
+        "class",
+        "title"
+      ],
+      true
+    ],
+    [
+      "복제 순서",
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      true
+    ],
+    [
+      "재삽입",
+      [
+        "title",
+        "id",
+        "class"
+      ],
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      true
+    ],
+    [
+      "제거",
+      false,
+      false,
+      [
+        "id",
+        "class"
+      ]
+    ],
+    [
+      "생성",
+      true,
+      "",
+      [
+        "id",
+        "class",
+        "title"
+      ]
+    ],
+    [
+      "그대로",
+      true,
+      "유지",
+      [
+        "id",
+        "class",
+        "title"
+      ]
+    ],
+    [
+      "거짓",
+      false,
+      false,
+      [
+        "id",
+        "class"
+      ]
+    ],
+    [
+      "불리언",
+      true,
+      true,
+      [
+        "id",
+        "class",
+        "title"
+      ]
+    ],
+    [
+      "명시한 생략값",
+      false,
+      true,
+      [
+        "id",
+        "class",
+        "title"
+      ]
+    ],
+    [
+      "비어 있는 값",
+      false,
+      false,
+      [
+        "id",
+        "class"
+      ]
+    ],
+    [
+      "이름을 바꾸는 중",
+      false,
+      1,
+      [
+        "id",
+        "class"
+      ]
+    ],
+    [
+      "인수 오류",
+      "TypeError",
+      "TypeError",
+      "InvalidCharacterError"
+    ],
+    [
+      "변환 오류",
+      "RangeError",
+      [
+        "id",
+        "class"
+      ]
+    ],
+    [
+      "수신자 오류",
+      "TypeError",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "마지막 삭제",
+      false,
+      []
+    ],
+    [
+      "이름 구분",
+      [
+        "data-hint",
+        "a:b",
+        "a.b",
+        "a_c",
+        "__proto__",
+        "constructor"
+      ],
+      "",
+      true
+    ],
+    [
+      "자손 복제",
+      [
+        "data-hint",
+        "a:b",
+        "a.b",
+        "a_c",
+        "__proto__",
+        "constructor"
+      ],
+      true
+    ],
+    [
+      "대량 조회",
+      true,
+      256,
+      true
+    ],
+    [
+      "사용자 프로퍼티",
+      true,
+      true,
+      [
+        "open"
+      ],
+      false
+    ],
+    [
+      "다음 작업",
+      [
+        "data-hint",
+        "a:b",
+        "a.b",
+        "a_c",
+        "__proto__",
+        "constructor"
+      ],
+      [
+        "title",
+        "class",
+        "id"
+      ],
+      true,
+      "255",
+      false
+    ]
+  ]
+}

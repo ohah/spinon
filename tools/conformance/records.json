@@ -170,5 +170,13 @@
   "spec/internal/evidence/c13-document-clip-2026-12-29": {
     "files": 52,
     "sha256": "739faf6e26a00f9841f4792aa040c77aee3c244b718ad948f07f679885db84e8"
+  },
+  "spec/internal/evidence/j10-adjacent-2026-12-29": {
+    "files": 50,
+    "sha256": "f971a153fb712c4a22e2abf3a581252ae89c5f90808d1aa8794936dd40825d85"
+  },
+  "spec/internal/evidence/j10-descendants-2026-12-29": {
+    "files": 50,
+    "sha256": "a3e873b1bcbff950e6c57b054f19c7e4df796240cdf02b6452b86f93f5533fe1"
   }
 }

@@ -6,7 +6,7 @@ import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
-import {attributeCases,cases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
+import {attributeCases,cases,clipCases,containerCases,observerCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -56,8 +56,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 및 터치 차�
   const strict=check(root,'--strict');
   assert.equal(strict.code,2);
   assert.deepEqual(strict.rows,saved.rows);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),2817);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),50);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),2917);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),52);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -87,11 +87,15 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
 });
 
 test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수를 고정한다',()=>{
-  assert.equal(cases.length,27);
+  assert.equal(cases.length,29);
+  assert.equal(clipCases.length,27);
+  assert.equal(clipCases.reduce((n,c)=>n+c.count,0),731);
+  assert.equal(parse(['--verify-clips','out']).mode,'--verify-clips');
+  assert.deepEqual(cases.filter(c=>!clipCases.includes(c)).map(c=>c.name),['adjacent','descendants']);
   assert.equal(attributeCases.length,22);
   assert.equal(attributeCases.reduce((n,c)=>n+c.count,0),583);
   assert.equal(parse(['--verify-attributes','out']).mode,'--verify-attributes');
-  assert.deepEqual(cases.filter(c=>!attributeCases.includes(c)).map(c=>c.name),
+  assert.deepEqual(clipCases.filter(c=>!attributeCases.includes(c)).map(c=>c.name),
     ['containerauto','containerflex','keywords','scrollmargin','scrollclip']);
   assert.equal(observerCases.length,19);
   assert.equal(observerCases.reduce((n,c)=>n+c.count,0),497);
@@ -110,13 +114,13 @@ test('기기 실행과 재검사 인자를 분리하고 입력 순서와 개수�
     ['order','text','editing','collections','tokens','selectors','layout','events','inputs']);
   assert.equal(originalCases.reduce((n,c)=>n+c.count,0),234);
   assert.equal(parse(['--verify-original','out']).mode,'--verify-original');
-  assert.equal(new Set(cases.map(c=>c.name)).size,27);
-  assert.equal(cases.reduce((n,c)=>n+c.count,0),731);
+  assert.equal(new Set(cases.map(c=>c.name)).size,29);
+  assert.equal(cases.reduce((n,c)=>n+c.count,0),788);
   const args=['--run','out','emulator-5554','00000000-0000-0000-0000-000000000000','sock'];
   assert.equal(parse(args).mode,'--run');
   assert.equal(parse(['--verify','out']).mode,'--verify');
   for(const invalid of [
-    [],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
+    [],['--verify-clips','out','--run'],['--verify-attributes','out','--run'],['--verify-observers','out','--run'],['--verify-containers','out','--run'],['--verify-style','out','--run'],['--verify-original','out','--run'],['--run','out'],['--verify','out','--run'],['--verify','--run'],args.slice(0,-1),
     args.with(0,'--verify'),args.with(1,''),args.with(2,'physical'),args.with(3,'--help'),
     args.with(4,''),[...args,'../../other.mjs'],
   ])assert.throws(()=>parse(invalid));

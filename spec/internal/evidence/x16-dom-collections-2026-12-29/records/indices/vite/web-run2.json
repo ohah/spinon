@@ -1,0 +1,87 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 232,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "문서 확인일치 27 · 2회검사",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 58,
+      "width": 128,
+      "x": 29,
+      "y": 26
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 0,
+      "x": 0,
+      "y": 0
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 0,
+      "width": 0,
+      "x": 24,
+      "y": 88
+    },
+    "label": "",
+    "parent": "div",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1232,
+      "x": 24,
+      "y": 88
+    },
+    "label": "문서 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1232,
+      "x": 24,
+      "y": 120
+    },
+    "label": "일치 27 · 2회",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 24,
+      "y": 152
+    },
+    "label": "검사",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

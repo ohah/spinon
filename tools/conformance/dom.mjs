@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attributeCases, cases, containerCases, observerCases, originalCases, styleCases } from './dom-inputs.mjs';
+import { attributeCases, cases, clipCases, containerCases, observerCases, originalCases, styleCases } from './dom-inputs.mjs';
 import { fingerprint } from './catalog.mjs';
 
 const root = fileURLToPath(new URL('../../',import.meta.url));
@@ -15,10 +15,10 @@ const run = (file,...args)=>execFileSync(process.execPath,[join(scripts,file),..
 export function parse(args) {
   const [mode,dir,android,ios,socket] = args;
   assert.ok(dir && dir.trim() && !dir.startsWith('-'),'새 결과 또는 재검사할 디렉터리가 필요합니다');
-  if (mode==='--verify'||mode==='--verify-original'||mode==='--verify-style'||mode==='--verify-containers'||mode==='--verify-observers'||mode==='--verify-attributes') {
+  if (mode==='--verify'||mode==='--verify-original'||mode==='--verify-style'||mode==='--verify-containers'||mode==='--verify-observers'||mode==='--verify-attributes'||mode==='--verify-clips') {
     assert.equal(args.length,2);
   } else {
-    assert.ok(mode==='--run' && args.length===5,'--run, --verify, --verify-original, --verify-style, --verify-containers, --verify-observers, --verify-attributes 중 하나를 지정하세요');
+    assert.ok(mode==='--run' && args.length===5,'--run, --verify, --verify-original, --verify-style, --verify-containers, --verify-observers, --verify-attributes, --verify-clips 중 하나를 지정하세요');
     assert.match(android,/^emulator-\d+$/);
     assert.match(ios,/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i);
     assert.ok(socket && socket.trim());
@@ -87,7 +87,8 @@ function main(options) {
     mode==='--verify-style' ? styleCases :
     mode==='--verify-containers' ? containerCases :
     mode==='--verify-observers' ? observerCases :
-    mode==='--verify-attributes' ? attributeCases : cases;
+    mode==='--verify-attributes' ? attributeCases :
+    mode==='--verify-clips' ? clipCases : cases;
   for (const item of selected) {
     console.log(item.id+' '+item.name);
     if (live) collect(options,item.name);

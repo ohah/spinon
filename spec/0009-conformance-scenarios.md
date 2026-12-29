@@ -152,7 +152,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, J10, J11, J12, C21, C29 · [계획](../plan/x16-dom-matrix.md) · [실행기](../tools/conformance/dom.mjs) · [고정 순서](../tools/conformance/dom-inputs.mjs) · [첫 묶음](internal/evidence/x16-dom-matrix-2026-12-29/README.md) · [확장 계획](../plan/x16-dom-style.md) · [구조 복제와 CSSOM을 포함한 결과](internal/evidence/x16-dom-style-2026-12-29/README.md) · [일괄 편집과 상자 조건 계획](../plan/x16-dom-containers.md) · [14종 결과](internal/evidence/x16-dom-containers-2026-12-29/README.md) · [상자와 관찰자 계획](../plan/x16-dom-observers.md) · [19종 결과](internal/evidence/x16-dom-observers-2026-12-29/README.md)
 
-Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 27종 731행 × 번들러 2개 × 플랫폼 3개, 모두 162개 앱이다. [자동 크기와 스크롤 창의 계획](../plan/x16-dom-clips.md)과 [실행 기록](internal/evidence/x16-dom-clips-2026-12-29/README.md)을 함께 확인한다.
+Headless Chrome 159, Android 17 API 37.1 ARM64 AVD와 iPhone 17 Pro iOS 26.2 Simulator에서 같은 입력을 실행한다. 두 모바일은 전용 기기를 부팅하고 SPINON_SIM_DEVICE_SET과 해당 Simulator의 idb 소켓을 지정한다. 수집은 아직 존재하지 않는 출력 디렉터리를 사용한다. 각 번들러에서 Chrome의 기대값을 먼저 얻고 새로 빌드한 웹·Android·iOS 앱에서 버튼을 두 번 누른다. 입력 29종 788행 × 번들러 2개 × 플랫폼 3개, 모두 174개 앱이다. [삽입과 자손 검색을 포함한 비교](../plan/x16-dom-collections.md)와 [실행 기록](internal/evidence/x16-dom-collections-2026-12-29/README.md)을 함께 확인한다.
 
 ```sh
 bun run test:conformance:dom --run "$out" "$avd" "$sim" "$IDB_SOCKET"
@@ -161,16 +161,16 @@ bun run test:conformance:dom --verify "$out"
 
 - --run은 build 아래에 각 앱을 빌드하고 records에 브라우저 입력 결과·앱별 빌드 기록·초기 상태·두 차례의 관찰값과 화면을 복사한다. 수집 중 잘못된 입력이나 불일치가 생기면 해당 단계에서 중지한다. 전부 성공한 뒤에만 matrix.json을 쓴다.
 - --verify는 지정한 결과의 records와 matrix.json을 다시 검사한다. 두 모드 모두 현재의 앱 소스, 보존한 Chrome 기대값과 비교한다. 파일 지문은 실행 후 바뀐 파일을 구별하는 데 사용한다. 이 동작은 외부의 기록 출처를 인증하지 않는다.
-- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify의 입력 27종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
+- --verify-original은 첫 9종 234행만 보관한 이전 묶음 전용이다. --verify-style은 복제와 CSSOM을 추가한 12종 319행을 검사한다. --verify-containers는 일괄 편집과 기준 상자를 포함한 14종 371행을 검사한다. --verify-observers는 상자와 관찰자까지 포함한 19종 497행을 검사한다. --verify-attributes는 속성과 지정 루트까지 포함한 22종 583행을 검사한다. --verify-clips는 [자동 크기와 스크롤 창](internal/evidence/x16-dom-clips-2026-12-29/README.md)까지 포함한 27종 731행을 검사한다. --verify의 입력 29종 중 일부가 없을 때 자동으로 범위를 줄이지 않는다.
 - test:conformance는 위와 별도로 저장소의 시나리오별 고정 자료를 재검사한다. 다섯 시나리오의 웹·모바일 판정은 각 입력과 배율의 관찰 범위에만 유효하다. 한 시나리오에서 자료나 비교기 하나가 실패하면 해당 행에 성공을 기록하지 않고 다음 행을 검사한다.
 
 ### SC-DOM-001 · 문서 노드와 텍스트 편집
 
-버전 `0.1.0-draft` · X16, J10 · [0007](0007-dom-compatibility.md). [관계와 순서](internal/evidence/j10-node-order-2026-12-28/README.md) 25행, [텍스트 대입](internal/evidence/j10-text-content-2026-12-28/README.md) 23행, [자식 교체와 편집](internal/evidence/j10-dom-editing-2026-12-29/README.md) 38행, [분리 복제와 동등성](internal/evidence/j10-clone-2026-12-29/README.md) 31행, [문자열과 노드의 일괄 편집](internal/evidence/j10-children-2026-12-29/README.md) 34행, [속성의 순서와 토글](internal/evidence/j10-attribute-order-2026-12-29/README.md) 25행이다. 분리·이동·재삽입, 잘못된 인수, 실패 후 자식 목록과 문자열을 대조한다. 전체 DOM이나 자동 회수의 완료 판정은 포함하지 않는다.
+버전 `0.1.0-draft` · X16, J10 · [0007](0007-dom-compatibility.md). [관계와 순서](internal/evidence/j10-node-order-2026-12-28/README.md) 25행, [텍스트 대입](internal/evidence/j10-text-content-2026-12-28/README.md) 23행, [자식 교체와 편집](internal/evidence/j10-dom-editing-2026-12-29/README.md) 38행, [분리 복제와 동등성](internal/evidence/j10-clone-2026-12-29/README.md) 31행, [문자열과 노드의 일괄 편집](internal/evidence/j10-children-2026-12-29/README.md) 34행, [요소 안팎의 삽입](internal/evidence/j10-adjacent-2026-12-29/README.md) 31행, [속성의 순서와 토글](internal/evidence/j10-attribute-order-2026-12-29/README.md) 25행이다. 분리·이동·재삽입, 잘못된 인수, 실패 후 자식 목록과 문자열을 대조한다. 전체 DOM이나 자동 회수의 완료 판정은 포함하지 않는다.
 
 ### SC-QUERY-001 · 목록·선택자와 상자 조회
 
-버전 `0.1.0-draft` · X16, J11 · [0007](0007-dom-compatibility.md)과 [0008](0008-css-compatibility.md). [자식 목록](internal/evidence/j11-dom-collections-2026-12-28/README.md) 28행, [클래스](internal/evidence/j11-class-list-2026-12-28/README.md) 27행, [선택자](internal/evidence/j11-selectors-2026-12-28/README.md) 21행, [상자 조회](internal/evidence/j11-layout-read-2026-12-28/README.md) 17행, [사용자 데이터](internal/evidence/j11-data-attributes-2026-12-29/README.md) 24행이다. 변경 후 결과와 오류를 확인한다. 상자 조회와 사용자 데이터의 Chrome 기준은 웹·Android·iOS 각각 1·2.625·3 배율로 분리한다. 기본 글꼴 이름을 비교한 SC-CSS-001 결과는 유지한다.
+버전 `0.1.0-draft` · X16, J11 · [0007](0007-dom-compatibility.md)과 [0008](0008-css-compatibility.md). [자식 목록](internal/evidence/j11-dom-collections-2026-12-28/README.md) 28행, [자손 검색](internal/evidence/j10-descendants-2026-12-29/README.md) 26행, [클래스](internal/evidence/j11-class-list-2026-12-28/README.md) 27행, [선택자](internal/evidence/j11-selectors-2026-12-28/README.md) 21행, [상자 조회](internal/evidence/j11-layout-read-2026-12-28/README.md) 17행, [사용자 데이터](internal/evidence/j11-data-attributes-2026-12-29/README.md) 24행이다. 변경 후 결과와 오류를 확인한다. 상자 조회와 사용자 데이터의 Chrome 기준은 웹·Android·iOS 각각 1·2.625·3 배율로 분리한다. 기본 글꼴 이름을 비교한 SC-CSS-001 결과는 유지한다.
 
 ### SC-EVENT-001 · JS 전파와 합성 입력
 

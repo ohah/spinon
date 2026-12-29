@@ -1,15 +1,17 @@
 // 입력 이름은 고정한다. 사용자 경로나 저장한 JSON에서 실행 파일을 고르지 않는다.
 export const groups = [
-  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집, 분리 복제와 동등성, 일괄 편집과 속성 순서', cases:[
+  {id:'SC-DOM-001', scope:'순서와 관계, 텍스트 대입, 자식 교체와 UTF-16 편집, 분리 복제와 동등성, 일괄 편집과 위치 지정 삽입, 속성 순서', cases:[
     ['order',25,'j10-node-order-2026-12-28'],
     ['text',23,'j10-text-content-2026-12-28'],
     ['editing',38,'j10-dom-editing-2026-12-29'],
     ['clone',31,'j10-clone-2026-12-29'],
     ['children',34,'j10-children-2026-12-29'],
+    ['adjacent',31,'j10-adjacent-2026-12-29'],
     ['attributes',25,'j10-attribute-order-2026-12-29'],
   ]},
-  {id:'SC-QUERY-001', scope:'자식 목록과 클래스 토큰, 선택자, 배율별 상자 조회와 사용자 데이터', cases:[
+  {id:'SC-QUERY-001', scope:'자식 및 자손 목록과 클래스 토큰, 선택자, 배율별 상자 조회와 사용자 데이터', cases:[
     ['collections',28,'j11-dom-collections-2026-12-28'],
+    ['descendants',26,'j10-descendants-2026-12-29'],
     ['tokens',27,'j11-class-list-2026-12-28'],
     ['selectors',21,'j11-selectors-2026-12-28'],
     ['layout',17,'j11-layout-read-2026-12-28'],
@@ -55,3 +57,8 @@ const attributes = [
   'inline','computed','containers','containerbox','containerflow','indices','margins','pixels','roots',
 ];
 export const attributeCases = attributes.map(name=>cases.find(item=>item.name===name));
+const clips = [
+  ...attributes.slice(0, 19),'containerauto','containerflex',
+  'keywords','margins','pixels','roots','scrollmargin','scrollclip',
+];
+export const clipCases = clips.map(name=>cases.find(item=>item.name===name));

@@ -1,0 +1,33 @@
+{
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  },
+  "bundler": "rspack",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 589610,
+      "sha256": "72d586850c68c13a28583713c9fbc2a762ef8e8af601f8532461256f8b0862db"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 703480,
+      "sha256": "7d51847e91f4748cd7d40b7e0655855b13acbbfc1bef006b9c6650b76b66b1e4"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1310,
+      "sha256": "29f2925d07406d93aa908f8c270c335f1bf9cfa24fd116c1cf3050ce1c7bc14e"
+    }
+  ],
+  "source": "35a6b337a510db760489c3050be73a438c7b395035e1775b21319b9db13d9313",
+  "input": "3d1ea5e2af7a7294de8251f90376b894c5900a1d192f47adbc3245c521cfe531",
+  "css": "c42602b0389cae80164aa59689502fc0c614451c22ae091a661917837dab6b52"
+}
