@@ -16,6 +16,7 @@ mise exec -- bun run test:ci
 | 단계 | 성공의 의미 |
 | --- | --- |
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
+| [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [일반 요소 생성](../../spec/internal/evidence/j10-element-names-2026-12-29/README.md) | 유니코드 이름과 옵션, 이름공간 생성과의 차이를 두 번들러와 세 플랫폼의 기록에서 확인 |
 | [HTML 이름공간 생성과 조회](../../spec/internal/evidence/j10-create-element-ns-2026-12-29/README.md) | 혼합 대소문자, 부모 변경과 조회, 예외를 앱 6개에서 확인하고 관련 입력 3종은 적합성 검사에서 재검사 |

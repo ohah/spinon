@@ -1,0 +1,13 @@
+running 1 test
+phase=installed now=20 signal=9 source=Trial snapshot=C high=3 interrupted=false
+thread 'stream::restart::process_restart_matrix' (42022613) panicked at crates/spinon-ota/tests/recovery/stream/restart.rs:111:9:
+assertion `left == right` failed: none
+  left: Trial
+ right: Restored
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test stream::restart::process_restart_matrix ... FAILED
+failures:
+failures:
+    stream::restart::process_restart_matrix
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.28s
+error: test failed, to rerun pass `-p spinon-ota --test recovery`

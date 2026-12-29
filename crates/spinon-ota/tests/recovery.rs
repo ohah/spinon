@@ -59,9 +59,15 @@ impl App {
         }
     }
     fn config(&self) -> Config {
+        Self::config_at(
+            &self.dir,
+            self.key.public_key().as_ref().try_into().unwrap(),
+        )
+    }
+    fn config_at(dir: &Path, public_key: [u8; 32]) -> Config {
         Config {
-            root: self.dir.join("local"),
-            builtin: self.dir.join("A"),
+            root: dir.join("local"),
+            builtin: dir.join("A"),
             host: Host {
                 application_id: "app".into(),
                 platform: "ios".into(),
@@ -72,7 +78,7 @@ impl App {
             channel: "stable".into(),
             data_version: "db1".into(),
             key_id: "key1".into(),
-            public_key: self.key.public_key().as_ref().try_into().unwrap(),
+            public_key,
             timeout: Duration::from_secs(10),
         }
     }
