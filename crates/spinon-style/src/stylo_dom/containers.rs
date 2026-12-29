@@ -129,7 +129,13 @@ fn content_size(
 
 // 음수 선은 명시한 영역이 추가한 칸까지 포함해 끝에서 센다.
 // 실제 배치에는 원래의 선을 넘기고 여기서는 고정 트랙 안에 있는지만 확인한다.
-fn inside_tracks(start: GridLine, end: GridLine, tracks: usize, areas: usize) -> bool {
+fn covered_tracks(
+    start: GridLine,
+    end: GridLine,
+    tracks: usize,
+    areas: usize,
+    implicit: bool,
+) -> bool {
     if !start.ident.0.as_str().is_empty() || !end.ident.0.as_str().is_empty() {
         return false;
     }
@@ -154,14 +160,30 @@ fn inside_tracks(start: GridLine, end: GridLine, tracks: usize, areas: usize) ->
         (Some(a), Some(b)) => (a, b),
         (Some(a), None) => (a, a + span(&end)),
         (None, Some(b)) => (b - span(&start), b),
-        (None, None) => return false,
+        // 양쪽에 기준 선이 없으면 배치가 어느 칸을 골라도 길이가 고정돼야 한다.
+        (None, None) => {
+            return implicit
+                && !(start.is_span && end.is_span)
+                && usize::try_from(span(&start).max(span(&end)))
+                    .is_ok_and(|n| n <= super::cascade::MAX_COMPUTED_GRID_TRACKS);
+        }
     };
-    first >= 1 && first < last && usize::try_from(last - 1).is_ok_and(|n| n <= tracks)
+    if first >= last {
+        return false;
+    }
+    if implicit {
+        // 양 끝에서 추가하는 암시 트랙도 기존 축별 상한에 포함한다.
+        let extent = last.max(i64::from(count) + 1) - first.min(1);
+        return usize::try_from(extent)
+            .is_ok_and(|n| n <= super::cascade::MAX_COMPUTED_GRID_TRACKS);
+    }
+    first >= 1 && usize::try_from(last - 1).is_ok_and(|n| n <= tracks)
 }
 
-// 자동 배치와 내재 트랙은 자손의 크기와 서로 영향을 주므로 별도 검증이 필요하다.
+// 어느 칸에 놓일지 예측하지 않고, 그 축에서 선택할 수 있는 트랙 길이를 확인한다.
 fn fixed_axis(
     tracks: style::values::computed::GridTemplateComponent,
+    automatic: style::values::computed::ImplicitGridTracks,
     start: GridLine,
     end: GridLine,
     areas: usize,
@@ -170,15 +192,18 @@ fn fixed_axis(
         computed::{GridTemplateComponent, TrackBreadth, TrackSize, length_percentage::Unpacked},
         generics::grid::{RepeatCount, TrackListValue},
     };
-    let GridTemplateComponent::TrackList(list) = tracks else {
-        return false;
-    };
     let fixed = |size: &TrackSize| {
         matches!(
             size,
             TrackSize::Breadth(TrackBreadth::Breadth(value))
                 if matches!(value.unpack(), Unpacked::Length(_))
         )
+    };
+    let implicit = !automatic.0.is_empty() && automatic.0.iter().all(fixed);
+    let list = match tracks {
+        GridTemplateComponent::None => return covered_tracks(start, end, 0, areas, implicit),
+        GridTemplateComponent::TrackList(list) => list,
+        _ => return false,
     };
     // 반복 본문만 확인하고 실제 칸 수를 센다. 트랙 전개는 원래의 배치 경로에 맡긴다.
     let tracks = list.values.iter().try_fold(0_usize, |total, entry| {
@@ -203,21 +228,23 @@ fn fixed_axis(
             .checked_add(n)
             .filter(|v| *v <= super::cascade::MAX_COMPUTED_GRID_TRACKS)
     });
-    tracks.is_some_and(|count| inside_tracks(start, end, count, areas))
+    tracks.is_some_and(|count| covered_tracks(start, end, count, areas, implicit))
 }
 
-fn explicit_grid(parent: &ComputedValues, item: &ComputedValues) -> bool {
+fn fixed_grid(parent: &ComputedValues, item: &ComputedValues) -> bool {
     let (columns, rows) = match parent.clone_grid_template_areas() {
         GridTemplateAreas::Areas(value) => (value.0.width as usize, value.0.strings.len()),
         GridTemplateAreas::None => (0, 0),
     };
     fixed_axis(
         parent.clone_grid_template_columns(),
+        parent.clone_grid_auto_columns(),
         item.clone_grid_column_start(),
         item.clone_grid_column_end(),
         columns,
     ) && fixed_axis(
         parent.clone_grid_template_rows(),
+        parent.clone_grid_auto_rows(),
         item.clone_grid_row_start(),
         item.clone_grid_row_end(),
         rows,
@@ -312,7 +339,7 @@ impl<'a> Containers<'a> {
                 return Err(invalid());
             }
             let grid = parent.clone_display() == Display::Grid;
-            if grid && !explicit_grid(parent, style) {
+            if grid && !fixed_grid(parent, style) {
                 return Err(invalid());
             }
             let column = matches!(

@@ -45,6 +45,8 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-lines-2
 node packages/cli/scripts/dom/verify-grid-lines.mjs --verify spec/internal/evidence/c21-grid-lines-2026-12-29/lines.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-repeat-2026-12-29 containerrepeat
 node packages/cli/scripts/dom/verify-grid-repeat.mjs --verify spec/internal/evidence/c21-grid-repeat-2026-12-29/repeated.json
+node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c21-grid-auto-tracks-2026-12-29 containerimplicit
+node packages/cli/scripts/dom/verify-grid-implicit.mjs --verify spec/internal/evidence/c21-grid-auto-tracks-2026-12-29/implicit.json
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-observer-options-2026-12-29 precision
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j12-custom-event-2026-12-29 custom
 node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-observer-options-2026-12-29
