@@ -555,6 +555,36 @@ R"SPINONJS(
       super(key, 0);
     }
 
+    importNode(node, options = false) {
+      if (this !== document) throw new TypeError("document 객체가 필요합니다");
+      requireArguments(arguments.length, 1, "importNode");
+      nodeId(node);
+      // Chrome의 사전 인수는 null도 빈 사전으로 취급하며 selfOnly가 없으면 자손을 복사한다.
+      let deep = !!options;
+      if (options === null) {
+        deep = true;
+      } else if (typeof options === "object" || typeof options === "function") {
+        if (options.customElementRegistry !== undefined) {
+          throw new TypeError("사용자 정의 요소 레지스트리를 제공할 수 없습니다");
+        }
+        deep = !options.selfOnly;
+      }
+      return copyNode(node, deep);
+    }
+
+    adoptNode(node) {
+      if (this !== document) throw new TypeError("document 객체가 필요합니다");
+      requireArguments(arguments.length, 1, "adoptNode");
+      const id = nodeId(node);
+      if (!id) fail("NotSupportedError", "문서 자체를 가져올 수 없습니다");
+      // 등록된 노드는 모두 같은 문서 소유다. 이미 분리된 노드는 변경을 제출하지 않는다.
+      const parent = read(query.parent, id);
+      if (parent.exists) {
+        commit([{ type: "remove", parent: parent.value, node: id }], "NotFoundError");
+      }
+      return node;
+    }
+
     getElementById(name) {
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 1, "getElementById");

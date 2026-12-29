@@ -342,3 +342,30 @@ test("같은 기준의 태그·클래스·직계 목록은 서로 다른 검색�
   expect(tags.item(0)!.getElementsByTagName("div")[0]).toBe(classes.item(1));
   expect(f.batches).toHaveLength(0);
 });
+
+test("가져온 사본의 연산과 등록은 한도와 제출 실패를 지킨다", () => {
+  const small = fixture(["서울"]);
+  const copy = small.document.importNode(small.root!, true);
+  expect(copy).not.toBe(small.root);
+  expect(small.batches.map(ops => ops.length)).toEqual([3]);
+  const over = fixture(Array(128).fill("가"));
+  expect(() => over.document.importNode(over.root!, true)).toThrow();
+  expect(over.batches).toHaveLength(0);
+  expect(over.wrappers.has(200000)).toBe(false);
+  const refused = fixture(["서울"]);
+  refused.reject();
+  expect(() => refused.document.importNode(refused.root!, true)).toThrow("묶음 거부");
+  expect(refused.wrappers.has(200000)).toBe(false);
+});
+
+test("기존 자식 인수는 새 번호 없이 한 번 제거하며 제출 거부 때 원본 객체를 유지한다", () => {
+  const f = fixture(["가"]);
+  const child = f.root.firstChild!;
+  f.reject();
+  expect(() => f.document.adoptNode(child)).toThrow("묶음 거부");
+  expect(f.batches).toEqual([[{ type: "remove", parent: 1, node: 2 }]]);
+  expect(f.reserved()).toBe(0);
+  expect(f.root.firstChild).toBe(child);
+  expect(() => f.document.adoptNode(f.document)).toThrow();
+  expect(f.batches).toHaveLength(1);
+});

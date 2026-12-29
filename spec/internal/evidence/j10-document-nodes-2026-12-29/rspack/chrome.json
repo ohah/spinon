@@ -1,0 +1,183 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "길이",
+      1,
+      1
+    ],
+    [
+      "기본 복사",
+      true,
+      true,
+      0,
+      [
+        "data-city",
+        "id",
+        "style"
+      ],
+      "서울",
+      "one",
+      "red"
+    ],
+    [
+      "원본 위치",
+      true,
+      3,
+      true,
+      true
+    ],
+    [
+      "기본형",
+      [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        2,
+        2
+      ]
+    ],
+    [
+      "객체",
+      [
+        2,
+        2,
+        2,
+        0,
+        2,
+        0
+      ]
+    ],
+    [
+      "옵션 순서",
+      [
+        "customElementRegistry",
+        "selfOnly"
+      ],
+      2
+    ],
+    [
+      "깊은 복사",
+      true,
+      true,
+      true,
+      true,
+      "서울😀시",
+      true
+    ],
+    [
+      "별도 상태",
+      0,
+      true
+    ],
+    [
+      "독립성",
+      "서울",
+      "서울😀시",
+      "대전시",
+      "red",
+      "blue"
+    ],
+    [
+      "텍스트 복사",
+      true,
+      "서울😀",
+      true,
+      true,
+      true
+    ],
+    [
+      "문서",
+      "NotSupportedError",
+      "NotSupportedError"
+    ],
+    [
+      "importNode",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "adoptNode",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "옵션 예외",
+      "TypeError",
+      "TypeError",
+      "RangeError"
+    ],
+    [
+      "인수 검사 순서",
+      "TypeError",
+      0,
+      "NotSupportedError",
+      1
+    ],
+    [
+      "가져온 객체",
+      true,
+      true,
+      true,
+      true,
+      7,
+      true
+    ],
+    [
+      "이전 형제",
+      2,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "기존 리스너",
+      1,
+      "서울😀시",
+      true
+    ],
+    [
+      "재삽입",
+      true,
+      3,
+      true
+    ],
+    [
+      "텍스트 분리",
+      true,
+      true,
+      0,
+      true
+    ],
+    [
+      "덮어쓴 메서드",
+      "원본",
+      true,
+      0
+    ],
+    [
+      "변환 중 갱신",
+      "서울😀!",
+      "서울😀!"
+    ],
+    [
+      "다음 작업",
+      2,
+      true,
+      true,
+      "대전시"
+    ]
+  ]
+}
