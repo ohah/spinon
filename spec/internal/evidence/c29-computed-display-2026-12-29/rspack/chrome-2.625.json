@@ -1,0 +1,173 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "처음 box",
+      "block",
+      "block",
+      "block",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "처음 badge",
+      "inline-block",
+      "inline-block",
+      "inline-block",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "처음 row",
+      "inline-flex",
+      "inline-flex",
+      "inline-flex",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "처음 cell",
+      "inline-grid",
+      "inline-grid",
+      "inline-grid",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "처음 hidden",
+      "flow-root",
+      "flow-root",
+      "flow-root",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "처음 empty",
+      "list-item",
+      "list-item",
+      "list-item",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "변경 box",
+      "flex",
+      "flex",
+      "flex",
+      "20px",
+      "rgb(102, 51, 34)",
+      true
+    ],
+    [
+      "변경 badge",
+      "block",
+      "block",
+      "block",
+      "20px",
+      "rgb(102, 51, 34)",
+      true
+    ],
+    [
+      "변경 row",
+      "flex",
+      "flex",
+      "flex",
+      "20px",
+      "rgb(102, 51, 34)",
+      true
+    ],
+    [
+      "변경 cell",
+      "grid",
+      "grid",
+      "grid",
+      "20px",
+      "rgb(102, 51, 34)",
+      true
+    ],
+    [
+      "변경 hidden",
+      "block",
+      "block",
+      "block",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "변경 empty",
+      "none",
+      "none",
+      "none",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 box",
+      "block",
+      "block",
+      "block",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 badge",
+      "inline-block",
+      "inline-block",
+      "inline-block",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 row",
+      "inline-flex",
+      "inline-flex",
+      "inline-flex",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 cell",
+      "inline-grid",
+      "inline-grid",
+      "inline-grid",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 hidden",
+      "flow-root",
+      "flow-root",
+      "flow-root",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "복원 empty",
+      "list-item",
+      "list-item",
+      "list-item",
+      "16px",
+      "rgb(18, 52, 86)",
+      true
+    ],
+    [
+      "분리",
+      0,
+      ""
+    ]
+  ],
+  "scale": 2.625
+}

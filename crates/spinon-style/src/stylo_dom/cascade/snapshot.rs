@@ -621,6 +621,8 @@ pub struct ComputedElementStyle {
     pub matched_rules: Option<(u8, u32, Option<u32>)>,
     pub node_id: NodeId,
     pub properties: BTreeMap<String, String>,
+    /// Stylo의 블록화가 끝난 뒤 안쪽 배치 방식으로 바꾸기 전의 CSSOM 키워드입니다.
+    pub cssom_display: Option<&'static str>,
     /// `properties`와 같은 cascade 결과에서 추출한 typed CSS position입니다.
     pub layout_position: ComputedCssPosition,
     /// 상자를 블록으로 바꾸기 전의 `display`가 인라인이었는지 나타냅니다. 절대 위치 상자가 글 안에서

@@ -69,22 +69,7 @@ pub(super) fn details(
         model,
         style.font_size_css_px,
         style.computed_color.map(|c| c.gamut_mapped_srgb),
-        keyword(
-            "display",
-            &[
-                "none",
-                "contents",
-                "block",
-                "inline",
-                "inline-block",
-                "flex",
-                "inline-flex",
-                "grid",
-                "inline-grid",
-                "list-item",
-                "flow-root"
-            ]
-        ),
+        style.cssom_display,
         keyword("box-sizing", &["border-box", "content-box"]),
         position,
         style.stacking_opacity.map(|opacity| opacity.value()),

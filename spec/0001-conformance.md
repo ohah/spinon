@@ -87,6 +87,8 @@ J10 [문자열과 노드의 일괄 편집](../plan/j10-child-methods.md)은 기�
 
 J10 [노드 복제와 동등성](../plan/j10-clone.md)은 속성과 자손 구조, 원본과 사본의 독립성, 실패 시 문서 수명을 대조한다.
 
+C29 [배치용 변환과 display 조회](../plan/c29-computed-display.md)는 인라인과 목록의 계산값을 내부 배치 방식과 구분해 검사한다.
+
 C29 [계산 스타일의 키워드와 숫자](../plan/c29-computed-keywords.md)는 장면 변경과 복원, 개별 속성의 열거와 축약형을 대조한다.
 
 X13 [키워드와 글꼴 굵기](../plan/x13-inspect-keywords.md)는 앱이 읽는 48개 개별 속성과 5개 축약형을 CLI·MCP·Chrome에서 대조한다.

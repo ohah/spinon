@@ -4,6 +4,24 @@ const BORDER: &[&str] = &[
     "none", "hidden", "solid", "dotted", "dashed", "double", "groove", "ridge", "inset", "outset",
 ];
 impl ComputedElementStyle {
+    pub(super) fn display_keyword(value: &str) -> Option<&'static str> {
+        [
+            "none",
+            "contents",
+            "block",
+            "inline",
+            "inline-block",
+            "flex",
+            "inline-flex",
+            "grid",
+            "inline-grid",
+            "list-item",
+            "flow-root",
+        ]
+        .into_iter()
+        .find(|&keyword| keyword == value)
+    }
+
     /// CSSOM과 개발 도구에서 읽는 키워드입니다. 속성과 값의 순서가 조사 자료의 번호입니다.
     pub const CSSOM_KEYWORDS: &'static [(&'static str, &'static [&'static str])] = &[
         (

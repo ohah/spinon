@@ -130,3 +130,69 @@ fn scrollports_keep_edge_contact_distinct_from_separation() {
         );
     }
 }
+
+#[test]
+fn dom_layout_reports_outer_display_without_inventing_inline_geometry() {
+    let mut samples = Vec::new();
+    for parent in ["block", "flex", "grid"] {
+        let html = format!(
+            r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {{margin:0}}
+div {{display:{parent};width:240px;font-size:20px}}
+span {{width:32px;height:32px}}
+.a {{display:inline-block}} .b {{display:inline-flex}} .c {{display:inline-grid}}
+p {{display:flow-root}} .item {{display:list-item;list-style-type:none}}
+</style></head><body><div><span class="a">A</span><span class="b">B</span><span class="c">C</span></div><p></p><p class="item"></p></body></html>"#
+        );
+        let bridge = crate::host::HostDocumentBridge::new_with_root_html(&html).unwrap();
+        let doc = bridge.snapshot();
+        let coordinator =
+            RuntimeUaCascadeCoordinator::new_runtime_gpu_root_html_default_render().unwrap();
+        let handle = coordinator.handle();
+        environment(&handle, CssMediaEnvironment::MOBILE);
+        handle
+            .register_document_snapshot(Arc::new(bridge.snapshot()))
+            .unwrap();
+        let state = handle.wait_for_layout_snapshot(std::time::Duration::from_secs(8));
+        assert!(state.error.is_none(), "{:?}", state.error);
+        let scene = Arc::new(state.completed.unwrap().render_snapshot.clone().unwrap());
+        assert!(handle.install_reader(Box::new(move || Some(Arc::clone(&scene)))));
+        let nodes=(1..=bridge.node_count() as i32).filter_map(|id| {
+            let h=bridge.handle(id)?;
+            matches!(doc.node(h)?.kind(),spinon_core::HostNodeKind::Element(e) if matches!(e.local_name(),"span"|"p")).then_some(h)
+        });
+        let mut values = Vec::new();
+        for node in nodes {
+            let row = handle
+                .dom_layout_reader()
+                .read(
+                    node,
+                    doc.document_revision().get(),
+                    doc.render_tree_revision().get(),
+                )
+                .unwrap();
+            if parent == "block" && values.len() < 3 {
+                for name in ["rect", "width", "height", "content", "border-width"] {
+                    assert!(row.get(name).is_none(), "{name}");
+                }
+            }
+            values.push(row["display"].as_str().unwrap_or("missing").to_string());
+        }
+        coordinator.shutdown().unwrap();
+        samples.push(values);
+    }
+    assert_eq!(
+        samples,
+        [
+            [
+                "inline-block",
+                "inline-flex",
+                "inline-grid",
+                "flow-root",
+                "list-item"
+            ],
+            ["block", "flex", "grid", "flow-root", "list-item"],
+            ["block", "flex", "grid", "flow-root", "list-item"],
+        ]
+    );
+}

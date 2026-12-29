@@ -1,3 +1,4 @@
+import {displayTemplate} from './dom/display-input.mjs';
 import assert from 'node:assert/strict';
 import {dataTemplate} from './dom/data-input.mjs';
 import {isContainerInput,containerTemplate} from './dom/container-input.mjs';
@@ -6,14 +7,14 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,displays:19,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
 const nested=isContainerInput(kind)||kind==='margins'||kind==='roots'||kind==='scrollmargin'||kind==='scrollclip';
 const source=fixture((isContainerInput(kind)?'containers':kind==='scrollclip'?'scrollmargin':kind)+'.js');
 const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
-const layout=kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||kind==='inline'||computed;
+const layout=kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||kind==='inline'||computed;
 const scales={web:1,android:2.625,ios:3};
 const baseline={};
 for(const bundler of ['vite','rspack']){
@@ -32,7 +33,7 @@ for(const bundler of ['vite','rspack']){
     if(baseline[scale]) assert.deepEqual(reference,baseline[scale]);
     baseline[scale]=reference;
     const raw=fixture(kind==='inline'?'inline.jsx':layout?'layout.jsx':'compare.jsx');
-    const input=(dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw).replace('// CHECKS',()=>source)
+    const input=(kind==='displays'?displayTemplate(raw):dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw).replace('// CHECKS',()=>source)
       .replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));
     const build=json(platform+'-build');
     if(layout) {
@@ -42,7 +43,7 @@ for(const bundler of ['vite','rspack']){
     assert.equal(build.bundler,bundler);
     assert.equal(build.source,digest(source));
     assert.equal(build.input,digest(input));
-    if(layout) assert.equal(build.css,digest(fixture(kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?kind+'.css':computed?'computed.css':'layout.css')));
+    if(layout) assert.equal(build.css,digest(fixture(kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?kind+'.css':computed?'computed.css':'layout.css')));
     assert.equal(build.device.version,{web:reference.browser,android:'17',ios:'iOS 26.2'}[platform]);
     assert.deepEqual(build.files.map(f=>f.name).sort(),['app.js','app.js.map',platform==='web'?'index.html':'shell.html']);
     for(const file of build.files){

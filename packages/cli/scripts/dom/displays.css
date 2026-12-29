@@ -1,0 +1,15 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box, #hidden, #empty { width: 216px; color: #123456; font-size: 16px; }
+#box { display: block; height: 52px; }
+#box.next { display: flex; font-size: 20px; color: #663322; }
+span { width: 48px; height: 32px; }
+#badge { display: inline-block; }
+#row { display: inline-flex; }
+#cell { display: inline-grid; }
+#hidden { display: flow-root; height: 12px; }
+#empty { display: list-item; list-style-type: none; height: 12px; }
+#box.next ~ #hidden { display: block; }
+#box.next ~ #empty { display: none; }

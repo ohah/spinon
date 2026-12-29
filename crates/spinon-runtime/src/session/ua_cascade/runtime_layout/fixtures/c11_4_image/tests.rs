@@ -292,6 +292,7 @@ fn style(
         layout_position: ComputedCssPosition::Static,
         is_inline_level: false,
         is_atomic_inline: false,
+        cssom_display: None,
         block_kind: Default::default(),
         before: None,
         after: None,

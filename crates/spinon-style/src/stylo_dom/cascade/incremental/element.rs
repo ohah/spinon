@@ -216,6 +216,11 @@ pub(super) fn computed_element_output(
         );
     }
     let is_root_html = profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1;
+    // Flex·Grid 자식이나 절대 위치 요소는 이미 Stylo가 블록으로 바꿨다.
+    // 내부 배치용 display와 분리해야 목록과 글 사이 상자의 계산값을 잃지 않는다.
+    let cssom_display = computed_properties
+        .get("display")
+        .and_then(|value| ComputedElementStyle::display_keyword(value));
     let webkit_box = webkit_box(computed);
     let max_lines = match webkit_box {
         Some(WebkitBox::Clamped(lines)) if is_root_html => Some(lines),
@@ -448,6 +453,7 @@ pub(super) fn computed_element_output(
             .flatten(),
         layout_math_values: computed_layout_math_values(computed, source_math),
         properties: computed_properties,
+        cssom_display,
         background_color: background.opaque,
         background_paint: background.paint,
         computed_color,

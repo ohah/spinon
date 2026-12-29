@@ -133,7 +133,7 @@ fn values(
     style: &ComputedElementStyle,
 ) -> Value {
     let id = style.node_id;
-    let display = style.properties.get("display").map(String::as_str);
+    let display = style.cssom_display;
     let sizing = style.properties.get("box-sizing").map(String::as_str);
     let position = match style.layout_position {
         ComputedCssPosition::Static => "static",
@@ -163,7 +163,7 @@ fn values(
         "stamp": stamp,
         "viewport": [viewport.width(), viewport.height()],
         "scale": scale,
-        "display": display.filter(|v| matches!(*v, "none"|"contents"|"block"|"flex"|"grid"|"inline"|"list-item"|"flow-root")),
+        "display": display,
         "box-sizing": sizing.filter(|v| matches!(*v,"border-box"|"content-box")),
         "position": position,
         "font-size": style.font_size_css_px,
@@ -183,7 +183,8 @@ fn values(
     let mut items = scene.boxes().iter().filter(|b| b.node_id() == id);
     let item = items.next();
     if items.next().is_some() || style.is_atomic_inline {
-        return Value::Null;
+        // 사각형과 사용 크기는 알 수 없어도 요소의 계산 스타일은 유효하다.
+        return data;
     }
     let place = scene.box_place(id);
     let rect = if let Some(item) = item {

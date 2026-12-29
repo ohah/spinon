@@ -23,6 +23,7 @@ readBox(20)
 
 - Element.getBoundingClientRect()는 매번 독립된 DOMRect를 만든다. 위치는 스크롤을 반영한 뷰포트 CSS px, 크기는 테두리와 패딩을 포함한다. x·y·width·height를 직접 바꿔도 레이아웃과 다른 결과는 바뀌지 않는다. top·right·bottom·left는 음의 크기를 반영한다. toJSON은 8개 값을 복사한다.
 - getComputedStyle(element)는 매번 새 읽기 전용 CSSStyleDeclaration을 반환한다. 각 조회에서 해당 요소의 최신 유효 값을 읽는다. 기본 일곱 값은 display, position, boxSizing, fontSize, color, width, height다. 아래 추가 값을 포함해 JS 이름과 하이픈 표기, getPropertyValue의 CSS 이름을 지원한다. content-box 너비와 높이는 Taffy의 실제 여백 중 padding과 border를 뺀다. 글자 크기와 크기는 px, 색은 계산한 sRGB의 rgb 또는 rgba 문자열이다. 조회할 수 없는 속성의 getPropertyValue는 빈 문자열이다. 쓰기·setProperty·removeProperty는 NoModificationAllowedError다.
+- [display의 계산값](../../plan/c29-computed-display.md)은 Flex·Grid 자식과 절대 위치 요소의 블록화를 반영한다. 그 뒤 내부 배치에 쓴 블록·Flex·Grid 값으로 덮어쓰지 않는다. 일반 흐름의 inline-block, inline-flex, inline-grid, flow-root와 list-item을 그대로 읽는다. 원자적 인라인과 여러 조각으로 나뉜 요소에서도 지원하는 계산 스타일이 있으면 노출한다. 이때 단일 상자를 필요로 하는 크기와 사방의 값은 비어 있고 사각형 요청은 NotSupportedError다.
 - 분리 요소의 사각형은 전부 0이고 계산값은 빈 문자열이다. display:none 요소의 사각형도 전부 0이다. 실제 너비나 높이가 0이라 그릴 대상에서 빠진 상자에는 레이아웃 원점이 남는다. 요소가 아닌 수신자는 TypeError다. 가상 요소, 지원하지 않는 조각, 변환한 상자의 사각형은 NotSupportedError로 거부한다. 인라인 조각·가려진 자손·전체 색 공간과 모든 CSS 속성은 범위 밖이다.
 - 모바일에서 해당 버전의 제출이 없거나 조회 중 잠금이 경합하면 InvalidStateError다. JS에서 반복 대기하지 말고 다음 작업에서 다시 시도한다. 여러 읽기 사이에 제출이 바뀔 수 있다. GPU 호스트가 없는 세션에서 연결한 요소는 이 방식으로 조회할 수 없다.
 
