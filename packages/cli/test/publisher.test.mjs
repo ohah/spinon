@@ -63,11 +63,28 @@ test('묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한�
   assert.equal(invoke(2,'publish-local','--max-wire-bytes=1').code,'USAGE');
 });
 
+test('저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명령에 지정할 수 없다',()=>{
+  const input=['pack-local','--graph','graph','--base','base','--config','target'];
+  for(const flags of [[],['--dry-run','--out','unused'],['--dry-run','--dry-run'],
+    ['--dry-run=false'],['--dry-run','--max-wire-bytes=0'],['--dry-run','extra']]){
+    assert.equal(invoke(2,...input,...flags).code,'USAGE');
+  }
+  for(const cmd of ['publish-local','pull-url','gc-local','measure-local']){
+    assert.equal(invoke(2,cmd,'--dry-run').code,'USAGE');
+  }
+});
+
 async function checkTransfer(root,base,config,directory,manifest,reused,negative) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
   const pack=['pack-local',...args,'--graph',directory,'--out',archive];
+  const measure=['pack-local',...args,'--graph',directory,'--dry-run'];
+  const before=readdirSync(root,{recursive:true}).sort();
+  const preview=invoke(0,...measure);
+  assert.deepEqual(readdirSync(root,{recursive:true}).sort(),before);
   const report=invoke(0,...pack);
+  assert.deepEqual(preview,{...report,dryRun:true,maxWireBytes:276824064,
+    remainingBytes:276824064-report.wireBytes});
   const raw=readFileSync(archive);
   assert.equal(report.snapshotId,manifest.snapshotId);
   assert.equal(report.wireBytes,raw.length);
@@ -92,6 +109,31 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   const exact=['--max-wire-bytes',String(raw.length)];
   const over=['--max-wire-bytes',String(raw.length-1)];
   const budget=[...pack.slice(0,-1),capped];
+  assert.deepEqual(invoke(0,...measure,...exact),
+    {...report,dryRun:true,maxWireBytes:raw.length,remainingBytes:0});
+  for(const limit of [raw.length-1,1]){
+    const error=invoke(3,...measure,'--max-wire-bytes',String(limit));
+    assert.equal(error.code,'PROJECT');
+    assert.deepEqual(error.details,{reason:'Size',wireBytes:raw.length,maxWireBytes:limit,
+      excessBytes:raw.length-limit});
+  }
+  if(negative){
+    const sig=join(directory,'release.sig');
+    const original=readFileSync(sig);
+    const broken=Buffer.from(original);
+    broken[0]^=1;
+    try {
+      writeFileSync(sig,broken);
+      for(const flags of [measure,budget]){
+        assert.equal(invoke(3,...flags).details.reason,'Signature');
+      }
+    } finally {writeFileSync(sig,original);}
+    const wrongBase=['pack-local','--config',config,'--base',directory,'--graph',directory];
+    const error=invoke(3,...wrongBase,'--dry-run');
+    assert.deepEqual(error,invoke(3,...wrongBase,'--out',capped));
+    assert.equal(existsSync(capped),false);
+  }
+  assert.deepEqual(readFileSync(archive),raw);
   assert.equal(invoke(3,...budget,'--max-wire-bytes','1').details.reason,'Size');
   assert.equal(existsSync(capped),false);
   assert.equal(invoke(3,...budget,...over).details.reason,'Size');
@@ -169,7 +211,7 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
       assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));
     }
     assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
-    return hostCheck ? {...report,hostCheck} : report;
+    return {...report,preview,...(hostCheck?{hostCheck}:{})};
   } finally {
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));

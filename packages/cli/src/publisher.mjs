@@ -12,17 +12,31 @@ export function wireBudget(options) {
 
 // 서명과 그래프 판정은 설치기와 같은 Rust 구현을 사용한다.
 export function localRelease(command, options) {
+  const measure = command === 'pack-local' && options['dry-run'];
+  demand(!measure || options.out === undefined,'USAGE',
+    'pack-local에서 --dry-run과 --out은 함께 지정할 수 없습니다.');
   const input = command === 'publish-local' ? 'graph' : 'out';
   const paths = command === 'gc-local' ? ['store','targets'] :
+    measure ? ['graph','config','base'] :
     command === 'pack-local' ? ['graph','config','base','out'] : ['store','config','base',input];
   demand(paths.every(key => options[key]?.trim()),'USAGE',
     command+'에는 '+paths.map(key=>'--'+key).join(', ')+' 옵션이 필요합니다.');
+  const limit = command === 'pack-local' ? wireBudget(options) : undefined;
   const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
-    '--features','local-publisher','--bin','spinon-publish','--',command,
+    '--features','local-publisher','--bin','spinon-publish','--',measure ? 'measure-local' : command,
     ...paths.map(key => resolve(options[key])),
-    ...(command === 'pack-local' ? [String(wireBudget(options))] : []),
+    ...(limit && !measure ? [String(limit)] : []),
     ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout:180000});
-  return readReport(result);
+  const report = readReport(result);
+  if (!measure) return report;
+  // 사전 검사에서만 끝까지 압축해 한도 초과량을 구한다. 실제 저장은 쓰기 전에 멈춘다.
+  const {wireBytes} = report;
+  if (wireBytes > limit) {
+    const excessBytes = wireBytes - limit;
+    throw new Diagnostic('PROJECT','OTA 묶음이 전송량 상한을 '+excessBytes+'바이트 넘습니다.',
+      {reason:'Size',wireBytes,maxWireBytes:limit,excessBytes});
+  }
+  return {...report,dryRun:true,maxWireBytes:limit,remainingBytes:limit-wireBytes};
 }
 
 export function readReport(result) {

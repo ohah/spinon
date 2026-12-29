@@ -97,6 +97,19 @@ fn run() -> Result<Value> {
         };
         return collect(Path::new(store), Path::new(targets), apply);
     }
+    if let [command, source, target, base] = args.as_slice()
+        && command == "measure-local"
+    {
+        // 실제 묶음과 같은 검증·인코딩을 거치고 출력만 버린다.
+        let source = Path::new(source);
+        let config = config(source, Path::new(target), Path::new(base))?;
+        return Ok(json!(transfer::pack(
+            &config,
+            source,
+            std::io::sink(),
+            clock()?,
+        )?));
+    }
     let (args, limit) = match args.as_slice() {
         [command, _, _, _, _, raw] if command == "pack-local" => {
             let value = raw.to_str().ok_or(Error::Format)?;

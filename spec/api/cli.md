@@ -399,12 +399,15 @@ node packages/cli/src/main.mjs gc-local --store ./registry --targets ./targets.j
 **개발 명령** `0.1.0-draft` · [전송 규칙](../internal/0118-ota-stream.md) · [재현 결과](../internal/evidence/d04-stream-2026-12-28/README.md)
 
 ```sh
+node packages/cli/src/main.mjs pack-local --config ./target.json --base ./builtin --graph ./candidate --dry-run --max-wire-bytes 1048576 --json
 node packages/cli/src/main.mjs pack-local --config ./target.json --base ./builtin --graph ./candidate --out ./next.spu --max-wire-bytes 1048576 --json
 node packages/cli/src/main.mjs pull-url --config ./target.json --base ./builtin --url "$UPDATE_URL" --out ./received --timeout-ms 30000 --max-wire-bytes 1048576 --json
 ```
 
 - 두 명령에 선택 인자 --max-wire-bytes를 지정하면 해당 묶음 한 개의 최대 본문 크기를 바이트로 제한한다. 예시는 1 MiB다. 생략하면 264 MiB다. 선행 0, 부호, 소수점이나 공백 없이 1~276824064의 정수로 지정한다. 서명과 그래프도 포함하며 원본 객체는 압축된 경우 압축 뒤 길이로 센다. HTTP 헤더와 재시도 트래픽은 포함하지 않는다.
 - [상한 검사](../internal/0118-ota-stream.md#개발-명령의-전송량-상한)는 길이가 같은 경우 성공할 수 있다. 초과하면 PROJECT, details.reason이 Size이고 종료 코드는 3이다. 옵션 오류는 USAGE와 2다. 기존 출력에 덮어쓰지 않는다.
+- pack-local의 --dry-run은 저장할 묶음의 크기를 미리 확인한다. --out과 함께 쓰면 USAGE로 거부한다. 기준, 서명과 후보를 검증하고 실제와 같은 압축을 실행한다. 묶음 파일을 만들거나 채널을 갱신하지 않는다. 결과에는 dryRun이 true로 표시되며 maxWireBytes와 남는 바이트 수 remainingBytes를 추가한다.
+- 예를 들어 [측정한 묶음](../internal/evidence/d03-measure-2026-12-29/README.md)이 99,285바이트이고 지정한 한도가 99,284바이트면 종료 코드는 3이다. error.details에 reason이 Size, wireBytes가 99285, maxWireBytes가 99284, excessBytes가 1로 나온다. 형식 한도 이내에서 측정을 마친 경우에만 초과량을 계산한다. 실제 저장은 상한을 넘기기 전에 멈춘다.
 - pack-local은 기존 [서명](ota-recovery.md#개발용-서명-예제)과 기준을 확인한 뒤 변경된 객체를 새 파일에 묶는다. 채널 발행과 서버 업로드는 별도다.
 - pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 기존 경로를 덮어쓰지 않으며 자동 활성화하지 않는다.
 - 응답에는 snapshotId, 전송 바이트 수 wireBytes, 수신 객체 수 fetchedObjects, 재사용 수 reusedObjects, gzipObjects와 수신 객체의 원본 크기 합 fetchedBytes가 있다. 주소·옵션은 USAGE(2), 전송·파일·검증 실패는 PROJECT(3), 도구 빌드는 TOOLCHAIN(4), 만료는 STALE(8)로 구분한다.
