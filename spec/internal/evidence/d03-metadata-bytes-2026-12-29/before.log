@@ -1,0 +1,38 @@
+✔ bodyBytes 32767바이트를 서명기와 Rust 수신 기준에 대조한다 (347.195542ms)
+ℹ {"field":"bodyBytes","length":32767,"sign":true,"loader":"ok"}
+✔ bodyBytes 32768바이트를 서명기와 Rust 수신 기준에 대조한다 (409.069084ms)
+ℹ {"field":"bodyBytes","length":32768,"sign":true,"loader":"ok"}
+✖ bodyBytes 32769바이트를 서명기와 Rust 수신 기준에 대조한다 (431.471667ms)
+ℹ {"field":"bodyBytes","length":32769,"sign":true,"loader":"Format"}
+✔ baseBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (404.139041ms)
+ℹ {"field":"baseBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ baseBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (464.07075ms)
+ℹ {"field":"baseBytes","length":4194304,"sign":true,"loader":"ok"}
+✖ baseBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (396.506125ms)
+ℹ {"field":"baseBytes","length":4194305,"sign":true,"loader":"Format"}
+✔ nextBytes 4194303바이트를 서명기와 Rust 수신 기준에 대조한다 (409.26175ms)
+ℹ {"field":"nextBytes","length":4194303,"sign":true,"loader":"ok"}
+✔ nextBytes 4194304바이트를 서명기와 Rust 수신 기준에 대조한다 (394.999417ms)
+ℹ {"field":"nextBytes","length":4194304,"sign":true,"loader":"ok"}
+✖ nextBytes 4194305바이트를 서명기와 Rust 수신 기준에 대조한다 (350.108916ms)
+ℹ {"field":"nextBytes","length":4194305,"sign":true,"loader":"Format"}
+✖ base 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (2.935292ms)
+✖ base 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (2.008ms)
+✖ base 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (3.639041ms)
+✖ base 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (1.820834ms)
+✔ base 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (350.151916ms)
+✖ directory 매니페스트 link 오류에서 기존 출력과 원본을 보존한다 (4.689833ms)
+✖ directory 매니페스트 folder 오류에서 기존 출력과 원본을 보존한다 (3.056375ms)
+✖ directory 매니페스트 utf8 오류에서 기존 출력과 원본을 보존한다 (3.792791ms)
+✖ directory 매니페스트 bom 오류에서 기존 출력과 원본을 보존한다 (3.242041ms)
+✔ directory 매니페스트 missing 오류에서 기존 출력과 원본을 보존한다 (414.495958ms)
+✔ 서명이 원본 두 개와 복구 가능 순번을 묶고 같은 출력의 서명은 덮어쓰지 않는다 (6.512875ms)
+✔ 서명 전에 다른 대상·과거 만료·잘못된 키·정수 범위를 거부한다 (2.870542ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 10
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4433.916583

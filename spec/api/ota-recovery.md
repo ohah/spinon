@@ -43,7 +43,9 @@ writeFileSync('./target.json', JSON.stringify({
 JS
 ```
 
-[signLocalUpdate](../../packages/cli/src/ota-release.mjs)는 신뢰하는 두 로컬 빌드 디렉터리와 Ed25519 개인 KeyObject, 키 ID·채널·데이터 호환 ID 문자열, 양의 안전한 정수 순번과 만료 시각을 받는다. 모든 인자를 명시한다. 성공 시 본문 객체로 이행하는 Promise를 반환하고 후보에 release.json과 release.sig를 쓴다. 기존 파일은 덮어쓰지 않는다. 입력 오류는 TypeError, 파일 오류는 Node 파일 오류로 거절한다. 실패하면 일부 파일이 남을 수 있다. 개별 취소 API는 없다. 발행자는 매번 새로운 snapshotId를 쓰고 복구 순번까지 예약해야 한다.
+[signLocalUpdate](../../packages/cli/src/ota-release.mjs)는 신뢰하는 두 로컬 빌드 디렉터리와 Ed25519 개인 KeyObject, 키 ID·채널·데이터 호환 ID 문자열, 양의 안전한 정수 순번과 만료 시각을 받는다. 모든 인자를 명시한다. 성공 시 본문 객체로 이행하는 Promise를 반환하고 후보에 release.json과 release.sig를 쓴다. 기존 파일은 덮어쓰지 않는다. 입력 오류는 TypeError, 파일 오류는 Node 파일 오류로 거절한다. 출력 중 파일 오류가 나면 일부 파일이 남을 수 있다. 개별 취소 API는 없다. 발행자는 매번 새로운 snapshotId를 쓰고 복구 순번까지 예약해야 한다.
+
+[서명 전에 크기를 확인](../internal/0107-offline-recovery.md#서명-직전의-원문-검사)한다. 기준과 후보의 manifest.json은 각각 4 MiB 이하의 일반 파일이어야 한다. 마지막 경로가 링크인 파일, 손상된 UTF-8과 BOM이 붙은 JSON은 거부한다. release.json은 따옴표와 역슬래시를 이스케이프한 뒤 32 KiB까지 허용한다. 예를 들어 32,769바이트가 되면 TypeError로 거부하고 출력 두 개를 모두 건드리지 않는다. 키 ID·채널·데이터 호환 ID·스냅샷 ID 길이를 확인한다. 앱의 전송 한도는 별도로 [묶음 크기 검사](cli.md#ota-변경-파일-전송)에 지정한다.
 
 | 서명 대상 | 의미 |
 | --- | --- |
