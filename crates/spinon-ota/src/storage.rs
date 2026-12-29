@@ -1,4 +1,6 @@
 mod maintenance;
+#[cfg(test)]
+mod tests;
 #[cfg(feature = "local-publisher")]
 pub(crate) use maintenance::Live;
 pub use maintenance::ReclaimStats;
@@ -27,8 +29,27 @@ fn checksum(state: &State) -> Result<String> {
 
 pub(crate) struct Store {
     root: PathBuf,
-    _lock: File,
+    lock: File,
     uncertain: bool,
+}
+
+// 열린 파일에 건 잠금은 해당 이름이 새 파일로 대체되면 새 경로를 보호하지 못한다.
+fn same_file(file: &File, path: &Path) -> Result<()> {
+    let entry = fs::symlink_metadata(path).map_err(|_| Error::State)?;
+    if !entry.is_file() {
+        return Err(Error::State);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let held = file.metadata()?;
+        if (entry.dev(), entry.ino()) != (held.dev(), held.ino()) {
+            return Err(Error::State);
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = file;
+    Ok(())
 }
 
 fn regular(path: &Path) -> Result<File> {
@@ -157,20 +178,43 @@ impl Store {
         }
         Ok(Self {
             root,
-            _lock: lock,
+            lock,
             uncertain: false,
         })
     }
 
+    pub(crate) fn require_owner(&self) -> Result<()> {
+        if self.uncertain {
+            return Err(Error::State);
+        }
+        directory(&self.root)?;
+        same_file(&self.lock, &self.root.join("update.lock"))
+    }
+
+    pub(crate) fn initialized(&self) -> Result<bool> {
+        let path = self.root.join("initialized");
+        match bytes(&path, 1) {
+            Ok(data) if data == b"1" => Ok(true),
+            Err(Error::Io(std::io::ErrorKind::NotFound)) => Ok(false),
+            _ => Err(Error::State),
+        }
+    }
+
     pub fn read(&self) -> Result<Option<State>> {
+        self.require_owner()?;
+        self.read_record(self.initialized()?)
+    }
+
+    fn read_record(&self, initialized: bool) -> Result<Option<State>> {
         let path = self.root.join("state.json");
-        if !path.try_exists()? {
-            if self.root.join("initialized").try_exists()? {
+        let body = match bytes(&path, MAX_MANIFEST) {
+            Ok(data) => data,
+            Err(Error::Io(std::io::ErrorKind::NotFound)) if !initialized => return Ok(None),
+            Err(Error::Io(std::io::ErrorKind::NotFound) | Error::Format) => {
                 return Err(Error::State);
             }
-            return Ok(None);
-        }
-        let body = bytes(&path, MAX_MANIFEST)?;
+            Err(error) => return Err(error),
+        };
         let record: Record = serde_json::from_slice(&body).map_err(|_| Error::State)?;
         if record.checksum != checksum(&record.state)? {
             return Err(Error::State);
@@ -178,28 +222,55 @@ impl Store {
         Ok(Some(record.state))
     }
 
-    // 같은 디렉터리에서 파일을 교체하고 이름까지 동기화한다. 교체 후 동기화가 실패하면 다시 열어야 한다.
-    pub(crate) fn replace(&mut self, path: &Path, data: &[u8]) -> Result<()> {
-        if self.uncertain {
+    // 첫 저장에 실패한 경우 상태 파일만 있고 초기화 표시는 아직 없을 수 있다.
+    // 기존 핸들로 쓰거나 정리할 때는 두 파일을 모두 확인한다.
+    fn confirm_record(&self, expected: Option<&State>) -> Result<()> {
+        let initialized = self.initialized()?;
+        if initialized != expected.is_some() || self.read_record(initialized)?.as_ref() != expected
+        {
             return Err(Error::State);
         }
+        Ok(())
+    }
+
+    pub(crate) fn replace(&mut self, path: &Path, data: &[u8]) -> Result<()> {
+        self.replace_if(path, data, |_| Ok(()))
+    }
+
+    // 잠금을 소유한 동안만 쓴다. 임시 파일 동기화가 오래 걸릴 수 있으므로 교체 직전에도 확인한다.
+    pub(crate) fn replace_if(
+        &mut self,
+        path: &Path,
+        data: &[u8],
+        confirm: impl Fn(&Self) -> Result<()>,
+    ) -> Result<()> {
+        self.require_owner()?;
+        confirm(self)?;
         let dir = path.parent().ok_or(Error::State)?;
         directory(dir)?;
         let tmp = dir.join(".pending");
-        match fs::remove_file(&tmp) {
+        match fs::symlink_metadata(&tmp) {
+            Ok(entry) if entry.file_type().is_symlink() => return Err(Error::State),
+            Ok(_) => fs::remove_file(&tmp)?,
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
             _ => {}
         }
         let mut f = File::create_new(&tmp)?;
-        let install = || -> std::io::Result<()> {
+        let mut install = || -> Result<()> {
             f.write_all(data)?;
             f.sync_all()?;
-            drop(f);
-            fs::rename(&tmp, path)
+            self.require_owner()?;
+            confirm(self)?;
+            directory(dir)?;
+            same_file(&f, &tmp)?;
+            fs::rename(&tmp, path)?;
+            Ok(())
         };
         if let Err(error) = install() {
-            let _ = fs::remove_file(&tmp);
-            return Err(error.into());
+            if self.require_owner().is_ok() && same_file(&f, &tmp).is_ok() {
+                let _ = fs::remove_file(&tmp);
+            }
+            return Err(error);
         }
         self.uncertain = true;
         File::open(dir)?.sync_all()?;
@@ -207,9 +278,11 @@ impl Store {
         Ok(())
     }
 
-    pub fn save(&mut self, state: &State) -> Result<()> {
-        let data = Self::record(state)?;
-        self.replace(&self.root.join("state.json"), &data)
+    pub fn save(&mut self, expected: Option<&State>, next: &State) -> Result<()> {
+        let data = Self::record(next)?;
+        self.replace_if(&self.root.join("state.json"), &data, |store| {
+            store.confirm_record(expected)
+        })
     }
 
     fn record(state: &State) -> Result<Vec<u8>> {
@@ -226,8 +299,13 @@ impl Store {
 
     pub fn initialize(&mut self) -> Result<()> {
         let marker = self.root.join("initialized");
-        if !marker.try_exists()? {
-            self.replace(&marker, b"1")?;
+        if !self.initialized()? {
+            self.replace_if(&marker, b"1", |store| {
+                if store.initialized()? {
+                    return Err(Error::State);
+                }
+                Ok(())
+            })?;
         }
         Ok(())
     }

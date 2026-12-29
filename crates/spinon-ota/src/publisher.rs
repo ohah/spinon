@@ -1,5 +1,7 @@
 //! 개발용 발행 저장소. 검증된 그래프와 객체를 먼저 저장하고 이력 하나를 교체한다.
 mod collection;
+#[cfg(test)]
+mod tests;
 pub use collection::reclaim;
 
 use crate::release::{Release, Signed, digest};
@@ -36,6 +38,7 @@ fn encode(value: &impl Serialize) -> Result<Vec<u8>> {
 struct Catalog {
     store: Store,
     root: PathBuf,
+    original: Option<Vec<u8>>,
     channels: Channels,
 }
 
@@ -44,24 +47,22 @@ impl Catalog {
         let root = config.root.join("publisher-v1");
         let store = Store::open_root(root.clone())?;
         let path = root.join("channels.json");
-        let channels = match storage::bytes(&path, MAX_MANIFEST) {
-            Ok(bytes) => {
+        let initialized = store.initialized()?;
+        let (original, channels) = match storage::bytes(&path, MAX_MANIFEST) {
+            Ok(bytes) if initialized => {
                 let index: Index = serde_json::from_slice(&bytes).map_err(|_| Error::State)?;
                 if index.checksum != digest(&encode(&index.channels)?) {
                     return Err(Error::State);
                 }
-                index.channels
+                (Some(bytes), index.channels)
             }
-            Err(Error::Io(std::io::ErrorKind::NotFound))
-                if !root.join("initialized").try_exists()? =>
-            {
-                Channels::new()
-            }
-            Err(_) => return Err(Error::State),
+            Err(Error::Io(std::io::ErrorKind::NotFound)) if !initialized => (None, Channels::new()),
+            _ => return Err(Error::State),
         };
         Ok(Self {
             store,
             root,
+            original,
             channels,
         })
     }
@@ -75,8 +76,25 @@ impl Catalog {
             return Err(Error::State);
         }
         // 마커가 남은 저장소에서 이력 유실을 첫 발행으로 해석하지 않는다.
-        self.store.initialize()?;
-        self.store.replace(&self.root.join("channels.json"), &bytes)
+        let index = self.root.join("channels.json");
+        let current = || match (storage::bytes(&index, MAX_MANIFEST), &self.original) {
+            (Ok(current), Some(old)) if &current == old => Ok(()),
+            (Err(Error::Io(std::io::ErrorKind::NotFound)), None) => Ok(()),
+            _ => Err(Error::State),
+        };
+        if self.original.is_none() {
+            if self.store.initialized()? {
+                return Err(Error::State);
+            }
+            current()?;
+            self.store.initialize()?;
+        }
+        self.store.replace_if(&index, &bytes, |store| {
+            if !store.initialized()? {
+                return Err(Error::State);
+            }
+            current()
+        })
     }
 }
 

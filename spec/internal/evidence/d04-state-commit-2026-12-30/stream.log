@@ -1,0 +1,184 @@
+react={"tool":"vite","platform":"ios","id":"local:f256359d-f27f-4a32-8631-2f64375005d8","chunks":2}
+cycle={"main.js":"sha256:5d2377d0ee20adae4a7bc839c6a3d99e3489cf4014376c1b710a6a3311eb64a2","shared.js":"sha256:494f262c797b4d8c67f124a8948f00d5828d012869137ed2f2128bf382c0f126","lazy.js":"sha256:749c0706f2c7fd4c3f2a9402cc2404687080d289dad7dd88083ebc1463fb5a97","nested.js":"sha256:cbbe67f60e1d60bb6d4d18d4472c1f82767dd3d5d4dd5f0104cebfa5a131e2b7","bad.js":"sha256:65f9fbe51481fb5b534937ebcd42bfd8e98890c08b4367d2dd9ced69c25feef7"}
+platform=ios attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=99066 read=436 status=-8
+stream=B bytes=99066 read=99066 status=-9
+reclaimed graphs=0 objects=0 logical=0
+stream=B bytes=99066 read=99066 status=0
+quota=refused retry=ok
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+stream=C bytes=1170 read=1170 status=0
+reclaimed graphs=0 objects=0 logical=0
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+reclaimed graphs=1 objects=1 logical=849
+stream=C bytes=1170 read=1003 status=-6
+stream=D bytes=1158 read=1158 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+stream=E bytes=1150 read=1150 status=0
+reclaimed graphs=1 objects=1 logical=826
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+reclaimed graphs=2 objects=3 logical=367017
+stream=F bytes=4169 read=4169 status=0
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+record={"stage":"restart","snapshotId":"F","attempt":10,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=11 document=F
+report-state platform=ios flush=-5 calls=1 preserved=1
+record={"stage":"report-state","snapshotId":"F","attempt":11,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=12 document=F
+online=ok reports=4 retried=1 remaining=0
+record={"stage":"online","snapshotId":"F","attempt":12,"highWater":9,"pending":[]}
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:f256359d-f27f-4a32-8631-2f64375005d8","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:f256359d-f27f-4a32-8631-2f64375005d8","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:f256359d-f27f-4a32-8631-2f64375005d8","highWater":8},{"attempt":8,"snapshotId":"local:f256359d-f27f-4a32-8631-2f64375005d8","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=4169 read=0 status=-5
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","B","C","C","D","E","F","F"]
+react={"tool":"vite","platform":"android","id":"local:61fd7dba-f838-41e3-995a-a94f1ab1d544","chunks":2}
+cycle={"main.js":"sha256:5d2377d0ee20adae4a7bc839c6a3d99e3489cf4014376c1b710a6a3311eb64a2","shared.js":"sha256:494f262c797b4d8c67f124a8948f00d5828d012869137ed2f2128bf382c0f126","lazy.js":"sha256:749c0706f2c7fd4c3f2a9402cc2404687080d289dad7dd88083ebc1463fb5a97","nested.js":"sha256:cbbe67f60e1d60bb6d4d18d4472c1f82767dd3d5d4dd5f0104cebfa5a131e2b7","bad.js":"sha256:65f9fbe51481fb5b534937ebcd42bfd8e98890c08b4367d2dd9ced69c25feef7"}
+platform=android attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=99074 read=436 status=-8
+stream=B bytes=99074 read=99074 status=-9
+reclaimed graphs=0 objects=0 logical=0
+stream=B bytes=99074 read=99074 status=0
+quota=refused retry=ok
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+stream=C bytes=1178 read=1178 status=0
+reclaimed graphs=0 objects=0 logical=0
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+reclaimed graphs=1 objects=1 logical=857
+stream=C bytes=1178 read=1011 status=-6
+stream=D bytes=1166 read=1166 status=0
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+stream=E bytes=1158 read=1158 status=0
+reclaimed graphs=1 objects=1 logical=834
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+reclaimed graphs=2 objects=3 logical=367033
+stream=F bytes=4177 read=4177 status=0
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+record={"stage":"restart","snapshotId":"F","attempt":10,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=11 document=F
+report-state platform=android flush=-5 calls=1 preserved=1
+record={"stage":"report-state","snapshotId":"F","attempt":11,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=12 document=F
+online=ok reports=4 retried=1 remaining=0
+record={"stage":"online","snapshotId":"F","attempt":12,"highWater":9,"pending":[]}
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:61fd7dba-f838-41e3-995a-a94f1ab1d544","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:61fd7dba-f838-41e3-995a-a94f1ab1d544","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:61fd7dba-f838-41e3-995a-a94f1ab1d544","highWater":8},{"attempt":8,"snapshotId":"local:61fd7dba-f838-41e3-995a-a94f1ab1d544","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=4177 read=0 status=-5
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","B","C","C","D","E","F","F"]
+react={"tool":"rspack","platform":"ios","id":"local:6ea8b21d-403c-4cc9-a079-264e3779df22","chunks":3}
+cycle={"main.js":"sha256:5d2377d0ee20adae4a7bc839c6a3d99e3489cf4014376c1b710a6a3311eb64a2","shared.js":"sha256:494f262c797b4d8c67f124a8948f00d5828d012869137ed2f2128bf382c0f126","lazy.js":"sha256:749c0706f2c7fd4c3f2a9402cc2404687080d289dad7dd88083ebc1463fb5a97","nested.js":"sha256:cbbe67f60e1d60bb6d4d18d4472c1f82767dd3d5d4dd5f0104cebfa5a131e2b7","bad.js":"sha256:65f9fbe51481fb5b534937ebcd42bfd8e98890c08b4367d2dd9ced69c25feef7"}
+platform=ios attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=114192 read=436 status=-8
+stream=B bytes=114192 read=114192 status=-9
+reclaimed graphs=0 objects=0 logical=0
+stream=B bytes=114192 read=114192 status=0
+quota=refused retry=ok
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+stream=C bytes=1170 read=1170 status=0
+reclaimed graphs=0 objects=0 logical=0
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+reclaimed graphs=1 objects=1 logical=849
+stream=C bytes=1170 read=1003 status=-6
+stream=D bytes=1158 read=1158 status=0
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+stream=E bytes=1150 read=1150 status=0
+reclaimed graphs=1 objects=1 logical=826
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+reclaimed graphs=2 objects=4 logical=447753
+stream=F bytes=4169 read=4169 status=0
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+record={"stage":"restart","snapshotId":"F","attempt":10,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=11 document=F
+report-state platform=ios flush=-5 calls=1 preserved=1
+record={"stage":"report-state","snapshotId":"F","attempt":11,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=12 document=F
+online=ok reports=4 retried=1 remaining=0
+record={"stage":"online","snapshotId":"F","attempt":12,"highWater":9,"pending":[]}
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:6ea8b21d-403c-4cc9-a079-264e3779df22","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:6ea8b21d-403c-4cc9-a079-264e3779df22","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:6ea8b21d-403c-4cc9-a079-264e3779df22","highWater":8},{"attempt":8,"snapshotId":"local:6ea8b21d-403c-4cc9-a079-264e3779df22","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=4169 read=0 status=-5
+platform=ios attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","B","C","C","D","E","F","F"]
+react={"tool":"rspack","platform":"android","id":"local:bec04d4c-2a92-4b5d-aac8-71b39399fd00","chunks":3}
+cycle={"main.js":"sha256:5d2377d0ee20adae4a7bc839c6a3d99e3489cf4014376c1b710a6a3311eb64a2","shared.js":"sha256:494f262c797b4d8c67f124a8948f00d5828d012869137ed2f2128bf382c0f126","lazy.js":"sha256:749c0706f2c7fd4c3f2a9402cc2404687080d289dad7dd88083ebc1463fb5a97","nested.js":"sha256:cbbe67f60e1d60bb6d4d18d4472c1f82767dd3d5d4dd5f0104cebfa5a131e2b7","bad.js":"sha256:65f9fbe51481fb5b534937ebcd42bfd8e98890c08b4367d2dd9ced69c25feef7"}
+platform=android attempt=1 document=A
+stream=cut bytes=64 read=32 status=-5
+stream=forged bytes=114200 read=436 status=-8
+stream=B bytes=114200 read=114200 status=-9
+reclaimed graphs=0 objects=0 logical=0
+stream=B bytes=114200 read=114200 status=0
+quota=refused retry=ok
+react=B->B+ lazy=ok
+platform=android attempt=2 document=B
+stream=C bytes=1178 read=1178 status=0
+reclaimed graphs=0 objects=0 logical=0
+react=B->B+ lazy=ok
+platform=android attempt=4 document=B
+reclaimed graphs=1 objects=1 logical=857
+stream=C bytes=1178 read=1011 status=-6
+stream=D bytes=1166 read=1166 status=0
+react=B->B+ lazy=ok
+platform=android attempt=6 document=B
+stream=E bytes=1158 read=1158 status=0
+reclaimed graphs=1 objects=1 logical=834
+platform=android attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=android attempt=8 document=B
+platform=android attempt=9 document=A
+reclaimed graphs=2 objects=4 logical=447769
+stream=F bytes=4177 read=4177 status=0
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+record={"stage":"restart","snapshotId":"F","attempt":10,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=11 document=F
+report-state platform=android flush=-5 calls=1 preserved=1
+record={"stage":"report-state","snapshotId":"F","attempt":11,"highWater":9,"pending":[3,5,7,8]}
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=android attempt=12 document=F
+online=ok reports=4 retried=1 remaining=0
+record={"stage":"online","snapshotId":"F","attempt":12,"highWater":9,"pending":[]}
+ack=[{"attempt":3,"snapshotId":"C","reason":"javascript","fallback":"local:bec04d4c-2a92-4b5d-aac8-71b39399fd00","highWater":4},{"attempt":5,"snapshotId":"D","reason":"timeout","fallback":"local:bec04d4c-2a92-4b5d-aac8-71b39399fd00","highWater":6},{"attempt":7,"snapshotId":"E","reason":"interrupted","fallback":"local:bec04d4c-2a92-4b5d-aac8-71b39399fd00","highWater":8},{"attempt":8,"snapshotId":"local:bec04d4c-2a92-4b5d-aac8-71b39399fd00","reason":"unhealthy","fallback":"A","highWater":8}]
+stream=F bytes=4177 read=0 status=-5
+platform=android attempt=1 document=A
+damaged=protected builtin-only=ok
+requests=["cut","forged","B","B","C","C","D","E","F","F"]

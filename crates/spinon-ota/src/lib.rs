@@ -194,7 +194,7 @@ impl Recovery {
                         scope,
                         ..Default::default()
                     };
-                    store.save(&first)?;
+                    store.save(None, &first)?;
                     first
                 }
             };
@@ -232,7 +232,7 @@ impl Recovery {
 
     fn commit(&mut self, next: State) -> Result<()> {
         if !self.builtin_only {
-            self.store.save(&next)?;
+            self.store.save(Some(&self.state), &next)?;
         }
         self.state = next;
         Ok(())
@@ -399,9 +399,10 @@ impl Recovery {
 
     fn signals(&mut self, rendered: bool, core_ready: bool) -> Result<Progress> {
         let run = self.running.as_mut().ok_or(Error::Stale)?;
-        run.rendered |= rendered;
-        run.core_ready |= core_ready;
-        if !run.rendered || !run.core_ready {
+        // 저장에 실패한 확정 신호를 다음 단순 조회에서 재사용하지 않는다.
+        if !(run.rendered || rendered) || !(run.core_ready || core_ready) {
+            run.rendered |= rendered;
+            run.core_ready |= core_ready;
             return Ok(Progress::Pending);
         }
         let mut next = self.state.clone();

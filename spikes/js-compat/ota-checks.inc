@@ -157,6 +157,46 @@ int CheckOta(const std::string &dir, const std::string &stage, int port, bool st
     std::puts("restart=restored second-failure=builtin newer=ready");
     return 0;
   }
+  if (stage=="report-state") {
+    // 서명 앱이 실제로 만든 두 상태를 사용한다. 순번과 보고는 같고 실행 번호만 다르다.
+    const auto path=root+"/state.json";
+    const auto original=Read(path.c_str());
+    ready(start("F"));
+    const auto advanced=Read(path.c_str());
+    Check(original!=advanced,"다른 정상 시작 기록");
+    handle.reset();
+    auto save=[](const std::string &name,const std::string &bytes) {
+      std::ofstream out(name,std::ios::binary|std::ios::trunc);
+      out.write(bytes.data(),bytes.size());
+      out.close();
+      Check(out.good(),"상태 주입");
+    };
+    save(path,original);
+    handle.reset(spinon_ota_open(&config));
+    ota=handle.get();
+    Check(ota && spinon_ota_builtin_only(ota)==0,"이전 상태 열기");
+    struct Change {
+      const std::string &path;
+      const std::string &advanced;
+      decltype(+save) write;
+      int calls;
+    } change{path,advanced,+save,0};
+    auto deliver=[](void *ctx,const uint8_t *,size_t size)->int32_t {
+      auto &event=*static_cast<Change *>(ctx);
+      Check(size>0,"보고 원문");
+      if (++event.calls!=1) return 0;
+      event.write(event.path,event.advanced);
+      return 1;
+    };
+    const auto result=spinon_ota_flush(ota,deliver,&change);
+    handle.reset();
+    const bool kept=Read(path.c_str())==advanced;
+    std::printf("report-state platform=%s flush=%d calls=%d preserved=%d\n",
+        platform,result,change.calls,static_cast<int>(kept));
+    std::fflush(stdout);
+    Check(result==-5 && change.calls==1 && kept,"보고 확인 전의 외부 상태 보존");
+    return 0;
+  }
   Check(stage=="online" && port>0,"전송 조건");
   ready(start("F"));
   Check(spinon_ota_flush(ota,DeliverReport,&port)==0,"서버 거절 시 보존");

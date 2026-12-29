@@ -54,13 +54,10 @@ impl Budget {
 
 impl Store {
     pub(crate) fn require_current(&self, state: &State) -> Result<()> {
-        directory(&self.root)?;
+        self.require_owner()?;
         directory(&self.root.join("objects"))?;
         directory(&self.root.join("graphs"))?;
-        if self.uncertain || self.read()?.as_ref() != Some(state) {
-            return Err(Error::State);
-        }
-        Ok(())
+        self.confirm_record(Some(state))
     }
 
     pub(crate) fn stage(

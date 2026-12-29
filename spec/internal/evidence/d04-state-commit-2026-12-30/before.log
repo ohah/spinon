@@ -1,0 +1,27 @@
+react={"tool":"vite","platform":"ios","id":"local:a2868e89-b574-428c-8df0-3480a936dfd5","chunks":2}
+cycle={"main.js":"sha256:5d2377d0ee20adae4a7bc839c6a3d99e3489cf4014376c1b710a6a3311eb64a2","shared.js":"sha256:494f262c797b4d8c67f124a8948f00d5828d012869137ed2f2128bf382c0f126","lazy.js":"sha256:749c0706f2c7fd4c3f2a9402cc2404687080d289dad7dd88083ebc1463fb5a97","nested.js":"sha256:cbbe67f60e1d60bb6d4d18d4472c1f82767dd3d5d4dd5f0104cebfa5a131e2b7","bad.js":"sha256:65f9fbe51481fb5b534937ebcd42bfd8e98890c08b4367d2dd9ced69c25feef7"}
+platform=ios attempt=1 document=A
+reclaimed graphs=0 objects=0 logical=0
+quota=refused retry=ok
+react=B->B+ lazy=ok
+platform=ios attempt=2 document=B
+reclaimed graphs=0 objects=0 logical=0
+react=B->B+ lazy=ok
+platform=ios attempt=4 document=B
+reclaimed graphs=1 objects=1 logical=849
+react=B->B+ lazy=ok
+platform=ios attempt=6 document=B
+reclaimed graphs=1 objects=1 logical=826
+platform=ios attempt=7 document=E
+signature=ok exception=ok timeout=ok replay=ok exit=unconfirmed
+react=B->B+ lazy=ok
+platform=ios attempt=8 document=B
+platform=ios attempt=9 document=A
+reclaimed graphs=2 objects=3 logical=367017
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=10 document=F
+restart=restored second-failure=builtin newer=ready
+signed-cycle=ok meta=ok cache=ok errors=ok origin=ok
+platform=ios attempt=11 document=F
+report-state platform=ios flush=1 calls=2 preserved=0
+ 보고 확인 전의 외부 상태 보존

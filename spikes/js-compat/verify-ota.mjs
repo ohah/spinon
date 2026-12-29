@@ -148,7 +148,9 @@ try {
     }
     const deviceData=remote+'/'+tool;
     if (android) await adb('push',local,deviceData);
-    for (const stage of ['prepare','restart','online']){
+    const file='/persist/state.json';
+    let saved;
+    for (const stage of ['prepare','restart','report-state','online']){
       if (!streamed && stage==='restart') {
         for (const id of ['B','C','D','E','forged']) {
           if (android) await adb('shell','rm','-r',deviceData+'/'+id);
@@ -168,18 +170,31 @@ try {
         assert.equal(output.match(/reclaimed graphs=1 /g)?.length,2);
       }
       if(stage==='restart') assert.match(output,/reclaimed graphs=2 /);
-      if (stage!=='prepare') assert.match(output,/signed-cycle=ok meta=ok cache=ok errors=ok origin=ok/);
-      if(stage!=='online') {
-        assert.equal(events.length,0);
-        assert.match(output,/react=B->B[+] lazy=ok/);
+      if (stage==='report-state') {
+        assert.ok(output.includes('report-state platform='+platform+' flush=-5 calls=1 preserved=1'));
       }
+      if (stage!=='prepare') {
+        assert.match(output,/signed-cycle=ok meta=ok cache=ok errors=ok origin=ok/);
+        // 콜백의 반환값과 독립적으로 각 프로세스가 종료된 뒤 남긴 레코드를 직접 읽는다.
+        const raw=android ? await adb('shell','cat',deviceData+file) : await readFile(local+file,'utf8');
+        const {state}=JSON.parse(raw);
+        const {snapshotId,sequence}=JSON.parse(state.active.body);
+        const {attempt,highWater,reports}=state;
+        assert.deepEqual([snapshotId,sequence,highWater,state.starting,state.trial],['F',9,9,false,false]);
+        assert.equal(attempt,{restart:10,'report-state':11,online:12}[stage]);
+        assert.deepEqual(reports.map(r=>r.attempt),stage==='online'?[]:[3,5,7,8]);
+        if(stage==='restart')saved=state;
+        else assert.deepEqual(state,{...saved,attempt,reports:stage==='online'?[]:saved.reports});
+        console.log('record='+JSON.stringify({stage,snapshotId,attempt,highWater,pending:reports.map(r=>r.attempt)}));
+      }
+      if (stage!=='online') assert.equal(events.length,0);
+      if (stage==='prepare'||stage==='restart') assert.match(output,/react=B->B[+] lazy=ok/);
     }
     assert.deepEqual(events[0],events[1]);
     assert.deepEqual(events.slice(1).map(r=>[r.snapshotId,r.reason,r.fallback,r.highWater]),[
       ['C','javascript',good,4],['D','timeout',good,6],['E','interrupted',good,8],[good,'unhealthy','A',8],
     ]);
     console.log('ack='+JSON.stringify(events.slice(1)));
-    const file='/persist/state.json';
     const broken='broken';
     if (android) await adb('shell','printf '+broken+' > '+deviceData+file);
     else await writeFile(local+file,broken);

@@ -377,5 +377,8 @@ mod publisher;
 #[path = "recovery/stream.rs"]
 mod stream;
 
+#[path = "recovery/commit.rs"]
+mod commit;
+
 #[path = "recovery/space.rs"]
 mod space;
