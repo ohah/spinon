@@ -1,5 +1,5 @@
 use super::*;
-use spinon_ota::transfer::{Summary, pack, unpack};
+use spinon_ota::transfer::{MAX_WIRE, Summary, pack, pack_with_limit, unpack};
 use std::io::{self, Read};
 
 const TIME: Duration = Duration::from_secs(10);
@@ -55,6 +55,51 @@ fn offset(dir: &Path) -> usize {
         + 64
         + 4
         + fs::metadata(dir.join("manifest.json")).unwrap().len() as usize
+}
+
+#[test]
+fn budget_counts_the_signed_header_and_encoded_bytes_before_writing() {
+    let app = App::new();
+    let dir = app.release("B", "A", 1);
+    let css = (0..500)
+        .map(|i| format!(".p{i} {{ color: red }}\n"))
+        .collect::<String>();
+    attach(&app, &dir, css.as_bytes());
+    let (original, report) = bundle(&app, "A", &dir);
+    assert!(report.gzip_objects > 0);
+    assert!(report.wire_bytes < report.fetched_bytes);
+    let header = offset(&dir) as u64;
+    let mut out = Vec::new();
+    for limit in [
+        0,
+        1,
+        header - 1,
+        header,
+        report.wire_bytes - 1,
+        MAX_WIRE + 1,
+    ] {
+        out.clear();
+        assert_eq!(
+            pack_with_limit(&app.config(), &dir, &mut out, 10, limit),
+            Err(Error::Size)
+        );
+        assert!(out.len() as u64 <= limit);
+        assert!(original.starts_with(&out));
+        if limit < header || limit > MAX_WIRE {
+            assert!(out.is_empty());
+        }
+        if limit == header {
+            assert_eq!(out.len() as u64, header);
+        }
+    }
+    for limit in [report.wire_bytes, report.wire_bytes + 1, MAX_WIRE] {
+        out.clear();
+        assert_eq!(
+            pack_with_limit(&app.config(), &dir, &mut out, 10, limit).unwrap(),
+            report
+        );
+        assert_eq!(out, original);
+    }
 }
 
 #[test]

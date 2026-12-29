@@ -1,6 +1,15 @@
 import { resolve } from 'node:path';
 import { demand, Diagnostic, root, run } from './common.mjs';
 
+// 형식의 전송 한도 안에서만 더 작은 묶음 예산을 허용한다.
+const maxWire = 264 * 1024 * 1024;
+export function wireBudget(options) {
+  const value = options['max-wire-bytes'] ?? String(maxWire);
+  demand(/^[1-9]\d{0,8}$/.test(value) && Number(value) <= maxWire, 'USAGE',
+    '--max-wire-bytes는 1~'+maxWire+' 사이의 정수여야 합니다.');
+  return Number(value);
+}
+
 // 서명과 그래프 판정은 설치기와 같은 Rust 구현을 사용한다.
 export function localRelease(command, options) {
   const input = command === 'publish-local' ? 'graph' : 'out';
@@ -11,6 +20,7 @@ export function localRelease(command, options) {
   const result = run('cargo',['run','--quiet','--locked','-p','spinon-ota',
     '--features','local-publisher','--bin','spinon-publish','--',command,
     ...paths.map(key => resolve(options[key])),
+    ...(command === 'pack-local' ? [String(wireBudget(options))] : []),
     ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout:180000});
   return readReport(result);
 }
@@ -22,6 +32,9 @@ export function readReport(result) {
   }
   if (result.ok && report.ok === true) return report.data;
   const reason = report.error;
+  if (reason === 'Size') {
+    throw new Diagnostic('PROJECT','OTA 묶음이 전송량 상한을 넘습니다.',{reason});
+  }
   if (['Stale','Replay','Busy','Expired'].includes(reason)) {
     throw new Diagnostic('STALE',{
       Stale:'대상 채널과 기준 그래프가 일치하지 않습니다.',

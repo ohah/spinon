@@ -51,6 +51,18 @@ test('네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을
   assert.equal(invoke(2,...base,'https://example.org/','--url','https://example.org/').code,'USAGE');
 });
 
+test('묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다',()=>{
+  for(const [command,key] of [['pack-local','--graph'],['pull-url','--url']]){
+    const args=[command,'--config','target','--base','base','--out','out',key,'http://127.0.0.1:1/'];
+    for(const n of ['0','01','-1','+1',' 1','1.5','1e1','276824065','999999999999']){
+      assert.equal(invoke(2,...args,'--max-wire-bytes='+n).code,'USAGE');
+    }
+    assert.equal(invoke(2,...args,'--max-wire-bytes').code,'USAGE');
+    assert.equal(invoke(2,...args,'--max-wire-bytes=1','--max-wire-bytes=2').code,'USAGE');
+  }
+  assert.equal(invoke(2,'publish-local','--max-wire-bytes=1').code,'USAGE');
+});
+
 async function checkTransfer(root,base,config,directory,manifest,reused,negative) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
@@ -63,6 +75,17 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   assert.equal(report.reusedObjects,reused);
   assert.equal(invoke(3,...pack).code,'PROJECT');
   assert.deepEqual(readFileSync(archive),raw);
+  const capped=join(root,'capped.spu');
+  const exact=['--max-wire-bytes',String(raw.length)];
+  const over=['--max-wire-bytes',String(raw.length-1)];
+  const budget=[...pack.slice(0,-1),capped];
+  assert.equal(invoke(3,...budget,'--max-wire-bytes','1').details.reason,'Size');
+  assert.equal(existsSync(capped),false);
+  assert.equal(invoke(3,...budget,...over).details.reason,'Size');
+  assert.equal(existsSync(capped),false);
+  assert.deepEqual(invoke(0,...budget,...exact),report);
+  assert.equal(invoke(3,...budget,'--max-wire-bytes','1').code,'PROJECT');
+  assert.deepEqual(readFileSync(capped),raw);
   const calls=[];
   const server=createServer((req,res)=>{
     calls.push(req.url);
@@ -84,6 +107,8 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
       case '/broken':
         res.writeHead(200,{'content-length':String(raw.length+1),connection:'close'});
         return res.end(raw);
+      case '/fixed': res.writeHead(200,{'content-length':raw.length}); return res.end(raw);
+      case '/chunked':
       case '/file':
         for(let i=0;i<raw.length;i+=317) res.write(raw.subarray(i,i+317));
         break;
@@ -97,6 +122,8 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
   try {
     const pull=(status,path,...extra)=>download(status,...args,'--url',url+path,'--out',out,...extra);
     if (negative) {
+      assert.equal((await pull(2,'/fixed','--max-wire-bytes','0')).code,'USAGE');
+      assert.deepEqual(calls,[]);
       for (const path of ['/move','/range','/compression','/bad','/size','/cut','/tail','/broken','/absent','/stall','/headers']) {
         const slow=path==='/headers' || path==='/stall';
         const error=await pull(3,path,...(slow ? ['--timeout-ms','350']:[]));
@@ -108,6 +135,19 @@ async function checkTransfer(root,base,config,directory,manifest,reused,negative
         assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
       }
       assert.ok(!calls.includes('/file'));
+    }
+    for(const endpoint of ['/fixed','/chunked']){
+      const result=await pull(3,endpoint,...over);
+      assert.equal(result.code,'PROJECT');
+      assert.equal(result.details.reason,'Size');
+      assert.equal(existsSync(out),false);
+      assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+      const path=join(root,endpoint.slice(1));
+      assert.deepEqual(await download(0,...args,'--url',url+endpoint,'--out',path,...exact),report);
+      for(const name of ['manifest.json','release.json','release.sig',
+        ...manifest.objects.map(obj=>join('objects',obj.id.slice(7)))]){
+        assert.deepEqual(readFileSync(join(path,name)),readFileSync(join(directory,name)));
+      }
     }
     assert.deepEqual(await pull(0,'/file'),report);
     assert.equal((await pull(3,'/file')).code,'PROJECT');

@@ -14,12 +14,22 @@ fn field(writer: &mut impl Write, data: &[u8]) -> Result<()> {
 }
 
 /// 이미 서명한 기준과 후보를 다시 검증하고 누락된 객체만 순서대로 쓴다.
-pub fn pack(
+pub fn pack(config: &Config, candidate: &Path, writer: impl Write, now: u64) -> Result<Summary> {
+    pack_with_limit(config, candidate, writer, now, MAX_WIRE)
+}
+
+/// 헤더와 각 객체를 쓰기 전에 실제 인코딩한 길이가 남은 예산에 맞는지 확인한다.
+/// 실패하면 호출자가 이미 쓴 부분을 폐기해야 한다.
+pub fn pack_with_limit(
     config: &Config,
     candidate: &Path,
     mut writer: impl Write,
     now: u64,
+    max_wire_bytes: u64,
 ) -> Result<Summary> {
+    if !(1..=MAX_WIRE).contains(&max_wire_bytes) {
+        return Err(Error::Size);
+    }
     let signed = storage::signed(candidate)?;
     let release = signed.verify(config)?;
     if now >= release.rollback_expires_at {
@@ -35,12 +45,16 @@ pub fn pack(
         return Err(Error::Incompatible);
     }
     let cached = base.into_objects();
+    let mut summary = Summary::new(&release);
+    summary.wire_bytes =
+        (MAGIC.len() + 4 + signed.body.len() + signed.signature.len() + 4 + manifest.len()) as u64;
+    if summary.wire_bytes > max_wire_bytes {
+        return Err(Error::Size);
+    }
     writer.write_all(MAGIC)?;
     field(&mut writer, signed.body.as_bytes())?;
     writer.write_all(&signed.signature)?;
     field(&mut writer, &manifest)?;
-    let mut summary = Summary::new(&release);
-    summary.wire_bytes = (4 + 4 + signed.body.len() + 64 + 4 + manifest.len()) as u64;
     for (id, data) in graph.objects() {
         if cached.contains_key(id) {
             summary.reused_objects += 1;
@@ -53,8 +67,8 @@ pub fn pack(
             && data.len() as u64 <= compressed.len() as u64 * MAX_RATIO;
         let payload = if gzip { compressed.as_slice() } else { data };
         summary.wire_bytes += 5 + payload.len() as u64;
-        if summary.wire_bytes > MAX_WIRE {
-            return Err(Error::Format);
+        if summary.wire_bytes > max_wire_bytes {
+            return Err(Error::Size);
         }
         writer.write_all(&[u8::from(gzip)])?;
         field(&mut writer, payload)?;

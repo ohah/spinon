@@ -7,9 +7,8 @@ import { dirname, join, resolve } from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { demand, Diagnostic, root, run } from './common.mjs';
-import { readReport } from './publisher.mjs';
+import { readReport, wireBudget } from './publisher.mjs';
 
-const maxBytes = 264 * 1024 * 1024;
 const networkError = reason => new Diagnostic('PROJECT','OTA 전송을 완료하지 못했습니다.', {reason});
 
 function executable() {
@@ -38,7 +37,7 @@ function response(url,signal) {
   });
 }
 
-async function receive(binary,url,options,path,timeout) {
+async function receive(binary,url,options,path,timeout,maxBytes) {
   const signal = AbortSignal.timeout(timeout);
   const reply = await response(url,signal).catch(error=>{
     if (signal.aborted) throw networkError('Timeout');
@@ -85,6 +84,7 @@ async function receive(binary,url,options,path,timeout) {
 export async function pullUrl(options) {
   demand(['config','base','out','url'].every(key=>options[key]?.trim()),'USAGE',
     'pull-url에는 --config, --base, --url, --out 옵션이 필요합니다.');
+  const maxBytes = wireBudget(options);
   const timeout = options['timeout-ms'] ?? '30000';
   demand(/^[1-9]\d{0,5}$/.test(timeout) && Number(timeout)<=300000,'USAGE','제한 시간은 1~300000밀리초입니다.');
   let url;
@@ -98,7 +98,7 @@ export async function pullUrl(options) {
   try {
     scratch = await mkdtemp(join(dirname(out),'.spinon-download-'));
     const path = join(scratch,'graph');
-    const report = await receive(binary,url,options,path,Number(timeout));
+    const report = await receive(binary,url,options,path,Number(timeout),maxBytes);
     // 대상이 이미 있으면 빈 디렉터리라도 교체하지 않는다.
     await mkdir(out,{mode:0o700});
     try { await rename(path,out); }

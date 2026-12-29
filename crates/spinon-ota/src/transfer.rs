@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 #[cfg(feature = "local-publisher")]
 mod package;
 #[cfg(feature = "local-publisher")]
-pub use package::{pack, unpack};
+pub use package::{pack, pack_with_limit, unpack};
 
 const MAGIC: &[u8; 4] = b"SPU1";
 pub const MAX_WIRE: u64 = 264 * 1024 * 1024;

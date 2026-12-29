@@ -1,0 +1,19 @@
+✔ 개발용 발행 명령은 서명된 기준과 목적 경로를 생략할 수 없다 (361.160875ms)
+✔ 네트워크를 열기 전에 주소와 수신 제한 및 중복 옵션을 검사한다 (623.259041ms)
+✔ 묶음 전송량 상한은 허용한 두 명령의 10진 정수로 제한한다 (935.398084ms)
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (11501.295167ms)
+ℹ {"platform":"android","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:bab6cf7f-d42b-486e-8b83-b83b873989d5","reusedObjects":1,"sequence":1,"snapshotId":"local:328658c3-2c9f-498c-85dc-739d6c9d23f4","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:328658c3-2c9f-498c-85dc-739d6c9d23f4","wireBytes":99285}}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (8696.583666ms)
+ℹ {"platform":"ios","bundler":"vite","chunks":3,"affectedScope":"app","baseSnapshotId":"local:2c59ab15-b7ec-4f6c-91fe-87445e4f00c4","reusedObjects":1,"sequence":1,"snapshotId":"local:bf2b6344-ae55-45b7-9d84-42a7a71a0024","writtenObjects":2,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":364864,"fetchedObjects":2,"gzipObjects":1,"reusedObjects":1,"snapshotId":"local:bf2b6344-ae55-45b7-9d84-42a7a71a0024","wireBytes":99277}}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (9166.307708ms)
+ℹ {"platform":"android","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:ffa506dd-218b-4eb1-a3d5-4d7b8cc7d7c2","reusedObjects":3,"sequence":1,"snapshotId":"local:ca902043-8f1c-4f56-a95e-77948b81375f","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:ca902043-8f1c-4f56-a95e-77948b81375f","wireBytes":2448}}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (8543.754167ms)
+ℹ {"platform":"ios","bundler":"rspack","chunks":4,"affectedScope":"app","baseSnapshotId":"local:ff0e120f-c937-46ee-9c2c-6406814edd18","reusedObjects":3,"sequence":1,"snapshotId":"local:c4f664a7-978e-4e5f-9a0b-25a8b0e660af","writtenObjects":1,"collected":{"applied":true,"graphs":0,"logicalBytes":18,"objects":1,"targets":1},"transfer":{"fetchedBytes":34,"fetchedObjects":1,"gzipObjects":0,"reusedObjects":3,"snapshotId":"local:c4f664a7-978e-4e5f-9a0b-25a8b0e660af","wireBytes":2440}}
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39880.991875

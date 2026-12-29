@@ -1,10 +1,12 @@
 //! 앱 전용 저장소에서 서명된 업데이트의 시작과 복구를 관리한다.
+mod error;
 #[cfg(feature = "local-publisher")]
 pub mod publisher;
 mod release;
 mod storage;
 pub mod transfer;
 
+pub use error::{Error, Result};
 use release::{Release, Signed, digest};
 use serde::{Deserialize, Serialize};
 use spinon_graph::{Host, Snapshot};
@@ -25,36 +27,6 @@ pub struct Config {
     pub public_key: [u8; 32],
     pub timeout: Duration,
 }
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum Error {
-    Busy,
-    Format,
-    Signature,
-    Replay,
-    Incompatible,
-    Integrity,
-    Expired,
-    InsufficientSpace,
-    State,
-    Stale,
-    BuiltinFailed,
-    Io(std::io::ErrorKind),
-    Graph(spinon_graph::Error),
-}
-
-impl From<std::io::Error> for Error {
-    fn from(error: std::io::Error) -> Self {
-        match error.kind() {
-            std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded => {
-                Self::InsufficientSpace
-            }
-            kind => Self::Io(kind),
-        }
-    }
-}
-
-pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

@@ -97,7 +97,22 @@ fn run() -> Result<Value> {
         };
         return collect(Path::new(store), Path::new(targets), apply);
     }
-    let [command, store, target, base, path] = args.as_slice() else {
+    let (args, limit) = match args.as_slice() {
+        [command, _, _, _, _, raw] if command == "pack-local" => {
+            let value = raw.to_str().ok_or(Error::Format)?;
+            if value.starts_with('0') || !value.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(Error::Format);
+            }
+            let bytes = value
+                .parse::<u64>()
+                .ok()
+                .filter(|n| (1..=transfer::MAX_WIRE).contains(n))
+                .ok_or(Error::Format)?;
+            (&args[..5], bytes)
+        }
+        other => (other, transfer::MAX_WIRE),
+    };
+    let [command, store, target, base, path] = args else {
         return Err(Error::Format);
     };
     let config = config(Path::new(store), Path::new(target), Path::new(base))?;
@@ -106,10 +121,11 @@ fn run() -> Result<Value> {
         Some("pack-local") => {
             let mut file = File::create_new(path)?;
             let result =
-                transfer::pack(&config, Path::new(store), &mut file, now).and_then(|report| {
-                    file.sync_all()?;
-                    Ok(report)
-                });
+                transfer::pack_with_limit(&config, Path::new(store), &mut file, now, limit)
+                    .and_then(|report| {
+                        file.sync_all()?;
+                        Ok(report)
+                    });
             if result.is_err() {
                 drop(file);
                 let _ = std::fs::remove_file(path);
