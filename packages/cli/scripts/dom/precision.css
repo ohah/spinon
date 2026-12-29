@@ -1,0 +1,11 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; font-size: 18px; line-height: 32px; }
+button { display: block; width: 220px; height: 56px; }
+#box { width: 192px; height: 80px; }
+#inner { width: 160px; height: 48px; overflow: hidden; background: #bceacf; }
+#one, #two { width: 160px; height: 24px; }
+#one { margin-left: -136px; background: #273b5e; }
+#two { margin-left: -152px; background: #236450; }
+#three, #four { display: none; }
+#box.next #one, #box.next #two { margin-left: -144px; }

@@ -48,7 +48,8 @@ R"SPINONJS(
       constructor(callback) { create(this, callback, true); }
       observe(target, options = {}) {
         const data = state(this, true);
-        const value = options?.box;
+        requireNodeType(target, 1, "Element");
+        const value = dictionary(options)?.box;
         const box = value === undefined ? "content-box" : toDOMString(value);
         if (box !== "content-box" && box !== "border-box" && box !== "device-pixel-content-box")
           throw new TypeError("알 수 없는 상자 종류입니다");
@@ -86,8 +87,7 @@ R"SPINONJS(
     }
 
     // CSS 공백과 주석을 건너뛰며 부호와 지수가 있는 px, % 토큰을 읽는다.
-    function parseMargin(input) {
-      const text = input === undefined ? "" : toDOMString(input);
+    function parseMargin(text) {
       const gap = /(?:[\t\n\f\r ]|\/\*[\s\S]*?(?:\*\/|$))*/y;
       const number = /([+-]?(?:\d*\.\d+|\d+)(?:[eE][+-]?\d+)?)(px(?![-\w\\\u0080-\uffff])|%)/iy;
       const values = [];
@@ -123,23 +123,52 @@ R"SPINONJS(
         Math.max(0,height + top + bottom));
     }
 
+    function dictionary(options) {
+      if (options != null && typeof options !== "object" && typeof options !== "function") {
+        throw new TypeError("관찰 옵션 객체가 필요합니다");
+      }
+      return options;
+    }
+    function readThresholds(input) {
+      const values = [];
+      function add(value) {
+        if (values.length === 256) fail("QuotaExceededError", "교차 임계값은 256개까지입니다");
+        const number = +value;
+        if (!Number.isFinite(number)) throw new TypeError("유한한 임계값이 필요합니다");
+        // 유한한 입력을 단정밀도로 반올림한 뒤 범위를 검사한다.
+        values.push(Math.fround(number));
+      }
+      const object = input !== null && (typeof input === "object" || typeof input === "function");
+      const iterator = object ? input[Symbol.iterator] : undefined;
+      if (iterator == null) {
+        add(input === undefined ? 0 : input);
+      } else {
+        if (typeof iterator !== "function") throw new TypeError("올바른 임계값 반복자가 필요합니다");
+        // 접근자를 두 번 실행하지 않고 중간 실패 때는 반복자를 닫는다.
+        const iterable = { [Symbol.iterator]() { return apply(iterator, input, []); } };
+        for (const value of iterable) add(value);
+      }
+      return values;
+    }
     class IntersectionObserver {
       constructor(callback, options = {}) {
+        if (typeof callback !== "function") throw new TypeError("관찰 콜백은 함수여야 합니다");
+        dictionary(options);
+        // 옵션을 사전 순서로 한 번씩 변환한 후 여백 문법과 숫자 범위를 확인한다.
+        const delay = options?.delay;
+        const ms = delay === undefined ? 0 : +delay;
+        if (!Number.isFinite(ms)) throw new TypeError("유한한 지연 시간이 필요합니다");
         const root = options?.root ?? null;
         if (root !== null && root !== document) requireNodeType(root, 1, "Element");
-        if (options?.trackVisibility || options?.delay)
+        const rootMargin = options?.rootMargin;
+        const marginTextValue = rootMargin === undefined ? "" : toDOMString(rootMargin);
+        const scrollMargin = options?.scrollMargin;
+        const scrollTextValue = scrollMargin === undefined ? "" : toDOMString(scrollMargin);
+        const values = readThresholds(options?.threshold);
+        if (options?.trackVisibility || Math.trunc(ms) !== 0)
           fail("NotSupportedError", "가시성 추적과 지연은 지원하지 않습니다");
-        const margins = parseMargin(options?.rootMargin);
-        const scroll = parseMargin(options?.scrollMargin);
-        const input = options?.threshold;
-        const values = [];
-        if (typeof input === "object" && input && typeof input[Symbol.iterator] === "function") {
-          for (const item of input) {
-            if (values.length === 256) fail("QuotaExceededError", "교차 임계값은 256개까지입니다");
-            values.push(+item);
-          }
-        } else values.push(input === undefined ? 0 : +input);
-        if (!values.every(Number.isFinite)) throw new TypeError("유한한 임계값이 필요합니다");
+        const margins = parseMargin(marginTextValue);
+        const scroll = parseMargin(scrollTextValue);
         if (values.some(v => v < 0 || v > 1)) throw new RangeError("교차 임계값은 0 이상 1 이하여야 합니다");
         if (!values.length) values.push(0);
         create(this, callback, false, Object.freeze(values.sort((a,b) => a-b)));
@@ -154,7 +183,9 @@ R"SPINONJS(
         const scroll = state(this, false).scroll;
         return scroll ? marginText(scroll) : "0px 0px 0px 0px";
       }
-      get thresholds() { return state(this, false).thresholds; }
+      get thresholds() { return Object.freeze(state(this, false).thresholds.slice()); }
+      get delay() { state(this, false); return 0; }
+      get trackVisibility() { state(this, false); return false; }
       observe(target) { watch(state(this, false), target); }
       unobserve(target) { remove(state(this, false), arguments); }
       disconnect() { remove(state(this, false)); }
@@ -179,7 +210,7 @@ R"SPINONJS(
         this.isIntersecting = !hidden && w >= 0 && h >= 0;
         this.intersectionRect = this.isIntersecting ? new DOMRectReadOnly(x,y,w,h) : new DOMRectReadOnly();
         const area = rect.width * rect.height;
-        this.intersectionRatio = !this.isIntersecting ? 0 : area ? w*h/area : 1;
+        this.intersectionRatio = !this.isIntersecting ? 0 : area ? Math.fround(w*h/area) : 1;
         Object.freeze(this);
       }
     }

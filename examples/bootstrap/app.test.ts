@@ -812,7 +812,7 @@ test("뷰포트 밖의 조상 창은 여백과 별개이며 축마다 백분율�
   frame(1);
   expect(plain.takeRecords()[0].intersectionRatio).toBe(0.5);
   const [entry] = expand.takeRecords();
-  expect(entry.intersectionRatio).toBe(0.8);
+  expect(entry.intersectionRatio).toBe(Math.fround(0.8));
   expect(entry.intersectionRect.x).toBe(-24);
   expect(entry.rootBounds!.x).toBe(-64);
   expect(entry.rootBounds!.y).toBe(-16);
@@ -994,4 +994,40 @@ test("스크롤 여백은 각 창에 적용하고 보고하는 루트 경계는 
   local.disconnect();
   none.disconnect();
   shrink.disconnect();
+});
+
+test("10% 경계는 단정밀도 비율과 임계값으로 비교한다", () => {
+  const {context,frame,timers,values,first} = observerSession();
+  const result: number[] = [], counts: number[] = [];
+  const obs = new context.IntersectionObserver(entries => {
+    result.push(...entries.map(row => row.intersectionRatio));
+  }, {threshold: 0.1000000018});
+  obs.observe(first);
+  for (const x of [89,90,91,90,89]) {
+    values[0].rect = [x,0,100,20];
+    frame(counts.length + 1);
+    while (timers.length) timers.shift()!();
+    counts.push(result.length);
+  }
+  expect(counts).toEqual([1,1,2,3,3]);
+  expect(result).toEqual([0.11,0.09,0.1].map(Math.fround));
+  obs.disconnect();
+});
+
+test("임계값을 한 번 읽고 매번 새 동결 목록으로 노출한다", () => {
+  const {context} = observerSession();
+  let reads = 0;
+  const options = {threshold: {
+    get [Symbol.iterator]() {
+      reads++;
+      return function* () {yield 0.2;yield 1.000000001;yield 0.2;};
+    }
+  }};
+  const watch = new context.IntersectionObserver(() => {}, options as unknown as IntersectionObserverInit);
+  expect(reads).toBe(1);
+  expect(watch.thresholds).toEqual([0.2,0.2,1].map(Math.fround));
+  expect(watch.thresholds).not.toBe(watch.thresholds);
+  expect(Object.isFrozen(watch.thresholds)).toBe(true);
+  expect(() => new context.IntersectionObserver(() => {}, {delay:1} as IntersectionObserverInit)).toThrow();
+  expect(() => new context.IntersectionObserver(() => {}, {trackVisibility:true} as IntersectionObserverInit)).toThrow();
 });

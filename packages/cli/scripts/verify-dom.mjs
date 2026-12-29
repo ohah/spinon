@@ -7,10 +7,10 @@ import {join} from 'node:path';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,kind]=process.argv.slice(2);
-const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,owners:23,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,displays:19,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
+const counts={collections:28,tokens:27,text:23,selectors:21,layout:17,events:18,mixed:11,order:25,editing:38,children:34,adjacent:31,descendants:26,owners:23,precision:30,clone:31,attributes:25,dataset:24,inputs:37,inline:27,computed:27,indices:27,keywords:28,displays:19,pixels:21,batches:32,containers:18,containerbox:18,containerflow:18,containerauto:18,containerflex:18,containercolumn:18,containergrid:18,margins:42,roots:37,scrollmargin:42,scrollclip:42};
 assert.ok(dir&&Object.hasOwn(counts,kind));
 const fixture=file=>readFileSync(new URL('./dom/'+file,import.meta.url),'utf8');
-const nested=isContainerInput(kind)||kind==='margins'||kind==='roots'||kind==='scrollmargin'||kind==='scrollclip';
+const nested=isContainerInput(kind)||kind==='margins'||kind==='roots'||kind==='scrollmargin'||kind==='scrollclip'||kind==='precision';
 const source=fixture((isContainerInput(kind)?'containers':kind==='scrollclip'?'scrollmargin':kind)+'.js');
 const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';

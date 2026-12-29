@@ -31,6 +31,8 @@ C21 [명시한 Grid 영역과 크기 기준](../plan/c21-grid-containers.md)은 
 
 J12 [크기 관찰 묶음의 변경](../plan/j12-resize-batches.md)은 앞선 콜백이 바꾼 다른 관찰자의 전달 대상과 재등록을 Chrome과 비교한다.
 
+J12 [임계값 정밀도와 옵션 변환](../plan/j12-observer-options.md)은 10% 경계의 위아래에서 교차 알림이 발생하는 시점과 옵션 조회 순서를 대조한다.
+
 D08 [고지 원문 보관](../plan/d08-notice-snapshot.md)은 저장소의 다섯 원본과 초안 사이트가 제공하는 파일을 비교한다.
 
 D05 [두 그래프의 변경 검토](../plan/d05-ota-review.md)는 객체 전송량과 별도로 실행 경로·자원의 변경 전후와 잘못된 입력의 거부를 확인한다.
