@@ -52,6 +52,8 @@ export function attributes(type, props, sourceAttribute) {
   const attrs = new Map();
   let click = null;
   let change = null;
+  let focus = null;
+  let blur = null;
   let readOnly;
   let viewport = null;
   for (const [key, value] of Object.entries(props)) {
@@ -117,6 +119,12 @@ export function attributes(type, props, sourceAttribute) {
       attrs.set('enterkeyhint', value);
       continue;
     }
+    if (type === 'input' && (key === 'onFocus' || key === 'onBlur')) {
+      if (value != null && typeof value !== 'function') throw new TypeError(key + '는 함수여야 합니다');
+      if (key === 'onFocus') focus = value ?? null;
+      else blur = value ?? null;
+      continue;
+    }
     if (key === 'onChange' && type === 'input') {
       if (value != null && typeof value !== 'function') throw new TypeError('onChange는 함수여야 합니다');
       change = value ?? null;
@@ -146,7 +154,11 @@ export function attributes(type, props, sourceAttribute) {
       attrs.set(key === 'className' ? 'class' : key, value);
     }
   }
-  return { attrs, viewport, click: attrs.has('disabled') ? null : click, change: readOnly || attrs.has('disabled') ? null : change };
+  const disabled = attrs.has('disabled');
+  return {
+    attrs, viewport, click: disabled ? null : click, change: readOnly || disabled ? null : change,
+    focus: disabled ? null : focus, blur: disabled ? null : blur,
+  };
 }
 
 export function remove(parent, child) {
@@ -175,7 +187,7 @@ function prepare(container, previous, allocate, project) {
   let localPages = 0;
   function visit(instance) {
     const old = previous.get(instance);
-    const { type, text, attrs, click, change, viewport, children } =
+    const { type, text, attrs, click, change, focus, blur, viewport, children } =
       instance === container ? { ...instance, children: roots } : project(instance);
     const id = instance === container ? container.id : old?.id ?? allocate();
     next.set(instance, { id, text, attrs, children: children.slice() });
@@ -194,7 +206,9 @@ function prepare(container, previous, allocate, project) {
     for (const [name, value] of attrs) {
       if (old?.attrs.get(name) !== value) ops.push({ type: 'setAttribute', node: id, name, value });
     }
-    if (click || change || viewport) handlers.set(id, {click, change, viewport});
+    if (click || change || focus || blur || viewport) {
+      handlers.set(id, {click, change, focus, blur, viewport});
+    }
     const retained = new Set(children);
     const order = [];
     for (const child of old?.children ?? []) {

@@ -346,5 +346,9 @@
   "spec/internal/evidence/u06-direction-2026-12-30": {
     "files": 159,
     "sha256": "de4aa50ab9899407cd82d501f4415dde1c9fb62144378aed1488b585ab761222"
+  },
+  "spec/internal/evidence/j12-editor-focus-2026-12-30": {
+    "files": 373,
+    "sha256": "35af12df9ac1bcdf34fcc41eea126f624b1080e60b84554972d485d749ccdc74"
   }
 }

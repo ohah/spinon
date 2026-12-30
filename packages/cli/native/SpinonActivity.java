@@ -721,16 +721,25 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             // 한 편집에서 양끝이 차례로 움직인다. UI 차례가 끝난 뒤 한 쌍으로 보낸다.
             post(() -> {
                 selectionPosted = false;
-                if (!ready || !isEnabled() || !isAttachedToWindow() || elements.get(node) != this) return;
-                final int anchor = getSelectionStart(), caret = getSelectionEnd();
-                if (anchor < 0 || caret < 0) return;
-                selectionDirty = false;
-                final long sequence = selectionSequence;
-                final boolean focused = isFocused();
-                final String value = getText().toString();
-                render.post(() -> {
-                    if (host != 0) observeSelection(host, sequence, node, value, anchor, caret, focused);
-                });
+                // 같은 UI 차례에 두 편집기가 바뀌면 새 입력을 먼저 알려 이동 상대를 보존한다.
+                if (getCurrentFocus() instanceof DocumentField next && next != this) {
+                    next.deliverPosition();
+                }
+                deliverPosition();
+            });
+        }
+
+        private void deliverPosition() {
+            if (!selectionDirty) return;
+            if (!ready || !isEnabled() || !isAttachedToWindow() || elements.get(node) != this) return;
+            final int anchor = getSelectionStart(), caret = getSelectionEnd();
+            if (anchor < 0 || caret < 0) return;
+            selectionDirty = false;
+            final long sequence = selectionSequence;
+            final boolean focused = isFocused();
+            final String value = getText().toString();
+            render.post(() -> {
+                if (host != 0) observeSelection(host, sequence, node, value, anchor, caret, focused);
             });
         }
 

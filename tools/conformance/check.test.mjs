@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,11);
-  assert.equal(keys.files,2587);
-  assert.equal(keys.checks,14);
+  assert.equal(keys.paths.length,12);
+  assert.equal(keys.files,2960);
+  assert.equal(keys.checks,15);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,87);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8251);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),116);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,88);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8624);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),117);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -794,16 +794,14 @@ test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조�
   }
 });
 
-test('선택 방향의 즉시 조회와 후속 조회, 중복 알림과 교체 결과를 개별 검증한다',t=>{
-  const path='spec/internal/evidence/u06-direction-2026-12-30';
-  const script='packages/cli/scripts/selection-direction/verify.mjs';
+function checkInputRecords(t,path,script,count,mutations){
   const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
   assert.ok(row.paths.includes(path));
   assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
   const dir=workspace(t);
   cpSync(join(root,path),dir,{recursive:true});
   const original=fingerprint(dir);
-  assert.equal(original.files,159);
+  assert.equal(original.files,count);
   const run=status=>{
     const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
@@ -811,34 +809,7 @@ test('선택 방향의 즉시 조회와 후속 조회, 중복 알림과 교체 �
     if(status)assert.match(result.stderr,/ERR_ASSERTION/);
   };
   run(0);
-  const label=(prefix,from,to)=>r=>{
-    const item=r.tree.find(x=>x.label?.startsWith(prefix+' '));
-    item.label=item.label.replace(from,to);
-  };
-  for(const [relative,change] of [
-    ['before-react-vite-ios/blurred',label('Later','13n','13b')],
-    ['before-react-vite-android/focused',label('Events','22','11')],
-    ['react-vite-web/blurred',r=>r.selection[3]=true],
-    ['react-rspack-web/focused',r=>r.selection[2]='none'],
-    ['svelte-rspack-web/replace',r=>r.selection[0]++],
-    ['vue-rspack-web/focused',r=>r.snapshot='0'.repeat(64)],
-    ['vue-vite-android/blurred',label('Request','22b','22f')],
-    ['svelte-rspack-android/focused',label('Later','22f','22b')],
-    ['vue-rspack-ios/focused',label('Later','13b','13n')],
-    ['react-rspack-ios/blurred',label('Events','11','22')],
-    ['svelte-vite-android/blurred',label('Events','00','11')],
-    ['react-rspack-android/focused',r=>r.tree.find(n=>n.label==='Code').focused=false],
-    ['vue-vite-ios/replace',label('State','a7bc','a💙7bc')],
-    ['svelte-vite-ios/replace',r=>r.tree.find(n=>n.label==='Code').value='a💙7bc'],
-    ['react-vite-ios/replace',label('Later','22n','22b')],
-    ['vue-vite-web/replace',r=>r.png='0'.repeat(64)],
-    ['svelte-rspack-ios/build',r=>r.inputs['trace.js']='0'.repeat(64)],
-    ['react-vite-android/build',r=>r.dex='0'.repeat(64)],
-    ['react-vite-ios/build',r=>r.files[0].bytes++],
-    ['payload',r=>Object.values(r)[0].fixture=true],
-    ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
-    ['payload',r=>Object.values(r)[2].diagnostic=true],
-  ]){
+  for(const [relative,change] of mutations){
     const file=join(dir,relative+'.json'),bytes=readFileSync(file);
     const data=JSON.parse(bytes);
     change(data);
@@ -850,4 +821,69 @@ test('선택 방향의 즉시 조회와 후속 조회, 중복 알림과 교체 �
   }
   assert.deepEqual(fingerprint(dir),original);
   run(0);
+}
+
+const label=(prefix,from,to)=>r=>{
+  const item=r.tree.find(x=>x.label?.startsWith(prefix+' '));
+  item.label=item.label.replace(from,to);
+};
+
+test('선택 방향의 즉시 조회와 후속 조회, 중복 알림과 교체 결과를 개별 검증한다',t=>{
+  checkInputRecords(t,'spec/internal/evidence/u06-direction-2026-12-30',
+    'packages/cli/scripts/selection-direction/verify.mjs',159,[
+      ['before-react-vite-ios/blurred',label('Later','13n','13b')],
+      ['before-react-vite-android/focused',label('Events','22','11')],
+      ['react-vite-web/blurred',r=>r.selection[3]=true],
+      ['react-rspack-web/focused',r=>r.selection[2]='none'],
+      ['svelte-rspack-web/replace',r=>r.selection[0]++],
+      ['vue-rspack-web/focused',r=>r.snapshot='0'.repeat(64)],
+      ['vue-vite-android/blurred',label('Request','22b','22f')],
+      ['svelte-rspack-android/focused',label('Later','22f','22b')],
+      ['vue-rspack-ios/focused',label('Later','13b','13n')],
+      ['react-rspack-ios/blurred',label('Events','11','22')],
+      ['svelte-vite-android/blurred',label('Events','00','11')],
+      ['react-rspack-android/focused',r=>r.tree.find(n=>n.label==='Code').focused=false],
+      ['vue-vite-ios/replace',label('State','a7bc','a💙7bc')],
+      ['svelte-vite-ios/replace',r=>r.tree.find(n=>n.label==='Code').value='a💙7bc'],
+      ['react-vite-ios/replace',label('Later','22n','22b')],
+      ['vue-vite-web/replace',r=>r.png='0'.repeat(64)],
+      ['svelte-rspack-ios/build',r=>r.inputs['trace.js']='0'.repeat(64)],
+      ['react-vite-android/build',r=>r.dex='0'.repeat(64)],
+      ['react-vite-ios/build',r=>r.files[0].bytes++],
+      ['payload',r=>Object.values(r)[0].fixture=true],
+      ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
+      ['payload',r=>Object.values(r)[2].diagnostic=true],
+    ]);
+});
+
+test('포커스 이동에서 두 편집기의 관계와 전파, 앱과 OS 상태를 대조한다',t=>{
+  checkInputRecords(t,'spec/internal/evidence/j12-editor-focus-2026-12-30',
+    'packages/cli/scripts/editor-focus/verify.mjs',373,[
+      ['before-react-vite-android/first',label('Events','-','FI')],
+      ['before-react-vite-ios/edit',label('State','?','A')],
+      ['unpaired-react-vite-android/second',label('Links','------','--BBAA')],
+      ['unpaired-react-vite-ios/back',label('Links','----------','--BBAAAABB')],
+      ['react-vite-web/ready',r=>r.active='a'],
+      ['vue-rspack-web/leave',r=>r.active='b'],
+      ['svelte-vite-web/back',r=>r.snapshot='0'.repeat(64)],
+      ['react-rspack-web/second',label('State','B 6','A 6')],
+      ['vue-vite-web/same',label('Events','FI','FIFI')],
+      ['react-vite-android/edit',label('State','1 0','0 0')],
+      ['vue-rspack-android/second',label('Events','BOfi','fiBO')],
+      ['svelte-rspack-android/back',label('Links','AABB','BBAA')],
+      ['vue-vite-android/leave',r=>r.tree.find(n=>n.label==='First').focused=true],
+      ['svelte-vite-android/second',r=>r.tree.find(n=>n.label==='Second').focused=false],
+      ['svelte-rspack-ios/edit',r=>r.tree.find(n=>n.label==='First').value='a'],
+      ['vue-rspack-ios/second',r=>r.tree.find(n=>n.label==='Second').enabled=false],
+      ['react-vite-ios/back',label('State','10 5','10 10')],
+      ['vue-vite-ios/first',label('State','0 0','0 1')],
+      ['react-vite-ios/same',r=>r.tree.pop()],
+      ['svelte-vite-ios/leave',label('App','FBfbFB','FBFB')],
+      ['react-rspack-ios/second',r=>r.png='0'.repeat(64)],
+      ['svelte-rspack-ios/build',r=>r.inputs['trace.js']='0'.repeat(64)],
+      ['react-vite-android/build',r=>r.dex='0'.repeat(64)],
+      ['react-vite-ios/build',r=>r.files[0].bytes++],
+      ['payload',r=>Object.values(r)[0].fixture=true],
+      ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
+    ]);
 });

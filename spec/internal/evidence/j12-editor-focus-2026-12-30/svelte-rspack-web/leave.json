@@ -1,0 +1,105 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 364,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "Focus   Events FIBOfiboFIBOLinks --BBAAAABB-- App FBfbFBState - 12 6 1 0",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Focus",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "First",
+      "parent": "div",
+      "tag": "input",
+      "value": "a7"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Second",
+      "parent": "div",
+      "tag": "input",
+      "value": "b"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 192
+      },
+      "label": "Events FIBOfiboFIBO",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 228
+      },
+      "label": "Links --BBAAAABB--",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 264
+      },
+      "label": "App FBfbFB",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 300
+      },
+      "label": "State - 12 6 1 0",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "active": "body",
+  "png": "0a25e262436660808de56d7c7c569a7b8f7e0110ec73b230b17aaf39edd00f4d",
+  "snapshot": "81eff7f4c14bb2a2984dd6621ecbfc323fe9fbe1fd1f0e205acb1ea7cf19606e"
+}

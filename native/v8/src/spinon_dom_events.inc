@@ -81,6 +81,17 @@ R"SPINONJS(
         const flags = read(query.inputValue, id, 1).value;
         return {target:wrap(id), composing:!!(flags & 1), moved:!!(flags & 2)};
       },
+      moveFocus(from, to, send) {
+        // 두 래퍼는 전파 중에만 잡는다. 나가는 처리기가 새 입력을 없애면 진입을 취소한다.
+        const old = from ? wrap(from) : null;
+        const next = to ? wrap(to) : null;
+        if (old) {
+          leavingInput = true;
+          try { send(from, old, next, 'blur', 'focusout'); }
+          finally { leavingInput = false; }
+        }
+        if (next && activeInput() === to) send(to, next, old, 'focus', 'focusin');
+      },
       activationTarget(id) {
         const name = read(query.nodeInfo, id).text;
         if (name !== "BUTTON" && name !== "A") return null;

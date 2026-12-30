@@ -90,7 +90,7 @@ export function inputEvidence(sources,location,mode){
     return pkg.editor;
   }
 
-  function capture(name,platform,labels,value,focus){
+  function capture(name,platform,labels,value,focus,extraFields=[]){
     const row=json(name),image=read(name+'.png');
     const web=platform==='web',android=platform==='android';
     const device=devices.get(platform);
@@ -100,11 +100,14 @@ export function inputEvidence(sources,location,mode){
     assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],size);
     const controls=row.tree.filter(r=>web?r.tag!=='div':r.label&&r.role!=='AXApplication');
     assert.deepEqual(controls.map(r=>r.label),labels,name);
-    const field=controls[1];
-    assert.equal(field.tag??field.role,web?'input':android?'android.widget.EditText':'AXTextField');
-    assert.equal(field.value,value,name);
-    assert.equal(field.enabled,true);
-    if(android)assert.equal(field.focused,focus);
+    const fields=[[value,focus],...extraFields];
+    for(const [index,[text,focused]] of fields.entries()){
+      const field=controls[index+1];
+      assert.equal(field.tag??field.role,web?'input':android?'android.widget.EditText':'AXTextField');
+      assert.equal(field.value,text,name);
+      assert.equal(field.enabled,true);
+      if(android)assert.equal(field.focused,focused);
+    }
     for(const control of controls){
       const {x,y,width,height}=control.frame;
       const [w,h]=android?size:device.viewport;
@@ -113,8 +116,10 @@ export function inputEvidence(sources,location,mode){
     if(web){
       const text=read(name+'.png.txt');
       assert.equal(digest(text),row.snapshot);
-      assert.ok(text.includes('textbox "Code"'));
-      for(const label of labels.filter(l=>l!=='Code'))assert.ok(text.includes('StaticText "'+label+'"'));
+      for(const [i,label] of labels.entries()){
+        const role=i>0&&i<=fields.length?'textbox':'StaticText';
+        assert.ok(text.includes(role+' "'+label+'"'));
+      }
     }else assert.equal(row.snapshot,undefined);
     screens++;
     return row;

@@ -82,7 +82,9 @@ function createRoot(host, id) {
       return;
     }
     const handler = handlers.get(id);
-    if (value === undefined && handler?.click) {
+    if (event?.type === 'focus' || event?.type === 'blur') {
+      handler?.[event.type]?.(event);
+    } else if (value === undefined && handler?.click) {
       if (event === undefined) handler.click();
       else handler.click(event);
     } else if (typeof value === 'string' && handler?.change) {

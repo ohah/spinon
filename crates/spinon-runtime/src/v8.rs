@@ -68,6 +68,13 @@ unsafe extern "C" {
         text: *const u16,
         length: i32,
     ) -> i32;
+    pub(crate) fn spinon_v8_runtime_editor_focus(
+        runtime: *mut SpinonV8Runtime,
+        node_id: i32,
+        from: i32,
+        to: i32,
+        selection: i32,
+    ) -> i32;
     pub(crate) fn spinon_v8_runtime_selection(
         runtime: *mut SpinonV8Runtime,
         node_id: i32,

@@ -18,6 +18,7 @@ R"SPINONJS(
     elementName: 15,
     selection: 16,
     inputValue: 17,
+    activeInput: 18,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -692,6 +693,12 @@ R"SPINONJS(
     return node;
   }
 
+  // 이전 입력에서 나가는 두 이벤트를 보낼 때는 새 입력을 아직 노출하지 않는다.
+  let leavingInput = false;
+  function activeInput() {
+    return leavingInput ? 0 : read(query.activeInput, 0).value;
+  }
+
   class Document extends Node {
     constructor(key) {
       super(key, 0);
@@ -731,6 +738,12 @@ R"SPINONJS(
       if (this !== document) throw new TypeError("document 객체가 필요합니다");
       requireArguments(arguments.length, 1, "getElementById");
       return findId(toDOMString(name));
+    }
+
+    get activeElement() {
+      if (this !== document) throw new TypeError("document 객체가 필요합니다");
+      const id = activeInput();
+      return id ? wrap(id) : this.body || this.documentElement;
     }
 
     get documentElement() {

@@ -41,6 +41,7 @@ test('읽기 전용 구현 당시의 파일은 그 기록에서만 대조한다'
     assert.equal(editor.source,inputs.host);
     assert.match(inputs.controls,/^[0-9a-f]{64}$/);
     assert.match(inputs.dispatch,/^[0-9a-f]{64}$/);
+    assert.match(inputs.renderer,/^[0-9a-f]{64}$/);
     assert.equal(editor.driver,live.driver);
     assert.notEqual(editor.fixture,readOnlyEditor(comp,p,live,true).fixture);
     assert.equal(readOnlyInputs(root+'-copy',p,live),live);

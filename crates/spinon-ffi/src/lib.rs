@@ -481,6 +481,17 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
+    extern "C" fn spinon_v8_runtime_editor_focus(
+        _runtime: *mut TestV8Runtime,
+        _node_id: i32,
+        _from: i32,
+        _to: i32,
+        _selection: i32,
+    ) -> i32 {
+        -1
+    }
+
+    #[unsafe(no_mangle)]
     extern "C" fn spinon_v8_runtime_selection(
         _runtime: *mut TestV8Runtime,
         _node_id: i32,

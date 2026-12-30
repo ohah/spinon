@@ -1,0 +1,15 @@
+- main
+  - paragraph
+    - StaticText "Focus"
+  - textbox "First" [ref=e1]: a7
+    - StaticText "a7"
+  - textbox "Second" [ref=e2]: b
+    - StaticText "b"
+  - paragraph
+    - StaticText "Events FIBOfiboFIBO"
+  - paragraph
+    - StaticText "Links --BBAAAABB--"
+  - paragraph
+    - StaticText "App FBfbFB"
+  - paragraph
+    - StaticText "State - 12 6 1 0"

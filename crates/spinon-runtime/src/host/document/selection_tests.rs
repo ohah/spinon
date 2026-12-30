@@ -411,3 +411,72 @@ fn focus_survives_edits_but_ends_on_removal_and_collection() {
     b.selections.requested(14, 1, 1, "backward");
     assert_eq!(read(&b, 14), [1, 1, -1]);
 }
+
+#[test]
+fn active_input_query_follows_validated_focus_even_without_selection_motion() {
+    use super::query::{SpinonDocumentQuery, SpinonDocumentQueryResult, query_callback};
+    let mut b = fields();
+    let scene = key(&b);
+    let first = b.handle(14).unwrap().id();
+    let second = b.handle(41).unwrap().id();
+    let value = text("a💙bc");
+    let active = |b: &mut HostDocumentBridge, node_id, index| {
+        let q = SpinonDocumentQuery {
+            kind: 18,
+            node_id,
+            index,
+            ..Default::default()
+        };
+        let mut r = SpinonDocumentQueryResult::default();
+        let status = unsafe {
+            query_callback(
+                std::ptr::from_mut(b).cast(),
+                &q,
+                &mut r,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        (status, r.exists, r.value)
+    };
+    assert_eq!(active(&mut b, 0, 0), (0, 0, 0));
+    let focused = editor(true, false);
+    let blurred = editor(false, false);
+    for (node, context, target, expected) in [
+        (first, focused, 14, 14),
+        (first, focused, 14, 14),
+        (second, focused, 41, 41),
+        (first, blurred, 14, 41),
+        (second, blurred, 41, 0),
+        (first, focused, 14, 14),
+    ] {
+        assert_eq!(
+            b.observe_selection(scene, node, &value, [5, 5], context),
+            Some((target, false))
+        );
+        assert_eq!(
+            active(&mut b, 0, 0),
+            (0, i32::from(expected != 0), expected)
+        );
+        assert_eq!(key(&b), scene);
+    }
+    assert_eq!(active(&mut b, 14, 0).0, -2);
+    assert_eq!(active(&mut b, 0, 1).0, -2);
+    assert!(
+        b.observe_selection(scene, second, &text("other"), [5, 5], focused)
+            .is_none()
+    );
+    assert_eq!(active(&mut b, 0, 0), (0, 1, 14));
+    assert!(
+        b.commit_renderer(&[attr(14, "disabled", ""), attr(99, "value", "lost")])
+            .is_err()
+    );
+    assert_eq!(active(&mut b, 0, 0), (0, 1, 14));
+    b.commit_renderer(&[attr(14, "disabled", "")]).unwrap();
+    assert_eq!(active(&mut b, 0, 0), (0, 0, 0));
+    assert!(
+        b.observe_selection(scene, second, &value, [5, 5], focused)
+            .is_none()
+    );
+    assert_eq!(active(&mut b, 0, 0), (0, 0, 0));
+}

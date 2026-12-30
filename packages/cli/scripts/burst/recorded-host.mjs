@@ -26,6 +26,7 @@ const previousInput=Object.freeze({
 export function readOnlyInputs(root,platform,live){
   if(resolve(root)!==beforeRange)return live;
   return {...live,host:previousInput[platform],
+    renderer:'cdfc9632fc7fb80272934022f128cdf5e88fdd67b9a0b986a55dfc33e755e28b',
     dispatch:'771fd29c0a2a1d1286807aad8201fa347041b6c7b47d01130d5faf17b9d124f4',
     controls:'d539fd304686e8402823bfad066d23614897887b45a3a83210731f278a087c70'};
 }

@@ -241,6 +241,23 @@ extern "C" fn spinon_v8_runtime_dispatch_text(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn spinon_v8_runtime_editor_focus(
+    runtime: *mut super::SpinonV8Runtime,
+    node_id: i32,
+    from: i32,
+    to: i32,
+    selection: i32,
+) -> i32 {
+    let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
+    runtime
+        .operation_order
+        .lock()
+        .unwrap()
+        .push(format!("focus:{node_id}:{from}:{to}:{selection}"));
+    0
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_selection(
     _runtime: *mut super::SpinonV8Runtime,
     _node_id: i32,

@@ -1,0 +1,386 @@
+{
+  "dev.spinon.preview.p451e62d69bae48d7": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386229,
+        "sha256": "97ebd879f95b49f48e1fc1c69047e0b0e297d6df20f05893f5112809424d54b5"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 659469,
+        "sha256": "eaed721b657de4e5b352f87be4f8cf7e18a27b8ee1a85a3c88bfac3288f5675e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "a36a28790ead8fdcb67c365bda2969ad1a388b1bf1d7664bac8a661192214704",
+    "editor": "02ad01b49f51777f82acbcab7477f014c7e437b7f4e06d9b10554c55d40c4062",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p30f0124bcedb665b": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386229,
+        "sha256": "97ebd879f95b49f48e1fc1c69047e0b0e297d6df20f05893f5112809424d54b5"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 659469,
+        "sha256": "eaed721b657de4e5b352f87be4f8cf7e18a27b8ee1a85a3c88bfac3288f5675e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "85bfa4e3f4418eba1f83b2925205becb0ff74e209f82962e5c33c79c5f277b17",
+    "editor": "85bfa4e3f4418eba1f83b2925205becb0ff74e209f82962e5c33c79c5f277b17",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p44c4e60136369ec3": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386865,
+        "sha256": "fe9c4a8a3b4eaed2a2b93515b3c9f8d030b76796da58f2798aa3f81d4b6e2bd9"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 660221,
+        "sha256": "7539315d91e1393c83a068e653ba0d77599331074912857a5694a7d2581c7d0e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "f40c477134727cb6fcad49a88e11675f38daa69cea8cf24bc9d44118165bcb04",
+    "editor": "02ad01b49f51777f82acbcab7477f014c7e437b7f4e06d9b10554c55d40c4062",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.pe94aba4ffab1ed6c": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386865,
+        "sha256": "fe9c4a8a3b4eaed2a2b93515b3c9f8d030b76796da58f2798aa3f81d4b6e2bd9"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 660221,
+        "sha256": "7539315d91e1393c83a068e653ba0d77599331074912857a5694a7d2581c7d0e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "6b5e848203ee273b88c00e293b91a9cdac02b773d7996ad1161ef1e07e5cda0b",
+    "editor": "6b5e848203ee273b88c00e293b91a9cdac02b773d7996ad1161ef1e07e5cda0b",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.pe9b24b7b627ad833": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 466700,
+        "sha256": "4afb0fe785f821ec874897f14033b38db5aa5bbcd4c7e4bc1d7edca4a490e8d6"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 556916,
+        "sha256": "6c497e60c368e39cb08ed675cca688c81ba8c865698073c5beca11c0c694f150"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "3520f8671b60ced1a2c81e5369fb51e86f494d16b493e059bfa440dd1fcf04dd",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p3402703396cdd6fc": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386865,
+        "sha256": "fe9c4a8a3b4eaed2a2b93515b3c9f8d030b76796da58f2798aa3f81d4b6e2bd9"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 660221,
+        "sha256": "7539315d91e1393c83a068e653ba0d77599331074912857a5694a7d2581c7d0e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "f40c477134727cb6fcad49a88e11675f38daa69cea8cf24bc9d44118165bcb04",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p6464304d460fc8a0": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 794338,
+        "sha256": "90129522f7c1c2f2020118b947e54e371b95c984e886273fe01cedcab66f4a63"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 947839,
+        "sha256": "4306c620c21e7fc02f200f7ca119e9d0eaa466dfa34b7d00aa09a4d9effbc4b8"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "99779c61ce3a9452c942a66f978528d7eec66ec4018c1970cb2203c48e625751",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p047a011144b304c5": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 199117,
+        "sha256": "01b43a719c99de75746d100523623bd9ca09805ee49f03b0d6419f8578e6c3e3"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 618447,
+        "sha256": "afa59f73678e4380d514687ff49c1347bc15f2dd01cd35cece8579648d6860f1"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "e309632c824d422f0e3a0e25acdf2e9caf8d8ef641a61a5f33376c70d6b78874",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p7579c209afd67fe8": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 367942,
+        "sha256": "4c44040d3b9689d3069104d0bee41a42bcafadba93ed1316a8251d7f248ace26"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 499666,
+        "sha256": "5fc6a1d3f63d92c400a8da98c92fbf10731d6a2df6f7a222f0ba46e3d814171e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "e6e8ab43d81da1db77dfa597eed1eb643ec6836d221359ecbac9bac182a7b799",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p6105461cdd6beade": {
+    "platform": "android",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 169280,
+        "sha256": "b487cd4388d3cead85a1fb311a5f6c6e983d0a67cccae592cacecd738708b40d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 521041,
+        "sha256": "da4fa59a51bff777b7edf53ef174a4f04023c4fae2bbe97f2ae5ae1163c4d254"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "c03cbcb6d1147f953226fdaa19bc6320a434ef194f326a766e475a57f6b6097f",
+    "editor": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p3db5c048a2a0d82e": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 466700,
+        "sha256": "4afb0fe785f821ec874897f14033b38db5aa5bbcd4c7e4bc1d7edca4a490e8d6"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 556916,
+        "sha256": "6c497e60c368e39cb08ed675cca688c81ba8c865698073c5beca11c0c694f150"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "c24c15b6e337b49db57b631819ed2e3fb17a2ebb8fb5820652c069540d8dae8b",
+    "editor": "c24c15b6e337b49db57b631819ed2e3fb17a2ebb8fb5820652c069540d8dae8b",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p52dc10659f25f53a": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 386865,
+        "sha256": "fe9c4a8a3b4eaed2a2b93515b3c9f8d030b76796da58f2798aa3f81d4b6e2bd9"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 660221,
+        "sha256": "7539315d91e1393c83a068e653ba0d77599331074912857a5694a7d2581c7d0e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "4f91120d9b0932f25234804d80a63131ce93f06aafcd04e8b08ba815c59ed054",
+    "editor": "4f91120d9b0932f25234804d80a63131ce93f06aafcd04e8b08ba815c59ed054",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p607d60d020b0479b": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 794338,
+        "sha256": "90129522f7c1c2f2020118b947e54e371b95c984e886273fe01cedcab66f4a63"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 947839,
+        "sha256": "4306c620c21e7fc02f200f7ca119e9d0eaa466dfa34b7d00aa09a4d9effbc4b8"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "528a52b2f060c998f9a3fd1d88d033d03d628161d3b7f87ba467da8fa715d020",
+    "editor": "528a52b2f060c998f9a3fd1d88d033d03d628161d3b7f87ba467da8fa715d020",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p5ae5d7bbe6ed3de3": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 199117,
+        "sha256": "01b43a719c99de75746d100523623bd9ca09805ee49f03b0d6419f8578e6c3e3"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 618447,
+        "sha256": "afa59f73678e4380d514687ff49c1347bc15f2dd01cd35cece8579648d6860f1"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "d6e4c7bc774d9ca469a89fff01695178a73302d6a4de744224d051719771fd74",
+    "editor": "d6e4c7bc774d9ca469a89fff01695178a73302d6a4de744224d051719771fd74",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.p24f0934712e2a467": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 367942,
+        "sha256": "4c44040d3b9689d3069104d0bee41a42bcafadba93ed1316a8251d7f248ace26"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 499666,
+        "sha256": "5fc6a1d3f63d92c400a8da98c92fbf10731d6a2df6f7a222f0ba46e3d814171e"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "c06291881d7aeef85a0030259eb0dbeeddfbc00c5f23b351a8c7d84a736c67b6",
+    "editor": "c06291881d7aeef85a0030259eb0dbeeddfbc00c5f23b351a8c7d84a736c67b6",
+    "fixture": false,
+    "diagnostic": false
+  },
+  "dev.spinon.preview.pcdd6e25de01f3916": {
+    "platform": "ios",
+    "files": [
+      {
+        "name": "app.js",
+        "bytes": 169280,
+        "sha256": "b487cd4388d3cead85a1fb311a5f6c6e983d0a67cccae592cacecd738708b40d"
+      },
+      {
+        "name": "app.js.map",
+        "bytes": 521041,
+        "sha256": "da4fa59a51bff777b7edf53ef174a4f04023c4fae2bbe97f2ae5ae1163c4d254"
+      },
+      {
+        "name": "shell.html",
+        "bytes": 655,
+        "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+      }
+    ],
+    "binary": "628de6190cd1c9c1858231badcae5659066262769373ca72237b9c7c67805bb9",
+    "editor": "628de6190cd1c9c1858231badcae5659066262769373ca72237b9c7c67805bb9",
+    "fixture": false,
+    "diagnostic": false
+  }
+}

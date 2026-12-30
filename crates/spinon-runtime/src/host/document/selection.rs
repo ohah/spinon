@@ -134,6 +134,11 @@ impl HostDocumentBridge {
         }
     }
 
+    /// 장면, 입력 소유권과 실제 값을 확인한 편집기 관찰만 이 키를 바꾼다.
+    pub(crate) fn focused_input(&self) -> Option<i32> {
+        self.selections.focused
+    }
+
     pub(crate) fn observe_selection(
         &mut self,
         key: spinon_render::RuntimeRenderKey,

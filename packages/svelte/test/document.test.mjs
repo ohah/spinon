@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  focus:'<script>let {receive}=$props();</script><input readonly onfocus={receive} onblur={receive} oninput={receive}/>',
   editor:'<script>let {receive}=$props();</script><input value="" oninput={receive}/>',
   mounted:`<script>
     import {onMount} from 'svelte';
@@ -366,4 +367,17 @@ test('한 줄 편집은 원래 이벤트를 전달하고 이전 호스트의 값
   await root.unmount();
   dispatch(1,'한',undefined,original);
   assert.equal(seen.length,2);
+});
+
+test('컴파일한 읽기 전용 입력의 포커스와 해제를 전달하고 수명 밖에서 차단한다',async()=>{
+  const {root,dispatch}=fixture();
+  const seen=[],enter={type:'focus'},leave={type:'blur'};
+  root.mount(examples.focus,{receive:e=>seen.push(e)});
+  dispatch(1,undefined,undefined,enter);
+  dispatch(1,'무시');
+  dispatch(1,undefined,undefined,leave);
+  await root.unmount();
+  dispatch(1,undefined,undefined,enter);
+  assert.deepEqual(seen,[enter,leave]);
+  assert.equal(seen[0],enter);
 });

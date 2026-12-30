@@ -102,6 +102,17 @@ HTMLInputElement.value에 직접 대입하면 모바일의 일반 DOM 요소는 
 
 OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 현재 전달하는 원문은 편집 후 전체 값이며 편집 의도는 확인할 수 없다. beforeinput, compositionstart·update·end, 키별 취소, 클립보드와 React SyntheticEvent 전체는 이 계약에 포함하지 않는다.
 
+## 입력 사이의 포커스 이동
+
+2026-12-30 · 0.1.0-draft · [비교 계획](../../plan/j12-editor-focus.md) · [처리기와 전파](../api/html-observations.md#한-줄-입력의-포커스) · [실행 근거](evidence/j12-editor-focus-2026-12-30/README.md)
+
+- [Android](../../packages/cli/native/SpinonActivity.java)와 [iOS](../../packages/cli/native/ios.mm)는 한 UI 차례의 관찰을 모아 새 포커스를 가진 입력부터 전달한다. 두 입력을 오갈 때 해제부터 처리하면 이전 키를 잃는다. Android는 실제 활성 뷰를 읽는다. iOS는 편집을 시작한 필드를 약하게 보관하고 전송 직전에 첫 응답자인지 확인한다. 활성 입력과 기존 필드의 값·위치는 각각 [선택 관찰](#선택-위치의-관측)을 통과해야 한다.
+- [문서 소유 스레드](../../crates/spinon-runtime/src/session/actor.rs)는 관찰 전후의 활성 키가 다를 때만 포커스 변경을 전송한다. 같은 위치라도 포커스 변경을 전송하며 한 관찰의 선택 알림은 별도 작업으로 예약한다. 관찰이 거절되면 이전 키를 유지한다. [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 18은 node_id와 index가 0일 때 활성 입력의 외부 키를 반환한다. 활성 입력이 없으면 exists가 0이다. 다른 대상과 인덱스는 거부한다.
+- [내부 진입점](../../native/v8/include/spinon_v8.h) spinon_v8_runtime_editor_focus는 소유 스레드에서 호출한다. from과 to는 이전·현재 외부 키다. 0은 해당 입력이 없다는 뜻이다. node_id는 새 입력의 키, 이탈이면 이전 입력의 키다. selection은 -1이 유지, 0이 커서 이동, 1이 범위 변경이다. 예를 들어 A의 키가 14이고 B가 41이면 위치가 그대로인 이동은 `spinon_v8_runtime_editor_focus(runtime, 41, 14, 41, -1)`이다. 음수 키, 중복 이동, 다른 node_id나 범위를 벗어난 selection은 -1로 거부한다.
+- [문서 이벤트](../../native/v8/src/spinon_dom_events.inc)는 blur와 focusout을 전파하는 동안 새 활성 입력을 숨긴다. 진입 전 새 키가 남아 있는지 확인한다. 비활성화·분리·회수로 키가 사라지면 조회에서 제외한다. 이전 입력의 늦은 해제는 새 활성 키를 지우지 않는다. [FocusEvent](../../native/v8/src/spinon_input_events.inc)는 UIEvent를 상속한다. OS가 알린 이벤트는 isTrusted와 composed가 참이고 cancelable은 거짓이다.
+- [공통 렌더러](../../packages/renderer/src/document.mjs)는 한 줄 입력의 onFocus와 onBlur에 함수나 빈 값을 받는다. 다른 타입은 TypeError다. 읽기 전용에서도 등록하고 disabled이면 해제한다. [전파](../../native/v8/src/spinon_abort_facade.inc) 중 대상의 처리기에서 네 번째 인자로 이벤트를 전달한다. 다른 이벤트와 구분하며 처리기 교체만으로 문서를 변경하지 않는다.
+- 서로 다른 UI 차례에 포커스가 따로 빠지고 다시 들어오면 두 전환의 상대는 null이다. OS가 알려 주지 않은 이동 대상을 추정하지 않는다. 키보드·보조 기술의 포커스 이동, 강제 제거 시 알림과 모든 입력 종류의 동작은 검증 범위에 포함하지 않는다.
+
 ## 선택 위치의 관측
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#한-줄-선택-읽기) · [판정 기준](../../plan/u06-selection-read.md) · [원본](evidence/u06-selection-read-2026-12-30/README.md)

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 
 const [record,...paths]=process.argv.slice(2);
-const notices=paths[0]==='--selection-events',direction=paths[0]==='--selection-direction';
+const notices=['--selection-events','--editor-focus'].includes(paths[0]),direction=paths[0]==='--selection-direction';
 if(notices||direction)paths.shift();
 const payload={};
 for(const root of paths){

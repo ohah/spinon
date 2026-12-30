@@ -1,0 +1,15 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Focus"
+  - textbox "First" [ref=e2]: a7
+    - StaticText "a7"
+  - textbox "Second" [ref=e3]: b
+    - StaticText "b"
+  - paragraph
+    - StaticText "Events FIBOfi"
+  - paragraph
+    - StaticText "Links --BBAA"
+  - paragraph
+    - StaticText "App FBf"
+  - paragraph
+    - StaticText "State B 6 3 1 0"

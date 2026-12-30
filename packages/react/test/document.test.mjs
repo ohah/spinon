@@ -95,6 +95,9 @@ for (const [name, element, error] of [
   ['일반화 금지', h('article'), /요소/],
   ['모르는 속성', h('div', { tabIndex: 0 }), /속성/],
   ['모르는 이벤트', h('div', { onClick() {} }), /속성/],
+  ['입력 외의 포커스', h('button', { onFocus() {} }), /속성/],
+  ['문자열 포커스 처리기', h('input', { onFocus:'handler' }), /함수/],
+  ['잘못된 해제 처리기', h('input', { onBlur:true }), /함수/],
   ['잘못된 처리기', h('a', { onClick: true }), /함수/],
   ['불리언', h('input', { disabled: 'false' }), /불리언/],
   ['문자열', h('input', { value: 2 }), /문자열/],
@@ -616,4 +619,29 @@ test('한 줄 편집은 원래 이벤트를 전달하고 이전 호스트의 값
   await root.unmount();
   dispatch(1,'한',undefined,original);
   assert.equal(seen.length,2);
+});
+
+test('포커스와 해제는 읽기 전용에도 오며 변경·비활성·제거 후에는 현재 처리기만 쓴다',()=>{
+  const {root,batches,event}=fixture();
+  const seen=[];
+  const draw=(name,disabled=false)=>root.render(h('input',{
+    readOnly:true,disabled,onChange:()=>seen.push('input'),
+    onFocus:e=>seen.push([name,e]),onBlur:e=>seen.push([name,e]),
+  }));
+  const enter={type:'focus'},leave={type:'blur'};
+  draw('이전');
+  draw('새 처리기');
+  assert.equal(batches.length,1);
+  assert.ok(batches[0].every(op=>!['onFocus','onBlur'].includes(op.name)));
+  event(1,undefined,undefined,enter);
+  event(1,'무시');
+  event(1,undefined,undefined,leave);
+  event(1,undefined,undefined,{type:'focusin'});
+  event(2,undefined,undefined,enter);
+  draw('잠금',true);
+  event(1,undefined,undefined,enter);
+  root.unmount();
+  event(1,undefined,undefined,leave);
+  assert.deepEqual(seen,[['새 처리기',enter],['새 처리기',leave]]);
+  assert.equal(seen[0][1],enter);
 });

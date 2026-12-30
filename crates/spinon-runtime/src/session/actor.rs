@@ -369,6 +369,12 @@ pub(super) fn actor_loop(
                     Click(i32),
                     Activate(i32),
                     Selection(i32, bool),
+                    Focus {
+                        id: i32,
+                        from: i32,
+                        to: i32,
+                        selection: Option<bool>,
+                    },
                     Change(i32, Vec<u16>, Option<[u32; 2]>, bool),
                     Viewport(f64, f64),
                 }
@@ -389,26 +395,37 @@ pub(super) fn actor_loop(
                     DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
                     DispatchTarget::External(id) => Event::Click(id),
                     DispatchTarget::Selection(key, node, value, positions, context) => {
+                        let from = callbacks.document.focused_input();
                         let observed = callbacks
                             .document
                             .observe_selection(key, node, &value, positions, context);
-                        let Some((id, true)) = observed else {
-                            let status = if observed.is_some() {
-                                OK
-                            } else {
-                                super::ERR_ARGUMENT
-                            };
-                            send_reply(
-                                reply,
-                                OperationResponse {
-                                    status,
-                                    report: String::new(),
-                                },
-                                trace_cookie,
-                            );
-                            continue;
-                        };
-                        Event::Selection(id, positions[0] != positions[1])
+                        let to = callbacks.document.focused_input();
+                        let expanded = positions[0] != positions[1];
+                        match observed {
+                            Some((id, changed)) if from != to => Event::Focus {
+                                id,
+                                from: from.unwrap_or(0),
+                                to: to.unwrap_or(0),
+                                selection: changed.then_some(expanded),
+                            },
+                            Some((id, true)) => Event::Selection(id, expanded),
+                            result => {
+                                let status = if result.is_some() {
+                                    OK
+                                } else {
+                                    super::ERR_ARGUMENT
+                                };
+                                send_reply(
+                                    reply,
+                                    OperationResponse {
+                                        status,
+                                        report: String::new(),
+                                    },
+                                    trace_cookie,
+                                );
+                                continue;
+                            }
+                        }
                     }
                     DispatchTarget::Text(key, node, value, positions, composing) => {
                         let Some(id) = callbacks.document.presented_text_target(key, node) else {
@@ -488,6 +505,21 @@ pub(super) fn actor_loop(
                         callbacks.document.finish_text_selection();
                         result
                     }
+                    // 같은 관찰의 이전·현재 포커스와 선택을 한 번의 JS 실행에 전달한다.
+                    Event::Focus {
+                        id,
+                        from,
+                        to,
+                        selection,
+                    } => unsafe {
+                        crate::v8::spinon_v8_runtime_editor_focus(
+                            runtime,
+                            id,
+                            from,
+                            to,
+                            selection.map_or(-1, i32::from),
+                        )
+                    },
                     // 직접 처리기를 실행하지 않고 주어진 입력의 선택 이벤트만 예약한다.
                     Event::Selection(node_id, expanded) => unsafe {
                         crate::v8::spinon_v8_runtime_selection(

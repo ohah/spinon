@@ -49,7 +49,7 @@ export function project(node) {
   if (node.kind === 'fragment') return {children};
   const props = Object.create(null);
   for (const [key,value] of Object.entries(node.props)) {
-    if (['children','className','onChange','onClick','onViewportChange'].includes(key)) {
+    if (['children','className','onChange','onClick','onFocus','onBlur','onViewportChange'].includes(key)) {
       throw new TypeError('지원하지 않는 Svelte 속성 ' + key);
     }
     if (key === 'style') {
@@ -63,6 +63,8 @@ export function project(node) {
     else props[key] = value;
   }
   if (children.length) props.children = true;
+  if (node.listeners.has('focus')) props.onFocus = listener(node,'focus');
+  if (node.listeners.has('blur')) props.onBlur = listener(node,'blur');
   if (node.listeners.has('input')) props.onChange = listener(node,'input');
   if (node.listeners.has('click')) props.onClick = listener(node,'click');
   return {type:node.type, children, ...attributes(node.type, props)};
@@ -94,7 +96,7 @@ export default createRenderer({
   remove:detach,
   addEventListener(item,type,handler,options) {
     if (typeof handler !== 'function' || options?.capture || options?.once ||
-        !(type === 'click' && ['a','button'].includes(item.type) || type === 'input' && item.type === 'input')) {
+        !(type === 'click' && ['a','button'].includes(item.type) || ['input','focus','blur'].includes(type) && item.type === 'input')) {
       throw new TypeError('지원하지 않는 이벤트 ' + item.type + '.' + type);
     }
     if (!item.listeners.has(type)) item.listeners.set(type,new Set());

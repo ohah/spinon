@@ -12,12 +12,36 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
+| input | [포커스 이동](#한-줄-입력의-포커스), 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
 | img | 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
+
+## 한 줄 입력의 포커스
+
+2026-12-30 · 내부 0.1.0-draft · [편집기와 문서](../internal/0109-document-controls.md#입력-사이의-포커스-이동) · [Chrome과 모바일 비교](../internal/evidence/j12-editor-focus-2026-12-30/README.md)
+
+한 줄 텍스트 입력의 포커스를 document.activeElement로 확인한다. 모바일은 화면에 표시한 입력 중 마지막으로 포커스를 확인한 요소를 돌려준다. 활성 입력이 없으면 body, body가 없으면 문서 요소를 반환한다. 둘 다 없으면 null이다.
+
+```js
+document.addEventListener('focusin', event => {
+  console.log(event.target, event.relatedTarget, document.activeElement)
+})
+```
+
+| 상황 | 이벤트가 발생하는 순서 | relatedTarget | activeElement |
+| --- | --- | --- | --- |
+| 첫 입력 A에 진입 | A의 focus와 focusin | null | A |
+| A에서 B로 이동 | A의 blur와 focusout | B | body 또는 문서 요소 |
+| 이어서 B에 진입 | B의 focus와 focusin | A | B |
+| 입력 바깥으로 이동 | B의 blur와 focusout | null | body 또는 문서 요소 |
+
+- focusin과 focusout은 문서까지 버블링한다. focus와 blur를 문서에서 받으려면 캡처 옵션을 사용한다. 같은 입력을 다시 누르거나 글자를 입력하면 포커스 알림이 늘지 않는다.
+- React에서는 `<input onFocus={enter} onBlur={leave} />`, Vue에서는 `<input @focus="enter" @blur="leave" />`, Svelte에서는 `<input onfocus={enter} onblur={leave} />`로 받는다. 모바일의 처리기에는 해당 입력을 가리키는 원래 FocusEvent가 온다. 웹에서는 프레임워크의 기존 이벤트를 받는다.
+- 읽기 전용 입력도 포커스를 받을 수 있다. 비활성 입력, 제거된 입력에는 새 포커스를 보내지 않는다. 앱이 만든 FocusEvent를 dispatchEvent로 보내도 활성 입력은 바뀌지 않는다. relatedTarget은 EventTarget 또는 null이어야 하며 다른 값은 TypeError다.
+- 모바일의 범위는 OS가 관찰한 한 줄 텍스트 입력이다. 버튼·링크의 활성 상태, 스크립트의 focus()·blur(), 키보드 순회, 입력이 사라질 때의 이벤트 순서와 실기기 동작은 남아 있다.
 
 ## 편집 중인 입력과 이벤트
 

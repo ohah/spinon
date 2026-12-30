@@ -33,6 +33,18 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
   }
   fields(UIEvent, ui, ['detail','view','sourceCapabilities','which']);
 
+  const focus = new WeakMap();
+  class FocusEvent extends UIEvent {
+    constructor(type, init = undefined) {
+      if (!arguments.length) fail();
+      super(type, init);
+      const relatedTarget = init?.relatedTarget ?? null;
+      if (relatedTarget !== null) listOf(relatedTarget);
+      focus.set(this, {relatedTarget});
+    }
+  }
+  fields(FocusEvent, focus, ['relatedTarget']);
+
   const edits = new WeakMap();
   class InputEvent extends UIEvent {
     constructor(type, init = undefined) {
@@ -209,7 +221,7 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
   }
   fields(PointerEvent, pens, ['pointerId','pointerType','isPrimary','persistentDeviceId',
     'height','width','pressure','tangentialPressure','tiltX','tiltY','twist','altitudeAngle','azimuthAngle']);
-  for (const ctor of [UIEvent,InputEvent,KeyboardEvent,MouseEvent,PointerEvent]) {
+  for (const ctor of [UIEvent,InputEvent,FocusEvent,KeyboardEvent,MouseEvent,PointerEvent]) {
     const proto = ctor.prototype;
     for (const key of Object.getOwnPropertyNames(proto)) {
       if (key !== 'constructor') Object.defineProperty(proto,key,{enumerable:true});
@@ -217,5 +229,5 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
     Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name,configurable:true});
     Object.defineProperty(globalThis,ctor.name,{value:ctor,writable:true,configurable:true});
   }
-  return InputEvent;
+  return {InputEvent, FocusEvent};
 }))SPINONJS"

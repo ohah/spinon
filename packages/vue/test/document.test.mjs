@@ -294,3 +294,22 @@ test('한 줄 편집은 원래 이벤트를 전달하고 이전 호스트의 값
   dispatch(1,'한',undefined,original);
   assert.equal(seen.length,2);
 });
+
+test('읽기 전용 입력의 포커스 처리기를 바꾸고 제거한다',async()=>{
+  const {root,dispatch,batches}=fixture();
+  const seen=[],enabled=ref(true);
+  const enter={type:'focus'},leave={type:'blur'};
+  root.mount({render:()=>h('input',{readonly:'',onInput:()=>seen.push('편집'),
+    onFocus:enabled.value?e=>seen.push(e):null,onBlur:e=>seen.push(e)})});
+  dispatch(1,undefined,undefined,enter);
+  enabled.value=false;
+  await root.flush();
+  dispatch(1,undefined,undefined,enter);
+  dispatch(1,'무시');
+  dispatch(1,undefined,undefined,leave);
+  assert.equal(batches.length,1);
+  await root.unmount();
+  dispatch(1,undefined,undefined,leave);
+  assert.deepEqual(seen,[enter,leave]);
+  assert.equal(seen[1],leave);
+});

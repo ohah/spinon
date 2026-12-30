@@ -32,6 +32,7 @@ pub(crate) const QUERY_COPY_IDS: i32 = 14;
 pub(crate) const QUERY_ELEMENT_NAME: i32 = 15;
 pub(crate) const QUERY_SELECTION: i32 = 16;
 const QUERY_INPUT_VALUE: i32 = 17;
+const QUERY_ACTIVE_INPUT: i32 = 18;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -161,6 +162,15 @@ fn read_query(
         QUERY_EQUAL => {
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
             result.exists = 1;
+        }
+        QUERY_ACTIVE_INPUT => {
+            if query.node_id != 0 || query.index != 0 {
+                return Err("활성 입력은 문서에서만 조회합니다".into());
+            }
+            if let Some(id) = bridge.focused_input() {
+                result.exists = 1;
+                result.value = id;
+            }
         }
         QUERY_INPUT_VALUE => {
             let (text, composing) = bridge.input_value(query.node_id)?;

@@ -172,6 +172,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 #endif
   NSString *_screenTitle;
   NSMutableDictionary<NSNumber *,SpinonField *> *_fields;
+  __weak SpinonField *_focusedField;
 #ifdef SPINON_LOCAL_PAGE
   SpinonLocalPage *_localPage;
   NSNumber *_pageNode;
@@ -726,28 +727,37 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   field.selectionPosted = YES;
   dispatch_async(dispatch_get_main_queue(), ^{
     field.selectionPosted = NO;
-    if (!self->_ready || !field.enabled || self->_fields[@(field.tag)] != field) return;
-    UITextRange *range = field.selectedTextRange;
-    if (!range) return;
-    field.selectionDirty = NO;
-    UITextPosition *zero = field.beginningOfDocument;
-    NSInteger start = [field offsetFromPosition:zero toPosition:range.start];
-    NSInteger end = [field offsetFromPosition:zero toPosition:range.end];
-    NSString *value = [field.text copy];
-    uint64_t node = field.tag, sequence = field.selectionSequence;
-    uint32_t flags = SPINON_SELECTION_DOCUMENT_ORDER | (field.isFirstResponder ? SPINON_SELECTION_FOCUSED : 0u);
-    dispatch_async(self->_render, ^{
-      if (!self->_app) return;
-      std::vector<uint16_t> text(value.length);
-      if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
-      self->_app->observeSelection(sequence, node, text.data(), text.size(), start, end, flags);
-    });
+    // 이전 입력의 해제가 먼저 예약됐더라도 이동 상대를 같은 관찰에서 알린다.
+    SpinonField *next = self->_focusedField;
+    if (next != field && next.isFirstResponder) [self deliverPosition:next];
+    [self deliverPosition:field];
+  });
+}
+
+- (void)deliverPosition:(SpinonField *)field {
+  if (!field.selectionDirty) return;
+  if (!self->_ready || !field.enabled || self->_fields[@(field.tag)] != field) return;
+  UITextRange *range = field.selectedTextRange;
+  if (!range) return;
+  field.selectionDirty = NO;
+  UITextPosition *zero = field.beginningOfDocument;
+  NSInteger start = [field offsetFromPosition:zero toPosition:range.start];
+  NSInteger end = [field offsetFromPosition:zero toPosition:range.end];
+  NSString *value = [field.text copy];
+  uint64_t node = field.tag, sequence = field.selectionSequence;
+  uint32_t flags = SPINON_SELECTION_DOCUMENT_ORDER | (field.isFirstResponder ? SPINON_SELECTION_FOCUSED : 0u);
+  dispatch_async(self->_render, ^{
+    if (!self->_app) return;
+    std::vector<uint16_t> text(value.length);
+    if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
+    self->_app->observeSelection(sequence, node, text.data(), text.size(), start, end, flags);
   });
 }
 
 - (void)textFieldDidBeginEditing:(UITextField *)field {
   SpinonField *editor = _fields[@(field.tag)];
   if (editor != field) return;
+  _focusedField = editor;
   editor.selectionDirty = YES;
   [self sendPosition:editor];
 }
