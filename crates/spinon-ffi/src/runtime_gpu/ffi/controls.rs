@@ -1,4 +1,5 @@
 mod back;
+mod input;
 mod link;
 mod list;
 mod local_page;
@@ -9,27 +10,13 @@ mod selection;
 use super::{ERR_ARGUMENT, SpinonRuntimeGpuHost, raw_host, write_host_coded_result};
 use crate::runtime_gpu::tap_history::TapRefusal;
 use crate::runtime_gpu::{ERR_STALE, RuntimeGpuHost, WaitAndPublishOptions, lock};
+use input::{enter_key_hint, input_mode, max_length};
 use serde_json::json;
 use spinon_core::{HostDocumentSnapshot, HostNodeKind, NodeId};
 use spinon_render::{CssClip, RuntimeRenderSnapshot};
 use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 use std::ptr;
-
-// 직접 설정한 DOM 속성도 확인한다. 알 수 없는 힌트는 기본 텍스트 키보드를 유지한다.
-fn input_mode(value: &str) -> Option<&'static str> {
-    [
-        "text", "numeric", "decimal", "tel", "email", "url", "search",
-    ]
-    .into_iter()
-    .find(|mode| value.eq_ignore_ascii_case(mode))
-}
-
-fn enter_key_hint(value: &str) -> Option<&'static str> {
-    ["enter", "done", "go", "next", "previous", "search", "send"]
-        .into_iter()
-        .find(|hint| value.eq_ignore_ascii_case(hint))
-}
 
 // 상자와 각 조상의 창을 따로 화면으로 옮긴다. 안쪽의 이동량은 바깥 창에 적용하지 않는다.
 fn clipped_frame(
@@ -183,6 +170,9 @@ pub(super) fn controls(
             }
             if attr("readonly").is_some() {
                 control["readOnly"] = json!(true);
+            }
+            if let Some(limit) = attr("maxlength").as_deref().and_then(max_length) {
+                control["maxLength"] = json!(limit);
             }
             if let Some(mode) = attr("inputmode").as_deref().and_then(input_mode) {
                 control["inputMode"] = json!(mode);
@@ -448,30 +438,8 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_edit_text(
 
 #[cfg(test)]
 mod tests {
-    use super::{CssClip, clipped_frame, enter_key_hint, input_mode};
+    use super::{CssClip, clipped_frame};
     use spinon_render::CssAxisClip;
-
-    #[test]
-    fn input_mode_is_an_ascii_keyboard_hint() {
-        for mode in [
-            "text", "numeric", "decimal", "tel", "email", "url", "search",
-        ] {
-            assert_eq!(input_mode(&mode.to_ascii_uppercase()), Some(mode));
-        }
-        for unsupported in ["", "none", "number", "tel ", "ſearch", "text\0"] {
-            assert_eq!(input_mode(unsupported), None);
-        }
-    }
-
-    #[test]
-    fn enter_key_hint_accepts_only_seven_ascii_keywords() {
-        for hint in ["enter", "done", "go", "next", "previous", "search", "send"] {
-            assert_eq!(enter_key_hint(&hint.to_ascii_uppercase()), Some(hint));
-        }
-        for unsupported in ["", "return", "next ", " go", "ſend", "send\0", "text"] {
-            assert_eq!(enter_key_hint(unsupported), None);
-        }
-    }
 
     #[test]
     fn control_clips_follow_their_own_scroll_in_physical_pixels() {

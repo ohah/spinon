@@ -40,6 +40,16 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 렌더러가 소유한 입력의 변경은 [공통 렌더러](../../packages/renderer/src/document.mjs)의 속성 검사를 거친다. 실제 속성을 직접 변경하려는 경우 기존 DOM의 setAttribute와 removeAttribute와 같이 권한 거절을 InvalidCharacterError로 보고한다. 같은 객체로 앱이 교체하거나 지운 속성을 읽을 수 있다. 일반 DOM으로 복제한 입력의 변경은 원본에 영향을 주지 않는다.
 - DOM에 기록한 키워드와 앱이 OS에 넘길 수 있는 값은 구분한다. 예를 들어 inputMode의 none은 DOM에서 읽을 수 있지만 앱의 [키보드 힌트](#키보드-힌트)로 지원하지 않는다. type 프로퍼티의 기본값이 text여도 직접 지정한 문자열이 text와 다르면 기존 모바일 선택 API가 거절할 수 있다. 이 변경은 렌더러가 허용하는 속성, 편집 종류나 포커스 이동을 늘리지 않는다. defaultChecked는 초기 checked 속성이다. 실제 체크 상태, 폼 제출·유효성 검사, IME에서의 길이 제한과 화면 너비는 이 표의 판정 대상이 아니다.
 
+## 사용자가 입력하는 길이
+
+2026-12-31 추가 · 0.1.0-draft · [구현 전 비교](../../plan/u06-max-length.md) · [사용 예](../api/html-observations.md#한-줄-입력의-길이-제한) · [관찰값](evidence/u06-max-length-2026-12-31/README.md)
+
+- 한 줄 텍스트 input에 maxLength 또는 maxlength를 한 번 지정한다. [문서 어댑터](0102-react-document.md)는 0부터 2147483647 사이의 정수나 같은 범위의 ASCII 십진 숫자 문자열을 받는다. 두 표기에 값을 함께 주거나 범위를 벗어나거나 다른 요소에 지정하면 TypeError다. 문자열의 앞쪽 0은 유지한다. null·undefined·생략은 제한을 제거한다.
+- 실제 문서 속성 maxlength는 [HTML 정수 변환](#html-공통-속성과-입력-속성)을 거친다. [입력 설정](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/input.rs)은 유효한 경우에만 OS 편집기에 숫자 maxLength를 보낸다. 이 경로는 렌더러의 쓰기 권한이나 앱에서 보내는 전체 값의 길이를 바꾸지 않는다.
+- 사용자 삽입과 교체 때 선택 범위 밖의 UTF-16 길이를 한도에서 뺀다. 남은 칸이 없으면 새 문자는 들어가지 않는다. 선택한 문자는 지울 수 있다. 여러 글자를 한 번에 넣으면 들어가는 앞부분만 반영하고 서로게이트 쌍 중 앞쪽만 남기지 않는다. 결합 문자나 여러 이모지로 된 한 글자의 경계까지 보장하지 않는다.
+- [Android](../../packages/cli/native/SpinonActivity.java)는 EditText 필터와 조합 종료를, [iOS](../../packages/cli/native/ios.mm)는 UITextField의 삽입·교체·편집 승인과 조합 종료를 사용한다. 조합 중인 내용은 유지하고 확정할 때 해당 구간에서만 남는 부분을 지운다. 같은 값을 확정할 때 추가 변경을 보내지 않는다. Android에서 기존 값에 조합 표시만 설정했다가 지운 경우는 본문을 유지한다. 읽기 전용을 해제할 때는 최신 한도를 사용한다.
+- 위 동작은 사용자 편집 경로에 적용한다. 앱이 보낸 전체 값을 자르거나 길이 위반을 판정하지 않는다. 실기기 입력기, 클립보드·자동 채우기, 실행 취소·다시 실행, 조합 도중 한도와 제어 값이 함께 바뀌는 순서는 이 검증 범위에 포함하지 않는다.
+
 ## 읽기 전용 입력
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#읽기-전용-입력) · [관찰값](evidence/u06-readonly-2026-12-30/README.md)

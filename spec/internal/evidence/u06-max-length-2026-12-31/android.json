@@ -1,0 +1,1485 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 384474,
+      "sha256": "10d494e73ea0b9e31be11b0ba2b6ad29638c30f927d7cbb44a527424c5840b4d"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 656061,
+      "sha256": "7e24ffc033b54fae7daa68d1e9342dc844ef2800d85e8c0e15e693ec58bacd2c"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 655,
+      "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+    }
+  ],
+  "hashes": {
+    "source": "0db31b13eceefe66a543cbc49ac87117b7d08a6f90e35e72cc17f90191306a48",
+    "App.jsx": "eac4eaabe9d91b6f49241189fbd29c8d7fef6321f5924ce8183d4ce208245f4d",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0",
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432",
+    "packages/renderer/src/document.mjs": "d2289ca2456aa4152eefda6a3a52f32fd0c2a2a6efe9f60a55d4e85bc667d202",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs": "4d3406c7410352d7b10fb5930cebb0b492cc9398863a1f5f4a8de51316120e93",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/input.rs": "d35d710ac81641fd0b7d1a2c7d1cebacba7effde50e1126792c66e2571d73e59",
+    "binary": "4d279972917fc1dbb499d4117f7a5226eb5549aa3dfab2e23229b1ad39ef8d8b"
+  },
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p41378bcd02262437"
+  },
+  "frames": [
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "one-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 0 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "7",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 0 1 7",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    },
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": true
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "zero-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 1 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "zero-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 1 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    },
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": true
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "AB",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 2 0 AB",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "AB",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 2 0 AB",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    },
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": true
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "lock-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 3 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "lock-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 3 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    },
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": true
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "open-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 4 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "7",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 4 1 7",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    },
+    {
+      "tree": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": true
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "remove-0",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 5 0 ",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": false,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ],
+      "after": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          },
+          "focused": false
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "Length",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 94
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.EditText",
+          "label": "Code",
+          "value": "73",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 296,
+            "width": 693,
+            "height": 137
+          },
+          "focused": true
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "State 5 2 73",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 464,
+            "width": 932,
+            "height": 95
+          },
+          "focused": false
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "Next",
+          "value": "",
+          "enabled": false,
+          "frame": {
+            "x": 74,
+            "y": 559,
+            "width": 693,
+            "height": 136
+          },
+          "focused": false
+        }
+      ]
+    }
+  ]
+}

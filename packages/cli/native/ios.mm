@@ -63,6 +63,9 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 @property(nonatomic) NSUInteger pendingEpoch;
 @property(nonatomic) BOOL finishPosted;
 @property(nonatomic) BOOL spinonReadOnly;
+@property(nonatomic, copy) NSNumber *spinonMaxLength;
+@property(nonatomic) BOOL marking;
+- (BOOL)replaceIfLimited:(NSRange)range text:(NSString *)text;
 - (void)lockEditing:(BOOL)locked;
 @property(nonatomic, copy) void (^onUnmark)(void);
 @end
@@ -81,8 +84,40 @@ static UIKeyboardType keyboardHint(NSString *mode) {
   if (self.isFirstResponder) [self reloadInputViews];
 }
 
+- (NSRange)offsets:(UITextRange *)range {
+  if (!range) return NSMakeRange(NSNotFound, 0);
+  NSInteger start = [self offsetFromPosition:self.beginningOfDocument toPosition:range.start];
+  NSInteger end = [self offsetFromPosition:self.beginningOfDocument toPosition:range.end];
+  if (start < 0 || end < start) return NSMakeRange(NSNotFound, 0);
+  return NSMakeRange(start, end - start);
+}
+
+// 잘라야 하는 경우만 직접 반영한다. 일반 편집과 조합 중인 문자는 UIKit의 경로를 유지한다.
+- (BOOL)replaceIfLimited:(NSRange)range text:(NSString *)text {
+  if (!self.spinonMaxLength || self.marking || !text.length) return NO;
+  if (!self.enabled || self.spinonReadOnly) return YES;
+  NSString *original = self.text ?: @"";
+  if (range.location > original.length || range.length > original.length - range.location) return NO;
+  NSUInteger other = original.length - range.length;
+  NSUInteger limit = self.spinonMaxLength.unsignedIntegerValue;
+  NSUInteger keep = limit > other ? limit - other : 0;
+  if (keep >= text.length) return NO;
+  if (keep && CFStringIsSurrogateHighCharacter([text characterAtIndex:keep - 1])) --keep;
+  if (!keep && !range.length) return YES;
+  NSString *result = [original stringByReplacingCharactersInRange:range withString:[text substringToIndex:keep]];
+  if (self.markedTextRange) [super unmarkText];
+  self.text = result;
+  UITextPosition *end = [self positionFromPosition:self.beginningOfDocument offset:range.location + keep];
+  if (end) self.selectedTextRange = [self textRangeFromPosition:end toPosition:end];
+  [self sendActionsForControlEvents:UIControlEventEditingChanged];
+  return YES;
+}
+
 - (void)insertText:(NSString *)text {
-  if (!self.spinonReadOnly) [super insertText:text];
+  if (self.spinonReadOnly) return;
+  if (self.spinonMaxLength && ![text isEqualToString:@"\n"] &&
+      [self replaceIfLimited:[self offsets:self.markedTextRange ?: self.selectedTextRange] text:text]) return;
+  [super insertText:text];
 }
 
 - (void)deleteBackward {
@@ -90,11 +125,16 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 }
 
 - (void)replaceRange:(UITextRange *)range withText:(NSString *)text {
-  if (!self.spinonReadOnly) [super replaceRange:range withText:text];
+  if (self.spinonReadOnly) return;
+  if (self.spinonMaxLength && [self replaceIfLimited:[self offsets:range] text:text]) return;
+  [super replaceRange:range withText:text];
 }
 
 - (void)setMarkedText:(NSString *)text selectedRange:(NSRange)range {
-  if (!self.spinonReadOnly) [super setMarkedText:text selectedRange:range];
+  if (self.spinonReadOnly) return;
+  self.marking = YES;
+  [super setMarkedText:text selectedRange:range];
+  self.marking = NO;
 }
 
 - (BOOL)canPerformAction:(SEL)action withSender:(id)sender {
@@ -104,7 +144,14 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 }
 
 - (void)unmarkText {
+  NSRange range = [self offsets:self.markedTextRange];
+  NSString *before = self.text;
   [super unmarkText];
+  if (self.spinonMaxLength && !self.spinonReadOnly && self.enabled && !self.markedTextRange &&
+      range.location <= before.length && range.length <= before.length - range.location &&
+      [self.text isEqualToString:before]) {
+    [self replaceIfLimited:range text:[before substringWithRange:range]];
+  }
   if (self.onUnmark) self.onUnmark();
 }
 @end
@@ -567,6 +614,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       field.frame = frame;
       field.enabled = enabled;
       field.selectionSequence = [control[@"selectionSequence"] unsignedLongLongValue];
+      field.spinonMaxLength = control[@"maxLength"];
       [field lockEditing:[control[@"readOnly"] boolValue]];
       field.placeholder = control[@"placeholder"];
       field.accessibilityLabel = control[@"label"];
@@ -805,7 +853,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 - (BOOL)textField:(UITextField *)field shouldChangeCharactersInRange:(NSRange)range
     replacementString:(NSString *)text {
   SpinonField *editor = _fields[@(field.tag)];
-  return editor == field && field.enabled && !editor.spinonReadOnly;
+  if (editor != field || !field.enabled || editor.spinonReadOnly) return NO;
+  return ![editor replaceIfLimited:range text:text];
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)field {

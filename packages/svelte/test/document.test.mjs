@@ -15,6 +15,7 @@ const variants = {
   </script><a id="visit" href="/" onclick={receive}>{status}</a>`,
   click:'<script>let {receive}=$props();</script><a href="/" onclick={receive}>링크</a>',
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
+  limited:'<script>let limit=$state("003");export function change(v){limit=v}</script><input value="A💙다" maxlength={limit}/>',
   mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
   enter:'<script>let mode=$state("send");export function change(v){mode=v}</script><input value="A73" enterkeyhint={mode}/>',
   labelled:'<script>let label=$state("before after");export function change(v){label=v}</script><button aria-labelledby={label}>확인</button>',
@@ -241,6 +242,20 @@ test('컴파일한 읽기 전용 입력에서 해제한 동안만 이벤트를 �
   dispatch(1,'잠금');
   await root.flush();
   assert.equal(batches.length,4);
+  await root.unmount();
+});
+
+test('입력 길이 제한을 0으로 설정하고 해제해도 긴 앱 값과 같은 입력을 유지한다',async()=>{
+  const {root,batches}=fixture();
+  const view=root.mount(examples.limited);
+  const op=batches[0].find(v=>v.name==='maxlength');
+  assert.equal(op.value,'003');
+  view.change(0);
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'0'}]);
+  view.change(null);
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:'maxlength'}]);
   await root.unmount();
 });
 

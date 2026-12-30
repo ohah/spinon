@@ -1,0 +1,922 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 384966,
+      "sha256": "de4f61517332c1e43e1e518069cbd49a573eae3308329c55436d7bd22e452462"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 656695,
+      "sha256": "85c574afa74c7ea431a6dfe9d5c3aa28f1e0205d8cf6b439ee5c61d8b8a4ff80"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 655,
+      "sha256": "3659b04c00ffd77d5207dccfdd90c9f53e0146290a6cf499698e394910c4c5a6"
+    }
+  ],
+  "hashes": {
+    "source": "0db31b13eceefe66a543cbc49ac87117b7d08a6f90e35e72cc17f90191306a48",
+    "fixture": "7508f82ea4463479b154e40975593eb487a6ffaaf940bb4a89279351bcd227a7",
+    "App.jsx": "d888856daae9c6c15b4e6c1a03a6dba5b3a877b70af376fa0fb1a76c84a0ac5b",
+    "App.css": "1c3e53e0a104b1f47b4861acae529c617afd6b0a9a1547a7fa681aaaf7a05fb0",
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432",
+    "packages/renderer/src/document.mjs": "d2289ca2456aa4152eefda6a3a52f32fd0c2a2a6efe9f60a55d4e85bc667d202",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs": "4d3406c7410352d7b10fb5930cebb0b492cc9398863a1f5f4a8de51316120e93",
+    "crates/spinon-ffi/src/runtime_gpu/ffi/controls/input.rs": "d35d710ac81641fd0b7d1a2c7d1cebacba7effde50e1126792c66e2571d73e59",
+    "binary": "486818cd0e65c9b106332fedd7dfaf24e8e35aea77dc8bcf28e7bdfbe9e64f41"
+  },
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p1340c25341944429"
+  },
+  "frames": [
+    {
+      "initial": {
+        "step": "start",
+        "original": true,
+        "limit": 4,
+        "status": "plain-0",
+        "app": "ab",
+        "value": "ab",
+        "start": -1,
+        "end": -1,
+        "caret": 2,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 1,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "plain",
+          "original": true,
+          "limit": 4,
+          "status": "plain-1",
+          "app": "ab한글",
+          "value": "ab한글",
+          "start": -1,
+          "end": -1,
+          "caret": 4,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 2,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "plain",
+        "original": true,
+        "limit": 5,
+        "status": "middle-0",
+        "app": "abcd",
+        "value": "abcd",
+        "start": -1,
+        "end": -1,
+        "caret": 4,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 4,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "middle",
+          "original": true,
+          "limit": 5,
+          "status": "middle-1",
+          "app": "abXcd",
+          "value": "abXcd",
+          "start": -1,
+          "end": -1,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 5,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "middle",
+        "original": true,
+        "limit": 4,
+        "status": "selected-0",
+        "app": "a💙b",
+        "value": "a💙b",
+        "start": -1,
+        "end": -1,
+        "caret": 4,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 6,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "selected",
+          "original": true,
+          "limit": 4,
+          "status": "selected-1",
+          "app": "a한글b",
+          "value": "a한글b",
+          "start": -1,
+          "end": -1,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 8,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "selected",
+        "original": true,
+        "limit": 4,
+        "status": "pair-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 9,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "pair",
+          "original": true,
+          "limit": 4,
+          "status": "pair-1",
+          "app": "a한💙",
+          "value": "a한💙",
+          "start": -1,
+          "end": -1,
+          "caret": 4,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 11,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "pair",
+        "original": true,
+        "limit": 3,
+        "status": "partial-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 12,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "partial",
+          "original": true,
+          "limit": 3,
+          "status": "partial-1",
+          "app": "a한",
+          "value": "a한",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 14,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "partial",
+        "original": true,
+        "limit": 3,
+        "status": "blocked-0",
+        "app": "ab",
+        "value": "ab",
+        "start": -1,
+        "end": -1,
+        "caret": 2,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 15,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "blocked",
+          "original": true,
+          "limit": 3,
+          "status": "blocked-0",
+          "app": "ab",
+          "value": "ab",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 16,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "blocked",
+        "original": true,
+        "limit": 2,
+        "status": "replaced-0",
+        "app": "ab",
+        "value": "ab",
+        "start": -1,
+        "end": -1,
+        "caret": 2,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 18,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "replaced",
+          "original": true,
+          "limit": 2,
+          "status": "replaced-1",
+          "app": "a",
+          "value": "a",
+          "start": -1,
+          "end": -1,
+          "caret": 1,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 19,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "replaced",
+        "original": true,
+        "limit": 2,
+        "status": "full-0",
+        "app": "ab",
+        "value": "ab",
+        "start": -1,
+        "end": -1,
+        "caret": 2,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 20,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "full",
+          "original": true,
+          "limit": 2,
+          "status": "full-0",
+          "app": "ab",
+          "value": "ab",
+          "start": -1,
+          "end": -1,
+          "caret": 1,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 21,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "full",
+        "original": true,
+        "limit": 0,
+        "status": "zero-0",
+        "app": "",
+        "value": "",
+        "start": -1,
+        "end": -1,
+        "caret": 0,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 22,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "zero",
+          "original": true,
+          "limit": 0,
+          "status": "zero-0",
+          "app": "",
+          "value": "",
+          "start": -1,
+          "end": -1,
+          "caret": 0,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 23,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "zero",
+        "original": true,
+        "limit": 2,
+        "status": "overflow-0",
+        "app": "ABCDE",
+        "value": "ABCDE",
+        "start": -1,
+        "end": -1,
+        "caret": 5,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 24,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "region",
+          "original": true,
+          "limit": 2,
+          "status": "overflow-0",
+          "app": "ABCDE",
+          "value": "ABCDE",
+          "start": -1,
+          "end": -1,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 25,
+          "ready": true
+        },
+        {
+          "step": "overflow",
+          "original": true,
+          "limit": 2,
+          "status": "overflow-1",
+          "app": "ABDE",
+          "value": "ABDE",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 26,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "overflow",
+        "original": true,
+        "limit": 2,
+        "status": "delete-0",
+        "app": "ABCDE",
+        "value": "ABCDE",
+        "start": -1,
+        "end": -1,
+        "caret": 5,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 28,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "delete",
+          "original": true,
+          "limit": 2,
+          "status": "delete-1",
+          "app": "AE",
+          "value": "AE",
+          "start": -1,
+          "end": -1,
+          "caret": 1,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 29,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "delete",
+        "original": true,
+        "limit": 3,
+        "status": "shorter-0",
+        "app": "ABCDE",
+        "value": "ABCDE",
+        "start": -1,
+        "end": -1,
+        "caret": 5,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 31,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "shorter",
+          "original": true,
+          "limit": 3,
+          "status": "shorter-1",
+          "app": "A한E",
+          "value": "A한E",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 32,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "shorter",
+        "original": true,
+        "limit": -1,
+        "status": "unlimited-0",
+        "app": "ab",
+        "value": "ab",
+        "start": -1,
+        "end": -1,
+        "caret": 2,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 33,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "unlimited",
+          "original": true,
+          "limit": -1,
+          "status": "unlimited-1",
+          "app": "a한글💙b",
+          "value": "a한글💙b",
+          "start": -1,
+          "end": -1,
+          "caret": 5,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 35,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "unlimited",
+        "original": true,
+        "limit": 2,
+        "status": "marked-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 36,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "marked-0",
+          "original": true,
+          "limit": 2,
+          "status": "marked-1",
+          "app": "aㅎ",
+          "value": "aㅎ",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 38,
+          "ready": true
+        },
+        {
+          "step": "marked-1",
+          "original": true,
+          "limit": 2,
+          "status": "marked-2",
+          "app": "a한",
+          "value": "a한",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 39,
+          "ready": true
+        },
+        {
+          "step": "marked",
+          "original": true,
+          "limit": 2,
+          "status": "marked-2",
+          "app": "a한",
+          "value": "a한",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 39,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "marked",
+        "original": true,
+        "limit": 2,
+        "status": "past-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 41,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "past-0",
+          "original": true,
+          "limit": 2,
+          "status": "past-1",
+          "app": "a한",
+          "value": "a한",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 42,
+          "ready": true
+        },
+        {
+          "step": "past-1",
+          "original": true,
+          "limit": 2,
+          "status": "past-2",
+          "app": "a한글",
+          "value": "a한글",
+          "start": 1,
+          "end": 3,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 43,
+          "ready": true
+        },
+        {
+          "step": "past",
+          "original": true,
+          "limit": 2,
+          "status": "past-3",
+          "app": "a한",
+          "value": "a한",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 44,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "past",
+        "original": true,
+        "limit": 1,
+        "status": "limit-0",
+        "app": "A",
+        "value": "A",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 46,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "limit-0",
+          "original": true,
+          "limit": 1,
+          "status": "limit-1",
+          "app": "Aㅎ",
+          "value": "Aㅎ",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 47,
+          "ready": true
+        },
+        {
+          "step": "limit-1",
+          "original": true,
+          "limit": 1,
+          "status": "limit-2",
+          "app": "A한",
+          "value": "A한",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 48,
+          "ready": true
+        },
+        {
+          "step": "limit",
+          "original": true,
+          "limit": 1,
+          "status": "limit-3",
+          "app": "A",
+          "value": "A",
+          "start": -1,
+          "end": -1,
+          "caret": 1,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 49,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "limit",
+        "original": true,
+        "limit": 4,
+        "status": "suffix-0",
+        "app": "aBC",
+        "value": "aBC",
+        "start": -1,
+        "end": -1,
+        "caret": 3,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 50,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "suffix-0",
+          "original": true,
+          "limit": 4,
+          "status": "suffix-1",
+          "app": "a한BC",
+          "value": "a한BC",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 52,
+          "ready": true
+        },
+        {
+          "step": "suffix-1",
+          "original": true,
+          "limit": 4,
+          "status": "suffix-2",
+          "app": "a한글BC",
+          "value": "a한글BC",
+          "start": 1,
+          "end": 3,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 53,
+          "ready": true
+        },
+        {
+          "step": "suffix",
+          "original": true,
+          "limit": 4,
+          "status": "suffix-3",
+          "app": "a한BC",
+          "value": "a한BC",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 54,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "suffix",
+        "original": true,
+        "limit": 3,
+        "status": "commit-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 56,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "commit-0",
+          "original": true,
+          "limit": 3,
+          "status": "commit-1",
+          "app": "a한",
+          "value": "a한",
+          "start": 1,
+          "end": 2,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 57,
+          "ready": true
+        },
+        {
+          "step": "commit-1",
+          "original": true,
+          "limit": 3,
+          "status": "commit-2",
+          "app": "a한💙",
+          "value": "a한💙",
+          "start": 1,
+          "end": 4,
+          "caret": 4,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 58,
+          "ready": true
+        },
+        {
+          "step": "commit",
+          "original": true,
+          "limit": 3,
+          "status": "commit-3",
+          "app": "a한",
+          "value": "a한",
+          "start": -1,
+          "end": -1,
+          "caret": 2,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 59,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "initial": {
+        "step": "commit",
+        "original": true,
+        "limit": 2,
+        "status": "mark-pair-0",
+        "app": "a",
+        "value": "a",
+        "start": -1,
+        "end": -1,
+        "caret": 1,
+        "focus": false,
+        "type": 1,
+        "action": 0,
+        "revision": 61,
+        "ready": true
+      },
+      "edits": [
+        {
+          "step": "mark-pair-0",
+          "original": true,
+          "limit": 2,
+          "status": "mark-pair-1",
+          "app": "a💙",
+          "value": "a💙",
+          "start": 1,
+          "end": 3,
+          "caret": 3,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 62,
+          "ready": true
+        },
+        {
+          "step": "mark-pair",
+          "original": true,
+          "limit": 2,
+          "status": "mark-pair-2",
+          "app": "a",
+          "value": "a",
+          "start": -1,
+          "end": -1,
+          "caret": 1,
+          "focus": false,
+          "type": 1,
+          "action": 0,
+          "revision": 63,
+          "ready": true
+        }
+      ]
+    }
+  ]
+}

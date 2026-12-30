@@ -5,11 +5,12 @@ import {join} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mjs';
 import {sources} from './sources.mjs';
-import {motionArchive,recordedHost} from '../recorded-host.mjs';
+import {motionArchive,recordedControls,recordedHost} from '../recorded-host.mjs';
 import {verifyReplacement} from '../replace/verify.mjs';
 
-assert.equal(process.argv.length,3);
+assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
 const base=process.argv[2];
+const reference=process.argv[3]?motionArchive:base;
 const json=path=>JSON.parse(readFileSync(join(base,path)));
 const path=['start','inside','edge','across','vertical','diagonal','middle','later'];
 const queue=['start','cancel','multi','queue-pan','queue-cancel','queue-multi','fresh'];
@@ -18,6 +19,7 @@ const motion=[activity,'Ldev/spinon/counter/MotionTestSurface;','spinon-motion.j
 const host='../../../native/SpinonActivity.java';
 const original='0c7c726d0ba5b5d7e3ead2d7f8785d299227802e0011ee078e2ed4e4c9e891fb';
 const live=sources();
+live['controls.rs']=recordedControls(reference,'android',live['controls.rs']);
 assert.notEqual(live[host],original);
 const sha=/^[0-9a-f]{64}$/;
 function apk(record,found){
@@ -113,7 +115,7 @@ function verify(folder,suite){
   assert.equal(run.suite,suite);
   assert.equal(run.exit,0);
   assert.deepEqual(run.device,{release:'17',sdk:'37',abi:'arm64-v8a'});
-  const recorded=before?original:recordedHost(join(motionArchive,dir),'android',live[host]);
+  const recorded=before?original:recordedHost(join(reference,dir),'android',live[host]);
   assert.deepEqual(run.sources,{...live,[host]:recorded});
   apk(run.apk,motion);
   checkPublished(run.published);
@@ -177,7 +179,7 @@ assert.equal(cuts.size,4);
 for(const bundler of ['vite','rspack']){
   for(const profile of ['cancel','pan']){
     const result=verifyReplacement(join(base,bundler,profile),bundler,profile,'android',
-      join(motionArchive,bundler,profile));
+      join(reference,bundler,profile));
     assert.equal(result.steps,5);
     assert.equal(result.controls,profile==='cancel'?33:12);
   }

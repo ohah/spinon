@@ -100,6 +100,16 @@ export function attributes(type, props, sourceAttribute) {
       if (value) attrs.set('readonly', '');
       continue;
     }
+    if (type === 'input' && (key === 'maxLength' || key === 'maxlength')) {
+      if (value == null) continue;
+      const valid = typeof value === 'number' ? Number.isInteger(value) && value >= 0 :
+        typeof value === 'string' && /^[0-9]+$/.test(value);
+      if (attrs.has('maxlength') || !valid || Number(value) > 0x7fffffff) {
+        throw new TypeError('maxlength에는 0부터 2147483647까지의 정수 하나가 필요합니다');
+      }
+      attrs.set('maxlength', String(value));
+      continue;
+    }
     if (type === 'input' && (key === 'inputMode' || key === 'inputmode')) {
       if (value == null) continue;
       if (attrs.has('inputmode') || typeof value !== 'string' ||

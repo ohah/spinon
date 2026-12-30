@@ -86,8 +86,20 @@ function add(platform,hash,...path){
 // 83876390d의 이동 시험에서 함께 실행한 취소와 드래그만 당시의 소스로 대조한다.
 const motion='s08-android-batched-motion-2026-12-31';
 export const motionArchive=join(evidence,motion);
+const pending='s08-ios-pending-taps-2026-12-31';
+export const pendingArchive=join(evidence,pending);
+export const attachArchive=join(evidence,'s11-android-attach-2026-12-31');
+// 3e3c70469의 표면 연결과 b93dde653의 보류 탭 기록이다.
+add('android','27de8835cd8187136b35c7cf56272355f23504e6b1d2d1f8cb7f5c6b809341bb','s11-android-attach-2026-12-31');
+const tapControls=new Map([[motionArchive,'android'],[pendingArchive,'ios']]);
 for(const bundler of ['vite','rspack']){
+  for(const profile of ['queue','cancel','original-pan','original-cancel','repeat-pan']){
+    if(profile==='repeat-pan'&&bundler!=='rspack')continue;
+    add('ios','28fd215b10acbf74a0604eabb4416a092368d6b86fd7355bbd021535ffd03a6d',pending,bundler,profile);
+    tapControls.set(join(pendingArchive,bundler,profile),'ios');
+  }
   for(const profile of ['path','queue','cancel','pan']){
+    tapControls.set(join(motionArchive,bundler,profile),'android');
     add('android','1beb46a8ea593072d6fce79cbaed88c09e2097ccf56cffc3a3fd23831ceed4b0',motion,bundler,profile);
   }
 }
@@ -108,6 +120,10 @@ export function recordedTapProbe(folder,platform,live){
     ? 'f54982641181c03255e795499ac3532d9e0844725baafc8b4db69c4a0fd48f62' : live;
 }
 export function recordedControls(folder,platform,live){
+  // 두 시험에서 전후 앱 모두 9de611603의 컨트롤을 사용했다.
+  if(tapControls.get(resolve(folder))===platform){
+    return 'ee5f53d99cac215046f4ae296a6b583e3d70e52462c2769b1c8551d658edd5da';
+  }
   return controls.get(resolve(folder))===platform
     ? '4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3' : live;
 }

@@ -13,6 +13,8 @@ import android.os.SystemClock;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputConnectionWrapper;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -722,6 +724,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
         private final android.text.method.KeyListener original;
         private final android.text.InputFilter[] filters;
         private boolean readOnly;
+        private int maxLength = -1;
+        private int editedStart = -1, editedEnd = -1;
+        private android.text.InputFilter[] editableFilters;
         private String selectionRevision;
         private long node, selectionSequence;
         private boolean selectionPosted, selectionDirty;
@@ -777,11 +782,58 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             setInputType(InputType.TYPE_CLASS_TEXT);
             original = getKeyListener();
             filters = getFilters();
+            editableFilters = filters;
             if (pick) setFocusable(false);
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent event) {
             return !pick && super.dispatchTouchEvent(event);
+        }
+
+        void lengthLimit(int limit) {
+            if (maxLength == limit) return;
+            maxLength = limit;
+            editableFilters = filters;
+            if (limit >= 0) {
+                android.text.InputFilter.LengthFilter length = new android.text.InputFilter.LengthFilter(limit);
+                editableFilters = new android.text.InputFilter[]{(src, from, to, dest, lo, hi) -> {
+                    // 앱이 준 전체 값과 IME 임시 문자열에는 사용자 편집 한도를 적용하지 않는다.
+                    if (syncing || from == to) return null;
+                    if (src instanceof Spanned marked) {
+                        for (Object span : marked.getSpans(from, to, Object.class)) {
+                            if ((marked.getSpanFlags(span) & Spanned.SPAN_COMPOSING) != 0) return null;
+                        }
+                    }
+                    return length.filter(src, from, to, dest, lo, hi);
+                }};
+            }
+            if (!readOnly) setFilters(editableFilters);
+        }
+
+        @Override public InputConnection onCreateInputConnection(EditorInfo info) {
+            InputConnection connection = super.onCreateInputConnection(info);
+            if (connection == null) return null;
+            return new InputConnectionWrapper(connection, false) {
+                @Override public boolean finishComposingText() {
+                    Editable text = getText();
+                    int start = BaseInputConnection.getComposingSpanStart(text);
+                    int end = BaseInputConnection.getComposingSpanEnd(text);
+                    // setComposingRegion은 기존 값에 표시만 한다. 편집하지 않은 구간은 자르지 않는다.
+                    boolean edited = start == editedStart && end == editedEnd;
+                    editedStart = editedEnd = -1;
+                    boolean result = super.finishComposingText();
+                    // 조합 표시만 사라지면 필터가 다시 호출되지 않는다. 조합 밖의 접미사는 보존한다.
+                    if (result && edited && !syncing && !readOnly && isEnabled() && getText() == text &&
+                            elements.get(node) == DocumentField.this && maxLength >= 0 &&
+                            start >= 0 && start < end && end <= text.length() &&
+                            BaseInputConnection.getComposingSpanStart(text) < 0 && text.length() > maxLength) {
+                        int cut = Math.max(start, end - (text.length() - maxLength));
+                        if (cut > start && Character.isHighSurrogate(text.charAt(cut - 1))) cut--;
+                        text.delete(cut, end);
+                    }
+                    return result;
+                }
+            };
         }
 
         void lockEditing(boolean locked) {
@@ -790,6 +842,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             int start = getSelectionStart(), end = getSelectionEnd();
             clearPendingInput(getText());
             if (locked) {
+                editedStart = editedEnd = -1;
                 BaseInputConnection.removeComposingSpans(getText());
                 // 이전 InputConnection이 남아 있어도 본문 교체를 허용하지 않는다.
                 setFilters(new android.text.InputFilter[]{(src, from, to, dest, lo, hi) ->
@@ -797,7 +850,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 setKeyListener(null);
                 setTextIsSelectable(true);
             } else {
-                setFilters(filters);
+                setFilters(editableFilters);
                 setTextIsSelectable(false);
                 setKeyListener(original);
             }
@@ -842,8 +895,15 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 replaced = null;
             }
             public void afterTextChanged(Editable s) {
+                int start = BaseInputConnection.getComposingSpanStart(s);
+                boolean composing = start >= 0;
+                if (syncing || !composing) {
+                    view.editedStart = view.editedEnd = -1;
+                } else if (!unchanged) {
+                    view.editedStart = start;
+                    view.editedEnd = BaseInputConnection.getComposingSpanEnd(s);
+                }
                 if (syncing || view.readOnly || elements.get(node) != view || !view.isEnabled() || !holder.getSurface().isValid()) return;
-                boolean composing = BaseInputConnection.getComposingSpanStart(s) >= 0;
                 // 제어 값 복원 뒤 IME가 같은 문자를 다시 조합 표시할 수 있다. 위치 변경은 별도로 보낸다.
                 if (composing && unchanged) return;
                 long token = invalidateFrame();
@@ -1034,6 +1094,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             if (view instanceof Rows list) list.update(c.getJSONArray("items"),left,top,right,bottom);
             if (view instanceof DocumentField editor) {
                 editor.selectionSequence = c.getLong("selectionSequence");
+                editor.lengthLimit(c.optInt("maxLength", -1));
                 editor.lockEditing(c.optBoolean("readOnly"));
                 editor.setHint(c.getString("placeholder"));
                 syncInput(editor, node, c.getString("value"), c.optString("inputMode"),

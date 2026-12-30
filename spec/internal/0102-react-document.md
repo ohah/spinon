@@ -10,6 +10,7 @@ root.render(<div>검색<button onClick={submit}>찾기</button></div>);
 root.unmount();
 ```
 
+- 한 줄 입력의 [길이 제한](0109-document-controls.md#사용자가-입력하는-길이)은 maxLength 또는 maxlength로 지정한다. 사용자 편집을 UTF-16 기준으로 제한한다. 앱의 value는 유지한다.
 - 한 줄 입력의 [읽기 전용](0109-document-controls.md#읽기-전용-입력)은 readOnly로 지정한다. 활성 상태로 선택할 수 있고 사용자 편집은 앱으로 전달하지 않는다.
 - 한 줄 입력의 [키보드 힌트](0109-document-controls.md#키보드-힌트)는 inputMode 또는 inputmode로 지정한다. 문서 속성 이름은 inputmode이며 문자열 대소문자는 유지한다.
 - 세 문서 어댑터가 공유하는 [사용자 데이터 속성](0158-dom-dataset.md)은 문자열을 전달한다. 값이 null이나 undefined로 바뀌면 속성을 제거한다.

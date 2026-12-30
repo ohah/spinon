@@ -8,6 +8,27 @@ import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,r
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
 
+test('길이 제한 전의 세 기록만 당시 플랫폼의 호스트와 컨트롤을 참조한다',()=>{
+  const motion=join(base,'s08-android-batched-motion-2026-12-31');
+  const pending=join(base,'s08-ios-pending-taps-2026-12-31');
+  const attach=join(base,'s11-android-attach-2026-12-31');
+  const historical=recordedControls(motion,'android','current');
+  assert.match(historical,/^[a-f0-9]{64}$/);
+  for(const [folder,platform] of [[motion,'android'],[pending,'ios'],
+    [join(motion,'rspack','pan'),'android'],[join(pending,'vite','original-cancel'),'ios']]){
+    assert.equal(recordedControls(folder,platform,'current'),historical);
+    assert.equal(recordedControls(folder,platform==='ios'?'android':'ios','current'),'current');
+    assert.equal(recordedControls(folder+'-copy',platform,'current'),'current');
+  }
+  for(const [folder,platform] of [[attach,'android'],[join(pending,'rspack','repeat-pan'),'ios']]){
+    assert.match(recordedHost(folder,platform,'current'),/^[a-f0-9]{64}$/);
+    assert.equal(recordedHost(folder,platform==='ios'?'android':'ios','current'),'current');
+    assert.equal(recordedHost(folder+'-copy',platform,'current'),'current');
+  }
+  assert.equal(recordedHost(join(pending,'vite','repeat-pan'),'ios','current'),'current');
+  assert.equal(recordedControls(attach,'android','current'),'current');
+});
+
 test('선택 조회 전의 편집기와 앱 헤더는 원래 기록과 플랫폼에만 적용한다',()=>{
   const root=join(base,'u06-input-range-2026-12-30');
   const live={source:'live',driver:'same',fixture:'live'};

@@ -494,6 +494,28 @@ test('읽기 전용 입력은 선택 가능한 같은 노드에서 이전 변경
   }
 });
 
+test('입력 길이 제한은 앱 값과 독립적으로 변경하고 잘못된 한도는 커밋 전에 거부한다',()=>{
+  const {root,batches}=fixture();
+  const show=props=>root.render(h('input',{value:'a💙b',...props}));
+  show({maxLength:0});
+  const op=batches[0].find(v=>v.name==='maxlength');
+  assert.equal(op.value,'0');
+  assert.equal(batches[0].find(v=>v.name==='value').value,'a💙b');
+  for(const limit of [1,'002',2147483647]){
+    show({maxlength:limit});
+    assert.deepEqual(batches.at(-1),[{...op,value:String(limit)}]);
+  }
+  show({maxLength:null});
+  assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:op.node,name:'maxlength'}]);
+  root.unmount();
+  for(const [tag,props] of [['input',{maxlength:1,maxLength:1}],['div',{maxLength:2}],
+    ...['',' 2','3a','-0','2.0','1e2',{},false,-1,0.1,NaN,Infinity,1n,2147483648,'4294967296'].map(maxLength=>['input',{maxLength}])]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h(tag,props)),TypeError);
+    assert.deepEqual(f.batches,[]);
+  }
+});
+
 test('입력 모드만 바꿔도 같은 한 줄 입력과 문자열 값을 유지한다',()=>{
   const {root,batches}=fixture();
   const show=attrs=>root.render(h('input',{type:'text',value:'A73',...attrs}));

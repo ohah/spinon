@@ -6,11 +6,14 @@ import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mj
 import {digest} from '../../../src/graph-files.mjs';
 import {verifyReplacement} from '../replace/verify.mjs';
 import {sources} from './sources.mjs';
+import {pendingArchive,recordedControls,recordedHost} from '../recorded-host.mjs';
 
-assert.equal(process.argv.length,3);
+assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
 const root=process.argv[2];
+const reference=process.argv[3]?pendingArchive:root;
 const json=path=>JSON.parse(readFileSync(join(root,path)));
 const live=sources();
+live['controls.rs']=recordedControls(reference,'ios',live['controls.rs']);
 const host='../../../native/ios.mm';
 const previous='1311faedeeec3dc0fffdf88bde727e820e1fa96dde5275347f22062aaedf9328';
 assert.notEqual(live[host],previous);
@@ -131,7 +134,8 @@ function verify(group,suite){
   assert.equal(run.bundler,before?'vite':group);
   assert.equal(run.suite,suite);
   assert.equal(run.exit,0);
-  assert.deepEqual(run.sources,before?{...live,[host]:previous}:live);
+  const recorded=before?previous:recordedHost(join(reference,folder),'ios',live[host]);
+  assert.deepEqual(run.sources,{...live,[host]:recorded});
   assert.deepEqual(run.device,{os_version:'iOS 26.2',screen_dimensions:{
     width:1206,height:2622,density:3,width_points:402,height_points:874
   }});
@@ -184,7 +188,7 @@ for(const [bundler,name,short] of [
   ['rspack','original-pan',true],['rspack','repeat-pan']
 ]){
   const profile=name.endsWith('pan')?'pan':'cancel';
-  const result=verifyReplacement(join(root,bundler,name),bundler,profile,'ios');
+  const result=verifyReplacement(join(root,bundler,name),bundler,profile,'ios',join(reference,bundler,name));
   assert.equal(result.steps,5);
   assert.equal(result.controls,profile==='pan'?12:23);
   const {steps}=json(join(bundler,name,'run.json'));

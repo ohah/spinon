@@ -4,9 +4,11 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mjs';
+import {attachArchive,recordedHost} from '../../burst/recorded-host.mjs';
 
-assert.equal(process.argv.length,3);
+assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
 const dir=process.argv[2];
+const reference=process.argv[3]?attachArchive:dir;
 const source=file=>readFileSync(new URL(file,import.meta.url));
 const expected=JSON.parse(source('expected.json'));
 const json=(...names)=>JSON.parse(readFileSync(join(dir,...names)));
@@ -18,6 +20,7 @@ const originals={
 const inputs=Object.fromEntries(['expected.json','App.jsx','spinon.json','AttachCheck.java','capture.mjs',
   '../../../examples/native/App.css',host,native].map(name=>[name,digest(source(name))]));
 for(const file of [host,native])assert.notEqual(inputs[file],originals[file]);
+inputs[host]=recordedHost(reference,'android',inputs[host]);
 const sha=/^[0-9a-f]{64}$/;
 const buttons=new Map();
 

@@ -1157,7 +1157,7 @@ function checkRuleEvidence(t,extra,script,total,mutations){
   checkAppEvidence(t,'SC-CSSOM-001',extra,script,total,mutations);
 }
 
-function checkAppEvidence(t,id,extra,script,total,mutations){
+function checkAppEvidence(t,id,extra,script,total,mutations,options=[]){
   const item=catalog.find(row=>row.id===id);
   assert.ok(item.paths.includes(extra));
   assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
@@ -1165,12 +1165,13 @@ function checkAppEvidence(t,id,extra,script,total,mutations){
   cpSync(join(root,extra),dir,{recursive:true});
   const original=fingerprint(dir);
   assert.equal(original.files,total);
-  function run(code){
-    const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
+  function run(code,args=options){
+    const result=spawnSync(process.execPath,[script,dir,...args],{cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
     assert.equal(result.status,code,result.stderr);
     if(code)assert.match(result.stderr,/AssertionError/);
   }
+  if(options.length)run(1,[]);
   run(0);
   for(const [files,change] of mutations){
     const saved=new Map();
@@ -1401,6 +1402,7 @@ test('Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 �
     [[before],r=>{r.runs[3].steps[3].filePending=true;}],
     [[before],r=>{r.runs[4].steps[4].camera=2;}],
     [[vite],r=>{r.target.dex=r.test.dex;}],
+    [[vite],r=>{r.inputs['../../../native/SpinonActivity.java']='0'.repeat(64);}],
     [[rspack],r=>{r.inputs['../../../native/android.cc']='0'.repeat(64);}],
     [[vite],r=>{r.runs[0].steps[3].attached=true;}],
     [[vite],r=>{r.runs[1].errors=[];}],
@@ -1417,13 +1419,14 @@ test('Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 �
     [[home],r=>{r.steps[3].processId='0';}],
     [[home],r=>{r.steps[3].button.label='0 -';}],
     [[home],r=>{r.steps[4].png=r.steps[1].png;}],
-  ]);
+  ],['--recorded']);
 });
 
 test('Android의 묶음 이동 이력과 대기 취소 및 새 접촉의 제출을 구별한다',t=>{
   const path='vite/path/run.json',queue='rspack/queue/run.json';
   const extra='spec/internal/evidence/s08-android-batched-motion-2026-12-31';
   checkAppEvidence(t,'SC-INPUT-001',extra,'packages/cli/scripts/burst/motion/verify.mjs',76,[
+    [[path],r=>{r.sources['controls.rs']='0'.repeat(64);}],
     [[path],r=>{r.sources['../../../native/SpinonActivity.java']='0'.repeat(64);}],
     [['vite/pan/run.json'],r=>{r.hostSources['SpinonActivity.java']='0'.repeat(64);}],
     [['before/path/run.json'],r=>{r.steps[3].labels=['결과 2'];}],
@@ -1447,7 +1450,7 @@ test('Android의 묶음 이동 이력과 대기 취소 및 새 접촉의 제출�
     [[queue],r=>{r.sources['../../../native/SpinonActivity.java']='0'.repeat(64);}],
     [['isolation.json'],r=>{r.product.apk.found.push('spinon-motion.json');}],
     [['isolation.json'],r=>{r.cancel.apk.found.pop();}],
-  ]);
+  ],['--recorded']);
 });
 
 test('iOS의 추가 종료 뒤 대기 순서와 UIKit 취소, 이동 및 다음 탭을 구별한다',t=>{
@@ -1472,10 +1475,12 @@ test('iOS의 추가 종료 뒤 대기 순서와 UIKit 취소, 이동 및 다음 
     [[cancel],r=>{r.steps[2].ui.unavailable--;}],
     [[cancel],r=>{r.steps[3].gesture.pid='0';}],
     [[cancel],r=>{r.published.at(-1)[3]++;}],
+    [[queue],r=>{r.sources['controls.rs']='0'.repeat(64);}],
+    [['rspack/repeat-pan/run.json'],r=>{r.hostSources['ios.mm']='0'.repeat(64);}],
     [[cancel],r=>{r.sources['../../../native/ios.mm']='0'.repeat(64);}],
     [['rspack/original-pan/run.json'],r=>{r.steps[2].scene.sceneKey.document--;}],
     [['rspack/repeat-pan/run.json'],r=>{r.steps[2].frames.trace[2].pop();}],
     [['isolation.json'],r=>{r[0].executable.found.push('spinon-pending.json');}],
     [['isolation.json'],r=>{r[3].executable.found.pop();}],
-  ]);
+  ],['--recorded']);
 });

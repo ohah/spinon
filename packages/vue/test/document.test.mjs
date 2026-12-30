@@ -199,6 +199,21 @@ test('읽기 전용의 빈 속성과 해제를 실제 입력 처리기에 반영
   root.unmount();
 });
 
+test('입력 길이 제한을 0으로 설정하고 해제해도 긴 앱 값과 같은 입력을 유지한다',async()=>{
+  const {root,batches}=fixture();
+  const limit=ref('003');
+  root.mount({render:()=>h('input',{maxlength:limit.value,value:'A💙다'})});
+  const op=batches[0].find(v=>v.name==='maxlength');
+  assert.equal(op.value,'003');
+  limit.value=0;
+  await root.flush();
+  assert.deepEqual(batches[1],[{...op,value:'0'}]);
+  limit.value=null;
+  await root.flush();
+  assert.deepEqual(batches[2],[{type:'removeAttribute',node:op.node,name:'maxlength'}]);
+  root.unmount();
+});
+
 test('한 줄 입력에서 키보드 힌트만 설정하고 변경·제거한다',async()=>{
   const {root,batches}=fixture();
   const mode=ref('email');
