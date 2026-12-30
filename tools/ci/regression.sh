@@ -41,7 +41,7 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
     packages/cli/test/graph-import.test.mjs packages/cli/test/graph-font.test.mjs \
     packages/cli/test/graph-background.test.mjs packages/cli/test/graph-style-assets.test.mjs \
     packages/cli/test/graph-style-folders.test.mjs packages/cli/test/graph-feature-entries.test.mjs \
-    packages/cli/test/graph-project-imports.test.mjs \
+    packages/cli/test/graph-project-imports.test.mjs packages/cli/test/graph-png-address.test.mjs \
     packages/cli/test/css-classes.test.mjs packages/cli/test/css-compose-files.test.mjs \
     packages/cli/test/script-styles.test.mjs packages/cli/test/deferred-styles.test.mjs packages/cli/test/plugins.test.mjs \
     packages/cli/test/module-contract.test.mjs packages/cli/test/volume-paths.test.mjs \
@@ -59,6 +59,7 @@ node spikes/js-compat/check-ota-commit.mjs spec/internal/evidence/d04-state-comm
 node packages/cli/scripts/verify-mobile-styles.mjs spec/internal/evidence/c02-mobile-lazy-css-2026-12-30
 node packages/cli/scripts/verify-mobile-styles.mjs spec/internal/evidence/c02-feature-entries-2026-12-30 features
 node packages/cli/scripts/project-graph/verify.mjs spec/internal/evidence/c02-project-graph-2026-12-30
+node packages/cli/scripts/png-address/verify.mjs spec/internal/evidence/c02-png-address-2026-12-30
 node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-asset-paths-2026-12-30
 node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-style-folders-2026-12-30 folders
 node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-feature-entries-2026-12-30 features

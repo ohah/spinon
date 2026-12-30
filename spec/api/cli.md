@@ -368,6 +368,17 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 모바일에서 `import icon from './icon.png'`로 가져와 `<img src={icon} />`에 쓰면 [프로젝트 내 PNG](../internal/0125-graph-png.md)는 별도 객체가 된다. 파일마다 1 MiB까지 받는다. 크기 초과, 잘못된 PNG 서명과 외부 파일 링크, 쿼리와 조각이 붙은 요청은 BUILD(6)다. 웹에서는 계속 인라인으로 묶는다.
 
+2026-12-30 추가. 문서 청크에서 모듈 옆의 icon.png 주소를 다음처럼 읽을 수도 있다.
+
+```jsx
+const icon = new URL('./icon.png', import.meta.url).href;
+export default function App() {
+  return <img alt="아이콘" src={icon} />;
+}
+```
+
+[모듈 기준 PNG 주소](../internal/0125-graph-png.md#모듈-기준-png-주소)는 고정 문자열 또는 보간 없는 템플릿으로 작성한다. 웹은 이미지가 JS에 들어가고 모바일은 기본 가져오기처럼 독립 PNG 자원이 된다. projectGraph.imports에는 kind가 url로 기록된다. 프로젝트 밖의 경로, 링크, 쿼리·조각이나 href에 대한 대입은 BUILD(6)다. 이 문법은 동적 주소나 모바일의 일반 URL 객체 동작을 보장하지 않는다.
+
 모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. App.css가 없거나 비어 있고 JS에서도 스타일을 가져오지 않으면 생략한다. 글꼴 선언, 배경 PNG와 하위 스타일이 없는 웹 앱은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈의 위치를 기준으로 정한다. [하위 폴더의 스타일](../internal/0134-style-import.md#하위-폴더의-스타일)을 쓰면 `styleSources`에 하위 원본의 `file`과 웹 또는 모바일에서 사용하는 `resourceId`가 기록된다. [지연 JS에서 같은 스타일을 다시 가져오면](../internal/0134-style-import.md#지연-js에서-스타일을-재사용할-때) 진입점이 먼저 적용한 파일을 한 번만 사용한다. [웹 지연 모듈의 전용 스타일](../internal/0134-style-import.md#웹-지연-모듈의-전용-스타일)은 해당 JS 실행 직전에 적용한다. 보고서의 `deferredStyles`에서 대상 청크와 순서를 확인할 수 있다. [모바일 전용 스타일 적용 시점](../internal/0134-style-import.md#모바일-지연-모듈의-전용-스타일)도 해당 모듈의 평가 전이다. `import('./panel.js')`의 대상에서 `import './panel.css'`를 쓰면 청크의 `resourceIds`에 연결된다. 새 바이너리와 OTA 묶음에는 같은 새 `--runtime-id`를 지정한다. 전역 CSS의 값 바인딩과 CSS 파일 자체의 동적 import는 BUILD(6)다.

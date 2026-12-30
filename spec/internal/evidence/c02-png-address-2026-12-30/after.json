@@ -1,0 +1,482 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "screens": [
+    {
+      "id": "reference",
+      "initial": [
+        "index.html",
+        "app.js"
+      ],
+      "requests": [
+        "index.html",
+        "app.js",
+        "ui/asset.js",
+        "images/panel/tile.png"
+      ],
+      "pixels": [
+        2,
+        2,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        255,
+        255,
+        255,
+        255,
+        0,
+        128
+      ]
+    },
+    {
+      "id": "vite-direct",
+      "initial": [
+        "index.html",
+        "app.js"
+      ],
+      "requests": [
+        "index.html",
+        "app.js",
+        "chunk-D3Qrh67X.js"
+      ],
+      "pixels": [
+        2,
+        2,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        255,
+        255,
+        255,
+        255,
+        0,
+        128
+      ]
+    },
+    {
+      "id": "vite-address",
+      "initial": [
+        "index.html",
+        "app.js"
+      ],
+      "requests": [
+        "index.html",
+        "app.js",
+        "chunk-D3Qrh67X.js"
+      ],
+      "pixels": [
+        2,
+        2,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        255,
+        255,
+        255,
+        255,
+        0,
+        128
+      ]
+    },
+    {
+      "id": "rspack-direct",
+      "initial": [
+        "index.html",
+        "app.js",
+        "0.js"
+      ],
+      "requests": [
+        "index.html",
+        "app.js",
+        "0.js",
+        "chunk-2.js"
+      ],
+      "pixels": [
+        2,
+        2,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        255,
+        255,
+        255,
+        255,
+        0,
+        128
+      ]
+    },
+    {
+      "id": "rspack-address",
+      "initial": [
+        "index.html",
+        "app.js",
+        "0.js"
+      ],
+      "requests": [
+        "index.html",
+        "app.js",
+        "0.js",
+        "chunk-2.js"
+      ],
+      "pixels": [
+        2,
+        2,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        0,
+        255,
+        255,
+        255,
+        255,
+        0,
+        128
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "bundler": "vite",
+      "platform": "web",
+      "kind": "direct",
+      "lazy": "chunk-D3Qrh67X.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": null
+          }
+        }
+      ],
+      "inline": true,
+      "constructor": false,
+      "address": false
+    },
+    {
+      "bundler": "vite",
+      "platform": "web",
+      "kind": "address",
+      "lazy": "chunk-D3Qrh67X.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": null
+          }
+        }
+      ],
+      "inline": true,
+      "constructor": false,
+      "address": false
+    },
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "kind": "direct",
+      "lazy": "chunk-DawaUeXt.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-DawaUeXt.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "kind": "address",
+      "lazy": "chunk-DawaUeXt.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-DawaUeXt.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "kind": "direct",
+      "lazy": "chunk-DawaUeXt.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-DawaUeXt.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "kind": "address",
+      "lazy": "chunk-DawaUeXt.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-DawaUeXt.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "rspack",
+      "platform": "web",
+      "kind": "direct",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": null
+          }
+        }
+      ],
+      "inline": true,
+      "constructor": false,
+      "address": false
+    },
+    {
+      "bundler": "rspack",
+      "platform": "web",
+      "kind": "address",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": null
+          }
+        }
+      ],
+      "inline": true,
+      "constructor": false,
+      "address": false
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "kind": "direct",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-2.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "kind": "address",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-2.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "kind": "direct",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 17,
+          "kind": "static",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-2.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "kind": "address",
+      "lazy": "chunk-2.js",
+      "requests": [
+        {
+          "file": "ui/asset.ts",
+          "line": 1,
+          "column": 37,
+          "kind": "url",
+          "specifier": "../images/panel/tile.png",
+          "target": {
+            "kind": "image",
+            "file": "images/panel/tile.png",
+            "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+          }
+        }
+      ],
+      "inline": false,
+      "constructor": false,
+      "address": true,
+      "owners": [
+        "chunk-2.js"
+      ],
+      "object": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+    }
+  ],
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "png": "73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+}

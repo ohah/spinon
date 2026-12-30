@@ -1,3 +1,4 @@
+import { pngAddresses } from './png-address.mjs';
 import { isBuiltin } from 'node:module';
 import { adaptRouter } from './router-memory.mjs';
 import { isAbsolute, relative, sep } from 'node:path';
@@ -23,7 +24,7 @@ const property = path=>{
 const literal = n=>n?.type==='StringLiteral' ? n.value :
   n?.type==='TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null;
 
-function findReferences(code,file,mobile,syntax,graph,elements,styles,request) {
+function findReferences(code,file,mobile,syntax,graph,elements,styles,request,addresses) {
   const plugins = [];
   if (/\.[cm]?tsx?$/.test(file)) plugins.push('typescript');
   if (/\.[jt]sx$/.test(file)) plugins.push('jsx');
@@ -83,6 +84,7 @@ function findReferences(code,file,mobile,syntax,graph,elements,styles,request) {
   }
   babel.default(tree,{
     ImportDeclaration:declaration,ExportNamedDeclaration:declaration,ExportAllDeclaration:declaration,
+    NewExpression(path) { addresses?.visit(path); },
     ImportExpression(path) { specifier(path.get('source')); },
     CallExpression(path) {
       if (elements && isElementCall(path)) elements.push(path.node);
@@ -138,8 +140,11 @@ export function hostBoundary(root,platform,graph=false,locations,framework,style
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
         const elements = locations && /\.[jt]sx?$/.test(file) ? [] : null;
         try {
-          diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements,styles,sources?.source(file)));
+          const request=sources?.source(file);
+          const addresses=request && pngAddresses(root,file,code,request);
+          diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements,styles,request,addresses));
           if (elements) return markElements(code, id, file, elements, locations);
+          return addresses?.result(id);
         }
         catch (error) {
           if (!(error instanceof Diagnostic)) throw error;

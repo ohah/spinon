@@ -16,12 +16,17 @@ export function projectSources(root,nameFor) {
     if(file==='.spinon-entry.jsx')return;
     const requests=new Map();
     files.set(join(root,file),{file,requests});
-    return (specifier,parent,node)=>{
+    return (specifier,parent,node,address)=>{
       const {line,column}=node.loc.start;
       let group=requests.get(specifier);
       if(!group)requests.set(specifier,group={sites:[],first:new Map(),kinds:new Map()});
       const kind=requestKind(parent.type);
       const site={file,line,column:column+1,kind};
+      if(address){
+        group.address=address.target;
+        site.kind='url';
+        site.specifier=address.specifier;
+      }
       group.sites.push(site);
       if(!group.first.has(kind))group.first.set(kind,site);
     };
@@ -133,9 +138,11 @@ export function projectSources(root,nameFor) {
       for(const [specifier,group] of requests){
         demand(!group.conflict,'BUILD','같은 지정자의 해석 대상이 일치하지 않습니다.',group.sites[0]);
         for(const site of group.sites){
-          const target=describe(group.kinds.get(site.kind),resources,png);
+          const resolved=group.kinds.get(site.kind==='url'?'static':site.kind);
+          if(site.kind==='url')demand(resolved===group.address,'BUILD','PNG 주소의 해석 대상이 다릅니다.',site);
+          const target=describe(resolved,resources,png);
           const visible=!isAbsolute(specifier) && !/^[a-z][a-z\d+.-]*:|[?#\x00-\x1f\\]/i.test(specifier);
-          imports.push({...site,specifier:visible?specifier:null,target});
+          imports.push({...site,specifier:visible?(site.specifier??specifier):null,target});
         }
       }
     }
