@@ -1,0 +1,266 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "e54bf9c4518fb3b11edaee4ee9d52a58fc06e055e6cc9984a38f4a07215a40f2",
+  "input": "eeb19f9d2b8fd913b79c2081b839bfda54513852db17806d728c2009ea00cf91",
+  "rows": [
+    [
+      "세부 조회 제공",
+      true
+    ],
+    [
+      "단일",
+      "card (width > 10px)",
+      "card",
+      "(width > 10px)",
+      "card",
+      "(width > 10px)"
+    ],
+    [
+      "목록",
+      true,
+      true,
+      true,
+      1,
+      [
+        "name",
+        "query"
+      ],
+      false,
+      true
+    ],
+    [
+      "목록 쓰기",
+      false,
+      false,
+      "TypeError"
+    ],
+    [
+      "항목 쓰기",
+      true,
+      "edited",
+      "(height < 1px)",
+      "card",
+      "(width > 10px)",
+      "card (width > 10px)",
+      1
+    ],
+    [
+      "경계",
+      ".outer",
+      ".bottom",
+      ".item",
+      true
+    ],
+    [
+      "containerName",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "containerQuery",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "conditions",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "start",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "end",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "conditionText",
+      true,
+      true,
+      "function",
+      "undefined",
+      "TypeError",
+      false,
+      "TypeError"
+    ],
+    [
+      "자식 변경",
+      ".outer",
+      ".bottom",
+      true,
+      true,
+      "82px"
+    ],
+    [
+      "제거",
+      null,
+      true,
+      "card",
+      "card (width > 10px)",
+      "edited"
+    ],
+    [
+      "이름 생략",
+      "(width < 2px)",
+      "",
+      "(width < 2px)",
+      [
+        [
+          "",
+          "(width < 2px)"
+        ]
+      ]
+    ],
+    [
+      "이름",
+      "root (min-width: 20px) and (max-height: 100px)",
+      "root",
+      "(min-width: 20px) and (max-height: 100px)",
+      [
+        [
+          "root",
+          "(min-width: 20px) and (max-height: 100px)"
+        ]
+      ]
+    ],
+    [
+      "이스케이프",
+      "c\\)ard (min-width: 1px)",
+      "c\\)ard",
+      "(min-width: 1px)",
+      [
+        [
+          "c)ard",
+          "(min-width: 1px)"
+        ]
+      ]
+    ],
+    [
+      "여러 조건",
+      "a (width > 50px), b (height > 200px)",
+      "",
+      "",
+      [
+        [
+          "a",
+          "(width > 50px)"
+        ],
+        [
+          "b",
+          "(height > 200px)"
+        ]
+      ]
+    ],
+    [
+      "스타일",
+      "root style(--main: red)",
+      "root",
+      "style(--main: red)",
+      [
+        [
+          "root",
+          "style(--main: red)"
+        ]
+      ]
+    ],
+    [
+      "생략",
+      null,
+      null
+    ],
+    [
+      "끝",
+      null,
+      ".last"
+    ],
+    [
+      "시작",
+      ".a, .b",
+      null
+    ],
+    [
+      "양쪽",
+      ":is(.a, .b)",
+      ".last, .divider"
+    ],
+    [
+      "괄호",
+      "[title=\") to (\"]",
+      ".end"
+    ],
+    [
+      "이전 경계",
+      ".outer",
+      ".bottom",
+      null,
+      true
+    ],
+    [
+      "지원",
+      "(display: grid)",
+      false,
+      true,
+      "TypeError"
+    ],
+    [
+      "중첩",
+      "inner (width > 10px)",
+      false,
+      true,
+      "TypeError"
+    ],
+    [
+      "매체",
+      "print",
+      false,
+      true,
+      "TypeError"
+    ],
+    [
+      "중첩 이름",
+      "inner",
+      "(width > 10px)",
+      "inner",
+      true
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "f0267db6dc9e2ebfe88c031f7a829a8de7eae8fe9c60e822f6c6034dae66cc66",
+    "log": "행 0 [\"세부 조회 제공\",false]"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "515bb60a1733fd044b846ce319068cf86c5b8d5d07de0c6ffe2a1b2322edef76",
+    "log": "행 0 [\"세부 조회 제공\",false]"
+  }
+}

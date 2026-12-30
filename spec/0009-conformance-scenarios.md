@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-element-media-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-group-fields-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -230,6 +230,8 @@ bun run test:conformance:dom --verify "$out"
 ### SC-CSSOM-001 · 인라인 선언과 계산값
 
 버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. [Flex 세로축](internal/evidence/c21-column-containers-2026-12-29/README.md)과 [Grid](internal/evidence/c21-grid-containers-2026-12-29/README.md)로 배분한 크기는 각 18행에서 확인한다. [표시 유형](internal/evidence/c29-computed-display-2026-12-29/README.md)은 19행에서 부모와 배치에 따른 변화를 대조한다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
+
+2026-12-31 · [컨테이너 조건과 범위 조회](internal/evidence/c29-group-fields-2026-12-31/README.md)는 앱 16행과 문서 51행에서 조건 목록의 항목 편집과 원래 규칙, 범위의 시작·끝, 선언 편집에 따른 너비 변경과 복원을 검사한다. 변경 전의 조회 누락과 중간 구현에서의 선언 손실을 따로 대조한다. 기존 문서 224행과 앱 5종도 다시 검사한다.
 
 2026-12-31 · [요소 시트의 매체 조건](internal/evidence/c29-element-media-2026-12-31/README.md)은 앱 19행과 문서 29행으로 HTML 속성의 재대입, 조건 변경과 복귀, 소유 관계, 분리 후 독립성을 검사한다. 변경 전 모바일의 누락과 변경 후 Vite·Rspack 및 세 플랫폼의 두 차례 일치, 기존 문서 입력 195행과 앱 7종의 일치를 대조한다.
 

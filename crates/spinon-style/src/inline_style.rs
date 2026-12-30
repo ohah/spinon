@@ -1,4 +1,4 @@
-use crate::stylo_dom::{acquire_standard_stylo_preferences, initialize_stylo_preferences};
+use crate::stylo_dom::{acquire_cssom_preferences, initialize_stylo_preferences};
 use style::{
     context::QuirksMode,
     properties::{
@@ -106,7 +106,8 @@ pub fn inline_declaration(
     operation: InlineOperation<'_>,
     preserve_order: bool,
 ) -> Result<InlineDeclaration, InlineStyleError> {
-    let _preferences = acquire_standard_stylo_preferences();
+    // 속성 하나만 바꿔도 기존 선언 전체를 다시 읽으므로 규칙 파서와 같은 문법을 쓴다.
+    let _preferences = acquire_cssom_preferences();
     initialize_stylo_preferences();
     let base =
         UrlExtraData::from(Url::parse("about:blank").map_err(|_| InlineStyleError::InvalidBase)?);

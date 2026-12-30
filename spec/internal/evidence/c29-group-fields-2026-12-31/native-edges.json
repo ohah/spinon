@@ -1,0 +1,111 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "619db42c7e5764d5160fa0d54551851c1eef37a701ac7f3e90a08932da9dbbf2",
+  "input": "25ee185e27111ffd6f09d4332169a04cc7679e0ff0de7674c02e0d7fad633acb",
+  "rows": [
+    [
+      "삽입",
+      null,
+      ".stop",
+      "",
+      "",
+      [
+        [
+          "c)ard",
+          "(width > 50px)"
+        ],
+        [
+          "",
+          "(height < 3px)"
+        ]
+      ]
+    ],
+    [
+      "객체",
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "end",
+      "TypeError"
+    ],
+    [
+      "conditions",
+      "TypeError"
+    ],
+    [
+      "containerName",
+      "TypeError"
+    ],
+    [
+      "conditionText",
+      "TypeError"
+    ],
+    [
+      "실패",
+      "SyntaxError",
+      "SyntaxError",
+      1,
+      true,
+      true,
+      "c\\)ard (width > 50px), (height < 3px)"
+    ],
+    [
+      "분리",
+      null,
+      ".stop",
+      true,
+      null,
+      "zzz"
+    ],
+    [
+      "조건 생략",
+      "named",
+      "named",
+      "",
+      [
+        [
+          "named",
+          ""
+        ]
+      ]
+    ],
+    [
+      "식별자",
+      "\\31 23 (width > 1px)",
+      "\\31 23",
+      "(width > 1px)",
+      [
+        [
+          "123",
+          "(width > 1px)"
+        ]
+      ]
+    ],
+    [
+      "한글",
+      "영역 (width > 2px)",
+      "영역",
+      "(width > 2px)",
+      [
+        [
+          "영역",
+          "(width > 2px)"
+        ]
+      ]
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "fd8807a4b3711d90a8cd150b57743c982c29f8ed9413b9c0e85075993526d5f9",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "9b6c8f7ae665de9747e43fc698b8dcbb43557420c431182cfb299795c5e63fbf",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "b76eeba10e7e0bd6881e0a1b86516c3d45f79dd9addfcf3ff03cf6a8eb41044a",
+  "input": "3ce2011ebaa92a7d57264a61a8a9d2a4c80dc446999df10133aab28d36b7d3e8",
+  "rows": [
+    [
+      "목록 제공",
+      true
+    ],
+    [
+      "분리",
+      1,
+      false,
+      true,
+      true,
+      true
+    ],
+    [
+      "연결",
+      2,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "표기",
+      "p { width: 20px; color: red; }",
+      "#a, b { height: 8px; }",
+      "p",
+      "#a, b",
+      1,
+      1
+    ],
+    [
+      "규칙",
+      true,
+      true,
+      true,
+      true,
+      null,
+      true,
+      true,
+      1,
+      2,
+      null,
+      true
+    ],
+    [
+      "순서",
+      [
+        "0",
+        "1"
+      ],
+      [
+        "STYLE",
+        "STYLE"
+      ],
+      true,
+      null,
+      null,
+      true
+    ],
+    [
+      "제목",
+      true,
+      "두 번째",
+      "두 번째",
+      "screen",
+      true
+    ],
+    [
+      "무관한 변경",
+      true,
+      true,
+      true
+    ],
+    [
+      "같은 원문",
+      true,
+      null,
+      "두 번째",
+      true,
+      true,
+      true,
+      "p { width: 20px; color: red; }",
+      true
+    ],
+    [
+      "같은 데이터",
+      true,
+      null
+    ],
+    [
+      "데이터 변경",
+      null,
+      2,
+      1,
+      "p { height: 17px; }"
+    ],
+    [
+      "데이터 블록",
+      1,
+      false,
+      true,
+      true,
+      true
+    ],
+    [
+      "예전 규칙",
+      null,
+      "p { height: 17px; }"
+    ],
+    [
+      "다시 적용",
+      2,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "같은 타입",
+      true,
+      null,
+      "TEXT/CSS"
+    ],
+    [
+      "앞으로",
+      null,
+      true,
+      true,
+      true
+    ],
+    [
+      "뒤로",
+      null,
+      true,
+      true
+    ],
+    [
+      "중간 조회 없이 재연결",
+      null,
+      true,
+      "p { height: 17px; }"
+    ],
+    [
+      "조상 분리",
+      1,
+      false,
+      true,
+      true,
+      true
+    ],
+    [
+      "조상 재연결",
+      true,
+      null,
+      true
+    ],
+    [
+      "복제 전",
+      true,
+      null,
+      "p{height:17px}"
+    ],
+    [
+      "복제 후",
+      3,
+      true,
+      true,
+      "p { height: 17px; }"
+    ],
+    [
+      "복제본 분리",
+      null,
+      "p { height: 17px; }",
+      null
+    ],
+    [
+      "빈 시트",
+      null,
+      0,
+      2
+    ],
+    [
+      "미디어",
+      2,
+      ".a",
+      4,
+      4,
+      true
+    ],
+    [
+      "정리",
+      true,
+      1,
+      true,
+      null
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "ca27a71ce3c678bdfb3b3070e2f415955d783b463b810ca9051118c19b4a00ff",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "ef1335939911286558b5e598e98c860521cd10cb9231add8d89feac6d965389c",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

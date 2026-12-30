@@ -110,6 +110,10 @@ export const catalog=[
       addRun(elementMedia,'elementmedia',['constructed','nestedrules','rulestyle','ruleedit','sheets','inline','clone'],
         ' 및 요소 시트의 매체 목록과 속성, 인쇄·화면과 너비 조건, 복제·분리와 재연결');
       commands.push(['tools/css-reference/cssom-sheets/verify-element-media.mjs',proof(elementMedia)]);
+      const groupFields='c29-group-fields-2026-12-31';
+      addRun(groupFields,'groupfields',['elementmedia','constructed','nestedrules','rulestyle','inline'],
+        ' 및 컨테이너의 이름과 조건 목록, 범위 경계, 기준 선언의 보존, 너비와 분리 뒤 참조');
+      commands.push(['tools/css-reference/cssom-sheets/verify-group-fields.mjs',proof(groupFields)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

@@ -21,9 +21,26 @@ R"SPINONJS(
     set media(value) { mediaFor(groupData(this, "media"), true).mediaText = value; }
   }
   class CSSSupportsRule extends CSSConditionRule {}
-  class CSSContainerRule extends CSSConditionRule {}
+  class CSSContainerRule extends CSSConditionRule {
+    get containerName() {
+      const {fields} = groupData(this, "container");
+      return fields.length === 1 ? fields[0][0] : "";
+    }
+    get containerQuery() {
+      const {fields} = groupData(this, "container");
+      return fields.length === 1 ? fields[0][2] : "";
+    }
+    get conditions() {
+      const data = groupData(this, "container");
+      // 항목 편집은 목록에만 남고 규칙 직렬화와 화면 계산에는 전달되지 않는다.
+      return data.conditions ??= Object.freeze(data.fields.map(([, name, query]) => ({name, query})));
+    }
+  }
   class CSSStartingStyleRule extends CSSGroupingRule {}
-  class CSSScopeRule extends CSSGroupingRule {}
+  class CSSScopeRule extends CSSGroupingRule {
+    get start() { return groupData(this, "scope").fields[0]; }
+    get end() { return groupData(this, "scope").fields[1]; }
+  }
   class CSSLayerBlockRule extends CSSGroupingRule {
     get name() { return groupData(this, "layer").header; }
   }
@@ -49,11 +66,11 @@ R"SPINONJS(
   // 얕은 행 목록에서 객체를 한 번씩 만든다. 시트 참조는 루트 규칙에만 둔다.
   function readRuleTree(sheet, parent, rows) {
     const roots = [], ancestors = [];
-    for (const [depth, type, family, header, source] of rows) {
+    for (const [depth, type, family, header, source, fields] of rows) {
       const object = Object.create(ruleClasses.get(family).prototype);
       const container = depth ? ancestors[depth - 1] : parent;
       const items = family === "other" || family === "declarations" ? null : [];
-      ruleData.set(object, {type, family, header, source, items, parent: container, sheet: container ? null : sheet});
+      ruleData.set(object, {type, family, header, source, items, fields, conditions: null, parent: container, sheet: container ? null : sheet});
       if (depth) ruleData.get(container).items.push(object);
       else roots.push(object);
       ancestors.length = depth;

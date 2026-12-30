@@ -7,6 +7,9 @@ import {join,resolve} from 'node:path';
 const [dir,android,ios,...flags]=process.argv.slice(2);
 const inputs={
   '--element-media-edges':['element-media-edges.js',10],
+  '--group-fields-edges':['group-fields-edges.js',11],
+  '--group-declaration':['group-declaration.js',11,'기준 상자 선언 유지'],
+  '--group-fields':['group-fields.js',29,'세부 조회 제공'],
   '--element-media':['element-media.js',19,'요소 매체 제공'],
   '--constructed':['constructed.js',23,'생성 제공'],
   '--adoption':['adoption.js',28],

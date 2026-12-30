@@ -1,0 +1,125 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "조건",
+      "panel (min-width: 200px)",
+      "panel",
+      "(min-width: 200px)",
+      "panel",
+      "(min-width: 200px)",
+      true
+    ],
+    [
+      "쓰기",
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      "범위",
+      ".page",
+      ".stop",
+      true,
+      "#box"
+    ],
+    [
+      "범위 자식",
+      ".page",
+      ".stop",
+      "17px",
+      false
+    ],
+    [
+      "이전 범위",
+      ".page",
+      ".stop",
+      null,
+      true
+    ],
+    [
+      "연결 전",
+      "128px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "연결",
+      "76px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "기록 편집",
+      "other",
+      "(max-width: 1px)",
+      "panel (min-width: 200px)",
+      true
+    ],
+    [
+      "선언 편집",
+      "63px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "축소",
+      "128px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "확대",
+      "63px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "클래스 변경",
+      "50px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "복원",
+      "63px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "삭제",
+      "128px",
+      true,
+      true,
+      "panel",
+      "(min-width: 200px)"
+    ],
+    [
+      "이전 컨테이너",
+      null,
+      "other",
+      true
+    ],
+    [
+      "정리",
+      0,
+      0
+    ]
+  ],
+  "scale": 3
+}

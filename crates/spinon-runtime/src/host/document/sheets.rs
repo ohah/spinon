@@ -26,19 +26,37 @@ impl Sheets {
 }
 
 pub(super) fn encode_tree(rows: Vec<spinon_style::CssomRow>) -> Result<Vec<u16>, String> {
-    let values: Vec<_> = rows
-        .into_iter()
-        .map(|row| {
-            (
-                row.depth,
-                row.kind,
-                row.family,
-                row.header,
-                row.declarations,
-            )
-        })
-        .collect();
-    serde_json::to_string(&values)
+    use spinon_style::{CssomGroup, CssomRow};
+
+    // 세부 조회가 있는 두 그룹만 여섯 번째 칸을 쓴다.
+    let mut bytes = vec![b'['];
+    for CssomRow {
+        depth,
+        kind,
+        family,
+        header,
+        declarations,
+        group,
+    } in rows
+    {
+        if bytes.len() > 1 {
+            bytes.push(b',');
+        }
+        match group.as_deref() {
+            Some(CssomGroup::Container(entries)) => serde_json::to_writer(
+                &mut bytes,
+                &(depth, kind, family, header, declarations, entries),
+            ),
+            Some(CssomGroup::Scope { start, end }) => serde_json::to_writer(
+                &mut bytes,
+                &(depth, kind, family, header, declarations, (start, end)),
+            ),
+            None => serde_json::to_writer(&mut bytes, &(depth, kind, family, header, declarations)),
+        }
+        .map_err(|e| e.to_string())?;
+    }
+    bytes.push(b']');
+    String::from_utf8(bytes)
         .map(|s| s.encode_utf16().collect())
         .map_err(|e| e.to_string())
 }

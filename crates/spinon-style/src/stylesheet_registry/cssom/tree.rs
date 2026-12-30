@@ -13,6 +13,17 @@ pub enum CssomContext {
     Scope,
 }
 
+/// 조건 이름과 선택자 경계는 직렬화한 규칙에서 다시 자르지 않는다.
+#[derive(Debug, Eq, PartialEq)]
+pub enum CssomGroup {
+    /// 이름의 CSS 표기, 실제 식별자와 조건식을 원문 순서로 보존한다.
+    Container(Vec<(String, String, String)>),
+    Scope {
+        start: Option<String>,
+        end: Option<String>,
+    },
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub struct CssomRow {
     pub depth: usize,
@@ -20,6 +31,7 @@ pub struct CssomRow {
     pub family: &'static str,
     pub header: String,
     pub declarations: String,
+    pub group: Option<Box<CssomGroup>>,
 }
 
 fn child_context(rule: &CssRule, parent: CssomContext) -> CssomContext {
@@ -68,6 +80,7 @@ fn row(
 ) -> Option<CssomRow> {
     let kind = rule.rule_type() as u16;
     let mut declarations = String::new();
+    let mut fields = None;
     let (family, header) = match rule {
         CssRule::Style(style) => {
             let style = style.read_with(guard);
@@ -95,10 +108,36 @@ fn row(
             "supports",
             style_traits::ToCss::to_css_string(&group.condition),
         ),
-        CssRule::Container(group) => (
-            "container",
-            style_traits::ToCss::to_css_string(&group.conditions),
-        ),
+        CssRule::Container(group) => {
+            let entries = group
+                .conditions
+                .0
+                .iter()
+                .map(|item| {
+                    let (css_name, name) = item
+                        .name()
+                        .0
+                        .first()
+                        .map(|ident| {
+                            (
+                                style_traits::ToCss::to_css_string(ident),
+                                ident.0.to_string(),
+                            )
+                        })
+                        .unwrap_or_default();
+                    let query = item
+                        .query_condition()
+                        .map(style_traits::ToCss::to_css_string)
+                        .unwrap_or_default();
+                    (css_name, name, query)
+                })
+                .collect();
+            fields = Some(Box::new(CssomGroup::Container(entries)));
+            (
+                "container",
+                style_traits::ToCss::to_css_string(&group.conditions),
+            )
+        }
         CssRule::LayerBlock(group) => (
             "layer",
             group
@@ -109,18 +148,16 @@ fn row(
         ),
         CssRule::StartingStyle(_) => ("starting-style", String::new()),
         CssRule::Scope(group) => {
-            let mut bounds = group
-                .bounds
-                .start
-                .as_ref()
-                .map(|s| format!("({})", s.to_css_string()))
-                .unwrap_or_default();
-            if let Some(end) = &group.bounds.end {
+            let start = group.bounds.start.as_ref().map(|s| s.to_css_string());
+            let end = group.bounds.end.as_ref().map(|s| s.to_css_string());
+            let mut bounds = start.as_ref().map(|s| format!("({s})")).unwrap_or_default();
+            if let Some(end) = &end {
                 if !bounds.is_empty() {
                     bounds.push(' ');
                 }
-                bounds.push_str(&format!("to ({})", end.to_css_string()));
+                bounds.push_str(&format!("to ({end})"));
             }
+            fields = Some(Box::new(CssomGroup::Scope { start, end }));
             ("scope", bounds)
         }
         _ => ("other", serialize(rule, guard)?.text),
@@ -131,6 +168,7 @@ fn row(
         family,
         header,
         declarations,
+        group: fields,
     })
 }
 
@@ -205,6 +243,39 @@ mod tests {
             Some("& a, & > b")
         );
         assert!(cssom_selector_in("", "> b", CssomContext::Group).is_none());
+    }
+
+    #[test]
+    fn group_fields_survive_escapes_lists_and_nested_insertion() {
+        let rows = cssom_tree_for_insert(
+            "",
+            0,
+            r#"@scope ([title=") to ("]) to (:is(.end,.stop)) { @container c\)ard (width > 50px), (height < 3px) {p{}} }"#,
+            CssomContext::Group,
+        ).unwrap();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(
+            rows[0].group.as_deref(),
+            Some(&CssomGroup::Scope {
+                start: Some(r#"[title=") to ("]"#.into()),
+                end: Some(":is(.end, .stop)".into()),
+            })
+        );
+        assert_eq!(
+            rows[1].group.as_deref(),
+            Some(&CssomGroup::Container(vec![
+                (r"c\)ard".into(), "c)ard".into(), "(width > 50px)".into()),
+                (String::new(), String::new(), "(height < 3px)".into()),
+            ]))
+        );
+        assert!(rows[2].group.is_none());
+        for text in ["@scope (.a) to {}", "@container x (width > 50px), {}"] {
+            assert_eq!(
+                cssom_tree_for_insert("", 0, text, CssomContext::Group),
+                Err(CssomInsertError::Syntax),
+                "{text}"
+            );
+        }
     }
 
     #[test]

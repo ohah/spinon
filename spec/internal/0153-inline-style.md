@@ -44,3 +44,17 @@ console.log(s.getPropertyPriority('font-family'), s.removeProperty('font-family'
 ```
 
 웹은 브라우저가 선언을 파싱한다. 모바일은 Stylo가 파싱한 이름 목록에 [같은 표기 규칙](../../crates/spinon-style/src/standard_font.rs)을 적용한다. 첫 대입은 `Arial, "Times New Roman", sans-serif`로 읽힌다. 마지막 대입은 빈 항목이 있어 기존 값과 우선순위를 보존한다. 따라서 출력은 `important`와 `"A,B", "serif", serif`다. 삭제 후에는 빈 문자열이다. cssText도 같은 이름 표기를 사용한다. 사용자 지정 속성이나 아직 해석하지 않은 var()의 내용은 이름 목록으로 고쳐 쓰지 않는다.
+
+## 컨테이너 선언
+
+2026-12-31 · 0.1.0-draft · [그룹 규칙](0161-stylesheet-list.md#컨테이너-조건과-범위의-세부-조회) · [변경 전후](evidence/c29-group-fields-2026-12-31/README.md)
+
+```js
+const div = document.createElement("div")
+div.style.cssText = "container: card / inline-size; height: 10cqw"
+div.style.width = "60px"
+console.log(div.style.getPropertyValue("container-name")) // card
+console.log(div.style.height) // 10cqw
+```
+
+규칙과 인라인 선언은 단일 속성을 바꿀 때에도 현재 본문 전체를 다시 읽는다. 두 경로에서 [같은 문법 설정](../../crates/spinon-style/src/inline_style.rs)을 사용해 container-name과 container-type, 컨테이너 기준 단위를 유지한다. getPropertyValue와 setProperty, removeProperty에서 CSS 이름으로 접근한다. 단일 값으로 여러 선언을 보내면 변경하지 않는다. 파서 설정은 조회가 끝나면 복원한다. [레이아웃의 기준 상자](0157-container-size.md)와 인라인 선언을 수정할 수 있는 요소의 범위는 그대로다.

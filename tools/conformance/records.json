@@ -390,5 +390,9 @@
   "spec/internal/evidence/c29-element-media-2026-12-31": {
     "files": 418,
     "sha256": "3e3846cdcb88309b6ed14e561abbb38936d9d49ae95afbb5cfc6fc50e8559b27"
+  },
+  "spec/internal/evidence/c29-group-fields-2026-12-31": {
+    "files": 330,
+    "sha256": "6b62259164bc5ccd0d94398496b7a999ef00b794b07726e533ef71ef54e8b6ef"
   }
 }

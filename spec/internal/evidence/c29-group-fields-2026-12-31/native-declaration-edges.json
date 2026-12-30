@@ -1,0 +1,77 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "33775adfb82cc09676eb0ccd50734a92aea1f7d4e6595c4063331ca9d714d1b7",
+  "input": "14aeabe6cafea876259df3f6bc7cead679494d52f2cf4b24fca81d4747016aca",
+  "rows": [
+    [
+      "초기 중요도",
+      "width: 15px !important; height: 14px;",
+      "p { width: 15px !important; height: 14px; }",
+      "width",
+      "height"
+    ],
+    [
+      "객체 이름",
+      "[object CSSStyleDeclaration]",
+      "[object CSSStyleDeclaration]",
+      "[object CSSStyleDeclaration]"
+    ],
+    [
+      "중첩",
+      "5px",
+      "",
+      1,
+      "a {\n  width: 5px;\n  & > b { height: 23px; }\n}"
+    ],
+    [
+      "부모 선언 변경",
+      "height: 12px;",
+      "a {\n  height: 12px;\n  & > b { height: 23px; }\n}",
+      true
+    ],
+    [
+      "부모 비움",
+      0,
+      "h2 {\n  & > b { height: 23px; }\n}",
+      "h2"
+    ],
+    [
+      "괄호",
+      "\"}\"",
+      "18px",
+      "[title=\"{\"]",
+      "[title=\"{\"] { --key: \"}\"; width: 18px; }"
+    ],
+    [
+      "변환 실패",
+      "TypeError",
+      "TypeError",
+      "TypeError",
+      true
+    ],
+    [
+      "삭제 후 전달",
+      true,
+      "[title=\"{\"] { width: 29px; }",
+      null,
+      true
+    ],
+    [
+      "삭제 후 첫 읽기",
+      "21px",
+      "x|p",
+      null
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "8bf43b08f5d3843ebda825f7bc971545a8a0da65b9358c4e567e57bc34b852bb",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "103a98283577f5365b437ca64fe612e0b562219feb5fe0d4beac0e9293bb5825",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

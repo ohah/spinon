@@ -1,0 +1,35 @@
+// Chrome의 요소 시트와 매체 목록 기준이다.
+export const rows=[
+  ["요소 매체 제공",true],
+  ["초기","PRINT","PRINT","print",true,true,true,false,1],
+  ["시트 대입","PRINT","PRINT","screen",true,true,true,false,1],
+  ["같은 속성","PRINT","PRINT","print",true,true,true,false,1],
+  ["두 조건","print, screen","print, screen","print, screen",true,true,true,false,1],
+  ["조건 삭제","print, screen","print, screen","screen",true,true,true,false,1],
+  ["조건 추가","print, screen","print, screen","screen, print",true,true,true,false,1],
+  ["비활성 중 대입","all","all","all",true,true,true,true,2],
+  ["활성","all","all","screen and (min-width: 10px)",true,true,true,false,2],
+  ["속성 제거","",null,"",true,true,true,false,2],
+  ["없는 속성 제거","",null,"print",true,true,true,false,2],
+  ["속성 두 번","Print","Print","print",true,true,true,false,2],
+  ["목록 비우기","Print","Print","",true,true,true,false,2],
+  ["분리","screen","screen","screen",true,false,false,false,2],
+  ["다시 연결","print","print","screen",true,false,false,false,2],
+  ["이전 목록","screen, all","print",true,true,1,true],
+  ["원문 교체",true,true,"all","print",true,"print"],
+  ["공백","",0],
+  ["잘못된 조건","not all",1],
+];
+
+export const edges=[
+  ["위치",true,false],
+  ["잘못된 호출","TypeError","TypeError"],
+  ["재진입","screen, print","print",true],
+  ["예외","RangeError","screen","screen"],
+  ["복제","screen","print","screen","screen",true],
+  ["교체 중 편집",true,true,"all","screen",true],
+  ["이름공간 삭제",false,""],
+  ["토글","",""],
+  ["유지","","print"],
+  ["해제",false,""],
+];

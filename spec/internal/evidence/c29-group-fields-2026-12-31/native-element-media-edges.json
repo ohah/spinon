@@ -1,0 +1,76 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "361b6c6de1b13ba85894f6cfc929bbe15c006f5c50a574e7d1170a694c6d3f90",
+  "input": "872f19bf690731898487196152aee66bebc68eac889e89ddf97e6e8ce0c2e5e4",
+  "rows": [
+    [
+      "위치",
+      true,
+      false
+    ],
+    [
+      "잘못된 호출",
+      "TypeError",
+      "TypeError"
+    ],
+    [
+      "재진입",
+      "screen, print",
+      "print",
+      true
+    ],
+    [
+      "예외",
+      "RangeError",
+      "screen",
+      "screen"
+    ],
+    [
+      "복제",
+      "screen",
+      "print",
+      "screen",
+      "screen",
+      true
+    ],
+    [
+      "교체 중 편집",
+      true,
+      true,
+      "all",
+      "screen",
+      true
+    ],
+    [
+      "이름공간 삭제",
+      false,
+      ""
+    ],
+    [
+      "토글",
+      "",
+      ""
+    ],
+    [
+      "유지",
+      "",
+      "print"
+    ],
+    [
+      "해제",
+      false,
+      ""
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "48ebd72ea2e947ac17b9f4751e658c66131e0bced81a30ed532bb00fa0aaeca5",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "7380664092f766838bd6bf3de6a8ea64ac5e4f7c2968e14db8c33d9cff4c184a",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

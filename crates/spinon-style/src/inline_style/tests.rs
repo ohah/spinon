@@ -118,3 +118,35 @@ fn cssom_font_family_preserves_names_keywords_and_priority() {
     assert_eq!(read.previous_value, "var(--family)");
     assert!(read.css_text.contains(r#""Georgia""#));
 }
+
+#[test]
+fn width_edits_preserve_container_declarations_without_leaking_preferences() {
+    let css = "container: card / inline-size; height: 10cqw; width: 30px";
+    let updated = set(css, "width", "60px", false);
+    for (name, expected) in [
+        ("container-type", "inline-size"),
+        ("container-name", "card"),
+        ("height", "10cqw"),
+        ("width", "60px"),
+    ] {
+        let read = super::inline_declaration(&updated.css_text, InlineOperation::Read(name), true)
+            .unwrap();
+        assert_eq!(
+            read.previous_value, expected,
+            "{name}: {}",
+            updated.css_text
+        );
+    }
+    let bad = set(
+        &updated.css_text,
+        "container-type",
+        "size; color: red",
+        false,
+    );
+    assert_eq!(bad.css_text, updated.css_text);
+    assert!(!bad.write);
+    let _guard = crate::stylo_dom::acquire_standard_stylo_preferences();
+    assert!(!stylo_static_prefs::pref!(
+        "layout.container-queries.enabled"
+    ));
+}

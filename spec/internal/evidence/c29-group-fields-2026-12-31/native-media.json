@@ -1,0 +1,145 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "d2c9fed8a3c2d7deb3fe562efa01e08523ee699191dd0702269b407d7e732ebb",
+  "input": "9e14a7f570652b877d07f32080ac691af941a3e56b3ca0e79a91dc9205d4c9ea",
+  "rows": [
+    [
+      "옵션 순서",
+      [
+        "alternate",
+        "disabled",
+        "media"
+      ],
+      null,
+      false,
+      true,
+      true,
+      "[object MediaList]"
+    ],
+    [
+      "목록",
+      "screen, print, screen",
+      "screen, print, screen",
+      3,
+      "screen",
+      "print",
+      null,
+      true,
+      [
+        "screen",
+        "print",
+        "screen"
+      ]
+    ],
+    [
+      "함수",
+      1,
+      1,
+      1,
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "목록 전달",
+      false,
+      "screen, print, screen"
+    ],
+    [
+      "중복",
+      "screen, print, screen"
+    ],
+    [
+      "여러 항목",
+      "screen, print, screen"
+    ],
+    [
+      "추가",
+      "screen, print, screen, (min-width: 200px)",
+      "screen, print, screen"
+    ],
+    [
+      "삭제",
+      "성공",
+      "print, (min-width: 200px)"
+    ],
+    [
+      "없음",
+      [
+        "NotFoundError",
+        8
+      ],
+      "성공",
+      "print, (min-width: 200px)"
+    ],
+    [
+      "구문",
+      "not screen, not all, (orientation: landscape)",
+      3,
+      "(orientation: landscape)"
+    ],
+    [
+      "전달",
+      "screen",
+      true
+    ],
+    [
+      "널",
+      "",
+      0,
+      "null"
+    ],
+    [
+      "빈 입력",
+      "",
+      0,
+      "성공"
+    ],
+    [
+      "잘못된 옵션",
+      [
+        "TypeError",
+        0
+      ],
+      "성공",
+      "성공"
+    ],
+    [
+      "조건",
+      true,
+      "print",
+      "print"
+    ],
+    [
+      "목록 수정",
+      "print, screen",
+      "print, screen"
+    ],
+    [
+      "그룹 대입",
+      "all",
+      "all",
+      true
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "44b9cc841b8123a5da7ffcdf8d7bed25b87eb097391e8418cf3ae716801bb073",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "5e63f348f98d6100f66c78a5db68ff37840b3342d20c579c0b74bc45b5c88813",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

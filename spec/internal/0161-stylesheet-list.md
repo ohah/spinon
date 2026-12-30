@@ -98,7 +98,27 @@ console.log(child.parentRule) // null
 - 스타일 규칙이나 그 안의 조건 그룹에서 새 선택자는 부모를 기준으로 해석한다. 예를 들어 b, > i의 표기는 & b, & > i다. 부모 기호가 이미 있는 선택자에는 다시 붙이지 않는다. 문자열의 &는 부모를 가리키지 않는다. 시트에 선언한 이름공간을 적용한다.
 - 중첩 규칙 뒤에 이어지는 선언과 스타일 규칙 안에 insertRule로 넣은 선언은 CSSNestedDeclarations의 style로 편집한다. 부모의 style과 구별하며 선언을 비워도 목록의 객체는 남는다. cssText에는 빈 선언의 본문을 출력하지 않는다.
 - [모바일 규칙 트리](../../native/v8/src/spinon_dom_nested_rules.inc)는 최상위 규칙에서 시트를 찾는다. 부모를 지우면 그 아래 트리는 내부 연결을 유지하며 parentStyleSheet는 모두 null이다. 자식 하나를 지우면 그 규칙의 parentRule도 null이다. 시트 자체가 교체되면 이전 규칙은 기존 시트에 남는다. 분리된 트리의 수정은 새 연결에 영향을 주지 않는다.
-- 변경할 때마다 후보로 전체 시트를 직렬화하고 기존 문서 변경을 한 번 확정한 뒤 목록 또는 속성을 갱신한다. style 원문과 요소 소유권은 유지한다. [파서 설정](../../crates/spinon-style/src/stylo_dom/cascade/device.rs)은 시트를 읽거나 편집하는 동안 컨테이너, 범위, 시작 스타일과 필터가 있는 자식 순번 구문을 보존하고 종료할 때 복원한다. 화면은 기존 렌더링 프로필을 따른다. 두 단계까지의 너비 변화는 매체 조건 all에서 비교했다. 범위와 시작 스타일의 렌더링, 컨테이너 조건과 범위의 세부 조회, 키프레임 전용 API, 모든 그룹의 표기와 성능은 이번 판정에 포함하지 않는다.
+- 변경할 때마다 후보로 전체 시트를 직렬화하고 기존 문서 변경을 한 번 확정한 뒤 목록 또는 속성을 갱신한다. style 원문과 요소 소유권은 유지한다. [파서 설정](../../crates/spinon-style/src/stylo_dom/cascade/device.rs)은 시트를 읽거나 편집하는 동안 컨테이너, 범위, 시작 스타일과 필터가 있는 자식 순번 구문을 보존하고 종료할 때 복원한다. 화면은 기존 렌더링 프로필을 따른다. 두 단계까지의 너비 변화는 매체 조건 all에서 비교했다. 범위와 시작 스타일의 렌더링, 키프레임 전용 API, 모든 그룹의 표기와 성능은 이번 판정에 포함하지 않는다.
+
+## 컨테이너 조건과 범위의 세부 조회
+
+2026-12-31 · 0.1.0-draft · C29 · [변경 전 비교](../../plan/c29-group-fields.md) · [실행 기록](evidence/c29-group-fields-2026-12-31/README.md)
+
+```js
+const sheet = new CSSStyleSheet()
+sheet.replaceSync('@container panel (min-width: 200px) {p{}} @scope to (.stop) {p{}}')
+const [group, scope] = sheet.cssRules
+console.log(group.containerName, group.containerQuery) // panel, (min-width: 200px)
+group.conditions[0].name = "other"
+console.log(group.containerName, group.conditions[0].name) // panel, other
+console.log(scope.start, scope.end) // null, .stop
+```
+
+- [CSSContainerRule](../../native/v8/src/spinon_dom_nested_rules.inc)의 containerName과 containerQuery는 단일 조건의 이름과 질의를 CSS 문자열로 반환한다. 생략한 값은 빈 문자열이다. 조건이 여러 개면 두 값은 모두 빈 문자열이다. conditions는 입력 순서의 고정 배열이다. 항목의 name은 이스케이프를 해제한 이름이고 query는 질의 문자열이다. 예를 들어 이름이 `c\)ard`이면 containerName은 역슬래시를 보존하고 항목의 name은 `c)ard`다.
+- 같은 규칙에서 conditions를 다시 읽으면 같은 배열과 항목을 얻는다. 배열에 추가하거나 항목을 교체할 수 없다. 각 항목의 name과 query는 수정할 수 있지만 규칙의 조건, 직렬화와 화면 계산에는 반영되지 않는다. 규칙을 제거해도 참조 중인 배열과 변경한 항목은 남는다.
+- CSSScopeRule의 start와 end는 각각 시작과 끝의 선택자 목록을 둘러싼 괄호 없이 반환한다. 생략한 쪽은 null이다. [규칙 파서](../../crates/spinon-style/src/stylesheet_registry/cssom/tree.rs)가 구분한 경계를 보존하므로 문자열 속 괄호와 함수 안 쉼표는 경계를 나누지 않는다.
+- 위 속성과 CSSConditionRule의 conditionText는 읽기 전용이다. 잘못된 종류의 객체로 접근자를 호출하거나 엄격 모드에서 값을 대입하면 TypeError가 발생한다. Reflect.set은 false를 반환한다. CSSMediaRule의 조건은 media를 통해 변경할 수 있다.
+- [규칙과 인라인 선언](0153-inline-style.md#컨테이너-선언)을 수정할 때 컨테이너 이름과 종류, 크기 단위를 유지한다. 계산 결과는 [기준 상자의 내용 크기](0157-container-size.md)를 따른다. 스타일 질의의 표기와 실제 적용은 별개다. 범위 규칙의 화면 적용, 모든 컨테이너 문법과 실기기 성능은 이번 비교에서 판정하지 않는다.
 
 ## 생성한 시트와 문서 적용
 
@@ -157,7 +177,7 @@ console.log(el.sheet.media === list, list.mediaText) // true, "print"
 
 [변경 11](../../crates/spinon-runtime/src/host/document/callback.rs)은 DOM 발신자의 단일 명령으로만 받는다. 노드와 위치, 이름과 이름공간의 길이는 모두 0이며 value는 적용할 시트 본문의 JSON 배열이다. 빈 본문과 비활성 위치는 보내지 않는다. 빈 조건과 all, screen을 제외한 생성 시트의 조건은 @media로 감싼다. 적용 순서와 중복을 유지하며 다른 시트와 본문을 합치지 않는다. 이 배열의 직렬화와 단일 입력에는 기존 변경 묶음의 1,048,576 단위 한도가 적용된다. [문서 전체 사용량](../../crates/spinon-runtime/src/host/document/sheets.rs)에는 반영하는 각 시트의 UTF-16 길이를 포함한다. 초과하면 QuotaExceededError가 발생하고 거절된 변경의 목록과 규칙은 이전 상태를 유지한다.
 
-[문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 필드 2는 [중첩 목록](../../crates/spinon-style/src/stylesheet_registry/cssom/tree.rs)을 부모부터 순서대로 전달한다. 각 행은 깊이, CSSRule 유형 번호, 규칙 종류, 선택자·조건·이름 또는 일반 규칙 표기, 선언 본문이다. 깊이 0은 최상위 규칙이다. 필드 3은 현재 매체 원문으로, 시트에서 편집한 조건이 있으면 그 조건을, 없으면 HTML 속성이나 빈 문자열을 반환한다. 필드 1·2의 정수 결과에서 하위 비트는 비활성, 다음 비트는 규칙 편집 여부를 나타낸다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
+[문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 필드 2는 [중첩 목록](../../crates/spinon-style/src/stylesheet_registry/cssom/tree.rs)을 부모부터 순서대로 전달한다. 각 행의 처음 다섯 항목은 깊이, CSSRule 유형 번호, 규칙 종류, 선택자·조건·이름 또는 일반 규칙 표기, 선언 본문이다. 두 종류만 여섯 번째 항목을 추가한다. container는 조건마다 CSS 이름, 원래 식별자, 질의 순서로 세 문자열을 담은 배열의 목록이다. scope는 start와 end 순서로 문자열 또는 null을 담은 두 칸짜리 배열이다. 조회 22와 23의 규칙 행도 같다. 깊이 0은 최상위 규칙이다. 필드 3은 현재 매체 원문으로, 시트에서 편집한 조건이 있으면 그 조건을, 없으면 HTML 속성이나 빈 문자열을 반환한다. 필드 1·2의 정수 결과에서 하위 비트는 비활성, 다음 비트는 규칙 편집 여부를 나타낸다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
 
 [조회 20](../../crates/spinon-runtime/src/host/document/query/css.rs)은 노드 0, 삽입 위치, 현재 규칙의 문자열과 새 규칙 문자열을 순서대로 담은 JSON 배열을 받는다. Stylo의 단일 규칙 파서로 유형·표기·선택자 배열 또는 오류 이름을 돌려준다. 이 조회는 입력을 확정하지 않는다.
 

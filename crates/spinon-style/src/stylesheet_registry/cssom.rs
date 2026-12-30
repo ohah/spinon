@@ -48,7 +48,7 @@ pub fn cssom_media_queries(source: &str) -> Option<Vec<String>> {
 }
 
 mod tree;
-pub use tree::{CssomContext, CssomRow, cssom_rule_tree, cssom_tree_for_insert};
+pub use tree::{CssomContext, CssomGroup, CssomRow, cssom_rule_tree, cssom_tree_for_insert};
 
 /// 최상위 CSS 규칙 하나의 유형과 표기, 스타일 규칙인 경우의 선택자다.
 #[derive(Debug, Eq, PartialEq)]

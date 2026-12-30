@@ -10,7 +10,7 @@ import pinned from './records.json' with {type:'json'};
 import {attributeCases,cases,clipCases,collectionCases,containerCases,deliveryCases,observerCases,optionCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
-const expectedCssomChecks=61;
+const expectedCssomChecks=68;
 const root=fileURLToPath(new URL('../../',import.meta.url));
 function workspace(t){
   const dir=mkdtempSync(join(tmpdir(),'spinon-conformance-'));
@@ -92,13 +92,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(styles.paths.length,22);
-  assert.equal(styles.files,2819);
+  assert.equal(styles.paths.length,23);
+  assert.equal(styles.files,3149);
   assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,98);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),11700);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),166);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,99);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12030);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),173);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1275,5 +1275,39 @@ test('요소 시트에서 속성과 매체 목록의 독립성, 적용 조건과
     [['native-media.json'],d=>{d.source='0'.repeat(64);}],
     [['before/vite/android-run1.json'],d=>{d.length=0;}],
     [['payload.json'],d=>{d.rspack.ios['shell.html']='0'.repeat(64);}],
+  ]);
+});
+
+test('그룹 규칙에서 이름과 원래 질의, 범위 경계와 실제 크기 변경을 따로 확인한다',t=>{
+  const extra='spec/internal/evidence/c29-group-fields-2026-12-31';
+  const script='tools/css-reference/cssom-sheets/verify-group-fields.mjs';
+  const references=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
+  checkRuleEvidence(t,extra,script,330,[
+    [references,d=>{d.checks.find(row=>row[0]==='조건')[2]='';}],
+    [references,d=>{d.checks.find(row=>row[0]==='범위 자식')[2]=null;}],
+    [references,d=>{d.checks.find(row=>row[0]==='연결')[1]='128px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='기록 편집')[3]='other (max-width: 1px)';}],
+    [references,d=>{d.checks.find(row=>row[0]==='축소')[1]='63px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='확대')[3]=false;}],
+    [references,d=>{d.checks.find(row=>row[0]==='클래스 변경')[1]='63px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='이전 컨테이너')[3]=false;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='이스케이프')[2]='c)ard';}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='여러 조건')[4].reverse();}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='생략')[1]='';}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='양쪽')[1]='.a';}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='목록')[3]=false;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='conditions')[4]='function';}],
+    [['native-edges.json'],d=>{d.rows.find(row=>row[0]==='실패')[3]=2;}],
+    [['native-edges.json'],d=>{d.rows.find(row=>row[0]==='conditionText')[1]='';}],
+    [['native-edges.json'],d=>{d.rows.find(row=>row[0]==='분리')[4]='sheet';}],
+    [['native-before.json'],d=>{d.android.log='검사 통과 1';}],
+    [['native-container.json'],d=>{d.rows.find(row=>row[0]==='확대')[2]='';}],
+    [['native-container.json'],d=>{d.rows.find(row=>row[0]==='인라인 편집')[5]='';}],
+    [['native-container-before.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['native-element-media.json'],d=>{d.input='0'.repeat(64);}],
+    [['native-nested.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['before/vite/ios-run2.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.vite.android['app.js']='0'.repeat(64);}],
   ]);
 });

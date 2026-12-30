@@ -60,7 +60,7 @@ pub use computed_transform::{ComputedTransform, CssPlaneTransform};
 pub use inline_style::{InlineDeclaration, InlineOperation, InlineStyleError, inline_declaration};
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{
-    CssOrigin, CssParseDiagnostic, CssomContext, CssomInsertError, CssomRow, CssomRule,
+    CssOrigin, CssParseDiagnostic, CssomContext, CssomGroup, CssomInsertError, CssomRow, CssomRule,
     RegisteredStylesheet, StylesheetRegistry, StylesheetRegistryError, StylesheetSource,
     cssom_media_matches, cssom_media_queries, cssom_rule_for_insert, cssom_rule_parts,
     cssom_rule_tree, cssom_rules, cssom_selector, cssom_selector_in, cssom_tree_for_insert,

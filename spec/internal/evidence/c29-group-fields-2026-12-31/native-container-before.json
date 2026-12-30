@@ -1,0 +1,96 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "0147708688745af854a02848af3b29f44e805a207d1cca813d5a1c6d064dd265",
+  "input": "92406b848f4de01fc6acd97e184484e13bedee3da8eb04e4cdbfa1156ba7399d",
+  "rows": [
+    [
+      "기준 상자 선언 유지",
+      true
+    ],
+    [
+      "축소",
+      "panel",
+      "inline-size",
+      "",
+      "180px",
+      ""
+    ],
+    [
+      "확대",
+      "panel",
+      "inline-size",
+      "",
+      "220px",
+      ""
+    ],
+    [
+      "그룹",
+      true,
+      "panel (min-width: 200px)",
+      "76px"
+    ],
+    [
+      "우선순위",
+      "panel detail",
+      "size",
+      "important",
+      "220px",
+      ""
+    ],
+    [
+      "거부",
+      "panel detail",
+      "size",
+      "important",
+      "220px",
+      ""
+    ],
+    [
+      "이름 제거",
+      "panel detail"
+    ],
+    [
+      "제거 뒤",
+      "",
+      "size",
+      "important",
+      "220px",
+      ""
+    ],
+    [
+      "인라인",
+      "card",
+      "inline-size",
+      "",
+      "30px",
+      "10cqw"
+    ],
+    [
+      "인라인 편집",
+      "card",
+      "inline-size",
+      "",
+      "60px",
+      "10cqw"
+    ],
+    [
+      "교체",
+      "box",
+      "size",
+      "",
+      "100px",
+      "1cqh"
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "c16d3cc5c6c34cdc465218b015889912496068ce5dd2c7e7f073e6b73c96750c",
+    "log": "행 0 [\"기준 상자 선언 유지\",false]"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "8f7b31a5bc55497a2adee7b2fbacfec1346d56c9afd98abd9cb06c360442120f",
+    "log": "행 0 [\"기준 상자 선언 유지\",false]"
+  }
+}

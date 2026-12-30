@@ -95,6 +95,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+group_fields_dir=spec/internal/evidence/c29-group-fields-2026-12-31
+node packages/cli/scripts/verify-dom.mjs "$group_fields_dir" groupfields
+node tools/css-reference/cssom-sheets/verify-group-fields.mjs "$group_fields_dir"
+for kind in elementmedia constructed nestedrules rulestyle inline; do
+  node packages/cli/scripts/verify-dom.mjs "$group_fields_dir/$kind" "$kind"
+done
 element_media_dir=spec/internal/evidence/c29-element-media-2026-12-31
 node packages/cli/scripts/verify-dom.mjs "$element_media_dir" elementmedia
 node tools/css-reference/cssom-sheets/verify-element-media.mjs "$element_media_dir"

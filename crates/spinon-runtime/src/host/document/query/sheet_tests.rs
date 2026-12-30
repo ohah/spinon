@@ -326,6 +326,24 @@ fn declaration_queries_keep_the_document_unchanged_even_on_retry_or_invalid_inpu
 }
 
 #[test]
+fn group_rows_return_structured_fields_without_changing_the_source() {
+    let mut doc = input(r"@scope to (.끝) { @container c\)ard (width > 10px) { p {} } } @scope {}");
+    let before = doc.snapshot();
+    let units = doc.string_units;
+    let rows: serde_json::Value = serde_json::from_str(&value(&mut doc, 2, 2).unwrap()).unwrap();
+    assert_eq!(rows.as_array().unwrap().len(), 4);
+    assert_eq!(rows[0][5], serde_json::json!([null, ".끝"]));
+    assert_eq!(
+        rows[1][5],
+        serde_json::json!([[r"c\)ard", "c)ard", "(width > 10px)"]])
+    );
+    assert_eq!(rows[2].as_array().unwrap().len(), 5);
+    assert_eq!(rows[3][5], serde_json::json!([null, null]));
+    assert_eq!(before, doc.snapshot());
+    assert_eq!(units, doc.string_units);
+}
+
+#[test]
 fn nested_rows_and_insert_candidates_preserve_the_sheet_on_retry_and_failure() {
     let mut doc = input("p{width:10px;@media all{ & > b {height:2px} }}");
     let token = value(&mut doc, 2, 0).unwrap();
