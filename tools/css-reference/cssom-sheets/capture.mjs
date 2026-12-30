@@ -6,6 +6,9 @@ import {join,resolve} from 'node:path';
 
 const [dir,android,ios,...flags]=process.argv.slice(2);
 const inputs={
+  '--constructed':['constructed.js',23,'생성 제공'],
+  '--adoption':['adoption.js',28],
+  '--media':['media.js',17],
   '--edit':['edit.js',26,'편집 제공'],
   '--reentry':['reentry.js',4],
   '--declaration':['declaration.js',25,'선언 제공'],
@@ -40,7 +43,8 @@ try{
 const code='(()=>{'+source+'\nconst observed=compareSheets(),expected='+JSON.stringify(rows)+';'+
   'if(JSON.stringify(observed)!==JSON.stringify(expected)){'+
   'const i=expected.findIndex((r,i)=>JSON.stringify(observed[i])!==JSON.stringify(r));'+
-  'throw Error("행 "+i+" "+JSON.stringify(observed[i]));}})()';
+  'throw Error("행 "+i+" "+JSON.stringify(observed[i]));}'+
+  (fileName==='adoption.js'?'checkSheetLimits();':'')+'})()';
 const literal=(key,s)=>{
   assert.ok(!s.includes(')SPINON"'));
   return 'static constexpr char '+key+'[] = R"SPINON('+s+')SPINON";\n';

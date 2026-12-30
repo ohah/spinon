@@ -22,6 +22,7 @@ pub(crate) const OP_SET_ATTRIBUTE: i32 = 7;
 pub(crate) const OP_REMOVE_ATTRIBUTE: i32 = 8;
 const OP_SELECTION: i32 = 9;
 const OP_EDIT_SHEET: i32 = 10;
+const OP_ADOPT_SHEETS: i32 = 11;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -352,6 +353,28 @@ pub(crate) unsafe extern "C" fn commit_callback(
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
         if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_SELECTION {
             return unsafe { select_input(bridge, &*operations) };
+        }
+        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_ADOPT_SHEETS {
+            let operation = unsafe { &*operations };
+            if operation.node_id != 0
+                || operation.parent_id != 0
+                || operation.before_id != 0
+                || operation.name_length != 0
+                || operation.namespace_length != 0
+            {
+                return Err("문서 전체의 시트에는 노드나 이름을 지정할 수 없습니다".into());
+            }
+            let value = unsafe {
+                read_utf16(
+                    operation.value,
+                    operation.value_length,
+                    MAX_VALUE_UNITS,
+                    "생성 시트",
+                    &mut 0,
+                )
+            }?;
+            let input = String::from_utf16(&value).map_err(|_| "잘못된 생성 시트 문자열입니다")?;
+            return bridge.adopt_sheets(&input);
         }
         if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_EDIT_SHEET {
             return unsafe { edit_sheet(bridge, &*operations) };

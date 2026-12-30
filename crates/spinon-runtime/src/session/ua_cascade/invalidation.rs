@@ -48,6 +48,7 @@ pub(super) fn classify_style_invalidation(
     };
     let from_document_revision = previous.document_revision();
     if previous.generation() != current.generation()
+        || previous.adopted_style_sheets() != current.adopted_style_sheets()
         || current.document_revision().get() <= from_document_revision.get()
     {
         return RuntimeStyleInvalidation::Full;

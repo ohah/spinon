@@ -60,7 +60,8 @@ export function verifySession(browser,script,rows,after,before){
   const code='(()=>{'+source+'\nconst observed=compareSheets(),expected='+JSON.stringify(rows)+';'+
     'if(JSON.stringify(observed)!==JSON.stringify(expected)){'+
     'const i=expected.findIndex((r,i)=>JSON.stringify(observed[i])!==JSON.stringify(r));'+
-    'throw Error("행 "+i+" "+JSON.stringify(observed[i]));}})()';
+    'throw Error("행 "+i+" "+JSON.stringify(observed[i]));}'+
+    (script==='adoption.js'?'checkSheetLimits();':'')+'})()';
   const hash=data=>createHash('sha256').update(data).digest('hex');
   for(const data of before?[before,after]:[after]){
     assert.equal(data.browser,browser);

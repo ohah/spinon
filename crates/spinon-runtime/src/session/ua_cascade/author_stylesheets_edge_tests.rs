@@ -246,3 +246,68 @@ fn rule_changes_recompute_connected_siblings_and_keep_previous_snapshots() {
     assert_eq!(change(&mut doc, None, false), "20px");
     assert_eq!(width(&initial), "20px");
 }
+
+#[test]
+fn adopted_sheet_order_and_changes_invalidate_even_without_node_changes() {
+    let mut doc = HostDocument::new().unwrap();
+    let root = doc.reserve_node_handle().unwrap();
+    let sheet = doc.reserve_node_handle().unwrap();
+    let text = doc.reserve_node_handle().unwrap();
+    let owner = OwnerId::new(9054).unwrap();
+    let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+    element(&mut batch, root, "div", &[]);
+    element(&mut batch, sheet, "style", &[]);
+    batch.push(DocumentOperation::CreateText {
+        node: text,
+        data: "div{width:128px}".into(),
+    });
+    append(&mut batch, HostParent::Root, root);
+    append(&mut batch, HostParent::Node(root), sheet);
+    append(&mut batch, HostParent::Node(sheet), text);
+    doc.commit(batch).unwrap();
+    let initial = request(&doc);
+    let width = |q: &WorkRequest| {
+        let output = compute_request(q).unwrap();
+        output.roots[0]
+            .styles
+            .elements
+            .iter()
+            .find(|s| s.node_id == root.id())
+            .unwrap()
+            .properties["width"]
+            .clone()
+    };
+    let first = "div{width:88px}";
+    let last = "div{width:61px}";
+    for (inputs, expected) in [
+        (vec![first, last], "61px"),
+        (vec![last, first], "88px"),
+        (vec![last, first, last], "61px"),
+        (vec!["div{width:16px", first], "88px"),
+        (vec![], "128px"),
+    ] {
+        let before = doc.snapshot();
+        let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+        batch.push(DocumentOperation::SetAdoptedStyleSheets(
+            inputs.iter().map(|s| s.to_string()).collect(),
+        ));
+        doc.commit(batch).unwrap();
+        let after = doc.snapshot();
+        assert_eq!(
+            invalidation::classify_style_invalidation(Some(&before), &after),
+            invalidation::RuntimeStyleInvalidation::Full
+        );
+        let sources = collect_runtime_author_stylesheets(&after).unwrap();
+        assert_eq!(sources.len(), inputs.len() + 1);
+        assert_eq!(sources[0].css, "div{width:128px}");
+        assert_eq!(
+            sources[1..]
+                .iter()
+                .map(|s| s.css.as_str())
+                .collect::<Vec<_>>(),
+            inputs
+        );
+        assert_eq!(width(&request(&doc)), expected);
+    }
+    assert_eq!(width(&initial), "128px");
+}

@@ -1,0 +1,229 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "0fc593131a0ddbc958e56afdc19bff6a95a797a2670145e90cc7128de94da661",
+  "input": "7e9b697ef3bb99c06f2b20e3ed32cdd1a3e45daaadc8110b9873e9867a15bb0c",
+  "rows": [
+    [
+      "생성 제공",
+      true
+    ],
+    [
+      "형식",
+      true,
+      true,
+      0,
+      1,
+      1,
+      "[object CSSStyleSheet]"
+    ],
+    [
+      "초기",
+      null,
+      null,
+      null,
+      null,
+      null,
+      "text/css",
+      false
+    ],
+    [
+      "목록",
+      true,
+      true,
+      true,
+      0,
+      true
+    ],
+    [
+      "교체",
+      true,
+      true,
+      2,
+      "p",
+      "12px",
+      "all"
+    ],
+    [
+      "참조",
+      true,
+      null,
+      true,
+      true,
+      true
+    ],
+    [
+      "정지",
+      true,
+      1,
+      3,
+      true,
+      true
+    ],
+    [
+      "수정",
+      true,
+      true,
+      true,
+      2
+    ],
+    [
+      "같은 본문",
+      true,
+      2,
+      false,
+      false,
+      true
+    ],
+    [
+      "이전 참조",
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    [
+      "이전 수정",
+      "81px",
+      "& > div",
+      "12px",
+      "&.blue"
+    ],
+    [
+      "비우기",
+      0,
+      false,
+      true
+    ],
+    [
+      "구문 복원",
+      2,
+      [
+        "b { width: 17px; }",
+        "a { color: red; }"
+      ]
+    ],
+    [
+      "오류",
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      true
+    ],
+    [
+      "요소 시트",
+      [
+        "NotAllowedError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      1
+    ],
+    [
+      "가져오기",
+      1,
+      "i",
+      [
+        "SyntaxError",
+        12
+      ],
+      1
+    ],
+    [
+      "가져오기 위치",
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "IndexSizeError",
+        1
+      ]
+    ],
+    [
+      "옵션",
+      true,
+      true,
+      false,
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "호출",
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "재진입",
+      [
+        "호출",
+        "q"
+      ],
+      "b",
+      1
+    ],
+    [
+      "변환 중단",
+      [
+        "RangeError",
+        0
+      ],
+      true
+    ],
+    [
+      "비동기 교체",
+      true,
+      1,
+      "section",
+      "31px",
+      false
+    ],
+    [
+      "문서 보존",
+      true,
+      true,
+      "17px",
+      0
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "68b440dfbd510773cb53d8af9b2a543d93fdd34a8797b1b47ec314ab658a4413",
+    "log": "행 0 [\"생성 제공\",false]"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "fd59fb5402c1c4f4009a6bc5ed5b4746b11c5f542bbcfe48a52ff01cbe3ac87e",
+    "log": "행 0 [\"생성 제공\",false]"
+  }
+}

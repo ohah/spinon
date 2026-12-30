@@ -102,6 +102,10 @@ export const catalog=[
       addRun(nested,'nestedrules',['rulestyle','ruleedit','sheets','inline','indices'],
         ' 및 중첩 규칙의 연결과 분리, 그룹 편집, 두 단계 자식의 너비 변경과 복원');
       commands.push(['tools/css-reference/cssom-sheets/verify-nested.mjs',proof(nested)]);
+      const constructed='c29-constructed-sheets-2026-12-31';
+      addRun(constructed,'constructed',['nestedrules','rulestyle','ruleedit','sheets','inline','indices'],
+        ' 및 생성 시트의 동기·비동기 교체, 문서 적용 순서와 중복, 매체 조건 변경과 해제');
+      commands.push(['tools/css-reference/cssom-sheets/verify-constructed.mjs',proof(constructed)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

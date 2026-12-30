@@ -14,6 +14,7 @@ pub struct HostDocumentSnapshot {
     pub(super) document_revision: DocumentRevision,
     pub(super) render_tree_revision: RenderTreeRevision,
     pub(super) root_children: Vec<NodeId>,
+    pub(super) adopted_sheets: std::sync::Arc<[String]>,
     pub(super) nodes: BTreeMap<NodeId, HostNode>,
 }
 
@@ -24,12 +25,18 @@ impl HostDocument {
             document_revision: self.document_revision,
             render_tree_revision: self.render_tree_revision,
             root_children: self.root_children.clone(),
+            adopted_sheets: self.adopted_sheets.clone(),
             nodes: self.nodes.clone(),
         }
     }
 }
 
 impl HostDocumentSnapshot {
+    /// 문서의 요소 시트 뒤에 적용할 CSS 본문이다. 같은 시트가 여러 번 나타날 수 있다.
+    pub fn adopted_style_sheets(&self) -> &[String] {
+        &self.adopted_sheets
+    }
+
     /// 승인한 탭의 적중 요소와 연결된 조상에 이 사본에서만 활성 표시를 붙입니다.
     pub fn with_tap_activation(mut self, mut node: HostNodeHandle) -> Self {
         if !self.is_connected(node) {

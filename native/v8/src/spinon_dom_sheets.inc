@@ -49,7 +49,9 @@ R"SPINONJS(
   }
 
   class StyleSheet {
-    constructor() { throw new TypeError("StyleSheet을 직접 만들 수 없습니다"); }
+    constructor(key = null) {
+      if (key !== constructionKey) throw new TypeError("StyleSheet을 직접 만들 수 없습니다");
+    }
     get type() { owner(sheetOwners, this); return "text/css"; }
     get href() { owner(sheetOwners, this); return null; }
     get ownerNode() { return currentOwner(owner(sheetOwners, this)); }
@@ -86,7 +88,10 @@ R"SPINONJS(
     const css = edited ? ruleSource(items, replacing, next) : "";
     if (css.length + state.token.length > 1048576) fail("QuotaExceededError", "시트 변경이 너무 깁니다");
     const node = currentOwner(state);
-    if (node) {
+    if (state.constructed) {
+      updateAdoption(state, css, disabled, state.conditions);
+      state.css = css;
+    } else if (node) {
       commit([{type: "setSheetRules", node: nodeId(node), token: state.token, css,
         edited: Number(edited), disabled: Number(disabled)}]);
     }
@@ -96,6 +101,23 @@ R"SPINONJS(
   }
 
   class CSSStyleSheet extends StyleSheet {
+    constructor(options = undefined) {
+      super(constructionKey);
+      constructSheet(this, options);
+    }
+    get media() {
+      const state = owner(sheetOwners, this);
+      return state.constructed ? mediaFor(state, false) : undefined;
+    }
+    set media(value) {
+      const state = owner(sheetOwners, this);
+      if (state.constructed) mediaFor(state, false).mediaText = value;
+    }
+    replaceSync(text) { replaceSheet(this, text, arguments.length, "replaceSync"); }
+    async replace(text) {
+      replaceSheet(this, text, arguments.length, "replace");
+      return this;
+    }
     get ownerRule() { owner(sheetOwners, this); return null; }
     get cssRules() { return owner(sheetOwners, this).rules; }
     get rules() { return owner(sheetOwners, this).rules; }
@@ -105,7 +127,8 @@ R"SPINONJS(
       const text = toDOMString(rule).toWellFormed();
       const at = index >>> 0;
       if (at > state.items.length) fail("IndexSizeError", "규칙 삽입 위치가 목록을 넘었습니다");
-      const added = parsedRule(this, null, ruleSource(state.items), text, "sheet", at);
+      const context = state.constructed ? "constructed" : "sheet";
+      const added = parsedRule(this, null, ruleSource(state.items), text, context, at);
       const items = state.items.slice();
       items.splice(at, 0, added);
       publishRules(state, items, true, state.disabled);
@@ -159,6 +182,8 @@ R"SPINONJS(
 
 )SPINONJS"
 #include "spinon_dom_nested_rules.inc"
+#include "spinon_dom_media.inc"
+#include "spinon_dom_constructed.inc"
 R"SPINONJS(
   for (const [name, value] of Object.entries({STYLE_RULE: 1, IMPORT_RULE: 3, MEDIA_RULE: 4,
       FONT_FACE_RULE: 5, PAGE_RULE: 6, KEYFRAMES_RULE: 7, KEYFRAME_RULE: 8, MARGIN_RULE: 9,
@@ -219,12 +244,12 @@ R"SPINONJS(
       return documentSheets;
     },
   });
-  for (const ctor of [StyleSheetList, CSSRuleList]) {
+  for (const ctor of [StyleSheetList, CSSRuleList, MediaList]) {
     Object.defineProperty(ctor.prototype, Symbol.iterator, {
       value: Array.prototype.values, configurable: true, writable: true,
     });
   }
-  for (const ctor of [HTMLStyleElement, StyleSheet, CSSStyleSheet, CSSRuleList, StyleSheetList,
+  for (const ctor of [HTMLStyleElement, StyleSheet, CSSStyleSheet, CSSRuleList, StyleSheetList, MediaList,
       CSSGroupingRule, CSSConditionRule, ...ruleClasses.values()]) {
     for (const key of Object.getOwnPropertyNames(ctor.prototype)) {
       if (key !== "constructor" && Object.getOwnPropertyDescriptor(ctor.prototype,key).configurable)

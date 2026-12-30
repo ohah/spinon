@@ -1,0 +1,85 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "a586e32c864d1c81b495a9ab08ff649d94dffaf29f8883994651237489f8d22a",
+  "input": "1eb7fadc78cd2f0e4e3a90b7d580ebdec62841f27ae43c535dd73eaaa8d547a6",
+  "rows": [
+    [
+      "그룹 종류",
+      true,
+      "card (width > 50px)",
+      true,
+      true,
+      ".item",
+      "demo"
+    ],
+    [
+      "이름공간",
+      "x|p",
+      "&.a",
+      true,
+      true
+    ],
+    [
+      "접두어",
+      "& x|b",
+      [
+        "SyntaxError",
+        12
+      ],
+      2
+    ],
+    [
+      "문자열",
+      "& [title=\"&\"]",
+      true
+    ],
+    [
+      "시작",
+      "main",
+      "@starting-style {\n  main { height: 12px; }\n}",
+      true
+    ],
+    [
+      "변환",
+      [
+        "본문",
+        "번호"
+      ],
+      null,
+      true,
+      true,
+      "&.b"
+    ],
+    [
+      "변환 중 부모 삭제",
+      null,
+      true,
+      null,
+      "p {\n  & > b { width: 39px; }\n}",
+      0
+    ],
+    [
+      "시트 교체",
+      0,
+      "& i",
+      null,
+      true,
+      "b"
+    ],
+    [
+      "복원",
+      1
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "979fdac841544fab8d2eaedf290cc43fc48aaefd5ffaf860084dc4258da9a2f2",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "9a71e59b02b5e61fb5571caf64411e569418c2f7443464920d99060dff2da80b",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

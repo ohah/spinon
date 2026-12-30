@@ -156,6 +156,10 @@ pub(super) fn apply_operation(
                 HostNodeKind::Text(_) => Err(at(DocumentErrorKind::WrongNodeKind(id))),
             }
         }
+        DocumentOperation::SetAdoptedStyleSheets(sheets) => {
+            candidate.adopted_sheets = Some(sheets.clone());
+            Ok(())
+        }
         DocumentOperation::SetStyleSheet {
             node,
             css,

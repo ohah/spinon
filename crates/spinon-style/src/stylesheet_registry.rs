@@ -7,8 +7,9 @@ use std::{
 mod css_profile;
 mod cssom;
 pub use cssom::{
-    CssomContext, CssomInsertError, CssomRow, CssomRule, cssom_rule_for_insert, cssom_rule_parts,
-    cssom_rule_tree, cssom_rules, cssom_selector, cssom_selector_in, cssom_tree_for_insert,
+    CssomContext, CssomInsertError, CssomRow, CssomRule, cssom_media_queries,
+    cssom_rule_for_insert, cssom_rule_parts, cssom_rule_tree, cssom_rules, cssom_selector,
+    cssom_selector_in, cssom_tree_for_insert,
 };
 mod font_defaults;
 mod raw_style;

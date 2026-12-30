@@ -18,10 +18,11 @@
 1. 수집은 `HostDocumentSnapshot::root_children()`에서 시작해 연결된 요소를 DOM 전위 순회한다. 연결되지 않은 노드의 규칙은 포함하지 않는다.
 2. HTML namespace이며 ASCII 대소문자를 무시한 local name이 `style`인 요소가 후보이다. 비 HTML namespace의 `style`은 해당 runtime 계산을 실패시킨다.
 3. `type`이 없거나 공백뿐이면 CSS로 취급한다. MIME essence가 `text/css`이면 매개변수가 있어도 적용하고, 다른 essence는 HTML data block처럼 무시한다.
-4. `media`는 생략·공백·`all`·`screen`만 허용한다. 다른 조건 문자열은 무조건 적용하지 않고 계산을 실패시킨다.
-5. CSS 원문은 해당 style 노드의 연결된 자손 텍스트를 DOM 순서로 이어 붙인다. 유효하지 않은 UTF-16은 오류로 처리하며 대체 문자를 삽입하지 않는다. 새로운 별도 CSS byte limit은 없으며 HostDocument의 기존 document budget을 따른다.
+4. HTML style 요소의 `media`는 생략·공백·`all`·`screen`만 허용한다. 다른 조건 문자열은 무조건 적용하지 않고 계산을 실패시킨다.
+5. CSSOM에서 규칙을 편집했으면 해당 시트의 편집본을 사용한다. 비활성 시트는 건너뛴다. CSS 원문은 해당 style 노드의 연결된 자손 텍스트를 DOM 순서로 이어 붙인다. 유효하지 않은 UTF-16은 오류로 처리하며 대체 문자를 삽입하지 않는다. 새로운 별도 CSS byte limit은 없으며 HostDocument의 기존 document budget을 따른다.
 6. source ID는 `host-style:{document_generation}:{node_id}`이고 source order는 현재 snapshot의 연결 DOM 순서다. source base URL은 `https://spinon.invalid/document.html`이다. URL 자원 요청에 사용할 네트워크 loader는 존재하지 않는다.
 7. HTML `<link>`의 `rel` 공백 구분 토큰에 대소문자 무관 `stylesheet`가 있으면 외부 CSS가 미지원임을 오류로 반환한다. href를 읽거나 요청하지 않는다.
+8. [생성한 시트](0161-stylesheet-list.md#생성한-시트와-문서-적용)는 요소 시트 뒤에 문서가 보유한 본문 순서로 적용한다. 각 source ID는 `adopted-style:{document_generation}:{index}`다. 중복과 개별 시트 경계를 보존한다.
 
 ## Cascade·layout 동작
 
@@ -29,7 +30,7 @@
 - C05.1 runtime custom-property computed-style profile의 기존 layout allowlist를 따른다. stylesheet의 사용자 지정 속성은 해당 profile에서만 허용한다. WGPU paint profile은 추가로 기존 단색 `background-color` typed conversion을 사용한다.
 - fixture가 대조하는 selector는 HTML type·ID·class·descendant 조합이다. 이 목록은 전체 CSS selector 호환 선언이 아니다. 각 HostRoot는 기존 fragment 범위 안에서 계산하므로 서로 다른 HostRoot 사이의 sibling 관계를 selector로 보장하지 않는다.
 - 일반 선언 allowlist 밖 CSS 속성 및 지원하지 않는 at-rule은 계산 전체를 거부한다. author stylesheet의 모든 Stylo parse diagnostic은 source ID와 0-base 줄, 1-base UTF-16 열을 포함해 layout-only와 WGPU 양 runtime 계산 모두 실패시킨다. 기존 inline `style` 속성 진단은 이 계약에서 바꾸지 않는다.
-- `@import`는 Stylo의 import 비허용 파서 설정에서 진단되고 실패한다. 외부 stylesheet, `url()` 자원이나 font를 네트워크로 불러오지 않는다. CSSOM, 동적 stylesheet 객체, 정적 `<link>` loader, 범용 media query, `@property`는 포함하지 않는다.
+- `@import`는 Stylo의 import 비허용 파서 설정에서 진단되고 실패한다. 외부 stylesheet, `url()` 자원이나 font를 네트워크로 불러오지 않는다. CSSOM의 [추가 계약](0161-stylesheet-list.md)은 별도다. 정적 `<link>` loader, 범용 media query, `@property`는 포함하지 않는다.
 - 내장 UA 규칙 `style { display: none }`으로 style 요소는 일반 레이아웃 상자를 만들지 않는다. `display:none` 조상 아래 text node는 layout input, runtime frame과 scene preorder에서 제외한다. 보이는 text node는 기존처럼 `unsupported_text_node` 오류다. author rule이 style 요소를 표시하면 그 CSS 본문 텍스트도 보이는 text로 처리되어 실패한다.
 - stylesheet source는 매 계산 요청의 현재 snapshot에서 다시 수집한다. 텍스트 수정·삽입 위치 변경·분리·재연결은 새 `DocumentRevision`을 통해 반영한다. 계산 요청 사이 stylesheet registry나 computed-style cache는 보존하지 않는다. stylesheet 전용 `StyleRevision`은 만들지 않는다.
 

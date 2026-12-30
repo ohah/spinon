@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct Sheets {
     next: u64,
     observed: BTreeMap<i32, u64>,
+    pub(super) adopted_units: usize,
 }
 
 impl Sheets {
@@ -123,6 +124,30 @@ impl HostDocumentBridge {
         self.style_element(id).map_or(0, |el| {
             i32::from(el.stylesheet_disabled()) | (i32::from(el.edited_stylesheet().is_some()) << 1)
         })
+    }
+
+    /// 노드가 없는 문서 시트는 요소를 수집해도 사라지지 않는다. 각 본문은 독립된 시트다.
+    pub(super) fn adopt_sheets(
+        &mut self,
+        input: &str,
+    ) -> Result<super::SpinonDocumentReceipt, String> {
+        let sheets: Vec<String> =
+            serde_json::from_str(input).map_err(|_| "생성 시트 목록이 잘못됐습니다")?;
+        let mut total = self
+            .string_units
+            .checked_sub(self.sheets.adopted_units)
+            .ok_or("생성 시트의 사용량이 잘못됐습니다")?;
+        let units = sheets.iter().map(|s| s.encode_utf16().count()).sum();
+        super::batch::add_string_units(&mut total, units)?;
+        let mut batch = DocumentChangeBatch::new(self.owner, self.document.document_revision());
+        batch.push(DocumentOperation::SetAdoptedStyleSheets(sheets.into()));
+        let receipt = self.document.commit(batch).map_err(|e| e.to_string())?;
+        self.sheets.adopted_units = units;
+        self.string_units = total;
+        self.verified_scan = None;
+        let mut receipt = super::SpinonDocumentReceipt::from(receipt);
+        receipt.node_count = self.node_count();
+        Ok(receipt)
     }
 
     // 본문과 별개로 시트에만 쓰는 단일 연산이다. 수명이 끝난 연결에는 쓸 수 없다.

@@ -7,6 +7,7 @@ use style::selector_parser::SelectorImpl;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CssomContext {
     Sheet,
+    Constructed,
     Group,
     Style,
     Scope,
@@ -25,7 +26,9 @@ fn child_context(rule: &CssRule, parent: CssomContext) -> CssomContext {
     match rule {
         CssRule::Style(_) => CssomContext::Style,
         CssRule::Scope(_) => CssomContext::Scope,
-        _ if parent == CssomContext::Sheet => CssomContext::Group,
+        _ if matches!(parent, CssomContext::Sheet | CssomContext::Constructed) => {
+            CssomContext::Group
+        }
         _ => parent,
     }
 }

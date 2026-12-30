@@ -10,7 +10,7 @@ import pinned from './records.json' with {type:'json'};
 import {attributeCases,cases,clipCases,collectionCases,containerCases,deliveryCases,observerCases,optionCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
-const expectedCssomChecks=44;
+const expectedCssomChecks=52;
 const root=fileURLToPath(new URL('../../',import.meta.url));
 function workspace(t){
   const dir=mkdtempSync(join(tmpdir(),'spinon-conformance-'));
@@ -92,13 +92,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(styles.paths.length,20);
-  assert.equal(styles.files,2029);
+  assert.equal(styles.paths.length,21);
+  assert.equal(styles.files,2401);
   assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,96);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10910);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),149);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,97);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),11282);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),157);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1216,5 +1216,34 @@ test('중첩 규칙의 소유 관계와 두 단계 너비, 분리 후 변경과 
     [['native-edit.json'],d=>{d.rows[0][1]=false;}],
     [['native-reentry.json'],d=>{d.ios.version='99';}],
     [['payload.json'],d=>{d.vite.android['app.js']='0'.repeat(64);}],
+  ]);
+});
+
+test('생성 시트의 교체와 연결 순서, 매체 조건 및 용량 거절을 확인한다',t=>{
+  const extra='spec/internal/evidence/c29-constructed-sheets-2026-12-31';
+  const script='tools/css-reference/cssom-sheets/verify-constructed.mjs';
+  const references=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
+  checkRuleEvidence(t,extra,script,372,[
+    [references,d=>{d.checks.find(row=>row[0]==='연결 전')[1]='88px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='역순')[1]='61px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='중복 정지')[1]='61px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='중첩 수정')[1]='71px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='인쇄')[1]='54px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='비동기 복원')[2]=1;}],
+    [references,d=>{d.checks.find(row=>row[0]==='요소 시트')[1]='호출';}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='이전 참조')[1]=true;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='가져오기 위치')[1]=['HierarchyRequestError',3];}],
+    [['native-adoption.json'],d=>{d.rows.find(row=>row[0]==='적용 실패')[2]='acb';}],
+    [['native-adoption.json'],d=>{d.rows.find(row=>row[0]==='변환 실패')[2]='';}],
+    [['native-adoption.json'],d=>{d.input='1'.repeat(64);}],
+    [['native-media.json'],d=>{d.rows.find(row=>row[0]==='그룹 대입')[1]='screen';}],
+    [['native-media.json'],d=>{d.rows.find(row=>row[0]==='삭제')[2]='screen';}],
+    [['native-before.json'],d=>{d.android.log='검사 통과 1';}],
+    [['native-nested.json'],d=>{d.source='0'.repeat(64);}],
+    [['native-nested-edges.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['native-reentry.json'],d=>{d.rows=[];}],
+    [['before/vite/ios-run2.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.rspack.android['app.js']='0'.repeat(64);}],
   ]);
 });

@@ -1,6 +1,6 @@
 # 0161 · 문서의 스타일시트와 최상위 규칙
 
-0.1.0-draft · C29, X16 · 2026-12-30 · [계획](../../plan/c29-stylesheet-list.md) · [앱과 문서 세션](evidence/c29-stylesheet-list-2026-12-30/README.md)
+0.1.0-draft · C29, X16 · 2026-12-31 · [계획](../../plan/c29-stylesheet-list.md) · [앱과 문서 세션](evidence/c29-stylesheet-list-2026-12-30/README.md)
 
 ## 연결과 교체
 
@@ -25,7 +25,7 @@ console.log(element.sheet === first) // false
 
 - CSSStyleSheet는 StyleSheet를 상속한다. type은 text/css, href, parentStyleSheet, ownerRule은 null, disabled는 false다. title은 제목이 비면 null이다. cssRules와 rules는 같은 CSSRuleList를 가리킨다.
 - 두 목록은 length, 숫자 프로퍼티, item과 반복을 제공한다. item은 부호 없는 32비트 번호로 변환한다. 범위 밖이면 item은 null, 대괄호는 undefined를 돌려준다. item의 인수 누락, Symbol 번호, 잘못된 수신자와 직접 생성은 TypeError다.
-- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치와 직접 만든 시트는 범위 밖이다.
+- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치는 범위 밖이다. 직접 만든 시트의 수명은 [생성한 시트와 문서 적용](#생성한-시트와-문서-적용)을 따른다.
 
 ## 규칙 편집과 비활성화
 
@@ -98,9 +98,39 @@ console.log(child.parentRule) // null
 - 스타일 규칙이나 그 안의 조건 그룹에서 새 선택자는 부모를 기준으로 해석한다. 예를 들어 b, > i의 표기는 & b, & > i다. 부모 기호가 이미 있는 선택자에는 다시 붙이지 않는다. 문자열의 &는 부모를 가리키지 않는다. 시트에 선언한 이름공간을 적용한다.
 - 중첩 규칙 뒤에 이어지는 선언과 스타일 규칙 안에 insertRule로 넣은 선언은 CSSNestedDeclarations의 style로 편집한다. 부모의 style과 구별하며 선언을 비워도 목록의 객체는 남는다. cssText에는 빈 선언의 본문을 출력하지 않는다.
 - [모바일 규칙 트리](../../native/v8/src/spinon_dom_nested_rules.inc)는 최상위 규칙에서 시트를 찾는다. 부모를 지우면 그 아래 트리는 내부 연결을 유지하며 parentStyleSheet는 모두 null이다. 자식 하나를 지우면 그 규칙의 parentRule도 null이다. 시트 자체가 교체되면 이전 규칙은 기존 시트에 남는다. 분리된 트리의 수정은 새 연결에 영향을 주지 않는다.
-- 변경할 때마다 후보로 전체 시트를 직렬화하고 기존 문서 변경을 한 번 확정한 뒤 목록 또는 속성을 갱신한다. style 원문과 요소 소유권은 유지한다. [파서 설정](../../crates/spinon-style/src/stylo_dom/cascade/device.rs)은 시트를 읽거나 편집하는 동안 컨테이너, 범위, 시작 스타일과 필터가 있는 자식 순번 구문을 보존하고 종료할 때 복원한다. 화면은 기존 렌더링 프로필을 따른다. 두 단계까지의 너비 변화는 매체 조건 all에서 비교했다. 범위와 시작 스타일의 렌더링, 조건 자체의 편집, 키프레임 전용 API, 모든 그룹의 표기와 성능은 이번 판정에 포함하지 않는다.
+- 변경할 때마다 후보로 전체 시트를 직렬화하고 기존 문서 변경을 한 번 확정한 뒤 목록 또는 속성을 갱신한다. style 원문과 요소 소유권은 유지한다. [파서 설정](../../crates/spinon-style/src/stylo_dom/cascade/device.rs)은 시트를 읽거나 편집하는 동안 컨테이너, 범위, 시작 스타일과 필터가 있는 자식 순번 구문을 보존하고 종료할 때 복원한다. 화면은 기존 렌더링 프로필을 따른다. 두 단계까지의 너비 변화는 매체 조건 all에서 비교했다. 범위와 시작 스타일의 렌더링, 매체 이외 그룹의 조건 편집, 키프레임 전용 API, 모든 그룹의 표기와 성능은 이번 판정에 포함하지 않는다.
+
+## 생성한 시트와 문서 적용
+
+0.1.0-draft · [비교 계획](../../plan/c29-constructed-sheets.md) · [Chrome과 두 모바일에서의 실행](evidence/c29-constructed-sheets-2026-12-31/README.md)
+
+```js
+const sheet = new CSSStyleSheet({media: "screen"})
+const rules = sheet.cssRules
+sheet.replaceSync("#box { width: 88px }")
+const first = rules[0]
+const sheets = document.adoptedStyleSheets
+sheets.push(sheet)
+await sheet.replace("#box { width: 77px }")
+console.log(rules === sheet.cssRules, first.parentStyleSheet) // true, null
+console.log(rules[0].style.width) // 77px
+sheets.pop()
+```
+
+- 생성 시트의 ownerNode, ownerRule, parentStyleSheet, title, href는 null이다. 초기 규칙 목록은 비어 있다. disabled의 기본값은 false이며 생성 옵션과 대입 값을 참·거짓으로 변환한다. 옵션 객체의 alternate, disabled, media 순서로 읽는다. 제목에 따른 대체 시트 선택은 지원하지 않는다.
+- replaceSync는 즉시 교체하고 undefined를 돌려준다. replace는 같은 시트로 이행하는 Promise를 돌려준다. 이 구현에서는 반환 시 새 규칙을 읽을 수 있다. 인수 부족, Symbol과 잘못된 수신자는 TypeError다. 사용자 변환 중의 예외는 유지한다. 요소에서 생긴 시트는 분리 후에도 교체할 수 없고 NotAllowedError가 발생한다. replace의 오류는 Promise의 거부로 전달한다.
+- 교체는 파서의 복구 규칙을 따르며 @import를 가져오지 않는다. 생성 시트에서 @import를 insertRule로 넣으면 SyntaxError다. 잘못된 삽입 번호에는 먼저 IndexSizeError를 낸다. 교체 후에도 기존 CSSRuleList를 유지한다. 같은 문자열을 다시 넣어도 예전 규칙의 parentStyleSheet는 null이 되고 그 자식의 parentRule은 유지된다. 예전 규칙은 독립적으로 편집할 수 있다.
+- [문서의 시트 배열](../../native/v8/src/spinon_dom_constructed.inc)은 같은 객체를 유지한다. 대입할 때 반복 가능한 객체의 원소들을 먼저 CSSStyleSheet로 변환한다. 변환에 실패하면 TypeError가 발생하고 기존 목록이 유지된다. 요소가 소유한 시트가 섞여 있으면 그 앞까지 적용한 후 NotAllowedError가 발생한다. 변환 중 이미 확정된 사용자 변경은 유지한다.
+- 번호 대입, push, pop, splice, reverse, 길이 줄이기와 중복을 지원한다. 중간 번호의 직접 삭제, 번호 건너뛰기와 길이 늘리기는 거절한다. 원소별로 동작하는 배열 메서드는 앞선 원소 변경이 이미 반영됐을 수 있다. 배열과 연결한 시트는 document.styleSheets나 DOM 자식 수를 바꾸지 않는다.
+- 요소 시트 뒤에 활성 상태인 생성 시트를 배열 순서대로 적용한다. 같은 시트의 규칙, 선언, disabled나 매체 조건이 바뀌면 중복된 모든 위치에 반영한다. 일반 노드 변경 없이 시트만 바뀌어도 [전체 스타일을 다시 계산](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)한다. CSSOM은 즉시 바뀌고 계산 너비는 [장면 제출 후](0142-layout-read.md)에 읽는다.
+- 생성한 시트와 CSSMediaRule의 media는 같은 [MediaList](../../native/v8/src/spinon_dom_media.inc)를 재조회한다. mediaText, 문자열 변환, length, item, 번호와 반복, appendMedium, deleteMedium을 지원한다. 옵션으로 받은 목록은 내용만 복사한다. mediaText에 null을 대입하면 비운다. 여러 조건을 한 번에 추가하거나 삭제하지 않으며 중복 추가는 무시한다. 삭제는 일치하는 모든 조건을 지우며 없는 단일 조건은 NotFoundError다. CSSMediaRule의 조건 변경은 conditionText에도 반영된다.
+- Chrome 159, Android 17 AVD와 iOS 26.2 Simulator에서 비교했다. 웹은 해당 브라우저 동작을 따른다. 모바일은 생성 시트의 print와 screen 전환을 화면에서 검증했다. HTML style의 media 속성은 [기존 범위](0033-c04-runtime-author-stylesheets.md)를 따른다. 요소 소유 시트의 media 목록 편집, 조건부 시트 안의 모든 규칙 조합, 다른 문서와의 공유, Shadow DOM, 네트워크 로딩과 실기기 비용은 이번 판정에서 제외했다.
 
 ## 내부 조회
+
+[문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 23과 24는 노드·번호가 모두 0이다. 입력은 UTF-16 코드 단위 1,048,576개 이하의 CSS 원문이다. 23은 생성 시트를 조회 19의 필드 2와 같은 규칙 트리로, 24는 매체 목록을 개별 조건 문자열 배열로 반환한다. 출력 재요청은 문서 상태를 바꾸지 않는다.
+
+[변경 11](../../crates/spinon-runtime/src/host/document/callback.rs)은 DOM 발신자의 단일 명령으로만 받는다. 노드와 위치, 이름과 이름공간의 길이는 모두 0이며 value는 적용할 시트 본문의 JSON 배열이다. 빈 본문과 비활성 위치는 보내지 않는다. 빈 조건과 all, screen을 제외한 생성 시트의 조건은 @media로 감싼다. 적용 순서와 중복을 유지하며 다른 시트와 본문을 합치지 않는다. 이 배열의 직렬화와 단일 입력에는 기존 변경 묶음의 1,048,576 단위 한도가 적용된다. [문서 전체 사용량](../../crates/spinon-runtime/src/host/document/sheets.rs)에는 반영하는 각 시트의 UTF-16 길이를 포함한다. 초과하면 QuotaExceededError가 발생하고 거절된 변경의 목록과 규칙은 이전 상태를 유지한다.
 
 [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 필드 2는 [중첩 목록](../../crates/spinon-style/src/stylesheet_registry/cssom/tree.rs)을 부모부터 순서대로 전달한다. 각 행은 깊이, CSSRule 유형 번호, 규칙 종류, 선택자·조건·이름 또는 일반 규칙 표기, 선언 본문이다. 깊이 0은 최상위 규칙이다. 필드 1·2의 정수 결과에서 하위 비트는 비활성, 다음 비트는 규칙 편집 여부를 나타낸다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
 
@@ -112,7 +142,7 @@ console.log(child.parentRule) // null
 - 번호 5는 시트의 이름공간 규칙과 새 선택자를 받아 직렬화한 선택자나 null을 돌려준다. 6은 이름공간 규칙과 기존 스타일 규칙 전체를 받아 선언 문자열 및 중첩 부분을 돌려준다. 중첩 부분이 있으면 닫는 중괄호를 포함한다. [파서](../../crates/spinon-style/src/stylesheet_registry/cssom.rs)는 한 번에 스타일 규칙 하나를 분리한다.
 - 번호 7과 15는 각각 스타일 규칙과 범위 규칙의 문맥에서 번호 5와 같은 선택자 조회를 수행한다.
 
-[조회 22](../../crates/spinon-runtime/src/host/document/query/css.rs)는 노드 0, 삽입 위치, 세 문자열을 담은 JSON 배열을 받는다. 첫 문자열은 현재 시트 또는 자식 삽입에 필요한 이름공간 규칙이다. 두 번째는 새 규칙, 세 번째는 sheet, group, style, scope 중 하나다. 최상위 번호는 현재 시트에서, 자식 번호는 모바일의 살아 있는 목록에서 확인한다. 결과는 필드 2와 같은 행 배열 또는 오류 이름이다. 조회 21과 같은 입력 상한을 적용한다. 모바일의 삽입은 새 규칙의 자식도 읽을 수 있는 이 경로를 사용한다.
+[조회 22](../../crates/spinon-runtime/src/host/document/query/css.rs)는 노드 0, 삽입 위치, 세 문자열을 담은 JSON 배열을 받는다. 첫 문자열은 현재 시트 또는 자식 삽입에 필요한 이름공간 규칙이다. 두 번째는 새 규칙, 세 번째는 sheet, constructed, group, style, scope 중 하나다. constructed는 생성 시트에만 사용한다. 최상위 번호는 현재 시트에서, 자식 번호는 모바일의 살아 있는 목록에서 확인한다. 결과는 필드 2와 같은 행 배열 또는 오류 이름이다. 조회 21과 같은 입력 상한을 적용한다. 모바일의 삽입은 새 규칙의 자식도 읽을 수 있는 이 경로를 사용한다.
 
 [변경 10](../../crates/spinon-runtime/src/host/document/callback.rs)은 DOM 발신자의 단일 명령만 허용한다. node_id는 대상, name은 연결 번호, parent_id와 before_id는 각각 비활성 여부와 편집 여부의 0 또는 1이다. value는 편집한 CSS다. 편집하지 않은 빈 입력과 모든 규칙을 삭제한 빈 입력을 구별한다. [문서 변경](../../crates/spinon-core/src/document/mutation.rs)은 연결이 유효한 style의 별도 상태를 갱신한다. 변경 실패 시 이전 목록, 사용량과 스냅샷을 유지한다. 원문과 별도로 편집한 CSS도 문서 총량에 포함한다. 연결 교체는 같은 묶음에서 이전 편집을 해제한다. [무효화](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)는 시트가 다른 요소에도 영향을 주므로 전체 스타일을 다시 계산한다.
 

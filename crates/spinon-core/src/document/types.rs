@@ -354,6 +354,8 @@ pub enum DocumentOperation {
         css: Option<std::sync::Arc<str>>,
         disabled: bool,
     },
+    /// 문서 전체에 연결한 생성 시트의 현재 적용 순서를 한 번에 교체한다.
+    SetAdoptedStyleSheets(std::sync::Arc<[String]>),
     SetElementState {
         node: HostNodeHandle,
         state: ElementState,

@@ -6,6 +6,8 @@ pub(super) struct Candidate<'a> {
     roots: &'a mut Vec<NodeId>,
     nodes: &'a mut BTreeMap<NodeId, HostNode>,
     old_roots: Option<Vec<NodeId>>,
+    // 시트 후보는 노드와 달리 마지막 연산까지 검사한 다음에만 공개한다.
+    pub(super) adopted_sheets: Option<std::sync::Arc<[String]>>,
     before: BTreeMap<NodeId, Option<HostNode>>,
     accepted: bool,
     pub(super) base_revision: DocumentRevision,
@@ -21,6 +23,7 @@ impl<'a> Candidate<'a> {
             roots,
             nodes,
             old_roots: None,
+            adopted_sheets: None,
             before: BTreeMap::new(),
             accepted: false,
             base_revision,

@@ -9,6 +9,32 @@ use style::stylesheets::{
     CssRule, CssRuleType, CssRuleTypes, CssRules, RulesMutateError, StylesheetInDocument,
 };
 
+/// 쉼표가 포함된 함수와 잘못된 항목을 매체 질의 파서의 복구 규칙으로 분리한다.
+pub fn cssom_media_queries(source: &str) -> Option<Vec<String>> {
+    let _preferences = acquire_cssom_preferences();
+    initialize_stylo_preferences();
+    let base = UrlExtraData::from(Url::parse("https://spinon.invalid/document.html").ok()?);
+    let mut context = style::parser::ParserContext::new(
+        Origin::Author,
+        &base,
+        None,
+        style_traits::ParsingMode::DEFAULT,
+        QuirksMode::NoQuirks,
+        Default::default(),
+        None,
+        None,
+        Default::default(),
+    );
+    let mut parser = cssparser::Parser::new(source);
+    let list = MediaList::parse(&mut context, &mut parser);
+    Some(
+        list.media_queries
+            .iter()
+            .map(style_traits::ToCss::to_css_string)
+            .collect(),
+    )
+}
+
 mod tree;
 pub use tree::{CssomContext, CssomRow, cssom_rule_tree, cssom_tree_for_insert};
 
@@ -95,7 +121,7 @@ fn parse_for_insert<T>(
     let empty = CssRules(Vec::new());
     // 자식 위치는 현재 목록을 가진 V8에서 확인한다. 파서에는 부모 문맥과 이름공간을 넘긴다.
     let (rules, index, types, relative) = match context {
-        CssomContext::Sheet => (
+        CssomContext::Sheet | CssomContext::Constructed => (
             contents.rules.read_with(&guard),
             index,
             CssRuleTypes::default(),
@@ -115,12 +141,12 @@ fn parse_for_insert<T>(
         ),
         CssomContext::Group => (&empty, 0, CssRuleType::Media.into(), None),
     };
-    // Chrome은 @charset을 CSSOM 규칙으로 받지 않는다. 번호 오류가 구문 오류보다 앞선다.
+    // 번호 오류가 구문 오류보다 앞선다. 생성 시트에서는 @import의 위치와 무관하게 구문 오류다.
     if index > rules.0.len() {
         return Err(CssomInsertError::IndexSize);
     }
     let mut parser = cssparser::Parser::new(input);
-    if matches!(parser.next(), Ok(cssparser::Token::AtKeyword(name)) if name.eq_ignore_ascii_case("charset"))
+    if matches!(parser.next(), Ok(cssparser::Token::AtKeyword(name)) if name.eq_ignore_ascii_case("charset") || (context == CssomContext::Constructed && name.eq_ignore_ascii_case("import")))
     {
         return Err(CssomInsertError::Syntax);
     }

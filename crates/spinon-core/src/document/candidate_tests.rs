@@ -36,12 +36,23 @@ impl HostDocument {
         }
 
         candidate.accept();
-        let changed = self.root_children != roots || self.nodes != nodes;
+        let adopted = batch
+            .operations()
+            .iter()
+            .rev()
+            .find_map(|op| match op {
+                DocumentOperation::SetAdoptedStyleSheets(sheets) => Some(sheets),
+                _ => None,
+            })
+            .unwrap_or(&self.adopted_sheets)
+            .clone();
+        let sheets_changed = self.adopted_sheets != adopted;
+        let changed = sheets_changed || self.root_children != roots || self.nodes != nodes;
         if !changed {
             return Ok(self.receipt(false));
         }
-        let render_changed =
-            !same_render_projection(&self.root_children, &self.nodes, &roots, &nodes);
+        let render_changed = sheets_changed
+            || !same_render_projection(&self.root_children, &self.nodes, &roots, &nodes);
 
         let next_document_revision = self
             .document_revision
@@ -63,6 +74,7 @@ impl HostDocument {
         let previous_render_tree_revision = self.render_tree_revision;
         self.root_children = roots;
         self.nodes = nodes;
+        self.adopted_sheets = adopted;
         self.document_revision = next_document_revision;
         self.render_tree_revision = next_render_tree_revision;
         for id in created {
@@ -114,6 +126,7 @@ fn copy(document: &HostDocument) -> HostDocument {
         document_revision: document.document_revision,
         render_tree_revision: document.render_tree_revision,
         root_children: document.root_children.clone(),
+        adopted_sheets: document.adopted_sheets.clone(),
         nodes: document.nodes.clone(),
         reserved_ids: document.reserved_ids.clone(),
         next_node_id: document.next_node_id,
@@ -151,6 +164,19 @@ fn append(parent: HostParent, node: HostNodeHandle) -> DocumentOperation {
         node,
         before: None,
     }
+}
+
+#[test]
+fn sheet_changes_match_full_copy_across_revision_failure() {
+    let mut doc = HostDocument::new().unwrap();
+    let apply = DocumentOperation::SetAdoptedStyleSheets(["p{}".to_owned()].into());
+    let clear = DocumentOperation::SetAdoptedStyleSheets(Default::default());
+    assert!(check(&mut doc, [apply.clone()]).unwrap().changed);
+    assert!(!check(&mut doc, [clear.clone(), apply]).unwrap().changed);
+    doc.render_tree_revision = RenderTreeRevision(u64::MAX);
+    let before = copy(&doc);
+    assert!(check(&mut doc, [clear]).is_err());
+    assert_eq!(doc, before);
 }
 
 #[test]

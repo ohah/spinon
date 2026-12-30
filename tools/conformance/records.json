@@ -382,5 +382,9 @@
   "spec/internal/evidence/c29-nested-rules-2026-12-30": {
     "files": 321,
     "sha256": "9140c5dd54654398546088a0a83dca0db7470ced886e61ffd732ebb5d8ad6fe0"
+  },
+  "spec/internal/evidence/c29-constructed-sheets-2026-12-31": {
+    "files": 372,
+    "sha256": "27e25125e8b49419b2e862e6f562da644f4c5eb74ff431f56a2c230604730912"
   }
 }

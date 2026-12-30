@@ -148,7 +148,7 @@ impl HostDocumentBridge {
             return Err("문서 회수 전에 노드 인덱스 수가 일치하지 않습니다".to_owned());
         }
 
-        let mut total_string_units = 0usize;
+        let mut total_string_units = self.sheets.adopted_units;
         for (external_id, handle) in &self.handles {
             if *external_id <= 0
                 || self.document.node(*handle).is_none()
@@ -166,7 +166,7 @@ impl HostDocumentBridge {
                 .ok_or_else(|| "문서 회수 전 문자열 계수가 넘쳤습니다".to_owned())?;
         }
         if total_string_units != self.string_units {
-            return Err("문서 회수 전 문자열 총계가 노드별 계수와 다릅니다".to_owned());
+            return Err("문서 회수 전 문자열 총계가 노드와 생성 시트의 합계와 다릅니다".to_owned());
         }
         for (handle, external_id) in &self.external_ids {
             if self.handles.get(external_id) != Some(handle) {

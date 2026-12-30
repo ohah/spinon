@@ -39,6 +39,8 @@ const QUERY_SHEET: i32 = 19;
 const QUERY_SHEET_RULE: i32 = 20;
 const QUERY_RULE_STYLE: i32 = 21;
 const QUERY_INSERT_TREE: i32 = 22;
+const QUERY_PARSE_SHEET: i32 = 23;
+const QUERY_MEDIA_LIST: i32 = 24;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -86,7 +88,12 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
 unsafe fn query_name(query: &SpinonDocumentQuery) -> Result<String, String> {
     if matches!(
         query.kind,
-        QUERY_INLINE_STYLE | QUERY_SHEET_RULE | QUERY_RULE_STYLE | QUERY_INSERT_TREE
+        QUERY_INLINE_STYLE
+            | QUERY_SHEET_RULE
+            | QUERY_RULE_STYLE
+            | QUERY_INSERT_TREE
+            | QUERY_PARSE_SHEET
+            | QUERY_MEDIA_LIST
     ) {
         if query.name_length > super::MAX_VALUE_UNITS {
             return Err("QuotaExceededError: CSS 요청이 너무 깁니다".to_owned());
@@ -113,6 +120,23 @@ fn read_query(
     match query.kind {
         QUERY_EQUAL => {
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
+            result.exists = 1;
+        }
+        QUERY_PARSE_SHEET | QUERY_MEDIA_LIST if query.node_id == 0 && query.index == 0 => {
+            let input = unsafe { query_name(query)? };
+            output = if query.kind == QUERY_PARSE_SHEET {
+                super::sheets::encode_tree(
+                    spinon_style::cssom_rule_tree(&input)
+                        .ok_or("생성 시트의 규칙을 읽지 못했습니다")?,
+                )?
+            } else {
+                let list = spinon_style::cssom_media_queries(&input)
+                    .ok_or("매체 조건을 읽지 못했습니다")?;
+                serde_json::to_string(&list)
+                    .map_err(|e| e.to_string())?
+                    .encode_utf16()
+                    .collect()
+            };
             result.exists = 1;
         }
         QUERY_INSERT_TREE if query.node_id == 0 => {
@@ -462,6 +486,8 @@ pub(crate) unsafe extern "C" fn query_callback(
     }
 }
 
+#[cfg(test)]
+mod adopted_tests;
 #[cfg(test)]
 mod editability_tests;
 #[cfg(test)]

@@ -99,6 +99,7 @@ pub(super) fn insert_tree(index: i32, input: &str) -> Result<Vec<u16>, String> {
         serde_json::from_str(input).map_err(|_| "시트와 단일 규칙 및 부모 문맥이 필요합니다")?;
     let context = match context.as_str() {
         "sheet" => CssomContext::Sheet,
+        "constructed" => CssomContext::Constructed,
         "group" => CssomContext::Group,
         "style" => CssomContext::Style,
         "scope" => CssomContext::Scope,

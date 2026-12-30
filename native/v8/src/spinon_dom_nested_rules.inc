@@ -16,7 +16,10 @@ R"SPINONJS(
   class CSSConditionRule extends CSSGroupingRule {
     get conditionText() { return groupData(this, "media", "supports", "container").header; }
   }
-  class CSSMediaRule extends CSSConditionRule {}
+  class CSSMediaRule extends CSSConditionRule {
+    get media() { return mediaFor(groupData(this, "media"), true); }
+    set media(value) { mediaFor(groupData(this, "media"), true).mediaText = value; }
+  }
   class CSSSupportsRule extends CSSConditionRule {}
   class CSSContainerRule extends CSSConditionRule {}
   class CSSStartingStyleRule extends CSSGroupingRule {}

@@ -23,6 +23,8 @@ R"SPINONJS(
     sheetRule: 20,
     ruleStyle: 21,
     insertTree: 22,
+    parseSheet: 23,
+    mediaList: 24,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();

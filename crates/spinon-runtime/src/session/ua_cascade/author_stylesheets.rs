@@ -55,6 +55,15 @@ pub(super) fn collect_runtime_author_stylesheets(
         }
     }
 
+    // 서로 다른 시트를 이어 붙이면 이름공간과 잘못된 구문의 영향이 뒤 시트로 번진다.
+    for (index, css) in snapshot.adopted_style_sheets().iter().enumerate() {
+        sources.push(StylesheetSource {
+            id: format!("adopted-style:{}:{index}", snapshot.generation().get()),
+            base_url: DOCUMENT_BASE_URL.to_owned(),
+            origin: CssOrigin::Author,
+            css: css.clone(),
+        });
+    }
     Ok(sources)
 }
 

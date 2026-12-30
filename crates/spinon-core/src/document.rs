@@ -6,6 +6,8 @@ mod snapshot;
 mod types;
 
 #[cfg(test)]
+mod adopted_tests;
+#[cfg(test)]
 mod candidate_tests;
 #[cfg(test)]
 mod collection_tests;
@@ -51,6 +53,7 @@ pub struct HostDocument {
     document_revision: DocumentRevision,
     render_tree_revision: RenderTreeRevision,
     root_children: Vec<NodeId>,
+    adopted_sheets: std::sync::Arc<[String]>,
     nodes: BTreeMap<NodeId, HostNode>,
     reserved_ids: BTreeSet<NodeId>,
     next_node_id: Option<u64>,
@@ -65,6 +68,7 @@ impl HostDocument {
             document_revision: DocumentRevision::default(),
             render_tree_revision: RenderTreeRevision::default(),
             root_children: Vec::new(),
+            adopted_sheets: Default::default(),
             nodes: BTreeMap::new(),
             reserved_ids: BTreeSet::new(),
             next_node_id: Some(1),
@@ -145,7 +149,13 @@ impl HostDocument {
             )?;
         }
 
-        let (changed, render_changed) = candidate.changes();
+        let (nodes_changed, render_changed) = candidate.changes();
+        let adopted = candidate
+            .adopted_sheets
+            .take()
+            .filter(|css| *css != self.adopted_sheets);
+        let changed = nodes_changed || adopted.is_some();
+        let render_changed = render_changed || adopted.is_some();
         if !changed {
             candidate.accept();
             return Ok(self.receipt(false));
@@ -170,6 +180,9 @@ impl HostDocument {
         let previous_document_revision = self.document_revision;
         let previous_render_tree_revision = self.render_tree_revision;
         candidate.accept();
+        if let Some(css) = adopted {
+            self.adopted_sheets = css;
+        }
         self.document_revision = next_document_revision;
         self.render_tree_revision = next_render_tree_revision;
         for id in created {
