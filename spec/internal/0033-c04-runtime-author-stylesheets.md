@@ -75,4 +75,6 @@ root.appendChild(tile);
 
 Chromium 기준은 저장소 고정 Chrome `154.0.8037.98` 실행 파일이다. 상세 OS·viewport·media 환경·실행 파일 hash 및 CSS computed string은 [precomparison](evidence/c04-runtime-author-stylesheets-precomparison-2026-10-10.md)과 JSON reference에 기록한다. 고정 viewport에서 computed string은 정확히 일치해야 하고 좌표별 geometry 오차는 최대 `0.5 CSS px`다. Android API 37 emulator, iPhone 17 Pro / iOS 26.2 Simulator 결과는 별도의 구현 근거에 기록한다. Chromium fixture 통과만으로 플랫폼 WGPU 결과를 대신하지 않는다.
 
+[시트 조회와 소유 관계](0161-stylesheet-list.md)는 C29에서 이 문서와 같은 type 판정을 사용한다. Chrome 159는 공백으로 감싼 text/css와 매개변수가 붙은 text/css에 시트를 만들지 않았다. 기존 CSS 계산과 목록 조회는 같은 기준을 유지하며 두 경우의 호환은 미정이다.
+
 이 계약은 C04.11만 설명한다. 전체 HTML/CSS, 일반 웹 호환성, CSSOM, 외부 자원, SVG 렌더링, text shaping, font loading, incremental style invalidation이나 실기기 성능을 보장하지 않는다. 숫자 계약 버전 `0.1.0`은 출시 또는 호환성 정책이 정해지기 전 올리지 않는다.

@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 const CSS_CASCADE_WORKER_STACK_SIZE_BYTES: usize = 8 * 1024 * 1024;
 
 mod author_stylesheets;
+pub(crate) use author_stylesheets::style_type_is_css;
 #[cfg(test)]
 mod author_stylesheets_edge_tests;
 #[cfg(test)]

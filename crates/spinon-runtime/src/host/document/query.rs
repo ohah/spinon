@@ -5,6 +5,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::slice;
 
 mod structure;
+use structure::node_id;
 
 const CALLBACK_OK: i32 = 0;
 const CALLBACK_INVALID: i32 = -1;
@@ -33,6 +34,7 @@ pub(crate) const QUERY_ELEMENT_NAME: i32 = 15;
 pub(crate) const QUERY_SELECTION: i32 = 16;
 const QUERY_INPUT_VALUE: i32 = 17;
 const QUERY_ACTIVE_INPUT: i32 = 18;
+const QUERY_SHEET: i32 = 19;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -95,15 +97,6 @@ unsafe fn query_name(query: &SpinonDocumentQuery) -> Result<String, String> {
     String::from_utf16(units).map_err(|_| "조회 이름에 짝이 맞지 않는 UTF-16이 있습니다".to_owned())
 }
 
-fn node_id(
-    bridge: &HostDocumentBridge,
-    handle: spinon_core::HostNodeHandle,
-) -> Result<i32, String> {
-    bridge
-        .external_id(handle)
-        .ok_or_else(|| "문서 노드의 연결 키를 찾지 못했습니다".to_owned())
-}
-
 // 조회는 변경 후보만 만든다. 출력 벡터 확장으로 다시 호출돼도 속성과 번호는 그대로다.
 fn inline_style(
     bridge: &HostDocumentBridge,
@@ -162,6 +155,11 @@ fn read_query(
         QUERY_EQUAL => {
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
             result.exists = 1;
+        }
+        QUERY_SHEET => {
+            let value = bridge.read_sheet(query.node_id, query.index)?;
+            result.exists = i32::from(value.is_some());
+            output = value.unwrap_or_default();
         }
         QUERY_ACTIVE_INPUT => {
             if query.node_id != 0 || query.index != 0 {
@@ -491,6 +489,8 @@ pub(crate) unsafe extern "C" fn query_callback(
 mod editability_tests;
 #[cfg(test)]
 mod focus_tests;
+#[cfg(test)]
+mod sheet_tests;
 #[cfg(test)]
 mod tap_tests;
 #[cfg(test)]

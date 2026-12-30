@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+
+const [dir,android,ios,flag]=process.argv.slice(2);
+assert.ok(dir&&/^emulator-\d+$/.test(android)&&/^[\da-f-]{36}$/i.test(ios));
+assert.ok(!flag||flag==='--before');
+const out=resolve(dir),file=name=>join(out,name);
+mkdirSync(out,{mode:0o700});
+const run=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8',timeout:120000,stdio:'pipe'}).trim();
+const hash=data=>createHash('sha256').update(data).digest('hex');
+const html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>p { width: 17px }</style></head><body><div id="box"></div></body></html>';
+const source=readFileSync(new URL('lifecycle.js',import.meta.url),'utf8');
+const session='spinon-sheets-'+randomUUID();
+const agent=(...args)=>run(process.env.AGENT_BROWSER_BIN||'agent-browser','--session',session,...args);
+let browser,rows;
+try{
+  agent('open','about:blank');
+  assert.equal(JSON.parse(agent('eval','document.open();document.write('+JSON.stringify(html)+');document.close();document.compatMode')),'CSS1Compat');
+  browser=JSON.parse(agent('eval','navigator.userAgent'));
+  const probe='(()=>{'+source+'\nreturn compareSheets()})()';
+  rows=JSON.parse(agent('eval',probe));
+  assert.deepEqual(JSON.parse(agent('eval',probe)),rows);
+  assert.equal(rows.length,26);
+}finally {agent('close');}
+const code='(()=>{'+source+'\nconst observed=compareSheets(),expected='+JSON.stringify(rows)+';'+
+  'if(JSON.stringify(observed)!==JSON.stringify(expected)){'+
+  'const i=expected.findIndex((r,i)=>JSON.stringify(observed[i])!==JSON.stringify(r));'+
+  'throw Error("행 "+i+" "+JSON.stringify(observed[i]));}})()';
+const literal=(key,s)=>{
+  assert.ok(!s.includes(')SPINON"'));
+  return 'static constexpr char '+key+'[] = R"SPINON('+s+')SPINON";\n';
+};
+writeFileSync(file('input.inc'),literal('kHtml',html)+literal('kRun',code));
+try{run('bash','tools/css-reference/cssom-sheets/link.sh',out);}
+catch(error){console.error(error.stderr);throw error;}
+const report={browser,html,source:hash(source),input:hash(code),rows};
+const adb=(...args)=>run('adb','-s',android,...args);
+const sim=(...args)=>run('xcrun','simctl','--set',process.env.SPINON_SIM_DEVICE_SET,...args);
+function check(platform,version,execute){
+  let log;
+  try{log=execute();}
+  catch(e){
+    console.error(platform,e.status,e.stdout,e.stderr);
+    if(!flag)throw e;
+    const message=e.stdout+' '+e.stderr;
+    assert.ok(message.includes('검사 실패 1')&&message.includes('행 0 ["목록 제공",false]'));
+    log='행 0 ["목록 제공",false]';
+  }
+  if(flag)assert.equal(log,'행 0 ["목록 제공",false]');
+  else assert.equal(log,'검사 통과 1\n검사 통과 2');
+  report[platform]={version,host:hash(readFileSync(file(platform))),log};
+  console.log(platform,log);
+}
+const remote='/data/local/tmp/spinon-sheets-'+randomUUID();
+try{
+  adb('push',file('android'),remote);
+  adb('shell','chmod','700',remote);
+  check('android',adb('shell','getprop','ro.build.version.release'),()=>adb('shell',remote));
+}finally{adb('shell','rm','-f',remote);}
+check('ios',sim('getenv',ios,'SIMULATOR_RUNTIME_VERSION'),()=>sim('spawn',ios,file('ios')));
+writeFileSync(file('report.json'),JSON.stringify(report,null,2)+'\n');

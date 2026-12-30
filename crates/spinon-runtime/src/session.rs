@@ -50,7 +50,7 @@ mod settings;
 mod shutdown;
 mod trace;
 mod ua_cascade;
-pub(crate) use ua_cascade::DomLayoutReader;
+pub(crate) use ua_cascade::{DomLayoutReader, style_type_is_css};
 
 #[cfg(test)]
 use actor::CallbackState;

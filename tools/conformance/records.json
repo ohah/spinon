@@ -366,5 +366,9 @@
   "spec/internal/evidence/c29-font-family-2026-12-30": {
     "files": 217,
     "sha256": "b440400da029cd887b1956ea3de4edb294af77fe17273d2c26fe020914b0256e"
+  },
+  "spec/internal/evidence/c29-stylesheet-list-2026-12-30": {
+    "files": 215,
+    "sha256": "016e6f75c233b1884471b87b47f560240cb89284eb852c29330de37af5b3ba89"
   }
 }

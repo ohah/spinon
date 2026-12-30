@@ -19,6 +19,7 @@ R"SPINONJS(
     selection: 16,
     inputValue: 17,
     activeInput: 18,
+    sheet: 19,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -172,6 +173,7 @@ R"SPINONJS(
       name: key,
       value: text,
     }], "InvalidCharacterError");
+    if (key === "title") rememberTitle(node, text);
     if (key === "style") serializedStyle.delete(node);
   }
 
@@ -187,6 +189,7 @@ R"SPINONJS(
       node: nodeId(node),
       name: key,
     }], "InvalidCharacterError");
+    if (key === "title") rememberTitle(node, null);
     if (key === "style") serializedStyle.delete(node);
   }
 
@@ -651,6 +654,7 @@ R"SPINONJS(
     {value: "HTMLInputElement", configurable: true});
 
   function elementWrapper(name, id) {
+    if (name === "style") return new HTMLStyleElement(constructionKey, id);
     return name === "input" ? new HTMLInputElement(constructionKey, id) : new Element(constructionKey, id);
   }
 
@@ -660,7 +664,7 @@ R"SPINONJS(
     if (cached !== undefined) return cached;
     const info = read(query.nodeInfo, id);
     const node = info.value === 1
-      ? elementWrapper(info.text === "INPUT" ? read(query.elementName, id, 1).text : "", id)
+      ? elementWrapper(info.text === "INPUT" || info.text === "STYLE" ? read(query.elementName, id, 1).text : "", id)
       : new Text(constructionKey, id);
     if (!registerNodeWrapper(id, node)) {
       fail("InvalidStateError", "같은 문서 노드에 다른 wrapper가 등록되어 있습니다");
@@ -797,6 +801,7 @@ R"SPINONJS(
 #include "spinon_dom_children.inc"
 #include "spinon_dom_clone.inc"
 #include "spinon_dom_collections.inc"
+#include "spinon_dom_sheets.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"
 #include "spinon_dom_aria.inc"

@@ -113,7 +113,7 @@ fn collect_element_stylesheet(
     Ok(())
 }
 
-fn style_type_is_css(element: &HostElement) -> bool {
+pub(crate) fn style_type_is_css(element: &HostElement) -> bool {
     let Some(type_value) = attribute(element, "type") else {
         return true;
     };

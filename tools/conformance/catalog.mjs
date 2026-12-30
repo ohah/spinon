@@ -86,6 +86,10 @@ export const catalog=[
       addRun(families,'families',['inline','indices','keywords'],
         ' 및 글꼴 목록의 상속과 복원, 긴 이름, 인라인 선언과 열거·키워드 재검사');
       commands.push([cli+'dom/verify-families.mjs',proof(families)]);
+      const sheets='c29-stylesheet-list-2026-12-30';
+      addRun(sheets,'sheets',['inline','indices','clone'],
+        ' 및 문서의 시트 순서와 소유 관계, 규칙 교체, 인라인 선언과 번호 및 복제 재검사');
+      commands.push(['tools/css-reference/cssom-sheets/verify.mjs',proof(sheets)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

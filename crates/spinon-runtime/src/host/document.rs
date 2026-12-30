@@ -20,6 +20,7 @@ mod root_html;
 mod selection;
 #[cfg(test)]
 mod selection_tests;
+mod sheets;
 mod tap;
 pub(crate) use callback::{DocumentCommitCallback, SpinonDocumentReceipt, commit_callback};
 #[cfg(test)]
@@ -85,6 +86,7 @@ pub(crate) struct HostDocumentBridge {
     selections: selection::Selections,
     pub(crate) departing_input: Option<i32>,
     active_tap: Option<tap::ActiveTap>,
+    sheets: sheets::Sheets,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -144,6 +146,7 @@ impl HostDocumentBridge {
             selections: selection::Selections::default(),
             departing_input: None,
             active_tap: None,
+            sheets: sheets::Sheets::default(),
         })
     }
 
@@ -287,6 +290,7 @@ impl HostDocumentBridge {
         self.verified_scan = None;
         self.validate_batch(operations)?;
         let inputs = self.changed_inputs(operations);
+        let replaced = self.replaced_sheets(operations);
         let mut stage = DocumentStage {
             handles: self.handles.clone(),
             external_ids: self.external_ids.clone(),
@@ -300,6 +304,7 @@ impl HostDocumentBridge {
         match result {
             Ok(Ok(receipt)) => {
                 self.publish_stage(stage);
+                self.sheets.retire(&replaced);
                 self.accept_input_changes(inputs);
                 self.check_tap_path();
                 let mut receipt = SpinonDocumentReceipt::from(receipt);

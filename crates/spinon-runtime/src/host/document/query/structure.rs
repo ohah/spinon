@@ -2,6 +2,12 @@ use super::{HTML_NAMESPACE, HostDocumentBridge};
 use crate::host::document::{MAX_BATCH_OPERATIONS, MAX_PENDING_EXTERNAL_IDS};
 use spinon_core::{HostNodeHandle, HostNodeKind};
 
+pub(super) fn node_id(bridge: &HostDocumentBridge, handle: HostNodeHandle) -> Result<i32, String> {
+    bridge
+        .external_id(handle)
+        .ok_or_else(|| "문서 노드의 연결 키를 찾지 못했습니다".to_owned())
+}
+
 fn lookup(bridge: &HostDocumentBridge, id: i32) -> Result<HostNodeHandle, String> {
     bridge
         .handle(id)

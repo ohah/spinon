@@ -157,6 +157,8 @@ J12 [특정 요소에 대한 교차 관찰](../plan/j12-observer-root.md)은 지
 
 J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS 크기와 모서리별 반올림, 관찰 기준별 변경 횟수를 Chrome과 비교한다.
 
+C29 [문서 스타일시트와 규칙의 수명](../plan/c29-stylesheet-list.md)은 Chrome의 연결 순서와 분리한 시트의 규칙, 조상 재연결과 같은 원문 대입 전후의 참조를 제품 V8 문서와 React 앱에서 대조한다.
+
 C29 [글꼴 목록의 조회와 변경](../plan/c29-font-family.md)은 브라우저의 이름 직렬화와 상속, 글꼴 목록을 바꿨다가 되돌린 값, 긴 이름과 다른 배치 조회의 독립성을 비교한다.
 
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.

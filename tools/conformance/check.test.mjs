@@ -90,10 +90,14 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
+  const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
+  assert.equal(styles.paths.length,17);
+  assert.equal(styles.files,1172);
+  assert.equal(styles.checks,25);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,92);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),9838);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),125);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,93);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10053);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),130);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -108,6 +112,9 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
     else cpSync(source,target,{recursive:true,mode:constants.COPYFILE_FICLONE});
   };
   copy('tools/conformance');
+  // 시트 비교기는 문서 수명 입력의 해시도 대조한다. 두 파일을 함께 제공한다.
+  copy('tools/css-reference/cssom-sheets/verify.mjs');
+  copy('tools/css-reference/cssom-sheets/lifecycle.js');
   copy('spec/0009-conformance-scenarios.md');
   for(const item of catalog.flatMap(s=>s.paths))copy(item);
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
@@ -140,6 +147,9 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[1].error,'기록 수 또는 해시 불일치');
   assert.equal(failed[2].error,'검사기 실패');
   for(const row of failed.slice(3))assert.equal(row.error,'기록 수 또는 해시 불일치');
+  const sheets=result.rows.find(r=>r.id==='SC-CSSOM-001');
+  assert.equal(sheets.checks,25);
+  assert.deepEqual(sheets.results,{web:'pass',android:'pass',ios:'pass'});
   assert.equal(result.rows.at(-1).id,'SC-OBSERVE-001');
   assert.ok(failed.every(x=>!x.results));
   assert.equal(result.rows.at(-1).checks,7);
@@ -1044,6 +1054,61 @@ test('글꼴 목록의 인용과 복원, 긴 이름 및 변경 전 실패를 별
   for(const [name,change] of [
     ['before/vite/android-run2.json',data=>{data.length=0;}],
     ['before/vite/ios-build.json',data=>{data.input='0'.repeat(64);}],
+    ['payload.json',data=>{data.rspack.ios['shell.html']='1'.repeat(64);}],
+  ]){
+    const file=join(dir,name);
+    const raw=readFileSync(file);
+    const data=JSON.parse(raw);
+    change(data);
+    writeFileSync(file,JSON.stringify(data));
+    run(1);
+    writeFileSync(file,raw);
+  }
+  assert.deepEqual(fingerprint(dir),expected);
+  run(0);
+});
+
+test('모든 기준을 같이 고쳐도 시트의 소유·순서와 문서 재연결, 변경 전후 실패를 구별한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-CSSOM-001');
+  const extra='spec/internal/evidence/c29-stylesheet-list-2026-12-30';
+  const script='tools/css-reference/cssom-sheets/verify.mjs';
+  assert.ok(item.paths.includes(extra));
+  assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,215);
+  const run=code=>{
+    const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,code,result.stderr);
+    if(code)assert.match(result.stderr,/AssertionError/);
+  };
+  run(0);
+  // 모든 배율과 번들러의 비교 기준이 같은 방식으로 바뀌어도 잘못된 기대값을 검출해야 한다.
+  for(const [label,wrong] of [['소유',false],['복원','96px'],['선택자',false]]){
+    const saved=new Map();
+    for(const key of ['before/vite','vite','rspack']){
+      for(const file of ['chrome','chrome-2.625','chrome-3']){
+        const path=join(dir,key,file+'.json');
+        const raw=readFileSync(path);
+        saved.set(path,raw);
+        const data=JSON.parse(raw);
+        data.checks.find(row=>row[0]===label)[1]=wrong;
+        writeFileSync(path,JSON.stringify(data));
+      }
+    }
+    run(1);
+    for(const [path,raw] of saved)writeFileSync(path,raw);
+  }
+  for(const [name,change] of [
+    ['before/vite/android-run2.json',data=>{data.length=0;}],
+    ['before/vite/ios-build.json',data=>{data.input='0'.repeat(64);}],
+    ['native.json',data=>{data.rows[17][1]=true;}],
+    ['native.json',data=>{data.ios.log='검사 통과 1';}],
+    ['native.json',data=>{data.source='0'.repeat(64);}],
+    ['native-before.json',data=>{data.android.log='검사 통과 1';}],
+    ['native-before.json',data=>{data.input='1'.repeat(64);}],
     ['payload.json',data=>{data.rspack.ios['shell.html']='1'.repeat(64);}],
   ]){
     const file=join(dir,name);
