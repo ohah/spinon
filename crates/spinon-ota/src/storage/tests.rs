@@ -1,6 +1,9 @@
 use super::*;
 use std::cell::Cell;
 
+#[cfg(unix)]
+mod reclaim;
+
 fn with_store(name: &str, check: impl FnOnce(&mut Store)) {
     let root = std::env::temp_dir().join(format!("spinon-commit-{}-{name}", std::process::id()));
     fs::create_dir(&root).unwrap();

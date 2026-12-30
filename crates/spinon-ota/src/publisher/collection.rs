@@ -45,7 +45,7 @@ pub fn reclaim(configs: &[Config], apply: bool) -> Result<ReclaimStats> {
             live.keep(release.graph_sha256, snapshot);
         }
     }
-    live.reclaim(&root, apply, || {
+    live.reclaim(&store, apply, || {
         store.require_owner()?;
         if bytes(&index, MAX_MANIFEST)? != original || bytes(&marker, 1)? != b"1" {
             return Err(Error::State);

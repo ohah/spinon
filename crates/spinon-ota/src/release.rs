@@ -4,10 +4,11 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub(crate) fn digest(data: &[u8]) -> String {
-    Sha256::digest(data)
-        .iter()
-        .map(|v| format!("{v:02x}"))
-        .collect()
+    hex_digest(&Sha256::digest(data))
+}
+
+pub(crate) fn hex_digest(bytes: &[u8]) -> String {
+    bytes.iter().map(|v| format!("{v:02x}")).collect()
 }
 
 #[derive(Clone, Deserialize, Serialize, PartialEq, Eq)]

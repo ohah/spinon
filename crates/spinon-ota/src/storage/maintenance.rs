@@ -1,10 +1,12 @@
 //! 앱 전용 저장소 잠금을 소유하는 동안에만 용량을 계산하고 참조에서 벗어난 파일을 정리한다.
+mod reclaim;
+
 use super::{Store, bytes, digest, directory};
 use crate::{Error, Recovery, Result, State};
-use spinon_graph::{MAX_MANIFEST, MAX_OBJECT, Snapshot};
+use spinon_graph::{MAX_MANIFEST, Snapshot};
 use std::collections::HashSet;
 use std::fs::{self, File};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub(super) struct Budget {
     block: u64,
@@ -139,35 +141,6 @@ impl Live {
     }
 }
 
-fn unreferenced(
-    dir: &Path,
-    protected: &HashSet<String>,
-    limit: usize,
-) -> Result<Vec<(PathBuf, u64)>> {
-    let mut files = Vec::new();
-    for entry in fs::read_dir(dir)? {
-        let entry = entry?;
-        let Ok(name) = entry.file_name().into_string() else {
-            continue;
-        };
-        if name.len() != 64
-            || !name
-                .bytes()
-                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-            || protected.contains(&name)
-            || !entry.file_type()?.is_file()
-        {
-            continue;
-        }
-        let path = entry.path();
-        let len = entry.metadata()?.len();
-        if len <= limit as u64 && digest(&bytes(&path, limit)?) == name {
-            files.push((path, len));
-        }
-    }
-    Ok(files)
-}
-
 impl Recovery {
     /// 현재 핸들에서 후보 한 건을 새로 기록할 수 있는 최대 바이트 수다.
     pub fn set_staging_limit(&mut self, bytes: u64) {
@@ -209,44 +182,9 @@ impl Recovery {
         }
         self.store.require_current(&self.state)?;
         let live = self.live_files()?;
-        live.reclaim(&self.store.root, apply, || {
+        live.reclaim(&self.store, apply, || {
             self.store.require_current(&self.state)
         })
-    }
-}
-
-impl Live {
-    pub(crate) fn reclaim(
-        &self,
-        root: &Path,
-        apply: bool,
-        confirm: impl FnOnce() -> Result<()>,
-    ) -> Result<ReclaimStats> {
-        let graphs = root.join("graphs");
-        let objects = root.join("objects");
-        let old_graphs = unreferenced(&graphs, &self.graphs, MAX_MANIFEST)?;
-        let old_objects = unreferenced(&objects, &self.objects, MAX_OBJECT as usize)?;
-        let mut stats = ReclaimStats {
-            graphs: old_graphs.len() as u64,
-            objects: old_objects.len() as u64,
-            ..Default::default()
-        };
-        for (_, size) in old_graphs.iter().chain(&old_objects) {
-            stats.logical_bytes = stats.logical_bytes.checked_add(*size).ok_or(Error::State)?;
-        }
-        if apply {
-            confirm()?;
-            for (dir, files) in [(graphs, old_graphs), (objects, old_objects)] {
-                if files.is_empty() {
-                    continue;
-                }
-                for (path, _) in files {
-                    fs::remove_file(path)?;
-                }
-                File::open(dir)?.sync_all()?;
-            }
-        }
-        Ok(stats)
     }
 }
 

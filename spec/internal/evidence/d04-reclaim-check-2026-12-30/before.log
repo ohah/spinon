@@ -1,0 +1,6 @@
+assertion `left == right` failed: apply=false
+  left: Ok(ReclaimStats { graphs: 0, objects: 1, logical_bytes: 0 })
+ right: Err(State)
+assertion `left == right` failed: graphs same-size exists=false
+  left: Ok(ReclaimStats { graphs: 1, objects: 0, logical_bytes: 9 })
+ right: Err(State)

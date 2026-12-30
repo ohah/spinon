@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { storeCheck } from './ota-store.mjs';
 import { cycleObjects,sample,verification } from './module-cycle.mjs';
 import { signLocalUpdate } from '../../packages/cli/src/ota-release.mjs';
 import { digest,writeLocalGraph } from '../../packages/cli/src/graph-files.mjs';
@@ -94,6 +95,7 @@ export default function App(){
       await rm(file);
     }
   }
+  const checkStore=await storeCheck(root);
   if (streamed) {
     const forged=Buffer.from(bundles.get('B'));
     forged[8+forged.readUInt32BE(4)]^=1;
@@ -101,11 +103,11 @@ export default function App(){
     bundles.set('cut',forged.subarray(0,32));
     for (const id of versions.slice(1)) await rm(join(root,id),{recursive:true});
     await rm(config);
-    return built.snapshotId;
+    return {good:built.snapshotId,checkStore};
   }
   await cp(join(root,'B'),join(root,'forged'),{recursive:true});
   await writeFile(join(root,'forged','release.sig'),Buffer.alloc(64));
-  return built.snapshotId;
+  return {good:built.snapshotId,checkStore};
 }
 
 const root=await mkdtemp(join(tmpdir(),'spinon-ota-'));
@@ -135,7 +137,7 @@ try {
     requests.length=0;
     bundles.clear();
     const local=await mkdtemp(join(root,platform));
-    const good=await prepare(local,platform,architecture,tool);
+    const {good,checkStore}=await prepare(local,platform,architecture,tool);
     const android=platform==='android';
     if (android && !created) {
       await adb('shell','mkdir',remote);
@@ -165,6 +167,9 @@ try {
         ? await adb('shell',remote+'/runner',command,deviceData,stage,reverse)
         : await run('xcrun','simctl','--set',devices,'spawn',simulator,join(bin,'ios-session'),command,local,stage,port);
       console.log(output);
+      const store=android ? join(local,'check-'+stage) : join(local,'persist');
+      if (android) await adb('pull',deviceData+'/persist',store);
+      console.log('stored='+JSON.stringify(await checkStore(store,stage,output)));
       if(stage==='prepare') {
         assert.match(output,/quota=refused retry=ok/);
         assert.equal(output.match(/reclaimed graphs=1 /g)?.length,2);

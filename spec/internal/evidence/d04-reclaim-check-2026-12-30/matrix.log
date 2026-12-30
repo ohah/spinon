@@ -1,0 +1,25 @@
+ulimit -n 48
+objects=128 preview=115658 removed=115658 remaining=0
+group=graphs change=same-size rejected=State preserved=true
+group=graphs change=short rejected=State preserved=true
+group=graphs change=long rejected=State preserved=true
+group=graphs change=same-bytes rejected=State preserved=true
+group=graphs change=link rejected=State preserved=true
+group=graphs change=removed rejected=State preserved=true
+group=graphs change=directory rejected=State preserved=true
+group=graphs change=redirect rejected=State preserved=true
+group=graphs change=new-directory rejected=State preserved=true
+group=objects change=same-size rejected=State preserved=true
+group=objects change=short rejected=State preserved=true
+group=objects change=long rejected=State preserved=true
+group=objects change=same-bytes rejected=State preserved=true
+group=objects change=link rejected=State preserved=true
+group=objects change=removed rejected=State preserved=true
+group=objects change=directory rejected=State preserved=true
+group=objects change=redirect rejected=State preserved=true
+group=objects change=new-directory rejected=State preserved=true
+between=State remaining=1 retry=1
+restored-time=graphs changed-byte=32769 rejected=State preserved=true
+restored-time=objects changed-byte=32769 rejected=State preserved=true
+replaced-lock=State preserved=true
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.31s

@@ -420,6 +420,8 @@ node packages/cli/src/main.mjs gc-local --store ./registry --targets ./targets.j
 node packages/cli/src/main.mjs gc-local --store ./registry --targets ./targets.json --apply --json
 ```
 
+2026-12-30 · 0.1.0-draft · [정리 중 파일 교체](../internal/0119-ota-storage.md#정리-목록을-만든-뒤-파일이-바뀌면)를 검사한다. 예를 들어 목록을 만든 뒤 같은 이름의 객체 내용이 바뀌어 삭제 직전 검사에서 불일치하면 PROJECT와 종료 코드 3을 반환한다. 이미 정리한 그래프는 복원하지 않는다. 이력과 파일을 점검한 뒤 --apply를 빼고 다시 조회한다.
+
 기본은 조회다. --apply를 붙인 명령은 잠금 안에서 다시 검사해 정리한다. 결과는 적용 여부 applied, 대상 수 targets, 그래프 수 graphs, 객체 수 objects, 파일 길이 합 logicalBytes다. 잠금 충돌은 STALE과 종료 코드 8, 목록·저장소·서명·파일 오류는 PROJECT와 3이다. 진행 도중 입출력 오류가 발생하면 다시 조회한다. 개발용 발행 경로에서만 사용한다. [검사 결과](../internal/evidence/d03-publisher-storage-2026-12-28/README.md)
 
 ## OTA 변경 파일 전송
