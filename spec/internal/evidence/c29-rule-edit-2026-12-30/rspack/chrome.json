@@ -1,0 +1,123 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "처음",
+      "128px",
+      true,
+      true,
+      true
+    ],
+    [
+      "추가",
+      true,
+      true,
+      true,
+      "#box",
+      "#box { width: 93px; }",
+      true,
+      true
+    ],
+    [
+      "추가 뒤",
+      "93px",
+      true,
+      true,
+      true
+    ],
+    [
+      "중간",
+      true,
+      true
+    ],
+    [
+      "같은 우선순위",
+      "93px",
+      true,
+      true,
+      true
+    ],
+    [
+      "기본 번호",
+      0,
+      true,
+      true
+    ],
+    [
+      "앞 삭제",
+      true,
+      null,
+      "#box { width: 78px; }",
+      true
+    ],
+    [
+      "예외",
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "SyntaxError",
+        12
+      ]
+    ],
+    [
+      "거절 뒤",
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "뒤 삭제",
+      null,
+      "#box { width: 93px; }",
+      null,
+      true
+    ],
+    [
+      "삭제 뒤",
+      "87px",
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 변경",
+      "96px",
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 복원",
+      "87px",
+      true,
+      true,
+      true
+    ],
+    [
+      "복원",
+      true,
+      true,
+      null,
+      true
+    ],
+    [
+      "마지막",
+      "128px",
+      true,
+      true,
+      true
+    ]
+  ],
+  "scale": 1
+}

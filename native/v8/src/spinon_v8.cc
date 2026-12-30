@@ -407,6 +407,15 @@ bool ParseDocumentOperation(v8::Isolate *isolate,
                             &operation->value_utf16)) {
       return false;
     }
+  } else if (type == "setSheetRules") {
+    operation->raw.kind = 10;
+    if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
+        !ReadRequiredInt32(isolate, context, object, "disabled", &operation->raw.parent_id) ||
+        !ReadRequiredInt32(isolate, context, object, "edited", &operation->raw.before_id) ||
+        !ReadRequiredString(isolate, context, object, "token", 20, &operation->name_utf16) ||
+        !ReadRequiredString(isolate, context, object, "css", kMaximumValueUnits, &operation->value_utf16)) {
+      return false;
+    }
   } else if (type == "setSelectionRange") {
     operation->raw.kind = 9;
     if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
@@ -615,11 +624,13 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
   std::vector<uint16_t> name;
   if (args.Length() > 3) {
     v8::Local<v8::String> input = args[3].As<v8::String>();
-    // 인라인 선언에는 단일 속성값 또는 cssText 본문이 들어간다.
+    // 인라인 선언과 규칙 삽입은 이름보다 긴 CSS 본문을 받는다.
     constexpr int32_t kInlineStyleQuery = 11;
-    if (args[0].As<v8::Int32>()->Value() == kInlineStyleQuery) {
+    constexpr int32_t kSheetRuleQuery = 20;
+    const int32_t kind = args[0].As<v8::Int32>()->Value();
+    if (kind == kInlineStyleQuery || kind == kSheetRuleQuery) {
       if (input->Length() > kMaximumValueUnits) {
-        ThrowDocumentError(isolate, "QuotaExceededError: 인라인 선언 요청이 너무 깁니다", true);
+        ThrowDocumentError(isolate, "QuotaExceededError: CSS 요청이 너무 깁니다", true);
         return;
       }
     } else if (input->Length() > kMaximumNameUnits) {

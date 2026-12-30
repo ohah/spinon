@@ -93,6 +93,7 @@ pub(crate) struct HostDocumentBridge {
 struct NodeStringUsage {
     base_units: usize,
     text_units: usize,
+    sheet_units: usize,
     attributes: BTreeMap<String, usize>,
 }
 
@@ -100,6 +101,7 @@ impl NodeStringUsage {
     fn total_units(&self) -> Option<usize> {
         self.base_units
             .checked_add(self.text_units)
+            .and_then(|total| total.checked_add(self.sheet_units))
             .and_then(|total| {
                 self.attributes
                     .values()
@@ -299,7 +301,7 @@ impl HostDocumentBridge {
             reserved: Vec::with_capacity(operations.len()),
         };
         let result = catch_unwind(AssertUnwindSafe(|| {
-            self.build_and_commit(owner, operations, &mut stage)
+            self.build_and_commit(owner, operations, &mut stage, &replaced)
         }));
         match result {
             Ok(Ok(receipt)) => {

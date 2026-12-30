@@ -370,5 +370,9 @@
   "spec/internal/evidence/c29-stylesheet-list-2026-12-30": {
     "files": 215,
     "sha256": "016e6f75c233b1884471b87b47f560240cb89284eb852c29330de37af5b3ba89"
+  },
+  "spec/internal/evidence/c29-rule-edit-2026-12-30": {
+    "files": 265,
+    "sha256": "7c4df76d7f6bb71935fe4bb4a1ced1fa287adbda07b5349a2ab57f722eadc5c6"
   }
 }

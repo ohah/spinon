@@ -103,3 +103,129 @@ fn sheet_reads_keep_css_delimiters_and_never_return_partial_rules() {
     }
     assert_eq!(before, doc.snapshot());
 }
+
+#[test]
+fn rule_edits_preserve_source_and_roll_back_together_with_replacement() {
+    use crate::host::document::MAX_DOCUMENT_STRING_UNITS;
+    let text = "p{width:10px}";
+    let mut doc = input(text);
+    let id = doc.handle(2).unwrap();
+    let token = value(&mut doc, 2, 0).unwrap();
+    let used = doc.string_units;
+    let before = doc.snapshot();
+    let css = "p { width: 23px; }";
+    let receipt = doc.edit_sheet(2, &token, false, Some(css.into())).unwrap();
+    assert_eq!(receipt.changed, 1);
+    assert!(receipt.render_tree_revision > before.render_tree_revision().get());
+    let edited = doc.snapshot();
+    assert_eq!(edited.text_content(id).unwrap().to_string_lossy(), text);
+    assert_eq!(doc.string_units, used + css.len());
+    assert_eq!(value(&mut doc, 2, 0), Some(token.clone()));
+    assert!(value(&mut doc, 2, 1).unwrap().contains("23px"));
+    let set = Op::SetText {
+        node: 3,
+        data: text.encode_utf16().collect(),
+    };
+    assert!(
+        doc.commit(&[set.clone(), Op::Append { parent: 1, node: 1 }])
+            .is_err()
+    );
+    assert_eq!(edited, doc.snapshot());
+    assert_eq!(doc.string_units, used + css.len());
+    doc.string_units = MAX_DOCUMENT_STRING_UNITS;
+    assert!(
+        doc.edit_sheet(2, &token, true, Some(css.repeat(2)))
+            .unwrap_err()
+            .starts_with("QuotaExceededError")
+    );
+    assert_eq!(edited, doc.snapshot());
+    assert_eq!(doc.string_units, MAX_DOCUMENT_STRING_UNITS);
+    doc.string_units = used + css.len();
+    doc.commit(&[set]).unwrap();
+    assert_eq!(doc.string_units, used);
+    let fresh = value(&mut doc, 2, 0).unwrap();
+    assert_ne!(fresh, token);
+    assert!(doc.edit_sheet(2, &token, true, Some(css.into())).is_err());
+    assert!(value(&mut doc, 2, 1).unwrap().contains("10px"));
+    assert_eq!(doc.sheet_flags(2), 0);
+    doc.edit_sheet(2, &fresh, true, Some(String::new()))
+        .unwrap();
+    assert_eq!(doc.sheet_flags(2), 3);
+    assert_eq!(value(&mut doc, 2, 1).unwrap(), "[]");
+    doc.commit(&[
+        Op::Remove { parent: 0, node: 1 },
+        Op::Append { parent: 0, node: 1 },
+    ])
+    .unwrap();
+    assert_eq!(doc.sheet_flags(2), 0);
+    assert!(value(&mut doc, 2, 1).unwrap().contains("10px"));
+}
+
+#[test]
+fn only_a_single_dom_sheet_operation_can_target_the_connected_renderer_sheet() {
+    use crate::host::document::{
+        SpinonDocumentOperation as Raw, SpinonDocumentReceipt, commit_callback,
+    };
+    let mut doc = HostDocumentBridge::new().unwrap();
+    doc.commit_renderer(&[
+        Op::CreateElement {
+            id: 1,
+            namespace: HTML_NAMESPACE.into(),
+            name: "style".into(),
+        },
+        Op::Append { parent: 0, node: 1 },
+    ])
+    .unwrap();
+    let token: Vec<_> = value(&mut doc, 1, 0).unwrap().encode_utf16().collect();
+    let css: Vec<_> = "div { width: 23px; }".encode_utf16().collect();
+    let op = Raw {
+        kind: 10,
+        node_id: 1,
+        before_id: 1,
+        name: token.as_ptr(),
+        name_length: token.len(),
+        value: css.as_ptr(),
+        value_length: css.len(),
+        ..Default::default()
+    };
+    let submit = |doc: &mut HostDocumentBridge, writer, ops: &[Raw]| {
+        let mut receipt = SpinonDocumentReceipt::default();
+        // 토큰과 규칙, 명령 배열의 수명은 동기 호출보다 길다.
+        unsafe {
+            commit_callback(
+                std::ptr::from_mut(doc).cast(),
+                writer,
+                ops.as_ptr(),
+                ops.len(),
+                &mut receipt,
+                std::ptr::null_mut(),
+                0,
+            )
+        }
+    };
+    let old = doc.snapshot();
+    for invalid in [
+        Raw { node_id: 0, ..op },
+        Raw { before_id: 0, ..op },
+        Raw { parent_id: 2, ..op },
+        Raw {
+            value: std::ptr::null(),
+            ..op
+        },
+    ] {
+        assert!(submit(&mut doc, 0, &[invalid]) < 0);
+    }
+    assert!(submit(&mut doc, 0, &[op, op]) < 0);
+    assert!(submit(&mut doc, 1, &[op]) < 0);
+    assert_eq!(doc.snapshot(), old);
+    assert_eq!(submit(&mut doc, 0, &[op]), 0);
+    assert!(value(&mut doc, 1, 1).unwrap().contains("23px"));
+    assert!(
+        doc.commit(&[Op::SetAttribute {
+            node: 1,
+            name: "title".into(),
+            value: vec![65]
+        }])
+        .is_err()
+    );
+}

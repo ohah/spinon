@@ -91,13 +91,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(styles.paths.length,17);
-  assert.equal(styles.files,1172);
-  assert.equal(styles.checks,25);
+  assert.equal(styles.paths.length,18);
+  assert.equal(styles.files,1437);
+  assert.equal(styles.checks,31);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,93);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10053);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),130);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,94);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10318);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),136);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -113,8 +113,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   };
   copy('tools/conformance');
   // 시트 비교기는 문서 수명 입력의 해시도 대조한다. 두 파일을 함께 제공한다.
-  copy('tools/css-reference/cssom-sheets/verify.mjs');
-  copy('tools/css-reference/cssom-sheets/lifecycle.js');
+  copy('tools/css-reference/cssom-sheets');
   copy('spec/0009-conformance-scenarios.md');
   for(const item of catalog.flatMap(s=>s.paths))copy(item);
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
@@ -148,7 +147,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[2].error,'검사기 실패');
   for(const row of failed.slice(3))assert.equal(row.error,'기록 수 또는 해시 불일치');
   const sheets=result.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(sheets.checks,25);
+  assert.equal(sheets.checks,31);
   assert.deepEqual(sheets.results,{web:'pass',android:'pass',ios:'pass'});
   assert.equal(result.rows.at(-1).id,'SC-OBSERVE-001');
   assert.ok(failed.every(x=>!x.results));
@@ -1120,5 +1119,50 @@ test('모든 기준을 같이 고쳐도 시트의 소유·순서와 문서 재�
     writeFileSync(file,raw);
   }
   assert.deepEqual(fingerprint(dir),expected);
+  run(0);
+});
+
+test('규칙 편집의 너비와 예외, 삭제한 규칙의 소유, 수정 전 실패와 시트 재검사를 각각 확인한다',t=>{
+  const extra='spec/internal/evidence/c29-rule-edit-2026-12-30';
+  const script='tools/css-reference/cssom-sheets/verify-edit.mjs';
+  const item=catalog.find(row=>row.id==='SC-CSSOM-001');
+  assert.ok(item.paths.includes(extra));
+  assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,265);
+  function run(code){
+    const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,code,result.stderr);
+    if(code)assert.match(result.stderr,/AssertionError/);
+  }
+  run(0);
+  const references=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
+  for(const [files,change] of [
+    [references,d=>{d.checks.find(row=>row[0]==='삭제 뒤')[1]='93px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='예외')[1]=null;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='과거 규칙')[1]=true;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='이름공간 삽입 거절')[2]=null;}],
+    [['native-before.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['native-list.json'],d=>{d.android.log='검사 통과 1';}],
+    [['native-reentry.json'],d=>{d.rows[0][1]=false;}],
+    [['before/vite/android-run1.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.vite.android['app.js']='a'.repeat(64);}],
+  ]){
+    const saved=new Map();
+    for(const file of files){
+      const target=join(dir,file),bytes=readFileSync(target);
+      saved.set(target,bytes);
+      const data=JSON.parse(bytes);
+      change(data);
+      writeFileSync(target,JSON.stringify(data));
+    }
+    run(1);
+    for(const [target,bytes] of saved)writeFileSync(target,bytes);
+  }
+  assert.deepEqual(fingerprint(dir),original);
   run(0);
 });

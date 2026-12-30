@@ -182,7 +182,7 @@ fn flush(
             string_units: bridge.string_units,
             reserved: Vec::with_capacity(operations.len()),
         };
-        bridge.build_and_commit(owner, operations, &mut stage)?;
+        bridge.build_and_commit(owner, operations, &mut stage, &[])?;
         bridge.publish_stage(stage);
         operations.clear();
     }

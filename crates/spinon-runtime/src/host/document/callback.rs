@@ -21,6 +21,7 @@ pub(crate) const OP_SET_TEXT: i32 = 6;
 pub(crate) const OP_SET_ATTRIBUTE: i32 = 7;
 pub(crate) const OP_REMOVE_ATTRIBUTE: i32 = 8;
 const OP_SELECTION: i32 = 9;
+const OP_EDIT_SHEET: i32 = 10;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -292,6 +293,44 @@ unsafe fn select_input(
     Ok(receipt)
 }
 
+// 연결 번호를 확인한 style 요소의 규칙과 비활성 상태만 받는다. 일반 DOM 연산과 섞을 수 없다.
+unsafe fn edit_sheet(
+    bridge: &mut HostDocumentBridge,
+    operation: &SpinonDocumentOperation,
+) -> Result<SpinonDocumentReceipt, String> {
+    let mut units = 0;
+    let token = unsafe {
+        read_name(
+            operation.name,
+            operation.name_length,
+            "시트 연결 번호",
+            &mut units,
+        )
+    }?;
+    let disabled = match operation.parent_id {
+        0 => false,
+        1 => true,
+        _ => return Err("잘못된 시트 활성 상태입니다".into()),
+    };
+    let css = match operation.before_id {
+        0 if operation.value_length == 0 => None,
+        1 => {
+            let value = unsafe {
+                read_utf16(
+                    operation.value,
+                    operation.value_length,
+                    MAX_VALUE_UNITS,
+                    "시트 규칙",
+                    &mut units,
+                )
+            }?;
+            Some(String::from_utf16(&value).map_err(|_| "시트 규칙에 잘못된 UTF-16이 있습니다")?)
+        }
+        _ => return Err("잘못된 시트 편집 상태입니다".into()),
+    };
+    bridge.edit_sheet(operation.node_id, &token, disabled, css)
+}
+
 pub(crate) unsafe extern "C" fn commit_callback(
     user_data: *mut c_void,
     writer: i32,
@@ -313,6 +352,9 @@ pub(crate) unsafe extern "C" fn commit_callback(
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
         if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_SELECTION {
             return unsafe { select_input(bridge, &*operations) };
+        }
+        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_EDIT_SHEET {
+            return unsafe { edit_sheet(bridge, &*operations) };
         }
         let decoded = unsafe { decode_operations(operations, count) }?;
         match writer {

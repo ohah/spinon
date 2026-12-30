@@ -1,0 +1,41 @@
+{
+  "before/vite": {
+    "android": {
+      "dex": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+      "host": "95284df2d8027bca818061a3f10243b3a73369967af6460172db30de5c28e7b9",
+      "app.js": "cc7333ae64f58e5d645576df04fd67f0238bc79f9944c7b7d9b8762f01611cac",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    },
+    "ios": {
+      "host": "3b43ea3ec0c11b46a11cbd39ff2eb07fa5551f3562d898dbe3c30ccd4e6d07ed",
+      "app.js": "cc7333ae64f58e5d645576df04fd67f0238bc79f9944c7b7d9b8762f01611cac",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    }
+  },
+  "vite": {
+    "android": {
+      "dex": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+      "host": "2ba6ee6b69d848d0dc51b83032c1b9f889cefb69a9bc92790629ee489fa99a04",
+      "app.js": "cc7333ae64f58e5d645576df04fd67f0238bc79f9944c7b7d9b8762f01611cac",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    },
+    "ios": {
+      "host": "8447ff8b1ed2d6cdc20ed834b92b85f868c5e2041cdc991a18b13d1bb6873e1a",
+      "app.js": "cc7333ae64f58e5d645576df04fd67f0238bc79f9944c7b7d9b8762f01611cac",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    }
+  },
+  "rspack": {
+    "android": {
+      "dex": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+      "host": "13b9aa2a6741c54447e09825efda9325112a7dddcc955e623b43435485e3f155",
+      "app.js": "8f962f64187acc0208f36bd2c611fbdfdfe687d1ebee07fccbd71e722daab4fd",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    },
+    "ios": {
+      "host": "85dcf515718fcadb2a98313aee2551b3d1ba69c818b1b9afa1f6352f5c599c0e",
+      "app.js": "8f962f64187acc0208f36bd2c611fbdfdfe687d1ebee07fccbd71e722daab4fd",
+      "shell.html": "f490fad8e5ca4ef8a723ca1ed915bd8ec915f2d0afb6abc47b1b85052ae54610"
+    }
+  }
+}

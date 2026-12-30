@@ -15,8 +15,10 @@ impl HostDocumentBridge {
         owner: spinon_core::OwnerId,
         operations: &[DocumentBatchOperation],
         stage: &mut DocumentStage,
+        replaced: &[i32],
     ) -> Result<DocumentReceipt, String> {
         let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
+        self.reset_edited_sheets(&mut batch, stage, replaced)?;
         for (index, operation) in operations.iter().enumerate() {
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);
@@ -185,7 +187,7 @@ impl HostDocumentBridge {
     }
 }
 
-fn add_string_units(total: &mut usize, units: usize) -> Result<(), String> {
+pub(super) fn add_string_units(total: &mut usize, units: usize) -> Result<(), String> {
     *total = total
         .checked_add(units)
         .filter(|total| *total <= MAX_DOCUMENT_STRING_UNITS)

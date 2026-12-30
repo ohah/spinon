@@ -72,20 +72,27 @@ fn collect_element_stylesheet(
                 namespace: element.namespace().to_owned(),
             });
         }
-        if !style_type_is_css(element) || !style_media_is_supported(element, handle)? {
+        if !style_type_is_css(element)
+            || element.stylesheet_disabled()
+            || !style_media_is_supported(element, handle)?
+        {
             return Ok(());
         }
-        let content =
-            snapshot
-                .text_content(handle)
-                .ok_or(RuntimeAuthorStylesheetError::InvalidText {
+        let css = if let Some(edited) = element.edited_stylesheet() {
+            edited.to_owned()
+        } else {
+            let content =
+                snapshot
+                    .text_content(handle)
+                    .ok_or(RuntimeAuthorStylesheetError::InvalidText {
+                        node_id: handle.id().get(),
+                    })?;
+            String::from_utf16(content.code_units()).map_err(|_| {
+                RuntimeAuthorStylesheetError::InvalidText {
                     node_id: handle.id().get(),
-                })?;
-        let css = String::from_utf16(content.code_units()).map_err(|_| {
-            RuntimeAuthorStylesheetError::InvalidText {
-                node_id: handle.id().get(),
-            }
-        })?;
+                }
+            })?
+        };
         sources.push(StylesheetSource {
             id: format!(
                 "host-style:{}:{}",

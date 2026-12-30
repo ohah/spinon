@@ -90,6 +90,10 @@ export const catalog=[
       addRun(sheets,'sheets',['inline','indices','clone'],
         ' 및 문서의 시트 순서와 소유 관계, 규칙 교체, 인라인 선언과 번호 및 복제 재검사');
       commands.push(['tools/css-reference/cssom-sheets/verify.mjs',proof(sheets)]);
+      const edit='c29-rule-edit-2026-12-30';
+      addRun(edit,'ruleedit',['sheets','inline','indices','clone'],
+        ' 및 규칙의 삽입·삭제 뒤 계산 너비와 원문, 비활성화와 과거 시트의 독립성');
+      commands.push(['tools/css-reference/cssom-sheets/verify-edit.mjs',proof(edit)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

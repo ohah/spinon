@@ -1,0 +1,255 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "5a58e31c74e64849696f613a190d341dd1a4c9369e35df82ef51b81775043607",
+  "input": "ab491a6be89994199232a6a9d491498dfcd8b906e3f4b0b3e42b48fd3e692034",
+  "rows": [
+    [
+      "편집 제공",
+      true
+    ],
+    [
+      "기본값",
+      false,
+      false,
+      false,
+      1,
+      1
+    ],
+    [
+      "사이",
+      1,
+      3,
+      true,
+      true,
+      true,
+      "#a, b",
+      "#a, b { color: red; width: 18px; }",
+      true
+    ],
+    [
+      "기본 번호",
+      0,
+      "a { }",
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "오류 순서",
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "SyntaxError",
+        12
+      ]
+    ],
+    [
+      "인수",
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "원자성",
+      4,
+      true,
+      true,
+      true
+    ],
+    [
+      "변환",
+      [
+        "문자",
+        "번호"
+      ],
+      1,
+      true,
+      "small"
+    ],
+    [
+      "삭제",
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "과거 규칙",
+      null,
+      null,
+      "#a, b { color: red; width: 18px; }",
+      "#a, b",
+      true,
+      true
+    ],
+    [
+      "블록",
+      3,
+      4,
+      true,
+      4
+    ],
+    [
+      "중괄호",
+      "[title=\"}\"]",
+      "[title=\"}\"] { width: 4px; }",
+      5
+    ],
+    [
+      "복제 직전",
+      "p{width:20px} b{height:2px}",
+      1,
+      true
+    ],
+    [
+      "시트 끄기",
+      true,
+      true,
+      false,
+      true
+    ],
+    [
+      "요소로 켜기",
+      false,
+      false,
+      true,
+      true
+    ],
+    [
+      "복제",
+      true,
+      true,
+      2,
+      "p { width: 20px; }",
+      "p{width:20px} b{height:2px}"
+    ],
+    [
+      "같은 원문",
+      null,
+      true,
+      false,
+      true,
+      2,
+      true
+    ],
+    [
+      "과거 시트",
+      0,
+      "em",
+      2
+    ],
+    [
+      "과거 시트 삭제",
+      null,
+      5,
+      true,
+      true
+    ],
+    [
+      "분리",
+      null,
+      null,
+      3
+    ],
+    [
+      "재연결",
+      true,
+      2,
+      true
+    ],
+    [
+      "변환 중 교체",
+      0,
+      null,
+      3,
+      1,
+      "div"
+    ],
+    [
+      "이름공간 삭제 거절",
+      10,
+      [
+        "InvalidStateError",
+        11
+      ],
+      true,
+      2
+    ],
+    [
+      "이름공간 삽입 거절",
+      [
+        "InvalidStateError",
+        11
+      ],
+      [
+        "HierarchyRequestError",
+        3
+      ],
+      [
+        "SyntaxError",
+        12
+      ]
+    ],
+    [
+      "이름공간만 남은 시트",
+      true,
+      null,
+      0
+    ],
+    [
+      "복원",
+      1
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "eb43c12cd8f096d14ab9da06fcdc68ca1485603f11717c63d2e6ea86d26c2d7c",
+    "log": "행 0 [\"편집 제공\",false]"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "24797b9111470eb6b39f4b7c6d9f89a0eb2e08078b47e0e7d1a4cca971fdf8d6",
+    "log": "행 0 [\"편집 제공\",false]"
+  }
+}

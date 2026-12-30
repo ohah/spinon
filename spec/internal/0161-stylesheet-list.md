@@ -25,11 +25,40 @@ console.log(element.sheet === first) // false
 
 - CSSStyleSheet는 StyleSheet를 상속한다. type은 text/css, href, parentStyleSheet, ownerRule은 null, disabled는 false다. title은 제목이 비면 null이다. cssRules와 rules는 같은 CSSRuleList를 가리킨다.
 - 두 목록은 length, 숫자 프로퍼티, item과 반복을 제공한다. item은 부호 없는 32비트 번호로 변환한다. 범위 밖이면 item은 null, 대괄호는 undefined를 돌려준다. item의 인수 누락, Symbol 번호, 잘못된 수신자와 직접 생성은 TypeError다.
-- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치, 중첩 규칙 탐색, 선언 편집, insertRule, deleteRule, 직접 만든 시트와 disabled 변경은 범위 밖이다.
+- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치, 중첩 규칙의 직접 탐색·변경, 규칙의 선언 편집과 직접 만든 시트는 범위 밖이다.
+
+## 규칙 편집과 비활성화
+
+0.1.0-draft · [기준](../../plan/c29-rule-edit.md) · [삽입과 삭제](evidence/c29-rule-edit-2026-12-30/README.md)
+
+```js
+const element = document.querySelector("style")
+const sheet = element.sheet
+const list = sheet.cssRules
+const source = element.textContent
+const index = sheet.insertRule("#box { width: 93px }", list.length)
+const rule = list[index]
+console.log(element.textContent === source, rule.parentStyleSheet === sheet) // true, true
+sheet.disabled = true
+console.log(element.disabled, sheet.cssRules === list) // true, true
+element.disabled = false
+sheet.deleteRule(index)
+console.log(rule.parentStyleSheet, rule.cssText) // null, "#box { width: 93px; }"
+```
+
+- insertRule의 기본 위치는 맨 앞이다. 번호를 생략하거나 undefined를 주면 0이다. 기존 길이까지 삽입할 수 있고 삽입 위치를 반환한다. deleteRule은 유효한 기존 번호 하나를 받아 undefined를 반환한다. 인수는 문자열과 부호 없는 32비트 번호 순서로 변환한다. 변환 중 다른 코드가 현재 연결을 교체하면 호출을 받은 과거 시트만 편집한다.
+- 필수 인수 누락과 잘못된 수신자에는 TypeError, 범위 밖 번호에는 IndexSizeError를 낸다. 구문 검사는 번호 검사 뒤에 한다. 두 규칙이나 잘못된 구문은 SyntaxError, 이름공간보다 앞선 일반 규칙은 HierarchyRequestError다. 일반 규칙이 있는 시트에 이름공간을 추가하거나 기존 이름공간을 제거하면 InvalidStateError다. 외부 import는 지원하지 않는다. 현재 시트의 표기와 새 입력을 감싼 JSON 또는 변경 본문과 연결 번호가 각각 UTF-16 코드 단위 1,048,576개를 넘으면 QuotaExceededError다.
+- 규칙의 삽입과 삭제는 같은 CSSRuleList에서 즉시 보인다. item의 번호 변환 도중 목록이 바뀌면 변환 후의 목록에서 조회한다. 나머지 규칙은 번호가 바뀌어도 같은 객체다. 지운 규칙의 parentStyleSheet는 null이고 이미 읽은 표기와 선택자를 보존한다. style 원문, 자식과 속성은 유지된다. 원문 재대입, 요소 재연결, DOM 복제는 편집한 규칙을 이어받지 않는다.
+- HTMLStyleElement.disabled와 StyleSheet.disabled는 동일한 연결에서 함께 바뀐다. 시트가 없는 요소에서는 false를 읽고 대입은 무시한다. 비활성 시트는 목록에 남지만 계산 대상에서 빠진다. 분리된 시트의 활성 상태와 규칙은 새 연결에 영향을 주지 않는다.
+- 두 모바일 환경에서는 DOM 소유와 렌더러 소유의 연결된 style에 같은 규칙 편집을 허용한다. 렌더러 소유 요소의 본문과 속성에 대한 기존 쓰기 제한은 유지한다. 화면 너비는 후속 제출에서 확인하며 웹은 브라우저의 CSSOM을 따른다. 규칙 전체를 직렬화해 반영하므로 비용은 시트 크기에 따라 달라진다. 파서의 정규화로 원래 공백·주석과 표기가 다를 수 있다. 스타일 계산이 지원하는 CSS 범위는 기존 렌더링 프로필을 따른다.
 
 ## 내부 조회
 
-[문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
+[문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 필드 1의 정수 결과에서 하위 비트는 비활성, 다음 비트는 규칙 편집 여부를 나타낸다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
+
+[조회 20](../../crates/spinon-runtime/src/host/document/query/css.rs)은 노드 0, 삽입 위치, 현재 규칙의 문자열과 새 규칙 문자열을 순서대로 담은 JSON 배열을 받는다. Stylo의 단일 규칙 파서로 유형·표기·선택자 배열 또는 오류 이름을 돌려준다. 이 조회는 입력을 확정하지 않는다.
+
+[변경 10](../../crates/spinon-runtime/src/host/document/callback.rs)은 DOM 발신자의 단일 명령만 허용한다. node_id는 대상, name은 연결 번호, parent_id와 before_id는 각각 비활성 여부와 편집 여부의 0 또는 1이다. value는 편집한 CSS다. 편집하지 않은 빈 입력과 모든 규칙을 삭제한 빈 입력을 구별한다. [문서 변경](../../crates/spinon-core/src/document/mutation.rs)은 연결이 유효한 style의 별도 상태를 갱신한다. 변경 실패 시 이전 목록, 사용량과 스냅샷을 유지한다. 원문과 별도로 편집한 CSS도 문서 총량에 포함한다. 연결 교체는 같은 묶음에서 이전 편집을 해제한다. [무효화](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)는 시트가 다른 요소에도 영향을 주므로 전체 스타일을 다시 계산한다.
 
 [모바일 객체](../../native/v8/src/spinon_dom_sheets.inc)는 처음 시트를 읽을 때 규칙도 함께 읽는다. 큰 문서에서 목록을 여러 번 순회하거나 분리된 과거 객체를 보관하면 조회·메모리 비용이 늘 수 있다. 동일 객체 여부와 소유 관계는 제출한 계산값을 기다리지 않고 확인한다. 화면의 계산값은 [제출 시점](0142-layout-read.md)을 따른다.
 

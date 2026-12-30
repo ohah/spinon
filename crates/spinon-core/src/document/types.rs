@@ -211,6 +211,7 @@ pub struct HostElement {
     pub(super) attribute_order: Vec<AttributeName>,
     pub(super) states: BTreeSet<ElementState>,
     pub(super) selection: Option<Box<SelectionRequest>>,
+    pub(super) stylesheet: Option<Box<SheetState>>,
 }
 
 /// 사용자가 움직인 선택을 다시 덮어쓰지 않도록 요청 당시의 문서 번호를 보관합니다.
@@ -222,7 +223,22 @@ pub struct SelectionRequest {
     pub backward: bool,
 }
 
+/// HTML style 요소의 원문과 독립적인 현재 연결의 규칙과 활성 상태다.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(super) struct SheetState {
+    pub css: Option<std::sync::Arc<str>>,
+    pub disabled: bool,
+}
+
 impl HostElement {
+    pub fn edited_stylesheet(&self) -> Option<&str> {
+        self.stylesheet.as_ref()?.css.as_deref()
+    }
+
+    pub fn stylesheet_disabled(&self) -> bool {
+        self.stylesheet.as_ref().is_some_and(|sheet| sheet.disabled)
+    }
+
     /// 편집기가 현재 갖고 있는 선택은 별도로 관리합니다.
     pub fn selection_request(&self) -> Option<SelectionRequest> {
         self.selection.as_deref().copied()
@@ -331,6 +347,12 @@ pub enum DocumentOperation {
         start: u32,
         end: u32,
         backward: bool,
+    },
+    /// 편집한 CSS가 없으면 원문을 사용한다. 빈 문자열은 모든 규칙을 삭제한 상태다.
+    SetStyleSheet {
+        node: HostNodeHandle,
+        css: Option<std::sync::Arc<str>>,
+        disabled: bool,
     },
     SetElementState {
         node: HostNodeHandle,

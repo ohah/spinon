@@ -189,3 +189,60 @@ fn namespace_creation_does_not_turn_mixed_case_elements_into_stylesheets() {
     let sources = collect_runtime_author_stylesheets(&document.snapshot()).unwrap();
     assert_eq!(sources.len(), 1);
 }
+
+#[test]
+fn rule_changes_recompute_connected_siblings_and_keep_previous_snapshots() {
+    let mut doc = HostDocument::new().unwrap();
+    let root = doc.reserve_node_handle().unwrap();
+    let sheet = doc.reserve_node_handle().unwrap();
+    let text = doc.reserve_node_handle().unwrap();
+    let owner = OwnerId::new(9054).unwrap();
+    let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+    element(&mut batch, root, "div", &[]);
+    element(&mut batch, sheet, "style", &[]);
+    batch.push(DocumentOperation::CreateText {
+        node: text,
+        data: "div {width:20px}".into(),
+    });
+    append(&mut batch, HostParent::Root, root);
+    append(&mut batch, HostParent::Node(root), sheet);
+    append(&mut batch, HostParent::Node(sheet), text);
+    doc.commit(batch).unwrap();
+    let initial = request(&doc);
+    let width = |q: &WorkRequest| {
+        let output = compute_request(q).unwrap();
+        output.roots[0]
+            .styles
+            .elements
+            .iter()
+            .find(|s| s.node_id == root.id())
+            .unwrap()
+            .properties["width"]
+            .clone()
+    };
+    let change = |doc: &mut HostDocument, css: Option<&str>, disabled| {
+        let before = doc.snapshot();
+        let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+        batch.push(DocumentOperation::SetStyleSheet {
+            node: sheet,
+            css: css.map(Into::into),
+            disabled,
+        });
+        doc.commit(batch).unwrap();
+        let after = doc.snapshot();
+        assert!(matches!(
+            invalidation::classify_style_invalidation(Some(&before), &after),
+            invalidation::RuntimeStyleInvalidation::Full
+        ));
+        assert_eq!(after.text_content(sheet), before.text_content(sheet));
+        width(&request(doc))
+    };
+    let edited = Some("div { width: 78px; }");
+    assert_eq!(width(&initial), "20px");
+    assert_eq!(change(&mut doc, edited, false), "78px");
+    assert_eq!(change(&mut doc, edited, true), "auto");
+    assert_eq!(change(&mut doc, edited, false), "78px");
+    assert_eq!(change(&mut doc, Some(""), false), "auto");
+    assert_eq!(change(&mut doc, None, false), "20px");
+    assert_eq!(width(&initial), "20px");
+}

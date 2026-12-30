@@ -18,6 +18,11 @@ R"SPINONJS(
       styleElements.add(this);
     }
     get sheet() { return sheetFor(checkedStyleElement(this)); }
+    get disabled() { return sheetFor(checkedStyleElement(this))?.disabled ?? false; }
+    set disabled(value) {
+      const sheet = sheetFor(checkedStyleElement(this));
+      if (sheet) sheet.disabled = value;
+    }
   }
   for (const name of ["title", "type", "media"]) {
     Object.defineProperty(HTMLStyleElement.prototype, name, {
@@ -49,7 +54,12 @@ R"SPINONJS(
     get href() { owner(sheetOwners, this); return null; }
     get ownerNode() { return currentOwner(owner(sheetOwners, this)); }
     get parentStyleSheet() { owner(sheetOwners, this); return null; }
-    get disabled() { owner(sheetOwners, this); return false; }
+    get disabled() { return owner(sheetOwners, this).disabled; }
+    set disabled(value) {
+      const state = owner(sheetOwners, this);
+      const disabled = Boolean(value);
+      if (disabled !== state.disabled) publishRules(state, state.items, state.edited, disabled);
+    }
     get title() {
       const state = owner(sheetOwners, this);
       const node = currentOwner(state);
@@ -58,10 +68,63 @@ R"SPINONJS(
     }
   }
 
+  function makeRule(sheet, [type, text, selector]) {
+    const rule = Object.create(selector === null ? CSSRule.prototype : CSSStyleRule.prototype);
+    ruleData.set(rule, {sheet, type, text, selector});
+    return rule;
+  }
+
+  function ruleSource(items) {
+    return items.map(rule => ruleData.get(rule).text).join("\n");
+  }
+
+  // 문서 변경이 수락된 뒤에만 현재 목록을 바꾼다. 이전 시트는 독립적으로 편집한다.
+  function publishRules(state, items, edited, disabled) {
+    const css = edited ? ruleSource(items) : "";
+    if (css.length + state.token.length > 1048576) fail("QuotaExceededError", "시트 변경이 너무 깁니다");
+    const node = currentOwner(state);
+    if (node) {
+      commit([{type: "setSheetRules", node: nodeId(node), token: state.token, css,
+        edited: Number(edited), disabled: Number(disabled)}]);
+    }
+    state.items = items;
+    state.edited = edited;
+    state.disabled = disabled;
+  }
+
   class CSSStyleSheet extends StyleSheet {
     get ownerRule() { owner(sheetOwners, this); return null; }
     get cssRules() { return owner(sheetOwners, this).rules; }
     get rules() { return owner(sheetOwners, this).rules; }
+    insertRule(rule, index = 0) {
+      const state = owner(sheetOwners, this);
+      requireArguments(arguments.length, 1, "insertRule");
+      const text = toDOMString(rule).toWellFormed();
+      const at = index >>> 0;
+      if (at > state.items.length) fail("IndexSizeError", "규칙 삽입 위치가 목록을 넘었습니다");
+      const input = JSON.stringify([ruleSource(state.items), text]);
+      if (input.length > 1048576) fail("QuotaExceededError", "규칙 요청이 너무 깁니다");
+      const parsed = JSON.parse(read(query.sheetRule, 0, at, input).text);
+      if (typeof parsed === "string") fail(parsed, "규칙을 이 위치에 넣을 수 없습니다");
+      const items = state.items.slice();
+      items.splice(at, 0, makeRule(this, parsed));
+      publishRules(state, items, true, state.disabled);
+      return at;
+    }
+    deleteRule(index) {
+      const state = owner(sheetOwners, this);
+      requireArguments(arguments.length, 1, "deleteRule");
+      const at = index >>> 0;
+      if (at >= state.items.length) fail("IndexSizeError", "삭제할 규칙이 없습니다");
+      const items = state.items.slice();
+      if (ruleData.get(items[at]).type === CSSRule.NAMESPACE_RULE &&
+          items.some(rule => ![CSSRule.IMPORT_RULE, CSSRule.NAMESPACE_RULE].includes(ruleData.get(rule).type))) {
+        fail("InvalidStateError", "다른 규칙이 참조할 수 있는 이름공간은 먼저 삭제할 수 없습니다");
+      }
+      const [removed] = items.splice(at, 1);
+      publishRules(state, items, true, state.disabled);
+      ruleData.get(removed).sheet = null;
+    }
   }
 
   class CSSRule {
@@ -90,11 +153,12 @@ R"SPINONJS(
 
   class CSSRuleList {
     constructor() { throw new TypeError("CSSRuleList를 직접 만들 수 없습니다"); }
-    get length() { return owner(ruleLists, this).length; }
+    get length() { return owner(ruleLists, this).items.length; }
     item(index) {
-      const items = owner(ruleLists, this);
+      const state = owner(ruleLists, this);
       requireArguments(arguments.length, 1, "item");
-      return items[index >>> 0] ?? null;
+      const at = index >>> 0;
+      return state.items[at] ?? null;
     }
   }
 
@@ -105,15 +169,14 @@ R"SPINONJS(
     const previous = styleSheets.get(node);
     if (previous && sheetOwners.get(previous).token === key.text) return previous;
     const sheet = Object.create(CSSStyleSheet.prototype);
-    const rows = JSON.parse(read(query.sheet, id, 1).text);
-    const items = rows.map(([type, text, selector]) => {
-      const rule = Object.create(selector === null ? CSSRule.prototype : CSSStyleRule.prototype);
-      ruleData.set(rule, {sheet, type, text, selector});
-      return rule;
-    });
-    const rules = indexed(Object.create(CSSRuleList.prototype), () => items.length, i => items[i] ?? null);
-    ruleLists.set(rules, items);
-    sheetOwners.set(sheet, {node, token: key.text, title: exactAttributeValue(node, "title") || null, rules});
+    const data = read(query.sheet, id, 1);
+    const state = {node, token: key.text, title: exactAttributeValue(node, "title") || null,
+      disabled: Boolean(data.value & 1), edited: Boolean(data.value & 2),
+      items: JSON.parse(data.text).map(row => makeRule(sheet, row))};
+    state.rules = indexed(Object.create(CSSRuleList.prototype),
+      () => state.items.length, i => state.items[i] ?? null);
+    ruleLists.set(state.rules, state);
+    sheetOwners.set(sheet, state);
     styleSheets.set(node, sheet);
     return sheet;
   }

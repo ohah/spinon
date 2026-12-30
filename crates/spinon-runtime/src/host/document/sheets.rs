@@ -1,5 +1,7 @@
 use super::{DocumentBatchOperation as Op, HostDocumentBridge};
-use spinon_core::{HostNodeHandle, HostNodeKind, HostParent};
+use spinon_core::{
+    DocumentChangeBatch, DocumentOperation, HostNodeHandle, HostNodeKind, HostParent,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// 조회한 연결에만 번호를 준다. 같은 본문을 대입하면 문서 번호가 같아도 시트는 교체된다.
@@ -92,14 +94,109 @@ impl HostDocumentBridge {
         Ok(Some(token))
     }
 
+    fn style_element(&self, id: i32) -> Option<&spinon_core::HostElement> {
+        match self.document.node(self.handle(id)?)?.kind() {
+            HostNodeKind::Element(el) if el.local_name() == "style" => Some(el),
+            _ => None,
+        }
+    }
+
+    pub(super) fn sheet_flags(&self, id: i32) -> i32 {
+        self.style_element(id).map_or(0, |el| {
+            i32::from(el.stylesheet_disabled()) | (i32::from(el.edited_stylesheet().is_some()) << 1)
+        })
+    }
+
+    // 본문과 별개로 시트에만 쓰는 단일 연산이다. 수명이 끝난 연결에는 쓸 수 없다.
+    pub(super) fn edit_sheet(
+        &mut self,
+        id: i32,
+        token: &str,
+        disabled: bool,
+        css: Option<String>,
+    ) -> Result<super::SpinonDocumentReceipt, String> {
+        if !self
+            .sheets
+            .observed
+            .get(&id)
+            .is_some_and(|key| key.to_string() == token)
+            || self.sheet_token(id)?.is_none()
+        {
+            return Err("스타일시트의 연결이 바뀌었습니다".into());
+        }
+        let node = self.handle(id).ok_or("시트 요소가 없습니다")?;
+        let owner = self
+            .document
+            .node(node)
+            .ok_or("시트 요소가 사라졌습니다")?
+            .owner();
+        let usage = self
+            .string_usage
+            .get_mut(&id)
+            .ok_or("시트 사용량이 없습니다")?;
+        let units = css.as_deref().map_or(0, |s| s.encode_utf16().count());
+        let mut total = self
+            .string_units
+            .checked_sub(usage.sheet_units)
+            .ok_or("시트 사용량이 잘못됐습니다")?;
+        super::batch::add_string_units(&mut total, units)?;
+        let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
+        batch.push(DocumentOperation::SetStyleSheet {
+            node,
+            css: css.map(Into::into),
+            disabled,
+        });
+        let receipt = self.document.commit(batch).map_err(|e| e.to_string())?;
+        usage.sheet_units = units;
+        self.string_units = total;
+        self.verified_scan = None;
+        let mut receipt = super::SpinonDocumentReceipt::from(receipt);
+        receipt.node_count = self.node_count();
+        Ok(receipt)
+    }
+
+    /// 연결 교체와 원래 변경을 같은 묶음에서 처리한다. 실패 시 사용량과 규칙도 함께 되돌린다.
+    pub(super) fn reset_edited_sheets(
+        &self,
+        batch: &mut DocumentChangeBatch,
+        stage: &mut super::DocumentStage,
+        replaced: &[i32],
+    ) -> Result<(), String> {
+        for &id in replaced {
+            if self.sheet_flags(id) == 0 {
+                continue;
+            }
+            let node = self.handle(id).ok_or("교체할 시트가 없습니다")?;
+            let usage = stage
+                .string_usage
+                .get_mut(&id)
+                .ok_or("시트 사용량이 없습니다")?;
+            stage.string_units = stage
+                .string_units
+                .checked_sub(usage.sheet_units)
+                .ok_or("시트 사용량이 잘못됐습니다")?;
+            usage.sheet_units = 0;
+            batch.push(DocumentOperation::SetStyleSheet {
+                node,
+                css: None,
+                disabled: false,
+            });
+        }
+        Ok(())
+    }
+
     fn sheet_rules(&self, id: i32) -> Result<Vec<u16>, String> {
         let handle = self.handle(id).ok_or("시트를 찾지 못했습니다")?;
-        let source = self
-            .document
-            .text_content(handle)
-            .ok_or("시트 본문이 없습니다")?;
-        let css = String::from_utf16(source.code_units())
-            .map_err(|_| "시트 본문에 잘못된 UTF-16이 있습니다")?;
+        let css = if let Some(css) = self.style_element(id).and_then(|e| e.edited_stylesheet()) {
+            css.to_owned()
+        } else {
+            let source = self
+                .document
+                .text_content(handle)
+                .ok_or("시트 본문이 없습니다")?;
+            String::from_utf16(source.code_units())
+                .map_err(|_| "시트 본문에 잘못된 UTF-16이 있습니다")?
+        };
         let rules = spinon_style::cssom_rules(&css).ok_or("CSS 규칙을 읽지 못했습니다")?;
         let rows: Vec<_> = rules
             .into_iter()
