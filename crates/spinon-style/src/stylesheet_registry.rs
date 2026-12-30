@@ -6,7 +6,10 @@ use std::{
 };
 mod css_profile;
 mod cssom;
-pub use cssom::{CssomInsertError, CssomRule, cssom_rule_for_insert, cssom_rules};
+pub use cssom::{
+    CssomInsertError, CssomRule, cssom_rule_for_insert, cssom_rule_parts, cssom_rules,
+    cssom_selector,
+};
 mod font_defaults;
 mod raw_style;
 mod root_html_diagnostics;

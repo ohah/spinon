@@ -106,9 +106,113 @@ pub fn cssom_rule_for_insert(
     serialize(&rule, &guard).ok_or(CssomInsertError::InvalidState)
 }
 
+/// CSSStyleRule의 선택자 하나를 해당 시트의 이름공간으로 해석한다.
+/// 전체 규칙을 만들어 파싱하면 선택자 뒤의 선언 블록까지 허용할 수 있다.
+pub fn cssom_selector(namespaces: &str, input: &str) -> Option<String> {
+    use selectors::parser::{ParseRelative, SelectorList};
+    use style::selector_parser::SelectorParser;
+
+    let _preferences = acquire_standard_stylo_preferences();
+    initialize_stylo_preferences();
+    let lock = SharedRwLock::new();
+    let sheet = parse(namespaces, &lock)?;
+    let guard = lock.read();
+    let contents = sheet.contents(&guard);
+    let parser = SelectorParser {
+        stylesheet_origin: Origin::Author,
+        namespaces: &contents.namespaces,
+        url_data: &contents.url_data,
+        for_supports_rule: false,
+    };
+    let mut tokens = cssparser::Parser::new(input);
+    let list = SelectorList::parse(&parser, &mut tokens, ParseRelative::No).ok()?;
+    tokens.expect_exhausted().ok()?;
+    Some(list.to_css_string())
+}
+
+/// 시트에서 직렬화한 스타일 규칙의 선언과 중첩 부분을 분리한다.
+/// 중괄호를 기준으로 자르면 선택자와 선언 값 안의 문자열이 깨진다.
+pub fn cssom_rule_parts(namespaces: &str, input: &str) -> Option<(String, String)> {
+    let _preferences = acquire_standard_stylo_preferences();
+    initialize_stylo_preferences();
+    let lock = SharedRwLock::new();
+    let sheet = parse(&format!("{namespaces}\n{input}"), &lock)?;
+    let guard = lock.read();
+    let rules = sheet.contents(&guard).rules.read_with(&guard);
+    let (CssRule::Style(rule), prefix) = rules.0.split_last()? else {
+        return None;
+    };
+    if !prefix.iter().all(|r| matches!(r, CssRule::Namespace(..))) {
+        return None;
+    }
+    let style = rule.read_with(&guard);
+    let mut declarations = String::new();
+    style
+        .block
+        .read_with(&guard)
+        .to_css(&mut declarations)
+        .ok()?;
+    let mut children = String::new();
+    if let Some(list) = &style.rules {
+        let nested = list.read_with(&guard);
+        if !nested.is_empty() {
+            nested
+                .to_css_block_without_opening(&guard, &mut children)
+                .ok()?;
+        }
+    }
+    Some((declarations, children))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rule_selector_consumes_the_entire_input_with_its_own_namespaces() {
+        let ns = r#"@namespace x url("urn:x");"#;
+        assert_eq!(cssom_selector(ns, " x|p , b ").as_deref(), Some("x|p, b"));
+        assert_eq!(
+            cssom_selector("", r#"[title="}"]"#).as_deref(),
+            Some(r#"[title="}"]"#)
+        );
+        for bad in [
+            "",
+            ",b",
+            "a,",
+            "p; b",
+            "a{}",
+            "a{width:0} b",
+            "x|p",
+            ":not(",
+        ] {
+            assert_eq!(cssom_selector("", bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn rule_parts_keep_nested_rules_and_quoted_delimiters() {
+        let (css, tail) = cssom_rule_parts(
+            "",
+            r#"[title="}"] { width: 12px; --token: "}"; & > b { height: 14px } }"#,
+        )
+        .unwrap();
+        assert!(
+            css.contains("width: 12px;") && css.contains(r#""}""#),
+            "{css:?}"
+        );
+        assert!(!css.contains("height"));
+        assert!(
+            tail.contains("height: 14px;") && tail.ends_with('}'),
+            "{tail:?}"
+        );
+        assert_eq!(cssom_rule_parts("", "a{} b{}"), None);
+        assert_eq!(cssom_rule_parts("", "@media screen{}"), None);
+        assert_eq!(
+            cssom_rule_parts(r#"@namespace x url("urn:x");"#, "x|a{}"),
+            Some((String::new(), String::new()))
+        );
+    }
 
     #[test]
     fn single_rule_edit_checks_syntax_before_accepting_the_candidate() {

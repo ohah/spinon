@@ -229,3 +229,40 @@ fn only_a_single_dom_sheet_operation_can_target_the_connected_renderer_sheet() {
         .is_err()
     );
 }
+
+#[test]
+fn declaration_queries_keep_the_document_unchanged_even_on_retry_or_invalid_input() {
+    let mut doc = input("p{width:10px}");
+    let before = doc.snapshot();
+    let before_usage = doc.string_units;
+    let request = serde_json::json!(["width: 10px;", r#"["width","29px"]"#]).to_string();
+    let units: Vec<u16> = request.encode_utf16().collect();
+    let mut short = [0xffff];
+    let (status, first) = query(&mut doc, QUERY_RULE_STYLE, 0, 2, &units, &mut short);
+    assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+    assert_eq!(short, [0xffff]);
+    let mut output = vec![0; first.output_length];
+    let (status, second) = query(&mut doc, QUERY_RULE_STYLE, 0, 2, &units, &mut output);
+    assert_eq!(status, CALLBACK_OK);
+    assert_eq!(second.output_length, first.output_length);
+    let result: serde_json::Value =
+        serde_json::from_str(&String::from_utf16(&output).unwrap()).unwrap();
+    assert_eq!(result["cssText"], "width: 29px !important;");
+    assert_eq!(result["value"], "10px");
+    assert_eq!(result["write"], true);
+    let malformed: Vec<u16> = "[]".encode_utf16().collect();
+    let too_long = vec![32; crate::host::document::MAX_VALUE_UNITS + 1];
+    for (node, mode, body) in [
+        (2, 2, &units),
+        (0, 13, &units),
+        (0, 6, &units),
+        (0, 5, &malformed),
+        (0, 1, &too_long),
+    ] {
+        let (status, _) = query(&mut doc, QUERY_RULE_STYLE, node, mode, body, &mut short);
+        assert_eq!(status, CALLBACK_REJECTED);
+        assert_eq!(short, [0xffff]);
+    }
+    assert_eq!(before, doc.snapshot());
+    assert_eq!(before_usage, doc.string_units);
+}

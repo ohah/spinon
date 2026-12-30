@@ -5,18 +5,24 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 
 const [dir,android,ios,...flags]=process.argv.slice(2);
-const edit=flags.includes('--edit'),flag=flags.includes('--before');
-const reentry=flags.includes('--reentry');
-assert.ok(!reentry||(!edit&&!flag));
-const missing=edit?'행 0 ["편집 제공",false]':'행 0 ["목록 제공",false]';
+const inputs={
+  '--edit':['edit.js',26,'편집 제공'],
+  '--reentry':['reentry.js',4],
+  '--declaration':['declaration.js',25,'선언 제공'],
+  '--declaration-edges':['declaration-edges.js',9],
+};
+const flag=flags.includes('--before'),modes=flags.filter(f=>f!=='--before');
+assert.ok(flags.length===new Set(flags).size&&modes.length<=1);
+const [fileName,count,first]=modes.length?inputs[modes[0]]:['lifecycle.js',26,'목록 제공'];
+assert.ok(!flag||first);
+const missing='행 0 '+JSON.stringify([first,false]);
 assert.ok(dir&&/^emulator-\d+$/.test(android)&&/^[\da-f-]{36}$/i.test(ios));
-assert.ok(flags.every(f=>f==='--edit'||f==='--before'||f==='--reentry'));
 const out=resolve(dir),file=name=>join(out,name);
 mkdirSync(out,{mode:0o700});
 const run=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8',timeout:120000,stdio:'pipe'}).trim();
 const hash=data=>createHash('sha256').update(data).digest('hex');
 const html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>p { width: 17px }</style></head><body><div id="box"></div></body></html>';
-const source=readFileSync(new URL(reentry?'reentry.js':edit?'edit.js':'lifecycle.js',import.meta.url),'utf8');
+const source=readFileSync(new URL(fileName,import.meta.url),'utf8');
 const session='spinon-sheets-'+randomUUID();
 const agent=(...args)=>run(process.env.AGENT_BROWSER_BIN||'agent-browser','--session',session,...args);
 let browser,rows;
@@ -27,7 +33,7 @@ try{
   const probe='(()=>{'+source+'\nreturn compareSheets()})()';
   rows=JSON.parse(agent('eval',probe));
   assert.deepEqual(JSON.parse(agent('eval',probe)),rows);
-  assert.equal(rows.length,reentry?4:26);
+  assert.equal(rows.length,count);
 }finally {agent('close');}
 const code='(()=>{'+source+'\nconst observed=compareSheets(),expected='+JSON.stringify(rows)+';'+
   'if(JSON.stringify(observed)!==JSON.stringify(expected)){'+

@@ -14,11 +14,11 @@ import {simctl} from '../src/common.mjs';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,android,ios,socket,bundler,kind,control]=process.argv.slice(2);
-assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit')&&bundler==='vite');
+assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit'||control==='--before-declaration'&&kind==='rulestyle')&&bundler==='vite');
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','rulestyle','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -33,7 +33,7 @@ const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
 const names=kind==='names';
 const family=kind==='families';
-const layout=kind==='ruleedit'||kind==='sheets'||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
+const layout=kind==='rulestyle'||kind==='ruleedit'||kind==='sheets'||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
 const css=readFileSync(new URL(family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function checkNames(checks) {
   assert.ok(checks.length);
@@ -120,7 +120,8 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     for(const n of [1,2]) {
       const {x,y,width,height}=button;
       host.tap(...[x+width/2,y+height/2].map(v=>String(Math.round(v))));
-      const expected=control==='--before-edit'&&!web?'실패 Error 규칙 편집 누락':
+      const expected=control==='--before-declaration'&&!web?'실패 Error 규칙 선언 누락':
+        control==='--before-edit'&&!web?'실패 Error 규칙 편집 누락':
         control==='--before-sheets'&&!web?'실패 Error styleSheets 누락':
         control==='--before-families'&&!web?'실패 Error 0 ["처음 계산","",null,null]':
         control==='--before-names'&&!web?'실패 Error 한글 이름 InvalidCharacterError':'일치 '+reference.checks.length+' · '+n+'회';

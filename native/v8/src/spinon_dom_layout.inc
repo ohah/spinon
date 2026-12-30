@@ -140,12 +140,15 @@ R"SPINONJS(
     fail("NoModificationAllowedError", "계산 스타일은 변경할 수 없습니다");
   }
   class CSSStyleDeclaration {
-    constructor() { throw new TypeError("요소의 style 또는 getComputedStyle로 읽습니다"); }
+    constructor() { throw new TypeError("요소·규칙의 style 또는 getComputedStyle로 읽습니다"); }
     get length() { return propertyNamesOf(this).length; }
-    get parentRule() { ownerOfStyle(this); return null; }
+    get parentRule() {
+      const source = ownerOfStyle(this);
+      return ruleData.has(source) ? source : null;
+    }
     get cssText() {
       const element = ownerOfStyle(this);
-      return inlineStyles.get(element) === this ? inlineData(element).cssText : "";
+      return writableDeclaration(element, this) ? declarationData(element).cssText : "";
     }
     set cssText(value) {
       writeStyle(editableStyle(this), 4, value == null ? "" : toDOMString(value));
@@ -163,7 +166,7 @@ R"SPINONJS(
       const element = ownerOfStyle(this);
       requireArguments(arguments.length, 1, "getPropertyPriority");
       const key = toDOMString(name);
-      return inlineStyles.get(element) === this && inlineData(element, 0, key).important ? "important" : "";
+      return writableDeclaration(element, this) && declarationData(element, 0, key).important ? "important" : "";
     }
     setProperty(name, value, priority = "") {
       requireArguments(arguments.length, 2, "setProperty");
@@ -175,6 +178,9 @@ R"SPINONJS(
       return writeStyle(editableStyle(this), 3, toDOMString(name));
     }
   }
+  Object.defineProperty(CSSStyleDeclaration.prototype, Symbol.toStringTag, {
+    configurable: true, value: "CSSStyleDeclaration",
+  });
   Object.defineProperty(CSSStyleDeclaration.prototype, Symbol.iterator, {
     configurable: true, writable: true, value: Array.prototype.values,
   });

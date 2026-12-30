@@ -21,6 +21,7 @@ R"SPINONJS(
     activeInput: 18,
     sheet: 19,
     sheetRule: 20,
+    ruleStyle: 21,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -803,6 +804,7 @@ R"SPINONJS(
 #include "spinon_dom_clone.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_sheets.inc"
+#include "spinon_dom_rule_style.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"
 #include "spinon_dom_aria.inc"

@@ -1,0 +1,78 @@
+function compareSheets() {
+  const rows=[],row=(...values)=>rows.push(values);
+  const head=document.head,el=document.createElement('style');
+  const source='p { width: 20px; height: 10px } b{color:red}';
+  el.textContent=source;
+  head.appendChild(el);
+  const s=el.sheet,l=s.cssRules,r=l[0],other=l[1],d=r.style;
+  row('선언 제공',!!d);
+  if(!d)return rows;
+  const reject=f=>{try{f();return '성공';}catch(e){return [e.name,e.code??0];}};
+  row('연결',r.style===d,d.parentRule===r,d instanceof CSSStyleDeclaration,
+      Object.prototype.toString.call(d),r.parentStyleSheet===s,r.parentRule);
+  row('열거',d.cssText,d.length,d[0],d.item(1),d.item(2),Array.from(d),d.width,d.getPropertyValue('height'));
+  d.width='30px';
+  row('대입',r.cssText,r.style===d,l[0]===r,other===l[1],el.textContent===source);
+  d.setProperty('width','47px','ImPoRtAnT');
+  row('중요',d.getPropertyPriority('width'),d.width,d.cssText,r.cssText);
+  d.setProperty('width','22px','bad');
+  d.height='10px; width: 9px';
+  d.setProperty('unknown','green');
+  row('거절',d.cssText,r.cssText);
+  d.width='6px';
+  row('덮기',d.getPropertyPriority('width'),d.width,d.removeProperty('height'),d.removeProperty('height'),d.cssText);
+  d.cssText='width: 25px !important; height:16px; bad; width: 2px';
+  row('목록',d.cssText,d.length,d[0],d[1],r.cssText);
+  r.style='height:17px; color: red';
+  row('전달',r.style===d,d.cssText,r.cssText);
+  d.cssText='';
+  row('비움',d.length,d[0]===undefined,r.cssText,d.parentRule===r);
+  r.selectorText='  p, b  ';
+  row('선택자',r.selectorText,r.cssText,l[0]===r);
+  for(const invalid of ['','?','p,','p{}','x{width:2px} div','p; b',':not(','unknown|b'])r.selectorText=invalid;
+  row('선택자 거절',r.selectorText,r.cssText,d===r.style,l.length);
+  r.selectorText='[title="}"]';
+  d.setProperty('color','red');
+  row('기호',r.selectorText,d.cssText,r.cssText);
+  d.setProperty('--token','33px');
+  row('사용자 속성',d.getPropertyValue('--token'),d.removeProperty('--token'),d.length);
+  const descriptor=key=>Object.getOwnPropertyDescriptor(CSSStyleRule.prototype,key);
+  row('수신자',reject(()=>descriptor('style').get.call(other.style)),
+      reject(()=>descriptor('selectorText').set.call({},'i')),reject(()=>{r.selectorText=Symbol();}),
+      reject(()=>d.setProperty('width')),reject(()=>d.removeProperty()));
+  const order=[];
+  d.setProperty({toString(){order.push('이름');return 'width';}},
+      {toString(){order.push('값');return '13px';}},{toString(){order.push('중요');return '';}});
+  row('변환',order,r.cssText,d.getPropertyValue('width'));
+  s.insertRule('em{}',0);
+  r.selectorText='section > p';
+  row('앞 추가',l[1]===r,r.style===d,l[1].cssText,other===l[2]);
+  s.disabled=true;
+  d.width='27px';
+  row('꺼진 시트',s.disabled,r.cssText,d.width,el.textContent===source);
+  s.disabled=false;
+  s.deleteRule(1);
+  d.width='38px';
+  r.selectorText='h1';
+  row('삭제',d.parentRule===r,r.parentStyleSheet,r.cssText,l.length,l[1]===other,other.cssText);
+  const saved=other.style;
+  el.textContent=source;
+  other.selectorText='span';
+  saved.color='blue';
+  row('분리',s.ownerNode,other.parentStyleSheet===s,other.cssText,el.sheet.cssRules[1].cssText,el.sheet!==s);
+  const current=el.sheet,one=current.cssRules[0],css=one.style;
+  css.width={toString(){current.deleteRule(0);return '55px';}};
+  row('변환 중 삭제',one.parentStyleSheet,css.parentRule===one,one.cssText,current.cssRules[0].cssText);
+  const last=current.cssRules[0];
+  last.selectorText={toString(){el.firstChild.data=source;return 'body';}};
+  row('변환 중 교체',current.ownerNode,last.cssText,el.sheet.cssRules[1].cssText);
+  el.textContent='@namespace x url("urn:x"); p { width: 16px }';
+  const named=el.sheet.cssRules[1];
+  named.selectorText='x|a';
+  row('이름공간',named.selectorText,named.style.width,named.cssText);
+  named.selectorText='y|b';
+  row('미등록 접두어',named.selectorText,named.style.parentRule===named);
+  el.remove();
+  row('복원',document.styleSheets.length);
+  return rows;
+}

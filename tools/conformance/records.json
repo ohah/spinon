@@ -374,5 +374,9 @@
   "spec/internal/evidence/c29-rule-edit-2026-12-30": {
     "files": 265,
     "sha256": "7c4df76d7f6bb71935fe4bb4a1ced1fa287adbda07b5349a2ab57f722eadc5c6"
+  },
+  "spec/internal/evidence/c29-rule-declaration-2026-12-30": {
+    "files": 271,
+    "sha256": "07decafeeb4ebb60b2b5d83aee12ff772be17604478f7c52b24de3bce5b1a0b5"
   }
 }

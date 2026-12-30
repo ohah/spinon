@@ -95,6 +95,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+declaration_dir=spec/internal/evidence/c29-rule-declaration-2026-12-30
+node packages/cli/scripts/verify-dom.mjs "$declaration_dir" rulestyle
+node tools/css-reference/cssom-sheets/verify-declaration.mjs "$declaration_dir"
+for kind in ruleedit sheets inline indices; do
+  node packages/cli/scripts/verify-dom.mjs "$declaration_dir/$kind" "$kind"
+done
 edit_dir=spec/internal/evidence/c29-rule-edit-2026-12-30
 node packages/cli/scripts/verify-dom.mjs "$edit_dir" ruleedit
 node tools/css-reference/cssom-sheets/verify-edit.mjs "$edit_dir"

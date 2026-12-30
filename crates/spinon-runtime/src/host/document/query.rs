@@ -37,6 +37,7 @@ const QUERY_INPUT_VALUE: i32 = 17;
 const QUERY_ACTIVE_INPUT: i32 = 18;
 const QUERY_SHEET: i32 = 19;
 const QUERY_SHEET_RULE: i32 = 20;
+const QUERY_RULE_STYLE: i32 = 21;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -82,7 +83,10 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
 }
 
 unsafe fn query_name(query: &SpinonDocumentQuery) -> Result<String, String> {
-    if matches!(query.kind, QUERY_INLINE_STYLE | QUERY_SHEET_RULE) {
+    if matches!(
+        query.kind,
+        QUERY_INLINE_STYLE | QUERY_SHEET_RULE | QUERY_RULE_STYLE
+    ) {
         if query.name_length > super::MAX_VALUE_UNITS {
             return Err("QuotaExceededError: CSS 요청이 너무 깁니다".to_owned());
         }
@@ -108,6 +112,11 @@ fn read_query(
     match query.kind {
         QUERY_EQUAL => {
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
+            result.exists = 1;
+        }
+        QUERY_RULE_STYLE if query.node_id == 0 => {
+            let input = unsafe { query_name(query)? };
+            output = css::rule_style(query.index, &input)?;
             result.exists = 1;
         }
         QUERY_SHEET_RULE if query.node_id == 0 => {

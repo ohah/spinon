@@ -624,11 +624,12 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
   std::vector<uint16_t> name;
   if (args.Length() > 3) {
     v8::Local<v8::String> input = args[3].As<v8::String>();
-    // 인라인 선언과 규칙 삽입은 이름보다 긴 CSS 본문을 받는다.
+    // 인라인 선언과 규칙 편집은 이름보다 긴 CSS 본문을 받는다.
     constexpr int32_t kInlineStyleQuery = 11;
     constexpr int32_t kSheetRuleQuery = 20;
+    constexpr int32_t kRuleStyleQuery = 21;
     const int32_t kind = args[0].As<v8::Int32>()->Value();
-    if (kind == kInlineStyleQuery || kind == kSheetRuleQuery) {
+    if (kind == kInlineStyleQuery || kind == kSheetRuleQuery || kind == kRuleStyleQuery) {
       if (input->Length() > kMaximumValueUnits) {
         ThrowDocumentError(isolate, "QuotaExceededError: CSS 요청이 너무 깁니다", true);
         return;

@@ -4,7 +4,11 @@ R"SPINONJS(
   const serializedStyle = new WeakSet();
   const inlineIndex = key => typeof key === "string" && /^(0|[1-9][0-9]*)$/.test(key)
     && Number(key) < 4294967295;
-  function inlineData(element, mode = 0, input = "") {
+  function writableDeclaration(element, style) {
+    return inlineStyles.get(element) === style || ruleData.get(element)?.style === style;
+  }
+  function declarationData(element, mode = 0, input = "") {
+    if (ruleData.has(element)) return ruleDeclaration(element, mode, input);
     if (input.length > 1048576) fail("QuotaExceededError", "인라인 선언 요청이 너무 깁니다");
     const result = read(query.inlineStyle, nodeId(element), serializedStyle.has(element) ? mode | 8 : mode, input);
     if (!result.exists) fail("InvalidStateError", "인라인 선언을 읽을 수 없습니다");
@@ -12,11 +16,12 @@ R"SPINONJS(
   }
   function editableStyle(style) {
     const owner = ownerOfStyle(style);
-    if (inlineStyles.get(owner) !== style) readOnlyStyle.call(style);
+    if (!writableDeclaration(owner, style)) readOnlyStyle.call(style);
     return owner;
   }
   function writeStyle(element, mode, input) {
-    const data = inlineData(element, mode, input);
+    if (ruleData.has(element)) return ruleDeclaration(element, mode, input).value;
+    const data = declarationData(element, mode, input);
     // 결과 크기 협상 뒤 한 번만 제출한다. 작성자 검사와 실패 원자성은 일반 DOM 변경과 같다.
     if (data.write) {
       commit([{type:"setAttribute",node:nodeId(element),name:"style",value:data.cssText}]);
@@ -35,12 +40,12 @@ R"SPINONJS(
   }
   function styleProperty(style, name) {
     const element = ownerOfStyle(style);
-    return inlineStyles.get(element) === style ? inlineData(element, 0, name).value
+    return writableDeclaration(element, style) ? declarationData(element, 0, name).value
       : computedValue(element, asciiLower(name));
   }
   function propertyNamesOf(style) {
     const element = ownerOfStyle(style);
-    return inlineStyles.get(element) === style ? inlineData(element).names : computedNamesFor(element);
+    return writableDeclaration(element, style) ? declarationData(element).names : computedNamesFor(element);
   }
   function inlineStyleFor(element) {
     requireNodeType(element, 1, "Element");
@@ -91,7 +96,7 @@ R"SPINONJS(
     set(value) { inlineStyleFor(this).cssText = value; },
   });
 
-  // 인라인 선언에만 연결하는 속성이다.
+  // 요소와 스타일 규칙의 선언에 연결하는 추가 속성이다.
   for (const [key, name] of [
     ["border","border"],
     ["left","left"], ["top","top"], ["right","right"], ["bottom","bottom"],

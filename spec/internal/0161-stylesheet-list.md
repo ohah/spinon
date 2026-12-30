@@ -25,7 +25,7 @@ console.log(element.sheet === first) // false
 
 - CSSStyleSheet는 StyleSheet를 상속한다. type은 text/css, href, parentStyleSheet, ownerRule은 null, disabled는 false다. title은 제목이 비면 null이다. cssRules와 rules는 같은 CSSRuleList를 가리킨다.
 - 두 목록은 length, 숫자 프로퍼티, item과 반복을 제공한다. item은 부호 없는 32비트 번호로 변환한다. 범위 밖이면 item은 null, 대괄호는 undefined를 돌려준다. item의 인수 누락, Symbol 번호, 잘못된 수신자와 직접 생성은 TypeError다.
-- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치, 중첩 규칙의 직접 탐색·변경, 규칙의 선언 편집과 직접 만든 시트는 범위 밖이다.
+- CSSRule의 type, cssText, parentStyleSheet, parentRule과 CSSStyleRule의 selectorText를 읽는다. 최상위 규칙의 parentRule은 null이다. 원본 스타일을 Stylo로 읽고 직렬화한다. 잘못된 규칙은 파서의 복구 동작을 따른다. 외부 import를 가져오지 않는다. 다른 엔진과의 전체 문자열 일치, 중첩 규칙의 직접 탐색·변경과 직접 만든 시트는 범위 밖이다.
 
 ## 규칙 편집과 비활성화
 
@@ -52,11 +52,40 @@ console.log(rule.parentStyleSheet, rule.cssText) // null, "#box { width: 93px; }
 - HTMLStyleElement.disabled와 StyleSheet.disabled는 동일한 연결에서 함께 바뀐다. 시트가 없는 요소에서는 false를 읽고 대입은 무시한다. 비활성 시트는 목록에 남지만 계산 대상에서 빠진다. 분리된 시트의 활성 상태와 규칙은 새 연결에 영향을 주지 않는다.
 - 두 모바일 환경에서는 DOM 소유와 렌더러 소유의 연결된 style에 같은 규칙 편집을 허용한다. 렌더러 소유 요소의 본문과 속성에 대한 기존 쓰기 제한은 유지한다. 화면 너비는 후속 제출에서 확인하며 웹은 브라우저의 CSSOM을 따른다. 규칙 전체를 직렬화해 반영하므로 비용은 시트 크기에 따라 달라진다. 파서의 정규화로 원래 공백·주석과 표기가 다를 수 있다. 스타일 계산이 지원하는 CSS 범위는 기존 렌더링 프로필을 따른다.
 
+## 규칙의 선언과 선택자
+
+0.1.0-draft · [사전 판정](../../plan/c29-rule-declaration.md) · [변경 전후 결과](evidence/c29-rule-declaration-2026-12-30/README.md)
+
+```js
+const sheet = document.querySelector("style").sheet
+const index = sheet.insertRule("#box { width: 91px }", sheet.cssRules.length)
+const rule = sheet.cssRules[index]
+const declaration = rule.style
+declaration.width = "82px"
+rule.selectorText = "#box, .other"
+declaration.setProperty("width", "67px", "important")
+console.log(rule.cssText) // #box, .other { width: 67px !important; }
+sheet.deleteRule(index)
+declaration.width = "5px"
+console.log(rule.parentStyleSheet, declaration.parentRule === rule) // null, true
+```
+
+- 최상위 CSSStyleRule의 style은 항상 같은 CSSStyleDeclaration이다. [요소의 선언](0153-inline-style.md)과 같은 파서로 cssText, 번호·순회, 속성별 읽기·쓰기, 우선순위와 제거를 처리한다. rule.style에 문자열을 대입하면 같은 객체의 cssText가 바뀐다. 선언의 parentRule은 소유 규칙이고, 인라인 선언과 계산값의 parentRule은 null이다.
+- selectorText를 대입하면 시트에 등록된 이름공간을 적용해 선택자 목록 전체를 파싱한다. 목록에 잘못된 선택자, 선언 블록이나 알 수 없는 접두어가 있으면 이전 값이 유지된다. 변환 중 발생한 예외는 전달한다. 다른 수신자를 사용하거나 필수 인수를 빠뜨리면 TypeError다.
+- 번호가 바뀌어도 선언과 규칙은 그대로다. 삭제한 규칙은 선언의 부모로 남고 이후의 작성은 해당 규칙에만 보인다. 원문을 다시 대입해 시트가 교체되면 기존 규칙의 편집은 이전 시트에만 보인다. 입력을 문자열로 바꾸는 중에 연결이 교체되거나 규칙이 삭제되어도 같은 원칙을 따른다.
+- [모바일 구현](../../native/v8/src/spinon_dom_rule_style.inc)은 연결된 규칙의 변경을 현재 시트에 한 번 제출한다. 성공 뒤에만 규칙의 문자열과 선언을 갱신한다. style 요소의 원문과 렌더러 소유권은 유지한다. 시트가 비활성 상태여도 선언은 수정할 수 있고 화면의 계산 결과에는 재활성화 뒤 반영된다. 웹은 브라우저의 CSSOM을 사용한다.
+- 기존 규칙을 처음 읽을 때 파서가 돌려준 선언 순서를 유지한다. 전체 대입은 인라인 선언과 같이 일반 선언 뒤에 중요 선언을 정렬한다. 중첩 부분은 부모 선언의 교체나 제거 뒤에도 보존한다. 중첩 규칙 객체의 직접 편집, 모든 선택자·속성의 렌더링과 브라우저별 직렬화 완전 일치는 판정하지 않았다.
+
 ## 내부 조회
 
 [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs)의 종류 19는 [시트 연결](../../crates/spinon-runtime/src/host/document/sheets.rs)을 조회한다. 노드와 필드가 모두 0이면 문서 순서의 외부 키 JSON 배열을 반환한다. 양수 노드의 필드 0은 연결 번호의 십진 문자열, 필드 1은 규칙별 유형·문자열·선택자 또는 null의 세 항목을 담은 JSON 배열이다. 필드 1의 정수 결과에서 하위 비트는 비활성, 다음 비트는 규칙 편집 여부를 나타낸다. 문서 버전이 그대로여도 연결이 바뀔 수 있다. 연결이 없으면 exists가 거짓이다. 알 수 없는 키나 필드, 잘못된 UTF-16과 번호 소진은 오류다. 길이 조회 후 다시 읽을 때 같은 연결 번호를 사용한다.
 
 [조회 20](../../crates/spinon-runtime/src/host/document/query/css.rs)은 노드 0, 삽입 위치, 현재 규칙의 문자열과 새 규칙 문자열을 순서대로 담은 JSON 배열을 받는다. Stylo의 단일 규칙 파서로 유형·표기·선택자 배열 또는 오류 이름을 돌려준다. 이 조회는 입력을 확정하지 않는다.
+
+[조회 21](../../crates/spinon-runtime/src/host/document/query/css.rs)은 노드 0과 문자열 둘을 담은 JSON 배열로 변경 후보를 계산한다. 입력의 합계는 JSON 표기를 포함해 UTF-16 코드 단위 1,048,576개까지다. 초과하면 QuotaExceededError다.
+
+- 번호 0~4는 현재 선언 본문과 인수를 받는다. 순서대로 조회, 일반 대입, 중요 대입, 제거, 전체 대입이며 기존 순서를 유지할 때는 비트 8을 더한다. 결과는 인라인 선언과 같은 cssText, names, value, important, write다.
+- 번호 5는 시트의 이름공간 규칙과 새 선택자를 받아 직렬화한 선택자나 null을 돌려준다. 6은 이름공간 규칙과 기존 스타일 규칙 전체를 받아 선언 문자열 및 중첩 부분을 돌려준다. 중첩 부분이 있으면 닫는 중괄호를 포함한다. [파서](../../crates/spinon-style/src/stylesheet_registry/cssom.rs)는 한 번에 스타일 규칙 하나를 분리한다.
 
 [변경 10](../../crates/spinon-runtime/src/host/document/callback.rs)은 DOM 발신자의 단일 명령만 허용한다. node_id는 대상, name은 연결 번호, parent_id와 before_id는 각각 비활성 여부와 편집 여부의 0 또는 1이다. value는 편집한 CSS다. 편집하지 않은 빈 입력과 모든 규칙을 삭제한 빈 입력을 구별한다. [문서 변경](../../crates/spinon-core/src/document/mutation.rs)은 연결이 유효한 style의 별도 상태를 갱신한다. 변경 실패 시 이전 목록, 사용량과 스냅샷을 유지한다. 원문과 별도로 편집한 CSS도 문서 총량에 포함한다. 연결 교체는 같은 묶음에서 이전 편집을 해제한다. [무효화](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)는 시트가 다른 요소에도 영향을 주므로 전체 스타일을 다시 계산한다.
 

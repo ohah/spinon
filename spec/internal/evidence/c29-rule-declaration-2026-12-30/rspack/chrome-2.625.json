@@ -1,0 +1,112 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "연결",
+      true,
+      true,
+      "width: 91px;",
+      "#box { width: 91px; }"
+    ],
+    [
+      "추가",
+      "91px",
+      true,
+      true,
+      true
+    ],
+    [
+      "속성 쓰기",
+      "82px",
+      true,
+      true,
+      true
+    ],
+    [
+      "선택자",
+      ".other",
+      ".other { width: 82px; }",
+      true
+    ],
+    [
+      "대상 해제",
+      "128px",
+      true,
+      true,
+      true
+    ],
+    [
+      "구문 거절",
+      ".other",
+      "82px"
+    ],
+    [
+      "대상 복원",
+      "82px",
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 변경",
+      "96px",
+      true,
+      true,
+      true
+    ],
+    [
+      "중요도",
+      "important",
+      "#box, .other { width: 67px !important; }"
+    ],
+    [
+      "우선 적용",
+      "67px",
+      true,
+      true,
+      true
+    ],
+    [
+      "제거",
+      "67px",
+      "#box, .other { }",
+      0
+    ],
+    [
+      "클래스 유지",
+      "96px",
+      true,
+      true,
+      true
+    ],
+    [
+      "선언 대입",
+      "74px",
+      true,
+      true,
+      true
+    ],
+    [
+      "본문 대입",
+      "106px",
+      true,
+      true,
+      true
+    ],
+    [
+      "삭제 뒤",
+      true,
+      null,
+      "body { width: 5px; }",
+      true
+    ],
+    [
+      "복원",
+      "128px",
+      true,
+      true,
+      true
+    ]
+  ],
+  "scale": 2.625
+}

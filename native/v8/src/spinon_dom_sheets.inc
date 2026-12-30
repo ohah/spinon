@@ -74,13 +74,16 @@ R"SPINONJS(
     return rule;
   }
 
-  function ruleSource(items) {
-    return items.map(rule => ruleData.get(rule).text).join("\n");
+  function ruleSource(items, replacing, next) {
+    return items.map(rule => {
+      const data = ruleData.get(rule);
+      return data === replacing ? next : data.text;
+    }).join("\n");
   }
 
   // 문서 변경이 수락된 뒤에만 현재 목록을 바꾼다. 이전 시트는 독립적으로 편집한다.
-  function publishRules(state, items, edited, disabled) {
-    const css = edited ? ruleSource(items) : "";
+  function publishRules(state, items, edited, disabled, replacing, next) {
+    const css = edited ? ruleSource(items, replacing, next) : "";
     if (css.length + state.token.length > 1048576) fail("QuotaExceededError", "시트 변경이 너무 깁니다");
     const node = currentOwner(state);
     if (node) {
@@ -122,8 +125,11 @@ R"SPINONJS(
         fail("InvalidStateError", "다른 규칙이 참조할 수 있는 이름공간은 먼저 삭제할 수 없습니다");
       }
       const [removed] = items.splice(at, 1);
+      const rule = ruleData.get(removed);
+      const context = rule.selector !== null && !rule.block ? ruleNamespaces(rule) : "";
       publishRules(state, items, true, state.disabled);
-      ruleData.get(removed).sheet = null;
+      rule.previousNamespaces = context;
+      rule.sheet = null;
     }
   }
 
@@ -136,11 +142,13 @@ R"SPINONJS(
   }
 
   class CSSStyleRule extends CSSRule {
-    get selectorText() {
-      const rule = owner(ruleData, this);
-      if (rule.selector === null) throw new TypeError("CSSStyleRule 객체가 필요합니다");
-      return rule.selector;
+    get selectorText() { return styleRuleData(this).selector; }
+    set selectorText(value) {
+      const rule = styleRuleData(this);
+      replaceSelector(rule, toDOMString(value).toWellFormed());
     }
+    get style() { return ruleStyleFor(this); }
+    set style(value) { ruleStyleFor(this).cssText = value; }
   }
 
   for (const [name, value] of Object.entries({STYLE_RULE: 1, IMPORT_RULE: 3, MEDIA_RULE: 4,

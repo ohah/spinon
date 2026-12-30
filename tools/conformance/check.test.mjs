@@ -10,6 +10,7 @@ import pinned from './records.json' with {type:'json'};
 import {attributeCases,cases,clipCases,collectionCases,containerCases,deliveryCases,observerCases,optionCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
+const expectedCssomChecks=37;
 const root=fileURLToPath(new URL('../../',import.meta.url));
 function workspace(t){
   const dir=mkdtempSync(join(tmpdir(),'spinon-conformance-'));
@@ -91,13 +92,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(styles.paths.length,18);
-  assert.equal(styles.files,1437);
-  assert.equal(styles.checks,31);
+  assert.equal(styles.paths.length,19);
+  assert.equal(styles.files,1708);
+  assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,94);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10318);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),136);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,95);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),10589);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),142);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -112,7 +113,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
     else cpSync(source,target,{recursive:true,mode:constants.COPYFILE_FICLONE});
   };
   copy('tools/conformance');
-  // 시트 비교기는 문서 수명 입력의 해시도 대조한다. 두 파일을 함께 제공한다.
+  // 시트 비교기는 문서 수명과 편집 입력의 해시도 대조한다. 입력과 검사기를 함께 복사한다.
   copy('tools/css-reference/cssom-sheets');
   copy('spec/0009-conformance-scenarios.md');
   for(const item of catalog.flatMap(s=>s.paths))copy(item);
@@ -147,7 +148,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   assert.equal(failed[2].error,'검사기 실패');
   for(const row of failed.slice(3))assert.equal(row.error,'기록 수 또는 해시 불일치');
   const sheets=result.rows.find(r=>r.id==='SC-CSSOM-001');
-  assert.equal(sheets.checks,31);
+  assert.equal(sheets.checks,expectedCssomChecks);
   assert.deepEqual(sheets.results,{web:'pass',android:'pass',ios:'pass'});
   assert.equal(result.rows.at(-1).id,'SC-OBSERVE-001');
   assert.ok(failed.every(x=>!x.results));
@@ -1122,16 +1123,14 @@ test('모든 기준을 같이 고쳐도 시트의 소유·순서와 문서 재�
   run(0);
 });
 
-test('규칙 편집의 너비와 예외, 삭제한 규칙의 소유, 수정 전 실패와 시트 재검사를 각각 확인한다',t=>{
-  const extra='spec/internal/evidence/c29-rule-edit-2026-12-30';
-  const script='tools/css-reference/cssom-sheets/verify-edit.mjs';
+function checkRuleEvidence(t,extra,script,total,mutations){
   const item=catalog.find(row=>row.id==='SC-CSSOM-001');
   assert.ok(item.paths.includes(extra));
   assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
   const dir=workspace(t);
   cpSync(join(root,extra),dir,{recursive:true});
   const original=fingerprint(dir);
-  assert.equal(original.files,265);
+  assert.equal(original.files,total);
   function run(code){
     const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
@@ -1139,19 +1138,7 @@ test('규칙 편집의 너비와 예외, 삭제한 규칙의 소유, 수정 전 
     if(code)assert.match(result.stderr,/AssertionError/);
   }
   run(0);
-  const references=['before/vite','vite','rspack'].flatMap(prefix=>
-    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
-  for(const [files,change] of [
-    [references,d=>{d.checks.find(row=>row[0]==='삭제 뒤')[1]='93px';}],
-    [references,d=>{d.checks.find(row=>row[0]==='예외')[1]=null;}],
-    [['native.json'],d=>{d.rows.find(row=>row[0]==='과거 규칙')[1]=true;}],
-    [['native.json'],d=>{d.rows.find(row=>row[0]==='이름공간 삽입 거절')[2]=null;}],
-    [['native-before.json'],d=>{d.ios.log='검사 통과 1';}],
-    [['native-list.json'],d=>{d.android.log='검사 통과 1';}],
-    [['native-reentry.json'],d=>{d.rows[0][1]=false;}],
-    [['before/vite/android-run1.json'],d=>{d.length=0;}],
-    [['payload.json'],d=>{d.vite.android['app.js']='a'.repeat(64);}],
-  ]){
+  for(const [files,change] of mutations){
     const saved=new Map();
     for(const file of files){
       const target=join(dir,file),bytes=readFileSync(target);
@@ -1165,4 +1152,43 @@ test('규칙 편집의 너비와 예외, 삭제한 규칙의 소유, 수정 전 
   }
   assert.deepEqual(fingerprint(dir),original);
   run(0);
+}
+
+test('규칙 편집의 너비와 예외, 삭제한 규칙의 소유, 수정 전 실패와 시트 재검사를 각각 확인한다',t=>{
+  const extra='spec/internal/evidence/c29-rule-edit-2026-12-30';
+  const script='tools/css-reference/cssom-sheets/verify-edit.mjs';
+  const references=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
+  checkRuleEvidence(t,extra,script,265,[
+    [references,d=>{d.checks.find(row=>row[0]==='삭제 뒤')[1]='93px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='예외')[1]=null;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='과거 규칙')[1]=true;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='이름공간 삽입 거절')[2]=null;}],
+    [['native-before.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['native-list.json'],d=>{d.android.log='검사 통과 1';}],
+    [['native-reentry.json'],d=>{d.rows[0][1]=false;}],
+    [['before/vite/android-run1.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.vite.android['app.js']='a'.repeat(64);}],
+  ]);
+});
+
+test('규칙 선언의 동일성, 선택자 적용, 초기 순서와 중첩 보존 및 과거 문서 재검사를 확인한다',t=>{
+  const extra='spec/internal/evidence/c29-rule-declaration-2026-12-30';
+  const script='tools/css-reference/cssom-sheets/verify-declaration.mjs';
+  const references=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(file=>prefix+'/'+file+'.json'));
+  checkRuleEvidence(t,extra,script,271,[
+    [references,d=>{d.checks.find(row=>row[0]==='대상 해제')[1]='82px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='우선 적용')[1]='96px';}],
+    [references,d=>{d.checks.find(row=>row[0]==='삭제 뒤')[1]=false;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='변환 중 교체')[1]=true;}],
+    [['native.json'],d=>{d.rows.find(row=>row[0]==='미등록 접두어')[1]='y|b';}],
+    [['native-edges.json'],d=>{d.rows.find(row=>row[0]==='초기 중요도')[3]='height';}],
+    [['native-edges.json'],d=>{d.rows.find(row=>row[0]==='부모 비움')[2]='h2 { }';}],
+    [['native-before.json'],d=>{d.android.log='검사 통과 1';}],
+    [['native-list.json'],d=>{d.input='0'.repeat(64);}],
+    [['native-edit.json'],d=>{d.ios.log='검사 통과 1';}],
+    [['native-reentry.json'],d=>{d.source='0'.repeat(64);}],
+    [['payload.json'],d=>{d.rspack.ios['shell.html']='0'.repeat(64);}],
+  ]);
 });

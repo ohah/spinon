@@ -94,6 +94,10 @@ export const catalog=[
       addRun(edit,'ruleedit',['sheets','inline','indices','clone'],
         ' 및 규칙의 삽입·삭제 뒤 계산 너비와 원문, 비활성화와 과거 시트의 독립성');
       commands.push(['tools/css-reference/cssom-sheets/verify-edit.mjs',proof(edit)]);
+      const declaration='c29-rule-declaration-2026-12-30';
+      addRun(declaration,'rulestyle',['ruleedit','sheets','inline','indices'],
+        ' 및 스타일 규칙의 선언·선택자와 우선순위, 중첩 보존 및 삭제 후 변경');
+      commands.push(['tools/css-reference/cssom-sheets/verify-declaration.mjs',proof(declaration)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],
