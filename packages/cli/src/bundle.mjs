@@ -4,7 +4,7 @@ import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
 import { leaf } from './refresh/hot.mjs';
-import { graphStyle } from './graph-font.mjs';
+import { scriptStyles } from './script-styles.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
 import { Diagnostic, demand, projectRoot, host, documentHost, virtualList, localWebView } from './common.mjs';
@@ -129,12 +129,12 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
   directory = projectRoot(directory);
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
-  const style = graph && renderer ? graphStyle(directory,css) : undefined;
+  const styles=graph && renderer ? scriptStyles(directory,css) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
   const locations = part && !part.host ? new Map() : undefined;
-  const boundary = hostBoundary(directory,platform,graph,locations);
+  const boundary = hostBoundary(directory,platform,graph,locations,undefined,styles);
   demand(!part || (!graph && mode === 'development' && renderer === 'document'),
     'USAGE','React 교체는 개발용 문서 앱에서만 사용합니다.');
   const checked = new Set();
@@ -181,8 +181,11 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
       const {build} = await import('vite');
       const config={
         root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-        plugins:[boundary.plugin,{...plugin,load:id=>id===virtual ? entrySource :
-          png && /\.png(?:[?#]|$)/i.test(id) ? png.load(id) : plugin.load(id)}],
+        plugins:[boundary.plugin,{...plugin,
+          ...(styles && {moduleParsed:styles.viteModule,generateBundle:styles.capture,resolveId:(id,importer)=>
+            styles.viteResolve(id,importer) ?? plugin.resolveId(id,importer)}),
+          load:id=>id===virtual ? entrySource : png && /\.png(?:[?#]|$)/i.test(id) ?
+            png.load(id) : styles?.viteLoad(id) ?? plugin.load(id)}],
         oxc:{jsx:{runtime:'automatic',...(mode==='production' ? {development:false} : {})}},
         define:{'process.env.NODE_ENV':JSON.stringify(mode)},
         build:{
@@ -237,7 +240,16 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
     demand((part?.host || modules.includes('App.jsx')) && modules.some(id => id.includes('react/cjs/react.'+mode+'.js')) &&
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
-    if (graph) return {files:chunk.files,bundler,platform,...(png ? {images:png.files,...style}:style?.font || style?.sheets ? {font:style.font,sheets:style.sheets,css}:{}),...(renderer ? {shell} : {}),...boundary.result()};
+    if (graph) {
+      const {result:style,styleImports,webCss}=styles?.read() ?? {};
+      const page=styleImports && !mobile ?
+        shell.replace('<style>'+css+'</style>',()=>'<style>'+webCss+'</style>') : shell;
+      return {files:chunk.files,bundler,platform,
+        ...(png ? {images:png.files,...style}:style?.font || style?.sheets ?
+          {font:style.font,sheets:style.sheets,css:webCss}:{}),
+        ...(renderer ? {shell:page} : {}),...(styleImports && {styleImports}),
+        ...boundary.result()};
+    }
     if (part?.host) return {code:chunk.code, modules};
     if (part?.key && checked.size !== part.sources.size) return { refresh: null };
     let code = chunk.code;

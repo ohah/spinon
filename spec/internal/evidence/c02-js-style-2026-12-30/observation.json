@@ -1,0 +1,203 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "viewport": [
+    320,
+    480
+  ],
+  "scale": 1,
+  "rows": [
+    {
+      "margin": 9,
+      "reference": {
+        "x": 17,
+        "width": 78,
+        "height": 32,
+        "color": "rgb(0, 128, 0)",
+        "text": "Example"
+      },
+      "builds": [
+        {
+          "bundler": "vite",
+          "rendered": {
+            "x": 17,
+            "width": 78,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:e27af63d4cd7dae6dd42351e35e378ec1f17cb93cfdd4657894e54600b43a71e"
+            },
+            {
+              "platform": "ios",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:e27af63d4cd7dae6dd42351e35e378ec1f17cb93cfdd4657894e54600b43a71e"
+            }
+          ]
+        },
+        {
+          "bundler": "rspack",
+          "rendered": {
+            "x": 17,
+            "width": 78,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:e27af63d4cd7dae6dd42351e35e378ec1f17cb93cfdd4657894e54600b43a71e"
+            },
+            {
+              "platform": "ios",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:e27af63d4cd7dae6dd42351e35e378ec1f17cb93cfdd4657894e54600b43a71e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "margin": 27,
+      "reference": {
+        "x": 35,
+        "width": 78,
+        "height": 32,
+        "color": "rgb(0, 128, 0)",
+        "text": "Example"
+      },
+      "builds": [
+        {
+          "bundler": "vite",
+          "rendered": {
+            "x": 35,
+            "width": 78,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:f0255f5de55904744786e4a3a768d21199ecf779b714e0ec1081930c89326993",
+              "changed": [
+                "component.css"
+              ],
+              "packet": {
+                "wireBytes": 2301,
+                "gzipSavingsBytes": 0,
+                "metadataBytes": 2267,
+                "payloadBytes": 34,
+                "reusedBytes": 375280,
+                "targetBytes": 375314,
+                "oneByteBelow": "Size"
+              }
+            },
+            {
+              "platform": "ios",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:f0255f5de55904744786e4a3a768d21199ecf779b714e0ec1081930c89326993",
+              "changed": [
+                "component.css"
+              ],
+              "packet": {
+                "wireBytes": 2293,
+                "gzipSavingsBytes": 0,
+                "metadataBytes": 2259,
+                "payloadBytes": 34,
+                "reusedBytes": 375280,
+                "targetBytes": 375314,
+                "oneByteBelow": "Size"
+              }
+            }
+          ]
+        },
+        {
+          "bundler": "rspack",
+          "rendered": {
+            "x": 35,
+            "width": 78,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:f0255f5de55904744786e4a3a768d21199ecf779b714e0ec1081930c89326993",
+              "changed": [
+                "component.css"
+              ],
+              "packet": {
+                "wireBytes": 2301,
+                "gzipSavingsBytes": 0,
+                "metadataBytes": 2267,
+                "payloadBytes": 34,
+                "reusedBytes": 458191,
+                "targetBytes": 458225,
+                "oneByteBelow": "Size"
+              }
+            },
+            {
+              "platform": "ios",
+              "order": [
+                "base.css",
+                "component.css",
+                "last.css"
+              ],
+              "component": "sha256:f0255f5de55904744786e4a3a768d21199ecf779b714e0ec1081930c89326993",
+              "changed": [
+                "component.css"
+              ],
+              "packet": {
+                "wireBytes": 2293,
+                "gzipSavingsBytes": 0,
+                "metadataBytes": 2259,
+                "payloadBytes": 34,
+                "reusedBytes": 458191,
+                "targetBytes": 458225,
+                "oneByteBelow": "Size"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

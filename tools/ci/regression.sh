@@ -34,6 +34,7 @@ bun run test:js
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
     packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs \
+    packages/cli/test/script-styles.test.mjs packages/cli/test/plugins.test.mjs \
     packages/cli/test/module-contract.test.mjs packages/cli/test/volume-paths.test.mjs \
     packages/cli/test/touch.test.mjs packages/cli/test/custom-event.test.mjs packages/cli/test/resize-batches.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
 

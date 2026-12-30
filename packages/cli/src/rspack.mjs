@@ -44,6 +44,9 @@ export class SpinonRspackPlugin {
         context.spinonInspect = this.boundary.plugin.transform;
         if (this.component) context.spinonComponent = this.component.transform;
       });
+      if (this.boundary.styles) compilation.hooks.finishModules.tap(name,modules=>{
+        this.boundary.styles.rspackModules(modules,compilation.moduleGraph);
+      });
       compilation.hooks.processAssets.tap({
         name,stage:rspack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
       },assets=>{
@@ -103,6 +106,8 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       ] : []),
       ...(component ? [{test:component.framework==='vue' ? /\.vue$/ : /\.svelte$/,
         type:'javascript/auto',loader:componentLoader}] : []),
+      ...(boundary.styles ? [{test:/\.css$/i,type:'javascript/auto',
+        loader:fileURLToPath(new URL('./rspack-stylesheet.cjs',import.meta.url))}] : []),
       ...(png ? [{test:/\.png$/i,type:'javascript/auto',loader:fileURLToPath(new URL('./rspack-png.cjs',import.meta.url))}]
         : renderer === 'document' ? [{test:/\.png$/i,type:'asset/inline'}] : []),
       {test:/\.[cm]?[jt]sx?$/,exclude:/node_modules/,enforce:'pre',loader},

@@ -31,6 +31,7 @@ JS
 - spinonVite(options)와 spinonRspack(options)는 각각 Promise로 config와 write(result, directory)를 반환한다. project는 현재 디렉터리, platform은 web, native는 false가 기본이다. 모바일 예시는 `{project:'examples/chunks',platform:'android',applicationId:'dev.spinon.notes',runtimeId:'runtime:0.1.0',native:true}`다. ios에도 같은 규칙을 사용한다. 두 식별자는 공백으로 시작하거나 끝나지 않고 제어 문자가 없는 UTF-8 1~4096바이트 문자열이다.
 - config는 번들러의 플러그인, 엔트리, 변환과 출력을 함께 구성한다. [Vite 설정](../../packages/cli/src/bundle.mjs)은 자동 저장을 끄고 generateBundle의 파일별 해시를 확인한다. [Rspack 플러그인](../../packages/cli/src/rspack.mjs)은 processAssets의 파일과 컴파일 객체를 보관하고 shouldEmit에서 일반 출력을 막는다. 번들러당 한 번의 성공한 실행 결과로 write를 한 번만 호출한다. 설정 변경과 다른 플러그인 조합, watch의 결과 재사용은 계약 밖이다.
 - write는 [CLI와 같은 검사와 저장](../../packages/cli/src/graph.mjs)을 거쳐 보고서를 Promise로 반환한다. 웹은 HTML·모듈과 맵, 모바일은 매니페스트·객체와 맵을 쓴다. 모바일에서 native를 켜면 기존 그래프를 포함한 가상 기기 앱도 빌드한다. [분석](analysis.md#웹-청크와-별도-글꼴)은 두 대상에 모두 포함한다. 이때 bundleMs에는 설정을 얻은 뒤 write 호출까지 호스트가 기다린 시간도 들어간다.
+- [JS에서 가져온 전역 CSS](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)가 있으면 결과의 styleImports에서 적용 순서와 처음 가져온 모듈의 위치를 확인한다. 개발 청크도 같은 규칙을 적용한다. 빌드가 끝난 뒤 write 호출 전에 수정한 CSS는 다음 빌드부터 반영된다.
 - 지원하지 않는 대상과 설정 재사용은 USAGE, 출력 충돌은 PROJECT, 청크·맵 오류와 서로 다른 내용의 결과 혼입은 BUILD로 거부한다. 번들러의 실행 오류는 호출자에게 직접 전달된다. 설치·실행과 취소는 자동으로 수행하지 않는다. 도중에 실패하면 이미 쓴 파일은 남을 수 있다. 원본 맵은 프로젝트 코드를 포함하므로 공개할 때 주의한다.
 
 ## 개발 서버

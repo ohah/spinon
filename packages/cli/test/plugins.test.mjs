@@ -34,6 +34,20 @@ for (const [bundler,create,run] of [['vite',spinonVite,build],['rspack',spinonRs
     await assert.rejects(next.write(await run(next.config),out),{code:'PROJECT'});
     assert.deepEqual(JSON.parse(readFileSync(join(out,'report.json'))),web);
   });
+  test(bundler+' 빌드한 CSS는 출력 직전에 원본을 바꿔도 섞이지 않는다',async t=>{
+    const {dir,project}=fixture(t);
+    const css=join(project,'theme.css');
+    const original='p { color: green }';
+    writeFileSync(css,original);
+    writeFileSync(join(project,'App.jsx'),"import './theme.css';export default function App(){return <p/>}");
+    const plan=await create({project});
+    const result=await run(plan.config);
+    writeFileSync(css,'p { color: red }');
+    const out=join(dir,'out');
+    const report=await plan.write(result,out);
+    assert.equal(readFileSync(join(out,'theme.css'),'utf8'),original);
+    assert.deepEqual(report.styleImports.map(s=>s.resourceId),['theme.css']);
+  });
   test(bundler+' 다른 빌드 결과와 계산된 경로를 거부한다',async t=>{
     const {dir,project}=fixture(t);
     const target={project,platform:'ios',applicationId:'example',runtimeId:'dev'};

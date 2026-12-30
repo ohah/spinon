@@ -19,11 +19,11 @@ function read(directory,file,available) {
 }
 
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
-export function importedStyles(directory,css,extractFont) {
+export function importedStyles(directory,css,extractFont,app) {
   const sheets=new Map();
   let remaining=limit,mobileBytes=0,font;
-  function visit(id,source) {
-    const file=id==='app.css'?'App.css':id;
+  function visit(id,source,appFile=false) {
+    const file=id==='app.css'||appFile?'App.css':id;
     const fail=(message,offset=0)=>{
       const prefix=source.slice(0,offset).split(/\r\n?|\n/);
       throw new Diagnostic('BUILD',message,{file,line:prefix.length,column:prefix.at(-1).length+1});
@@ -37,7 +37,8 @@ export function importedStyles(directory,css,extractFont) {
       const child=match[1];
       if (sheets.has(child) || sheets.size===32) fail('중복 또는 순환 참조와 스타일 32개 한도를 확인하세요.',source.length-body.length+match[0].indexOf('@'));
       imports.push(child);
-      visit(child,read(directory,child,remaining));
+      if (id==='app.css' && child===app?.id) visit(child,app.source,true);
+      else visit(child,read(directory,child,remaining));
       body=body.slice(match[0].length);
     }
     let sheet;

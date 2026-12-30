@@ -1,0 +1,135 @@
+import {lstatSync} from 'node:fs';
+import {join,relative,sep} from 'node:path';
+import {Diagnostic,demand} from './common.mjs';
+import {graphStyle} from './graph-font.mjs';
+
+const style=/\.css(?:[?#]|$)/i;
+const prefix='\0spinon:sheet/';
+const alias='spinon-entry.css';
+
+// 빈 ESM으로 가져오기 위치를 유지한다. CSS 원문은 그래프를 닫을 때 기존 CSS 판독기로 읽는다.
+export function scriptStyles(root,css) {
+  const requests=new Map(),edges=new Map();
+  let unknownStyle=false,captured,failure;
+  const isProject=id=>id?.startsWith(root+sep) && !id.includes(sep+'node_modules'+sep);
+  const viteId=name=>prefix+name+'.js';
+  function request(file,value,parent,node) {
+    if (!style.test(value)) return;
+    const {line,column}=node.loc.start;
+    const location={file,line,column:column+1};
+    demand(parent.type==='ImportDeclaration' && !parent.specifiers.length,
+      'BUILD','전역 CSS는 값 바인딩 없는 정적 import로 가져오세요.',location);
+    const depth=file.split('/').length-1;
+    const start=depth?'../'.repeat(depth):'./';
+    const name=value.slice(start.length);
+    demand(value.startsWith(start) && (name==='App.css' ||
+      (/^[a-z0-9_-]{1,64}\.css$/.test(name) && name!=='app.css')),
+      'BUILD','프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.',location);
+    const stat=lstatSync(join(root,name),{throwIfNoEntry:false});
+    demand(stat?.isFile() && stat.size>0 && stat.size<=1048576,
+      'BUILD','CSS 파일이 없거나 비어 있거나 1 MiB 이하의 일반 파일이 아닙니다.',location);
+    const id=join(root,file);
+    if (!requests.has(id)) requests.set(id,new Map());
+    const records=requests.get(id);
+    if (!records.has(name)) records.set(name,{...location,specifier:value});
+  }
+
+  function viteResolve(id,importer) {
+    if (!style.test(id)) return;
+    const name=id.split('/').at(-1);
+    demand(requests.get(importer)?.get(name)?.specifier===id,
+      'BUILD','해석할 수 없는 CSS 참조입니다.');
+    return viteId(name);
+  }
+
+  function viteModule({id,importedIds}) {
+    if (!isProject(id)) return;
+    edges.set(id,importedIds.map(child=>child.startsWith(prefix)?
+      join(root,child.slice(prefix.length,-3)):child));
+  }
+
+  function rspackModules(modules,graph) {
+    for (const m of modules) {
+      if (style.test(m.resource)) {
+        // 원본을 검사하지 않는 패키지에서 들어온 CSS도 빈 모듈로 사라지지 않게 한다.
+        const owners=graph.getIncomingConnections(m);
+        const name=relative(root,m.resource);
+        if (!owners.length || owners.some(c=>c.dependency?.type!=='esm import' ||
+          requests.get(c.originModule?.resource)?.get(name)?.specifier!==c.dependency.request)) unknownStyle=true;
+        continue;
+      }
+      if (!requests.size || !isProject(m.resource)) continue;
+      const imports=graph.getOutgoingConnectionsInOrder(m)
+        .filter(c=>c.dependency?.type==='esm import' || c.dependency?.type==='esm export import')
+        .map(c=>c.module?.resource).filter(Boolean);
+      edges.set(m.resource,imports);
+    }
+    capture();
+  }
+
+  // 독립 플러그인의 write 시점에는 원본 파일이 바뀌었을 수 있다.
+  // 번들러가 모듈 순서를 확정했을 때 같은 빌드의 CSS와 글꼴도 고정한다.
+  function capture() {
+    try { captured=finish(); }
+    catch (error) {
+      if (!(error instanceof Diagnostic)) throw error;
+      failure=error;
+    }
+  }
+  function read() {
+    if (failure) throw failure;
+    demand(captured,'BUILD','번들러의 스타일 수집 결과가 없습니다.');
+    return captured;
+  }
+
+  function finish() {
+    demand(!unknownStyle,'BUILD','원본에서 확인할 수 없는 CSS 참조입니다.');
+    if (!requests.size) return {result:graphStyle(root,css),webCss:css};
+    // 변환이 끝난 시각과 모듈 목록의 열거 순서는 CSS 우선순위가 아니다.
+    // 각 JS 모듈의 정적 연결을 첫 평가 순서로 방문한다. 지연 청크는 진입 경로에서 제외한다.
+    const visited=new Set(),order=new Map(),reached=new Set();
+    const pending=[{id:join(root,'App.jsx')}];
+    while (pending.length) {
+      const {id,parent}=pending.pop();
+      if (style.test(id)) {
+        const name=relative(root,id),origin=requests.get(parent)?.get(name);
+        demand(origin,'BUILD','번들러의 스타일 연결과 원본이 다릅니다.');
+        reached.add(origin);
+        if (!order.has(name)) order.set(name,origin);
+        continue;
+      }
+      if (visited.has(id) || !edges.has(id)) continue;
+      visited.add(id);
+      const children=edges.get(id);
+      for (let i=children.length-1;i>=0;i--) {
+        if (isProject(children[i])) pending.push({id:children[i],parent:id});
+      }
+    }
+    for (const records of requests.values()) for (const origin of records.values()) {
+      demand(reached.has(origin),'BUILD','CSS를 가져오는 모듈은 진입점에서 정적으로 연결해야 합니다.',origin);
+    }
+    const names=[...order.keys()];
+    const explicit=order.get('App.css');
+    if (explicit) demand(css,'BUILD','App.css의 내용을 확인하세요.',explicit);
+    const separate=explicit && names.at(-1)!=='App.css';
+    if (separate) demand(!order.has(alias),'BUILD','App.css를 중간에 배치하면 '+alias+' 이름은 예약됩니다.',order.get(alias));
+    const resources=names.map(name=>name==='App.css'?(separate?alias:'app.css'):name);
+    const styleImports=names.map((name,i)=>({...order.get(name),resourceId:resources[i]}));
+    const children=resources.filter(id=>id!=='app.css');
+    const before=children.map(id=>'@import "./'+id+'";\n').join('');
+    const webCss=before+(separate?'':css);
+    try {
+      const result=graphStyle(root,webCss,separate?{id:alias,source:css}:undefined);
+      return {result,styleImports,webCss};
+    } catch(error) {
+      // 생성한 가져오기 행을 원래 App.css의 행 번호에 포함하지 않는다.
+      if (!separate && error instanceof Diagnostic && error.details.file==='App.css' && error.details.line) {
+        if (error.details.line>children.length) error.details.line-=children.length;
+        else if (error.details.line<=children.length) error.details=styleImports[error.details.line-1];
+      }
+      throw error;
+    }
+  }
+  return {request,viteResolve,viteModule,rspackModules,capture,read,
+    viteLoad:id=>id.startsWith(prefix)?'export {};':undefined};
+}
