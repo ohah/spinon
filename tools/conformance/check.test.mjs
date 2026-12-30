@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {cpSync,readFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {constants,cpSync,readFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
-import {spawnSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {fingerprint,catalog} from './catalog.mjs';
+import pinned from './records.json' with {type:'json'};
 import {attributeCases,cases,clipCases,collectionCases,containerCases,deliveryCases,observerCases,optionCases,originalCases,styleCases} from './dom-inputs.mjs';
 import {parse, verifyCase} from './dom.mjs';
 
@@ -48,13 +49,13 @@ test('잘못된 옵션은 검사 전에 거부한다',()=>{
 
 test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치 부분 판정을 반환한다',()=>{
   const saved=check(root);
-  assert.equal(saved.code,0);
+  assert.equal(saved.code,0,JSON.stringify(saved.rows?.filter(row=>row.error)??saved.error));
   assert.equal(saved.reproduced,true);
   assert.equal(saved.conformant,false);
   assert.deepEqual(saved.counts,{pass:31,fail:2,partial:3,blocked:5,na:1});
   assert.deepEqual(saved.rows.map(r=>r.id),catalog.map(r=>r.id));
   const strict=check(root,'--strict');
-  assert.equal(strict.code,2);
+  assert.equal(strict.code,2,JSON.stringify(strict.rows?.filter(row=>row.error)??strict.error));
   assert.deepEqual(strict.rows,saved.rows);
   const spec=readFileSync(join(root,'spec/0009-conformance-scenarios.md'),'utf8');
   const current=spec.match(/현재 \[엄격 결과\]\((internal\/evidence\/[a-z0-9-]+)\/strict\.json\)/);
@@ -97,9 +98,14 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
   const dir=workspace(t);
+  // 4388206a7에서 약 256 MiB의 입력을 복사하다 두 번 ENOSPC가 났다.
+  // macOS의 Node 24.20.0은 복제 옵션으로도 별도 공간을 써서 시스템 복사를 사용한다.
+  // 사본을 바꿔도 원본 기록과 기존 일곱 실패 판정이 유지돼야 한다.
   const copy=file=>{
-    mkdirSync(dirname(join(dir,file)),{recursive:true});
-    cpSync(join(root,file),join(dir,file),{recursive:true});
+    const source=join(root,file),target=join(dir,file);
+    mkdirSync(dirname(target),{recursive:true});
+    if(process.platform==='darwin')execFileSync('/bin/cp',['-cR',source,target]);
+    else cpSync(source,target,{recursive:true,mode:constants.COPYFILE_FICLONE});
   };
   copy('tools/conformance');
   copy('spec/0009-conformance-scenarios.md');
@@ -122,6 +128,9 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   // 실제 CLI 검사기는 원본 경로에서 읽되, 임시 경로에 표면 검사기를 넣지 않아 실행 실패를 유도한다.
   symlinkSync(join(root,'packages'),join(dir,'packages'),'dir');
   const result=check(dir,'--strict');
+  for(const item of catalog.flatMap(s=>s.paths)){
+    assert.deepEqual(fingerprint(join(root,item)),pinned[item],item);
+  }
   assert.equal(result.code,1);
   assert.equal(result.reproduced,false);
   assert.equal(result.conformant,null);
