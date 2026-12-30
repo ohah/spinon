@@ -614,11 +614,26 @@ R"SPINONJS(
     if (old && old.some((part, i) => part !== readSelection(id, i))) notifySelection(element, true);
   }
 
+  function writeInputValue(element, id, old, value, start, end, select) {
+    start = Math.min(start, value.length);
+    end = Math.min(end, value.length);
+    // 문자열 변경이 거부되면 기존 선택도 그대로 둔다. 성공 뒤에만 알린다.
+    commit([{type: "setInputValue", node: id, value, start, end}]);
+    if (notifySelection && (old[0] !== start || old[1] !== end || old[2] !== "none")) {
+      notifySelection(element, select);
+    }
+  }
+
   class HTMLInputElement extends Element {
     get value() { return read(query.inputValue, inputId(this)).text; }
     set value(value) {
-      inputId(this);
-      setAttributeValue(this, "value", value === null ? "" : value);
+      const id = inputId(this);
+      const text = value === null ? "" : toDOMString(value);
+      const old = positions(id);
+      if (old[0] === null) return setAttributeValue(this, "value", text);
+      const line = text.replace(/[\r\n]/g, "");
+      if (line === read(query.inputValue, id).text) return setAttributeValue(this, "value", line);
+      writeInputValue(this, id, old, line, line.length, line.length, false);
     }
 
     select() {
@@ -647,6 +662,42 @@ R"SPINONJS(
       writeSelection(this, id, readSelection(id, 0), readSelection(id, 1), direction);
     }
 
+    setRangeText(replacement, start = undefined, end = undefined, mode = "preserve") {
+      const id = inputId(this);
+      if (arguments.length === 0 || arguments.length === 2) {
+        throw new TypeError("교체할 문자열만 지정하거나 시작과 끝을 함께 지정하세요");
+      }
+      const text = toDOMString(replacement);
+      if (arguments.length >= 3) {
+        start = start >>> 0;
+        end = end >>> 0;
+        mode = toDOMString(mode);
+        if (!["select", "start", "end", "preserve"].includes(mode)) {
+          throw new TypeError("지원하지 않는 교체 후 선택 방식입니다");
+        }
+      }
+      // 인수 변환이 입력값이나 선택을 바꿀 수 있다. 위치의 대소 관계는 길이 제한 전에 검사한다.
+      const old = positions(id);
+      if (old[0] === null) fail("InvalidStateError", "한 줄 텍스트 입력에만 범위를 지정할 수 있습니다");
+      if (arguments.length === 1) [start, end] = old;
+      if (start > end) fail("IndexSizeError", "범위의 시작이 끝보다 큽니다");
+      const value = read(query.inputValue, id).text;
+      start = Math.min(start, value.length);
+      end = Math.min(end, value.length);
+      // 한 줄 입력은 개행을 버리지만 위치 이동은 교체 문자열 원래 길이를 기준으로 한다.
+      const line = (value.slice(0, start) + text + value.slice(end)).replace(/[\r\n]/g, "");
+      const after = start + text.length;
+      let first = start, last = after;
+      if (mode === "start") last = start;
+      if (mode === "end") first = after;
+      if (mode === "preserve") {
+        const shift = after - end;
+        first = old[0] > end ? old[0] + shift : Math.min(old[0], start);
+        last = old[1] > end ? old[1] + shift : old[1] > start ? after : old[1];
+      }
+      writeInputValue(this, id, old, line, first, last, true);
+    }
+
     setSelectionRange(start, end, direction = "none") {
       const id = inputId(this);
       requireArguments(arguments.length, 2, "setSelectionRange");
@@ -654,7 +705,7 @@ R"SPINONJS(
       writeSelection(this, id, start >>> 0, end >>> 0, toDOMString(direction));
     }
   }
-  for (const key of ["value", "select", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
+  for (const key of ["value", "select", "setRangeText", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
     Object.defineProperty(HTMLInputElement.prototype, key, {enumerable: true});
   }
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,

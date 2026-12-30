@@ -24,6 +24,7 @@ const OP_SELECTION: i32 = 9;
 const OP_EDIT_SHEET: i32 = 10;
 const OP_ADOPT_SHEETS: i32 = 11;
 const OP_EDIT_SHEET_MEDIA: i32 = 12;
+const OP_INPUT_VALUE: i32 = 13;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -242,6 +243,44 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
     }
 }
 
+// 값까지 쓰는 요청은 단독 선택과 달리 항상 일반 DOM의 소유권으로 처리한다.
+unsafe fn set_input_value(
+    bridge: &mut HostDocumentBridge,
+    operation: &SpinonDocumentOperation,
+) -> Result<SpinonDocumentReceipt, String> {
+    let id = operation.node_id;
+    let node = bridge.handle(id).ok_or("입력 노드를 찾지 못했습니다")?;
+    let start = u32::try_from(operation.parent_id).map_err(|_| "잘못된 선택 시작 위치입니다")?;
+    let end = u32::try_from(operation.before_id).map_err(|_| "잘못된 선택 끝 위치입니다")?;
+    if operation.name_length != 0
+        || operation.namespace_length != 0
+        || start > end
+        || end as usize > operation.value_length
+    {
+        return Err("한 줄 입력의 값과 선택 위치를 확인하세요".into());
+    }
+    let value = unsafe {
+        read_utf16(
+            operation.value,
+            operation.value_length,
+            MAX_VALUE_UNITS,
+            "입력값",
+            &mut 0,
+        )
+    }?;
+    if value.iter().any(|c| matches!(c, 10 | 13)) {
+        return Err("한 줄 입력에 줄바꿈이 있습니다".into());
+    }
+    let change = DocumentBatchOperation::SetAttribute {
+        node: id,
+        name: "value".into(),
+        value,
+    };
+    let receipt = bridge.commit_with_range(bridge.owner, &[change], Some((node, start, end)))?;
+    bridge.selections.requested(id, start, end, "none");
+    Ok(receipt)
+}
+
 // DOM에서 온 단일 선택 요청만 노드 소유자 이름으로 실행한다. 일반 묶음과 섞지 않는다.
 unsafe fn select_input(
     bridge: &mut HostDocumentBridge,
@@ -368,6 +407,9 @@ pub(crate) unsafe extern "C" fn commit_callback(
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
+        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_INPUT_VALUE {
+            return unsafe { set_input_value(bridge, &*operations) };
+        }
         if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_SELECTION {
             return unsafe { select_input(bridge, &*operations) };
         }

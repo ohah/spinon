@@ -429,6 +429,15 @@ bool ParseDocumentOperation(v8::Isolate *isolate,
         !ReadRequiredString(isolate, context, object, "css", kMaximumValueUnits, &operation->value_utf16)) {
       return false;
     }
+  } else if (type == "setInputValue") {
+    operation->raw.kind = 13;
+    if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
+        !ReadRequiredInt32(isolate, context, object, "start", &operation->raw.parent_id) ||
+        !ReadRequiredInt32(isolate, context, object, "end", &operation->raw.before_id) ||
+        !ReadRequiredString(isolate, context, object, "value", kMaximumValueUnits,
+                            &operation->value_utf16)) {
+      return false;
+    }
   } else if (type == "setSelectionRange") {
     operation->raw.kind = 9;
     if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||

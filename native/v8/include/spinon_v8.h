@@ -25,6 +25,8 @@ enum {
 typedef void (*SpinonNodeCallback)(void *user_data, int32_t node_id, const char *tag);
 typedef void (*SpinonTextCallback)(void *user_data, const char *text);
 typedef struct SpinonDocumentOperation {
+  // 종류 13은 DOM 소유 한 줄 입력의 값과 선택 요청이다. value는 교체 후의 전체 UTF-16 문자열이다.
+  // parent_id와 before_id는 새 값에서 시작·끝 위치를 가리킨다. 선택 방향은 none이다.
   // 종류 9는 단일 선택 요청이다. parent_id와 before_id는 시작·끝 위치, name은 방향이다.
   int32_t kind;
   int32_t node_id;

@@ -15,6 +15,8 @@ mod batch;
 mod callback;
 mod collection;
 mod ids;
+#[cfg(test)]
+mod input_value_tests;
 mod query;
 mod root_html;
 mod selection;
@@ -290,6 +292,15 @@ impl HostDocumentBridge {
         owner: OwnerId,
         operations: &[DocumentBatchOperation],
     ) -> Result<SpinonDocumentReceipt, String> {
+        self.commit_with_range(owner, operations, None)
+    }
+
+    fn commit_with_range(
+        &mut self,
+        owner: OwnerId,
+        operations: &[DocumentBatchOperation],
+        range: Option<(HostNodeHandle, u32, u32)>,
+    ) -> Result<SpinonDocumentReceipt, String> {
         // 변경이 실패하거나 겉보기에는 같은 결과여도 검증 전 상태를 다시 쓰지 않는다.
         self.verified_scan = None;
         self.validate_batch(operations)?;
@@ -303,7 +314,7 @@ impl HostDocumentBridge {
             reserved: Vec::with_capacity(operations.len()),
         };
         let result = catch_unwind(AssertUnwindSafe(|| {
-            self.build_and_commit(owner, operations, &mut stage, &replaced)
+            self.build_and_commit(owner, operations, &mut stage, &replaced, range)
         }));
         match result {
             Ok(Ok(receipt)) => {

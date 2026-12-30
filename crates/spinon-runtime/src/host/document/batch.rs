@@ -16,6 +16,7 @@ impl HostDocumentBridge {
         operations: &[DocumentBatchOperation],
         stage: &mut DocumentStage,
         replaced: &[i32],
+        range: Option<(HostNodeHandle, u32, u32)>,
     ) -> Result<DocumentReceipt, String> {
         let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
         self.reset_edited_sheets(&mut batch, stage, replaced)?;
@@ -23,7 +24,15 @@ impl HostDocumentBridge {
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);
         }
-        if let Some(request) = self.pending_selection(owner, operations) {
+        // 범위 교체는 변경된 값의 길이로 선택을 검증하고 같은 문서 번호로 공개한다.
+        if let Some((node, start, end)) = range {
+            batch.push(DocumentOperation::SetSelectionRange {
+                node,
+                start,
+                end,
+                backward: false,
+            });
+        } else if let Some(request) = self.pending_selection(owner, operations) {
             batch.push(request);
         }
         self.document

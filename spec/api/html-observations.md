@@ -195,6 +195,23 @@ input.select()
 - 편집기에서 왼쪽 키로 커서만 움직이면 selectionchange가 온다. 다음 문자를 입력해 커서가 움직이면 input 뒤에 selectionchange가 온다. 편집기에서 범위를 펼치면 select도 온다.
 - 전체 선택에서 Chrome은 select를 먼저 보내고 두 모바일은 selectionchange를 먼저 보냈다. 두 이벤트의 상대 순서에 의존하지 않는다. 문서 전체의 선택이나 앱이 값 속성만 바꿨을 때의 알림은 여기서 다루지 않는다.
 
+## 선택한 글자 바꾸기
+
+2026-12-31 추가 · 0.1.0-draft · [호출 규칙](../internal/0109-document-controls.md#한-줄-범위-교체)
+
+직접 만든 한 줄 입력에서는 선택한 글자를 교체하고 다음 커서 위치를 지정할 수 있다.
+
+```js
+const field = document.createElement('input')
+field.value = 'a💙bc'
+field.setRangeText('한글', 1, 3, 'select') // a한글bc에서 한글을 선택한다.
+field.setRangeText('별') // 선택한 두 글자를 별로 바꿔 a별bc가 된다.
+```
+
+위치는 UTF-16 코드 단위로 센다. 예제의 이모지는 두 칸이다. select는 새 글자를 선택하고 start와 end는 각각 새 글자의 앞과 뒤에 커서를 둔다. 기본값인 preserve는 원래 선택을 교체 길이에 맞춰 조정한다. 시작이 끝보다 크면 IndexSizeError가 발생한다.
+
+모바일에서는 type을 생략하거나 text로 지정한 HTML input을 지원한다. React 같은 렌더러가 관리하는 입력은 앱 상태에서 값을 바꾸고 필요할 때 [선택만 요청한다](#앱에서-선택-범위-지정).
+
 ## 앱에서 선택 범위 지정
 
 2026-12-30 추가 · 0.1.0-draft · [구현과 플랫폼 차이](../internal/0109-document-controls.md#앱에서-선택-범위-지정) · [입력 예제](../../packages/cli/scripts/input-range/Focused.jsx)
