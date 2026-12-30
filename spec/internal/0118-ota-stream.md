@@ -86,6 +86,8 @@
 
 ## 앱이 지정하는 전송량 한도
 
+[두 한도의 회귀 검사](../../tools/ci/README.md#ota-한도와-복구)는 전송 중 거절과 설치 준비 중 거절을 별도로 실행한다. [보관본 대조](evidence/d06-ota-recovery-2026-12-31/README.md)의 시험 한도는 해당 앱의 설정이다.
+
 [설치 핸들의 비교 기준](../../plan/d04-wire-limit.md) · [전송과 재시도 결과](evidence/d04-wire-limit-2026-12-29/README.md)
 
 - Rust의 Recovery.set_wire_limit(bytes)와 C의 spinon_ota_set_wire_limit(ota, bytes)는 핸들별로 1~276824064바이트를 허용한다. 초기값과 최대값은 264 MiB다. 닫고 다시 열면 초기화된다. 각 설치 호출에 독립적으로 적용하며 디스크 한도, 폴더 설치, 승인 순번 및 서명 내용은 바꾸지 않는다.

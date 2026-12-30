@@ -5,6 +5,7 @@ import {constants,copyFileSync,lstatSync,mkdirSync,readFileSync,writeFileSync} f
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {fingerprint} from '../conformance/catalog.mjs';
+import {collectRecovery,recoveryReport} from './recovery.mjs';
 import {checkUpdate,screenshots} from './update-result.mjs';
 
 const scripts=fileURLToPath(new URL('../../packages/cli/scripts/',import.meta.url));
@@ -18,17 +19,19 @@ export function parse(args){
   const [mode,path,android,ios,socket]=args;
   assert.ok(path&&path.trim()&&!path.startsWith('-'),'폴더를 지정하세요');
   const soak=mode==='--soak'||mode==='--verify-soak';
-  const live=mode==='--run'||mode==='--soak';
+  const recovery=mode==='--recovery'||mode==='--verify-recovery';
+  const live=mode==='--run'||mode==='--soak'||mode==='--recovery';
   if(live){
     assert.equal(args.length,soak?4:5);
     assert.match(android,/^emulator-\d+$/);
     assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
     if(!soak)assert.ok(socket.trim());
   }else{
-    assert.ok(mode==='--verify'||mode==='--verify-soak','--run, --soak, --verify, --verify-soak 중 하나를 지정하세요');
+    assert.ok(mode==='--verify'||mode==='--verify-soak'||mode==='--verify-recovery',
+      '--run, --soak, --recovery, --verify, --verify-soak, --verify-recovery 중 하나를 지정하세요');
     assert.equal(args.length,2);
   }
-  return {dir:resolve(path),mode,soak,live,android,ios,socket};
+  return {dir:resolve(path),mode,soak,recovery,live,android,ios,socket};
 }
 
 export function leakStatus(scans){
@@ -85,7 +88,7 @@ export function collectSoak(work,records,ids,run=command,copy=archive){
   if(errors.length)throw new AggregateError(errors,'장시간 수집이 완료되지 않았습니다');
 }
 
-function collect({dir,android,ios,socket,soak}){
+function collect({dir,android,ios,socket,soak,recovery}){
   assert.ok(process.env.SPINON_SIM_DEVICE_SET,'전용 Simulator 세트를 지정하세요');
   if(!soak)assert.ok(lstatSync(socket).isSocket(),'idb 소켓을 확인하세요');
   mkdirSync(dir,{mode:0o700});
@@ -93,6 +96,7 @@ function collect({dir,android,ios,socket,soak}){
   mkdirSync(work);
   mkdirSync(records);
   const ids={android,ios};
+  if(recovery)return collectRecovery(work,records,{android,ios,socket},command);
   if(soak)return collectSoak(work,records,ids);
   const stages=Array.from({length:6},(_,i)=>['stage-'+i+'.json','stage-'+i+'.png']).flat();
   for(const b of bundlers){
@@ -146,7 +150,8 @@ export function main(options){
   const {dir,live,soak}=options;
   if(live)collect(options);
   assert.ok(lstatSync(dir).isDirectory());
-  const summary=report(join(dir,'records'),soak);
+  const records=join(dir,'records');
+  const summary=options.recovery?recoveryReport(records,command):report(records,soak);
   const file=join(dir,'summary.json');
   if(live)writeFileSync(file,JSON.stringify(summary,null,2)+'\n',{flag:'wx'});
   else {
