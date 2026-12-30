@@ -1,0 +1,269 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "a21a1c4643bc3bf858ff765d3babfb36fcb5f0f03a1b4f95196b6d638d7527fe",
+  "input": "15caeccb3d9b390c5dd76df3abe96861c4dabd60a63c604219ad32ae1111326f",
+  "rows": [
+    [
+      "중첩 제공",
+      true
+    ],
+    [
+      "목록",
+      true,
+      true,
+      5,
+      true,
+      null,
+      [
+        1,
+        1,
+        1,
+        4,
+        0
+      ]
+    ],
+    [
+      "참조",
+      true,
+      true,
+      true,
+      null,
+      false
+    ],
+    [
+      "선택자",
+      "&.t",
+      "& b",
+      "& > i",
+      "& > i { }"
+    ],
+    [
+      "매체",
+      true,
+      true,
+      true,
+      "all",
+      2,
+      true
+    ],
+    [
+      "손자",
+      "& > .a",
+      true,
+      "11px",
+      true
+    ],
+    [
+      "뒤 선언",
+      true,
+      "height: 4px;",
+      true,
+      "4px",
+      "",
+      true
+    ],
+    [
+      "다른 그룹",
+      true,
+      "(display: block)",
+      true,
+      "test",
+      "screen",
+      "b"
+    ],
+    [
+      "형식",
+      1,
+      1,
+      1,
+      1,
+      "[object CSSMediaRule]",
+      "[object CSSNestedDeclarations]"
+    ],
+    [
+      "예외",
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "SyntaxError",
+        12
+      ],
+      [
+        "IndexSizeError",
+        1
+      ],
+      [
+        "SyntaxError",
+        12
+      ]
+    ],
+    [
+      "계층",
+      [
+        "HierarchyRequestError",
+        3
+      ],
+      [
+        "HierarchyRequestError",
+        3
+      ],
+      [
+        "HierarchyRequestError",
+        3
+      ],
+      [
+        "SyntaxError",
+        12
+      ]
+    ],
+    [
+      "수신자",
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "거절 뒤",
+      true,
+      true,
+      true,
+      1,
+      4
+    ],
+    [
+      "첫 삽입",
+      0,
+      "& > em",
+      true,
+      true,
+      true
+    ],
+    [
+      "재지정",
+      "& small, & > b",
+      "& small, & > b { width: 23px; }",
+      true,
+      true
+    ],
+    [
+      "번호 변환",
+      true,
+      null,
+      null,
+      true,
+      5
+    ],
+    [
+      "삭제 뒤",
+      "aside",
+      "aside { width: 23px; }",
+      true
+    ],
+    [
+      "뒤 선언 변경",
+      "height: 7px;",
+      true,
+      ""
+    ],
+    [
+      "전파",
+      "& > .a { height: 9px; }",
+      true,
+      true
+    ],
+    [
+      "선언 삽입",
+      5,
+      true,
+      "44px",
+      "10px",
+      true
+    ],
+    [
+      "선언 비움",
+      true,
+      "",
+      false
+    ],
+    [
+      "그룹 삽입",
+      "section b",
+      2,
+      true,
+      "@media screen {\n  b { color: red; }\n  section b { width: 3px; }\n}"
+    ],
+    [
+      "부모 삭제",
+      null,
+      true,
+      null,
+      true,
+      null,
+      true
+    ],
+    [
+      "과거 트리",
+      "19px",
+      true,
+      true,
+      true,
+      3
+    ],
+    [
+      "그룹 분리",
+      null,
+      null,
+      true,
+      null,
+      true
+    ],
+    [
+      "자식 삭제",
+      null,
+      null,
+      true,
+      1
+    ],
+    [
+      "원문 재대입",
+      null,
+      true,
+      "blue",
+      "red"
+    ],
+    [
+      "복원",
+      1
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "bc7609dffb4cbc056943e6e37b7709998c428bf54c5bc1419dfa100bd14fa6c4",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "67aebf94e917ee88a4fc94b066e18626ee29a8b7b1d6708bfc40e437cfcdb179",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

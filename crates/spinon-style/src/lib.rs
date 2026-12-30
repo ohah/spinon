@@ -62,8 +62,8 @@ pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssS
 pub use stylesheet_registry::{
     CssOrigin, CssParseDiagnostic, CssomContext, CssomInsertError, CssomRow, CssomRule,
     RegisteredStylesheet, StylesheetRegistry, StylesheetRegistryError, StylesheetSource,
-    cssom_media_queries, cssom_rule_for_insert, cssom_rule_parts, cssom_rule_tree, cssom_rules,
-    cssom_selector, cssom_selector_in, cssom_tree_for_insert,
+    cssom_media_matches, cssom_media_queries, cssom_rule_for_insert, cssom_rule_parts,
+    cssom_rule_tree, cssom_rules, cssom_selector, cssom_selector_in, cssom_tree_for_insert,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use stylo_dom::ComputedCssZoom;

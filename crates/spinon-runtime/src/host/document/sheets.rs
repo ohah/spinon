@@ -12,6 +12,11 @@ pub(super) struct Sheets {
     pub(super) adopted_units: usize,
 }
 
+enum SheetEdit {
+    Rules { disabled: bool, css: Option<String> },
+    Media(String),
+}
+
 impl Sheets {
     pub(super) fn retire(&mut self, removed: &[i32]) {
         for id in removed {
@@ -49,7 +54,7 @@ impl HostDocumentBridge {
                     .collect(),
             ));
         }
-        if id <= 0 || !matches!(field, 0..=2) {
+        if id <= 0 || !matches!(field, 0..=3) {
             return Err("시트 조회 번호가 잘못됐습니다".into());
         }
         let Some(token) = self.sheet_token(id)? else {
@@ -57,6 +62,22 @@ impl HostDocumentBridge {
         };
         if field == 0 {
             Ok(Some(token.to_string().encode_utf16().collect()))
+        } else if field == 3 {
+            let element = self.style_element(id).ok_or("시트 요소가 없습니다")?;
+            let text = if let Some(media) = element.stylesheet_media() {
+                media.encode_utf16().collect()
+            } else {
+                element
+                    .attributes()
+                    .iter()
+                    .find_map(|(name, value)| {
+                        (name.namespace().is_none()
+                            && name.local_name().eq_ignore_ascii_case("media"))
+                        .then(|| value.code_units().to_vec())
+                    })
+                    .unwrap_or_default()
+            };
+            Ok(Some(text))
         } else {
             self.sheet_rules(id, field == 2).map(Some)
         }
@@ -158,6 +179,24 @@ impl HostDocumentBridge {
         disabled: bool,
         css: Option<String>,
     ) -> Result<super::SpinonDocumentReceipt, String> {
+        self.change_sheet(id, token, SheetEdit::Rules { disabled, css })
+    }
+
+    pub(super) fn edit_sheet_media(
+        &mut self,
+        id: i32,
+        token: &str,
+        media: String,
+    ) -> Result<super::SpinonDocumentReceipt, String> {
+        self.change_sheet(id, token, SheetEdit::Media(media))
+    }
+
+    fn change_sheet(
+        &mut self,
+        id: i32,
+        token: &str,
+        edit: SheetEdit,
+    ) -> Result<super::SpinonDocumentReceipt, String> {
         if !self
             .sheets
             .observed
@@ -177,20 +216,34 @@ impl HostDocumentBridge {
             .string_usage
             .get_mut(&id)
             .ok_or("시트 사용량이 없습니다")?;
-        let units = css.as_deref().map_or(0, |s| s.encode_utf16().count());
+        let (stored, units, operation) = match edit {
+            SheetEdit::Rules { disabled, css } => (
+                &mut usage.sheet_units,
+                css.as_deref().map_or(0, |s| s.encode_utf16().count()),
+                DocumentOperation::SetStyleSheet {
+                    node,
+                    css: css.map(Into::into),
+                    disabled,
+                },
+            ),
+            SheetEdit::Media(media) => (
+                &mut usage.media_units,
+                media.encode_utf16().count(),
+                DocumentOperation::SetStyleSheetMedia {
+                    node,
+                    media: Some(media.into()),
+                },
+            ),
+        };
         let mut total = self
             .string_units
-            .checked_sub(usage.sheet_units)
+            .checked_sub(*stored)
             .ok_or("시트 사용량이 잘못됐습니다")?;
         super::batch::add_string_units(&mut total, units)?;
         let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
-        batch.push(DocumentOperation::SetStyleSheet {
-            node,
-            css: css.map(Into::into),
-            disabled,
-        });
+        batch.push(operation);
         let receipt = self.document.commit(batch).map_err(|e| e.to_string())?;
-        usage.sheet_units = units;
+        *stored = units;
         self.string_units = total;
         self.verified_scan = None;
         let mut receipt = super::SpinonDocumentReceipt::from(receipt);
@@ -206,7 +259,10 @@ impl HostDocumentBridge {
         replaced: &[i32],
     ) -> Result<(), String> {
         for &id in replaced {
-            if self.sheet_flags(id) == 0 {
+            let media = self
+                .style_element(id)
+                .is_some_and(|e| e.stylesheet_media().is_some());
+            if self.sheet_flags(id) == 0 && !media {
                 continue;
             }
             let node = self.handle(id).ok_or("교체할 시트가 없습니다")?;
@@ -219,6 +275,14 @@ impl HostDocumentBridge {
                 .checked_sub(usage.sheet_units)
                 .ok_or("시트 사용량이 잘못됐습니다")?;
             usage.sheet_units = 0;
+            if media {
+                stage.string_units = stage
+                    .string_units
+                    .checked_sub(usage.media_units)
+                    .ok_or("시트 매체 조건 사용량이 잘못됐습니다")?;
+                usage.media_units = 0;
+                batch.push(DocumentOperation::SetStyleSheetMedia { node, media: None });
+            }
             batch.push(DocumentOperation::SetStyleSheet {
                 node,
                 css: None,

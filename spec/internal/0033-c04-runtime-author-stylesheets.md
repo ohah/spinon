@@ -18,7 +18,7 @@
 1. 수집은 `HostDocumentSnapshot::root_children()`에서 시작해 연결된 요소를 DOM 전위 순회한다. 연결되지 않은 노드의 규칙은 포함하지 않는다.
 2. HTML namespace이며 ASCII 대소문자를 무시한 local name이 `style`인 요소가 후보이다. 비 HTML namespace의 `style`은 해당 runtime 계산을 실패시킨다.
 3. `type`이 없거나 공백뿐이면 CSS로 취급한다. MIME essence가 `text/css`이면 매개변수가 있어도 적용하고, 다른 essence는 HTML data block처럼 무시한다.
-4. HTML style 요소의 `media`는 생략·공백·`all`·`screen`만 허용한다. 다른 조건 문자열은 무조건 적용하지 않고 계산을 실패시킨다.
+4. HTML style 요소의 `media`와 [시트에서 편집한 조건](0161-stylesheet-list.md#요소-시트의-매체-목록)은 [Stylo의 매체 질의 파서](../../crates/spinon-style/src/stylesheet_registry/cssom.rs)로 CSS 본문과 따로 읽는다. 현재 계산 요청의 화면 크기·배율·매체 환경에서 목록이 비었거나 일치하는 조건이 하나라도 있으면 시트를 적용한다. 일치하지 않으면 수집에서 건너뛴다. 원본 CSS와 오류 위치는 조건 문자열의 영향을 받지 않는다.
 5. CSSOM에서 규칙을 편집했으면 해당 시트의 편집본을 사용한다. 비활성 시트는 건너뛴다. CSS 원문은 해당 style 노드의 연결된 자손 텍스트를 DOM 순서로 이어 붙인다. 유효하지 않은 UTF-16은 오류로 처리하며 대체 문자를 삽입하지 않는다. 새로운 별도 CSS byte limit은 없으며 HostDocument의 기존 document budget을 따른다.
 6. source ID는 `host-style:{document_generation}:{node_id}`이고 source order는 현재 snapshot의 연결 DOM 순서다. source base URL은 `https://spinon.invalid/document.html`이다. URL 자원 요청에 사용할 네트워크 loader는 존재하지 않는다.
 7. HTML `<link>`의 `rel` 공백 구분 토큰에 대소문자 무관 `stylesheet`가 있으면 외부 CSS가 미지원임을 오류로 반환한다. href를 읽거나 요청하지 않는다.
@@ -62,7 +62,7 @@ root.appendChild(tile);
 | 입력·상태 | 관찰 결과 |
 | --- | --- |
 | 비 CSS `type` data block | CSS source로 등록하지 않음 |
-| 미지원 `media` 값 | 해당 계산 전체 실패 |
+| 일치하지 않는 `media` 조건 또는 잘못된 단일 조건 | 해당 시트를 건너뛰고 나머지를 계산 |
 | SVG 등 비 HTML `style` | 해당 계산 전체 실패 |
 | 연결된 `link rel=stylesheet` | 외부 fetch 없이 해당 계산 전체 실패 |
 | CSS UTF-16 단위 오류 | 대체 변환 없이 해당 계산 전체 실패 |
@@ -73,6 +73,8 @@ root.appendChild(tile);
 | 분리된 style 요소 | source 목록에서 제외, 이전 규칙 재사용 없음 |
 
 ## 비교 기준과 범위
+
+[요소 시트의 매체 목록과 적용](evidence/c29-element-media-2026-12-31/README.md)은 Chrome 159와 Android 17 AVD, iOS 26.2 Simulator에서 별도로 비교했다. 아래는 초기 실험의 기준이다.
 
 Chromium 기준은 저장소 고정 Chrome `154.0.8037.98` 실행 파일이다. 상세 OS·viewport·media 환경·실행 파일 hash 및 CSS computed string은 [precomparison](evidence/c04-runtime-author-stylesheets-precomparison-2026-10-10.md)과 JSON reference에 기록한다. 고정 viewport에서 computed string은 정확히 일치해야 하고 좌표별 geometry 오차는 최대 `0.5 CSS px`다. Android API 37 emulator, iPhone 17 Pro / iOS 26.2 Simulator 결과는 별도의 구현 근거에 기록한다. Chromium fixture 통과만으로 플랫폼 WGPU 결과를 대신하지 않는다.
 

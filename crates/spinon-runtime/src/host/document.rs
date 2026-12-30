@@ -94,6 +94,7 @@ struct NodeStringUsage {
     base_units: usize,
     text_units: usize,
     sheet_units: usize,
+    media_units: usize,
     attributes: BTreeMap<String, usize>,
 }
 
@@ -102,6 +103,7 @@ impl NodeStringUsage {
         self.base_units
             .checked_add(self.text_units)
             .and_then(|total| total.checked_add(self.sheet_units))
+            .and_then(|total| total.checked_add(self.media_units))
             .and_then(|total| {
                 self.attributes
                     .values()

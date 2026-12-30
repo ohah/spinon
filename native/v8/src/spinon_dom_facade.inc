@@ -179,6 +179,7 @@ R"SPINONJS(
       value: text,
     }], "InvalidCharacterError");
     if (key === "title") rememberTitle(node, text);
+    if (key === "media") rememberMedia(node, text);
     if (key === "style") serializedStyle.delete(node);
   }
 
@@ -195,6 +196,7 @@ R"SPINONJS(
       name: key,
     }], "InvalidCharacterError");
     if (key === "title") rememberTitle(node, null);
+    if (key === "media") rememberMedia(node, "");
     if (key === "style") serializedStyle.delete(node);
   }
 

@@ -23,6 +23,7 @@ pub(crate) const OP_REMOVE_ATTRIBUTE: i32 = 8;
 const OP_SELECTION: i32 = 9;
 const OP_EDIT_SHEET: i32 = 10;
 const OP_ADOPT_SHEETS: i32 = 11;
+const OP_EDIT_SHEET_MEDIA: i32 = 12;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -294,7 +295,7 @@ unsafe fn select_input(
     Ok(receipt)
 }
 
-// 연결 번호를 확인한 style 요소의 규칙과 비활성 상태만 받는다. 일반 DOM 연산과 섞을 수 없다.
+// 연결 번호를 확인한 style 요소의 시트만 편집한다. 일반 DOM 연산과 섞을 수 없다.
 unsafe fn edit_sheet(
     bridge: &mut HostDocumentBridge,
     operation: &SpinonDocumentOperation,
@@ -308,6 +309,22 @@ unsafe fn edit_sheet(
             &mut units,
         )
     }?;
+    if operation.kind == OP_EDIT_SHEET_MEDIA {
+        if operation.parent_id != 0 || operation.before_id != 0 || operation.namespace_length != 0 {
+            return Err("시트의 매체 조건 명령이 잘못됐습니다".into());
+        }
+        let value = unsafe {
+            read_utf16(
+                operation.value,
+                operation.value_length,
+                MAX_VALUE_UNITS,
+                "시트 매체 조건",
+                &mut units,
+            )
+        }?;
+        let media = String::from_utf16(&value).map_err(|_| "잘못된 매체 조건 문자열입니다")?;
+        return bridge.edit_sheet_media(operation.node_id, &token, media);
+    }
     let disabled = match operation.parent_id {
         0 => false,
         1 => true,
@@ -376,7 +393,13 @@ pub(crate) unsafe extern "C" fn commit_callback(
             let input = String::from_utf16(&value).map_err(|_| "잘못된 생성 시트 문자열입니다")?;
             return bridge.adopt_sheets(&input);
         }
-        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_EDIT_SHEET {
+        if count == 1
+            && writer == 0
+            && matches!(
+                unsafe { (*operations).kind },
+                OP_EDIT_SHEET | OP_EDIT_SHEET_MEDIA
+            )
+        {
             return unsafe { edit_sheet(bridge, &*operations) };
         }
         let decoded = unsafe { decode_operations(operations, count) }?;

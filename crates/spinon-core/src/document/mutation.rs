@@ -12,6 +12,18 @@ use super::{
 
 use super::candidate::Candidate;
 
+fn reset_sheet_media(element: &mut HostElement, name: &super::AttributeName) {
+    if name.namespace().is_none()
+        && name.local_name().eq_ignore_ascii_case("media")
+        && let Some(sheet) = &mut element.stylesheet
+    {
+        sheet.media = None;
+        if sheet.css.is_none() && !sheet.disabled {
+            element.stylesheet = None;
+        }
+    }
+}
+
 pub(super) fn apply_operation(
     candidate: &mut Candidate,
     generation: DocumentGeneration,
@@ -119,6 +131,8 @@ pub(super) fn apply_operation(
                     {
                         element.selection = None;
                     }
+                    // 같은 값을 다시 써도 CSSOM에서만 편집했던 매체 조건은 해제한다.
+                    reset_sheet_media(element, name);
                     match element.attributes.get_mut(name) {
                         Some(current) => {
                             if current != value {
@@ -144,6 +158,7 @@ pub(super) fn apply_operation(
             match &mut target.kind {
                 HostNodeKind::Element(element) => {
                     if element.attributes.remove(name).is_some() {
+                        reset_sheet_media(element, name);
                         element.attribute_order.retain(|key| key != name);
                         if name.namespace().is_none()
                             && matches!(name.local_name(), "type" | "value")
@@ -160,11 +175,8 @@ pub(super) fn apply_operation(
             candidate.adopted_sheets = Some(sheets.clone());
             Ok(())
         }
-        DocumentOperation::SetStyleSheet {
-            node,
-            css,
-            disabled,
-        } => {
+        DocumentOperation::SetStyleSheet { node, .. }
+        | DocumentOperation::SetStyleSheetMedia { node, .. } => {
             let id = check_generation(*node, generation).map_err(at)?;
             let target = candidate
                 .node_mut(&id)
@@ -178,12 +190,16 @@ pub(super) fn apply_operation(
             {
                 return Err(at(DocumentErrorKind::WrongNodeKind(id)));
             }
-            element.stylesheet = (css.is_some() || *disabled).then(|| {
-                Box::new(super::types::SheetState {
-                    css: css.clone(),
-                    disabled: *disabled,
-                })
-            });
+            let sheet = element.stylesheet.get_or_insert_with(Default::default);
+            if let DocumentOperation::SetStyleSheetMedia { media, .. } = operation {
+                sheet.media.clone_from(media);
+            } else if let DocumentOperation::SetStyleSheet { css, disabled, .. } = operation {
+                sheet.css.clone_from(css);
+                sheet.disabled = *disabled;
+            }
+            if sheet.css.is_none() && !sheet.disabled && sheet.media.is_none() {
+                element.stylesheet = None;
+            }
             Ok(())
         }
         DocumentOperation::SetSelectionRange {

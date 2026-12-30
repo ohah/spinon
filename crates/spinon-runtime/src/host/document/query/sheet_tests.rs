@@ -97,7 +97,7 @@ fn sheet_reads_keep_css_delimiters_and_never_return_partial_rules() {
     assert_eq!(rules[0], (1, "p { width: 20px; }".into(), Some("p".into())));
     assert!(rules[399].2.as_ref().unwrap().contains('}'));
     assert_eq!(value(&mut doc, 1, 0), None);
-    for (id, index) in [(-1, 0), (0, 1), (2, 3), (99, 0)] {
+    for (id, index) in [(-1, 0), (0, 1), (2, 4), (99, 0)] {
         let (status, _) = query(&mut doc, QUERY_SHEET, id, index, &[], &mut []);
         assert_eq!(status, CALLBACK_REJECTED);
     }
@@ -220,6 +220,64 @@ fn only_a_single_dom_sheet_operation_can_target_the_connected_renderer_sheet() {
     assert_eq!(doc.snapshot(), old);
     assert_eq!(submit(&mut doc, 0, &[op]), 0);
     assert!(value(&mut doc, 1, 1).unwrap().contains("23px"));
+    let condition: Vec<_> = "screen".encode_utf16().collect();
+    let media = Raw {
+        kind: 12,
+        before_id: 0,
+        value: condition.as_ptr(),
+        value_length: condition.len(),
+        ..op
+    };
+    let bad = [0xd800_u16];
+    let previous = doc.snapshot();
+    for invalid in [
+        Raw {
+            node_id: 0,
+            ..media
+        },
+        Raw {
+            before_id: 1,
+            ..media
+        },
+        Raw {
+            parent_id: 1,
+            ..media
+        },
+        Raw {
+            namespace_length: 1,
+            ..media
+        },
+        Raw {
+            name_length: 0,
+            ..media
+        },
+        Raw {
+            value: std::ptr::null(),
+            ..media
+        },
+        Raw {
+            value: bad.as_ptr(),
+            value_length: 1,
+            ..media
+        },
+    ] {
+        assert!(submit(&mut doc, 0, &[invalid]) < 0);
+    }
+    assert!(submit(&mut doc, 1, &[media]) < 0);
+    assert!(submit(&mut doc, 0, &[media, op]) < 0);
+    assert_eq!(previous, doc.snapshot());
+    assert_eq!(submit(&mut doc, 0, &[media]), 0);
+    assert_eq!(value(&mut doc, 1, 3).as_deref(), Some("screen"));
+    let attr = Op::SetAttribute {
+        node: 1,
+        name: "media".into(),
+        value: "print".encode_utf16().collect(),
+    };
+    assert!(doc.commit(std::slice::from_ref(&attr)).is_err());
+    assert_eq!(value(&mut doc, 1, 3).as_deref(), Some("screen"));
+    doc.commit_renderer(&[attr]).unwrap();
+    assert_eq!(value(&mut doc, 1, 3).as_deref(), Some("print"));
+    assert!(value(&mut doc, 1, 1).unwrap().contains("23px"));
     assert!(
         doc.commit(&[Op::SetAttribute {
             node: 1,
@@ -310,4 +368,76 @@ fn nested_rows_and_insert_candidates_preserve_the_sheet_on_retry_and_failure() {
     assert_eq!(value(&mut doc, 2, 0), Some(token));
     assert_eq!(before, doc.snapshot());
     assert_eq!(usage, doc.string_units);
+}
+
+#[test]
+fn sheet_media_preserves_rules_and_tracks_explicit_empty_and_attribute_writes() {
+    use crate::host::document::MAX_DOCUMENT_STRING_UNITS;
+    let mut doc = input("div { width: 10px }");
+    let base = doc.string_units;
+    let token = value(&mut doc, 2, 0).unwrap();
+    let attribute = Op::SetAttribute {
+        node: 2,
+        name: "media".into(),
+        value: "PRINT".encode_utf16().collect(),
+    };
+    let remove = Op::RemoveAttribute {
+        node: 2,
+        name: "media".into(),
+    };
+    doc.commit(std::slice::from_ref(&attribute)).unwrap();
+    let with_attribute = doc.string_units;
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some("PRINT"));
+    doc.edit_sheet_media(2, &token, "screen".into()).unwrap();
+    assert_eq!(doc.string_units, with_attribute + 6);
+    let before = doc.snapshot();
+    assert!(
+        doc.commit(&[attribute.clone(), Op::Remove { parent: 3, node: 1 }])
+            .is_err()
+    );
+    assert!(doc.commit_renderer(std::slice::from_ref(&remove)).is_err());
+    assert_eq!(before, doc.snapshot());
+    assert_eq!(doc.string_units, with_attribute + 6);
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some("screen"));
+    doc.string_units = MAX_DOCUMENT_STRING_UNITS;
+    let failure = doc
+        .edit_sheet_media(2, &token, "screen, print".into())
+        .unwrap_err();
+    assert!(failure.contains("QuotaExceededError"));
+    assert_eq!(doc.string_units, MAX_DOCUMENT_STRING_UNITS);
+    assert_eq!(doc.snapshot(), before);
+    doc.string_units = with_attribute + 6;
+    let css = "p { width: 29px }";
+    doc.edit_sheet(2, &token, true, Some(css.into())).unwrap();
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some("screen"));
+    doc.commit(&[attribute]).unwrap();
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some("PRINT"));
+    assert_eq!(doc.string_units, with_attribute + css.len());
+    doc.edit_sheet_media(2, &token, String::new()).unwrap();
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some(""));
+    assert_eq!(doc.sheet_flags(2), 3);
+    assert!(value(&mut doc, 2, 1).unwrap().contains("29px"));
+    doc.commit(std::slice::from_ref(&remove)).unwrap();
+    doc.edit_sheet_media(2, &token, "print".into()).unwrap();
+    doc.commit(&[remove]).unwrap();
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some("print"));
+    assert_eq!(doc.string_units, base + css.len() + 5);
+    doc.commit(&[
+        Op::Remove { parent: 1, node: 2 },
+        Op::Append { parent: 1, node: 2 },
+    ])
+    .unwrap();
+    assert_eq!(doc.string_units, base);
+    assert!(doc.edit_sheet_media(2, &token, "all".into()).is_err());
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some(""));
+    let fresh = value(&mut doc, 2, 0).unwrap();
+    doc.edit_sheet_media(2, &fresh, "💡".into()).unwrap();
+    assert_eq!(doc.string_units, base + 2);
+    doc.commit(&[Op::SetText {
+        node: 3,
+        data: "div { width: 10px }".encode_utf16().collect(),
+    }])
+    .unwrap();
+    assert_eq!(doc.string_units, base);
+    assert_eq!(value(&mut doc, 2, 3).as_deref(), Some(""));
 }

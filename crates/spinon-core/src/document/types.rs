@@ -223,9 +223,10 @@ pub struct SelectionRequest {
     pub backward: bool,
 }
 
-/// HTML style 요소의 원문과 독립적인 현재 연결의 규칙과 활성 상태다.
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// HTML style 요소의 원문과 독립적인 현재 연결의 규칙과 활성 상태 및 매체 조건이다.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub(super) struct SheetState {
+    pub media: Option<std::sync::Arc<str>>,
     pub css: Option<std::sync::Arc<str>>,
     pub disabled: bool,
 }
@@ -233,6 +234,11 @@ pub(super) struct SheetState {
 impl HostElement {
     pub fn edited_stylesheet(&self) -> Option<&str> {
         self.stylesheet.as_ref()?.css.as_deref()
+    }
+
+    /// 시트에서 목록을 편집한 경우만 반환한다. 빈 조건은 속성과 무관하게 항상 적용한다.
+    pub fn stylesheet_media(&self) -> Option<&str> {
+        self.stylesheet.as_ref()?.media.as_deref()
     }
 
     pub fn stylesheet_disabled(&self) -> bool {
@@ -353,6 +359,11 @@ pub enum DocumentOperation {
         node: HostNodeHandle,
         css: Option<std::sync::Arc<str>>,
         disabled: bool,
+    },
+    /// 매체 조건만 교체한다. None이면 원래 HTML 속성을 따른다.
+    SetStyleSheetMedia {
+        node: HostNodeHandle,
+        media: Option<std::sync::Arc<str>>,
     },
     /// 문서 전체에 연결한 생성 시트의 현재 적용 순서를 한 번에 교체한다.
     SetAdoptedStyleSheets(std::sync::Arc<[String]>),

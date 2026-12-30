@@ -1,0 +1,207 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "23f72018a8b0213e2d8e6b06f6d7540bafaf3c94a13ef56f3d4707f32db19947",
+  "input": "8f90abbe0e0dd72d1d12929443681db5d6cb27e6b2f220cbbfa0552fe818c73d",
+  "rows": [
+    [
+      "목록",
+      true,
+      true,
+      0,
+      true,
+      true
+    ],
+    [
+      "대입",
+      null,
+      "aba",
+      true
+    ],
+    [
+      "별도 목록",
+      true,
+      false,
+      "0,1,2",
+      true
+    ],
+    [
+      "중간 삭제",
+      false,
+      "aba",
+      true
+    ],
+    [
+      "끝 삭제",
+      true,
+      "ab",
+      true
+    ],
+    [
+      "범위 밖 삭제",
+      false,
+      "ab",
+      true
+    ],
+    [
+      "길이 늘림",
+      false,
+      "ab",
+      true
+    ],
+    [
+      "건너뜀",
+      false,
+      "ab",
+      true
+    ],
+    [
+      "끝 교체",
+      true,
+      "ac",
+      true
+    ],
+    [
+      "추가",
+      3,
+      "acb",
+      true
+    ],
+    [
+      "앞에 삽입",
+      4,
+      "aacb",
+      true
+    ],
+    [
+      "중간 교체",
+      "ac",
+      "abcab",
+      true
+    ],
+    [
+      "앞에서 빼기",
+      "a",
+      "bcab",
+      true
+    ],
+    [
+      "역순",
+      true,
+      "bacb",
+      true
+    ],
+    [
+      "번호로 교체",
+      true,
+      "aacb",
+      true
+    ],
+    [
+      "쓰기 금지",
+      false,
+      "aacb",
+      true
+    ],
+    [
+      "잘못된 원소",
+      [
+        "TypeError",
+        0
+      ],
+      "aacb",
+      true
+    ],
+    [
+      "기존 시트",
+      [
+        "NotAllowedError",
+        0
+      ],
+      "aacb",
+      true
+    ],
+    [
+      "길이 줄임",
+      true,
+      "a",
+      true
+    ],
+    [
+      "길이 오류",
+      [
+        "RangeError",
+        0
+      ],
+      "a",
+      true
+    ],
+    [
+      "반복",
+      null,
+      "acb",
+      true
+    ],
+    [
+      "반복 아님",
+      [
+        "TypeError",
+        0
+      ],
+      "acb",
+      true
+    ],
+    [
+      "변환 실패",
+      [
+        "TypeError",
+        0
+      ],
+      "acb",
+      true
+    ],
+    [
+      "적용 실패",
+      [
+        "NotAllowedError",
+        0
+      ],
+      "c",
+      true
+    ],
+    [
+      "자기 대입",
+      null,
+      "ab",
+      true
+    ],
+    [
+      "마지막 제거",
+      "b",
+      "a",
+      true
+    ],
+    [
+      "확장 금지",
+      false,
+      "a",
+      true
+    ],
+    [
+      "비우기",
+      null,
+      "",
+      true
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "e21084bde7d3e6a203713f7531b9c42abd0202540dba7b456b02740f37342478",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "202482d8731b8e270660cf9eb6d3483aa6a3e17da3c5732ea9dae4800ab41d0b",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

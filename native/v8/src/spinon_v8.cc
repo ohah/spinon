@@ -413,6 +413,13 @@ bool ParseDocumentOperation(v8::Isolate *isolate,
                             &operation->value_utf16)) {
       return false;
     }
+  } else if (type == "setSheetMedia") {
+    operation->raw.kind = 12;
+    if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
+        !ReadRequiredString(isolate, context, object, "token", 20, &operation->name_utf16) ||
+        !ReadRequiredString(isolate, context, object, "media", kMaximumValueUnits, &operation->value_utf16)) {
+      return false;
+    }
   } else if (type == "setSheetRules") {
     operation->raw.kind = 10;
     if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||

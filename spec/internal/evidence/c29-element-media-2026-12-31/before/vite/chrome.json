@@ -1,0 +1,211 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "처음",
+      "128px",
+      "",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "인쇄",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "화면 추가",
+      "128px",
+      "print, screen",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "화면 삭제",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "인쇄 중 편집",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "넓은 화면",
+      "82px",
+      "(min-width: 10px)",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "좁은 화면",
+      "76px",
+      "(max-width: 10px)",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "빈 조건",
+      "82px",
+      "",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "비활성 중 변경",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "활성 뒤 인쇄",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "화면 복원",
+      "82px",
+      "print, screen",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "클래스 변경",
+      "96px",
+      "print, screen",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "조건 오류",
+      "48px",
+      "not all",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "조건 복귀",
+      "96px",
+      "all",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "클래스 복귀",
+      "82px",
+      "all",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "인쇄 중 복원",
+      "76px",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "조건 비우기",
+      "128px",
+      "",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "정리",
+      "128px",
+      "",
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      "독립",
+      "",
+      true,
+      0,
+      "128px"
+    ]
+  ],
+  "scale": 1
+}

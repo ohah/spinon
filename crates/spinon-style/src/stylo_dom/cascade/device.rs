@@ -175,6 +175,17 @@ pub(crate) fn initialize_stylo_preferences() {
     stylo_static_prefs::set_pref!("layout.css.background-clip.border-area.enabled", true);
 }
 
+pub(crate) fn media_applies(list: &style::media_queries::MediaList, viewport: CssViewport) -> bool {
+    let _layout = LayoutThreadState::enter();
+    let mode = QuirksMode::NoQuirks;
+    let device = make_device(mode, viewport);
+    list.evaluate(
+        &device,
+        mode,
+        &mut style::stylesheets::CustomMediaEvaluator::none(),
+    )
+}
+
 pub(super) fn make_device(quirks_mode: QuirksMode, viewport: CssViewport) -> Device {
     let font_metrics = FixedFontMetricsProvider;
     let viewport_size = euclid::Size2D::new(viewport.width_css_px, viewport.height_css_px);

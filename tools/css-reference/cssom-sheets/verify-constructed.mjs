@@ -8,6 +8,8 @@ import {rows as declaration,edges as declarationEdges} from './declaration-rows.
 
 import {rows as nested,edges as nestedEdges} from './nested-rows.mjs';
 
+import {rows,adoption,media} from './constructed-rows.mjs';
+
 const dir=process.argv[2];
 const json=file=>JSON.parse(readFileSync(join(dir,file)));
 
@@ -43,83 +45,6 @@ const checks=[
   ["화면","54px",1,true,true,true],
   ["빈 시트","128px",1,true,true,true],
   ["분리",null,0,true,true,true],
-];
-
-const rows=[
-  ["생성 제공",true],
-  ["형식",true,true,0,1,1,"[object CSSStyleSheet]"],
-  ["초기",null,null,null,null,null,"text/css",false],
-  ["목록",true,true,true,0,true],
-  ["교체",true,true,2,"p","12px","all"],
-  ["참조",true,null,true,true,true],
-  ["정지",true,1,3,true,true],
-  ["수정",true,true,true,2],
-  ["같은 본문",true,2,false,false,true],
-  ["이전 참조",false,false,true,false,true,false],
-  ["이전 수정","81px","& > div","12px","&.blue"],
-  ["비우기",0,false,true],
-  ["구문 복원",2,["b { width: 17px; }","a { color: red; }"]],
-  ["오류",["TypeError",0],["TypeError",0],["TypeError",0],true],
-  ["요소 시트",["NotAllowedError",0],["TypeError",0],["TypeError",0],1],
-  ["가져오기",1,"i",["SyntaxError",12],1],
-  ["가져오기 위치",["SyntaxError",12],["IndexSizeError",1]],
-  ["옵션",true,true,false,["TypeError",0]],
-  ["호출",["TypeError",0],["TypeError",0],["TypeError",0]],
-  ["재진입",["호출","q"],"b",1],
-  ["변환 중단",["RangeError",0],true],
-  ["비동기 교체",true,1,"section","31px",false],
-  ["문서 보존",true,true,"17px",0],
-];
-
-const adoption=[
-  ["목록",true,true,0,true,true],
-  ["대입",null,"aba",true],
-  ["별도 목록",true,false,"0,1,2",true],
-  ["중간 삭제",false,"aba",true],
-  ["끝 삭제",true,"ab",true],
-  ["범위 밖 삭제",false,"ab",true],
-  ["길이 늘림",false,"ab",true],
-  ["건너뜀",false,"ab",true],
-  ["끝 교체",true,"ac",true],
-  ["추가",3,"acb",true],
-  ["앞에 삽입",4,"aacb",true],
-  ["중간 교체","ac","abcab",true],
-  ["앞에서 빼기","a","bcab",true],
-  ["역순",true,"bacb",true],
-  ["번호로 교체",true,"aacb",true],
-  ["쓰기 금지",false,"aacb",true],
-  ["잘못된 원소",["TypeError",0],"aacb",true],
-  ["기존 시트",["NotAllowedError",0],"aacb",true],
-  ["길이 줄임",true,"a",true],
-  ["길이 오류",["RangeError",0],"a",true],
-  ["반복",null,"acb",true],
-  ["반복 아님",["TypeError",0],"acb",true],
-  ["변환 실패",["TypeError",0],"acb",true],
-  ["적용 실패",["NotAllowedError",0],"c",true],
-  ["자기 대입",null,"ab",true],
-  ["마지막 제거","b","a",true],
-  ["확장 금지",false,"a",true],
-  ["비우기",null,"",true],
-];
-
-const media=[
-  ["옵션 순서",["alternate","disabled","media"],null,false,true,true,"[object MediaList]"],
-  ["목록","screen, print, screen","screen, print, screen",3,"screen","print",null,true,["screen","print","screen"]],
-  ["함수",1,1,1,["TypeError",0],["TypeError",0],["TypeError",0]],
-  ["목록 전달",false,"screen, print, screen"],
-  ["중복","screen, print, screen"],
-  ["여러 항목","screen, print, screen"],
-  ["추가","screen, print, screen, (min-width: 200px)","screen, print, screen"],
-  ["삭제","성공","print, (min-width: 200px)"],
-  ["없음",["NotFoundError",8],"성공","print, (min-width: 200px)"],
-  ["구문","not screen, not all, (orientation: landscape)",3,"(orientation: landscape)"],
-  ["전달","screen",true],
-  ["널","",0,"null"],
-  ["빈 입력","",0,"성공"],
-  ["잘못된 옵션",["TypeError",0],"성공","성공"],
-  ["조건",true,"print","print"],
-  ["목록 수정","print, screen","print, screen"],
-  ["그룹 대입","all","all",true],
 ];
 
 const browser=verifyApp(dir,checks,'생성 시트 누락');

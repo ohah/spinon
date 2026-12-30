@@ -1,0 +1,44 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "cbdd725cdddabb5f05b1f295c633a1b837766f01808ef98a979d6361e769547b",
+  "input": "31d0398f2d6a3db89023a1dd228f486f6309cc0db27132b531d25afc3825df1e",
+  "rows": [
+    [
+      "번호 변환 중 삭제",
+      true,
+      null,
+      1
+    ],
+    [
+      "번호 변환 중 추가",
+      true,
+      "a",
+      2
+    ],
+    [
+      "삽입 중 삭제",
+      1,
+      2,
+      "i",
+      null
+    ],
+    [
+      "삭제 중 삽입",
+      null,
+      2,
+      "u",
+      "i"
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "9c0bec47279bbb4508c8f90e7e3177f45690d9076ab752d2044828011a164c74",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "367a4286a93ba6194c2a9eab6f16fb6f28968c23b9df523feb8b85ca8738754a",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

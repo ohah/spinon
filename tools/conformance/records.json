@@ -386,5 +386,9 @@
   "spec/internal/evidence/c29-constructed-sheets-2026-12-31": {
     "files": 372,
     "sha256": "27e25125e8b49419b2e862e6f562da644f4c5eb74ff431f56a2c230604730912"
+  },
+  "spec/internal/evidence/c29-element-media-2026-12-31": {
+    "files": 418,
+    "sha256": "3e3846cdcb88309b6ed14e561abbb38936d9d49ae95afbb5cfc6fc50e8559b27"
   }
 }

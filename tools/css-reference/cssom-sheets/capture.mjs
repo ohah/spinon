@@ -6,6 +6,8 @@ import {join,resolve} from 'node:path';
 
 const [dir,android,ios,...flags]=process.argv.slice(2);
 const inputs={
+  '--element-media-edges':['element-media-edges.js',10],
+  '--element-media':['element-media.js',19,'요소 매체 제공'],
   '--constructed':['constructed.js',23,'생성 제공'],
   '--adoption':['adoption.js',28],
   '--media':['media.js',17],

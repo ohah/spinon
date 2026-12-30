@@ -1,0 +1,211 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "69e6087e581ac5f882ee650e76cc490dea54c7bce96f75219172c76acf0a507d",
+  "input": "fd776b1e5d08fb41a8ea073752e6b09bb2ed65c10ac8553fd2c9e2c83ce7853b",
+  "rows": [
+    [
+      "선언 제공",
+      true
+    ],
+    [
+      "연결",
+      true,
+      true,
+      true,
+      "[object CSSStyleDeclaration]",
+      true,
+      null
+    ],
+    [
+      "열거",
+      "width: 20px; height: 10px;",
+      2,
+      "width",
+      "height",
+      "",
+      [
+        "width",
+        "height"
+      ],
+      "20px",
+      "10px"
+    ],
+    [
+      "대입",
+      "p { width: 30px; height: 10px; }",
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      "중요",
+      "important",
+      "47px",
+      "width: 47px !important; height: 10px;",
+      "p { width: 47px !important; height: 10px; }"
+    ],
+    [
+      "거절",
+      "width: 47px !important; height: 10px;",
+      "p { width: 47px !important; height: 10px; }"
+    ],
+    [
+      "덮기",
+      "",
+      "6px",
+      "10px",
+      "",
+      "width: 6px;"
+    ],
+    [
+      "목록",
+      "height: 16px; width: 25px !important;",
+      2,
+      "height",
+      "width",
+      "p { height: 16px; width: 25px !important; }"
+    ],
+    [
+      "전달",
+      true,
+      "height: 17px; color: red;",
+      "p { height: 17px; color: red; }"
+    ],
+    [
+      "비움",
+      0,
+      true,
+      "p { }",
+      true
+    ],
+    [
+      "선택자",
+      "p, b",
+      "p, b { }",
+      true
+    ],
+    [
+      "선택자 거절",
+      "p, b",
+      "p, b { }",
+      true,
+      2
+    ],
+    [
+      "기호",
+      "[title=\"}\"]",
+      "color: red;",
+      "[title=\"}\"] { color: red; }"
+    ],
+    [
+      "사용자 속성",
+      "33px",
+      "33px",
+      1
+    ],
+    [
+      "수신자",
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ],
+      [
+        "TypeError",
+        0
+      ]
+    ],
+    [
+      "변환",
+      [
+        "이름",
+        "값",
+        "중요"
+      ],
+      "[title=\"}\"] { color: red; width: 13px; }",
+      "13px"
+    ],
+    [
+      "앞 추가",
+      true,
+      true,
+      "section > p { color: red; width: 13px; }",
+      true
+    ],
+    [
+      "꺼진 시트",
+      true,
+      "section > p { color: red; width: 27px; }",
+      "27px",
+      true
+    ],
+    [
+      "삭제",
+      true,
+      null,
+      "h1 { color: red; width: 38px; }",
+      2,
+      true,
+      "b { color: red; }"
+    ],
+    [
+      "분리",
+      null,
+      true,
+      "span { color: blue; }",
+      "b { color: red; }",
+      true
+    ],
+    [
+      "변환 중 삭제",
+      null,
+      true,
+      "p { width: 55px; height: 10px; }",
+      "b { color: red; }"
+    ],
+    [
+      "변환 중 교체",
+      null,
+      "body { color: red; }",
+      "b { color: red; }"
+    ],
+    [
+      "이름공간",
+      "x|a",
+      "16px",
+      "x|a { width: 16px; }"
+    ],
+    [
+      "미등록 접두어",
+      "x|a",
+      true
+    ],
+    [
+      "복원",
+      1
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "87582d3021d54536a1c7c42db151a8ac7fc47dca0d1f5b8aac925fbb080f264e",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "0f466c6d6a5c8a0314d03529ddd808c185d3bb8bf1524faa5c0ba39b86172307",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

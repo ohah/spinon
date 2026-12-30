@@ -89,6 +89,7 @@ pub(super) fn classify_style_invalidation(
                 if previous_element.namespace() != current_element.namespace()
                     || previous_element.local_name() != current_element.local_name()
                     || previous_element.edited_stylesheet() != current_element.edited_stylesheet()
+                    || previous_element.stylesheet_media() != current_element.stylesheet_media()
                     || previous_element.stylesheet_disabled()
                         != current_element.stylesheet_disabled()
                     || previous_element.states().collect::<Vec<_>>()

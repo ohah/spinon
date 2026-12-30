@@ -1,0 +1,238 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "생성",
+      null,
+      null,
+      null,
+      null,
+      true,
+      0,
+      true
+    ],
+    [
+      "선언",
+      true,
+      "67px",
+      "45px",
+      true
+    ],
+    [
+      "자식",
+      "50px",
+      false,
+      true,
+      true
+    ],
+    [
+      "즉시",
+      true,
+      true,
+      1,
+      "29px",
+      "변환 반환"
+    ],
+    [
+      "해결",
+      true,
+      "변환 반환 해결",
+      null,
+      true,
+      null
+    ],
+    [
+      "이전 규칙",
+      "20px",
+      "29px",
+      true,
+      true
+    ],
+    [
+      "요소 시트",
+      "거부",
+      "NotAllowedError"
+    ],
+    [
+      "인수 누락",
+      "거부",
+      "TypeError"
+    ],
+    [
+      "기호",
+      "거부",
+      "TypeError"
+    ],
+    [
+      "수신자",
+      "거부",
+      "TypeError"
+    ],
+    [
+      "변환 중단",
+      "거부",
+      "RangeError"
+    ],
+    [
+      "거부 뒤",
+      true,
+      1,
+      true,
+      true
+    ],
+    [
+      "연속",
+      true,
+      "a",
+      "b",
+      true,
+      true,
+      null
+    ],
+    [
+      "연결 전",
+      "128px",
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "연결",
+      "88px",
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "뒤에 추가",
+      "61px",
+      2,
+      true,
+      true,
+      true
+    ],
+    [
+      "역순",
+      "88px",
+      2,
+      true,
+      true,
+      true
+    ],
+    [
+      "중복",
+      "61px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "중복 정지",
+      "88px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "선언 변경",
+      "81px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "비동기 복원",
+      "77px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 변경",
+      "71px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "중첩 수정",
+      "64px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 복귀",
+      "77px",
+      3,
+      true,
+      true,
+      true
+    ],
+    [
+      "중복 해제",
+      "77px",
+      2,
+      true,
+      true,
+      true
+    ],
+    [
+      "가운데 제거",
+      "61px",
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "전체 해제",
+      "128px",
+      0,
+      true,
+      true,
+      true
+    ],
+    [
+      "인쇄",
+      "128px",
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "화면",
+      "54px",
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "빈 시트",
+      "128px",
+      1,
+      true,
+      true,
+      true
+    ],
+    [
+      "분리",
+      null,
+      0,
+      true,
+      true,
+      true
+    ]
+  ],
+  "scale": 3
+}

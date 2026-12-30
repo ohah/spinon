@@ -95,6 +95,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+element_media_dir=spec/internal/evidence/c29-element-media-2026-12-31
+node packages/cli/scripts/verify-dom.mjs "$element_media_dir" elementmedia
+node tools/css-reference/cssom-sheets/verify-element-media.mjs "$element_media_dir"
+for kind in constructed nestedrules rulestyle ruleedit sheets inline clone; do
+  node packages/cli/scripts/verify-dom.mjs "$element_media_dir/$kind" "$kind"
+done
 constructed_dir=spec/internal/evidence/c29-constructed-sheets-2026-12-31
 node packages/cli/scripts/verify-dom.mjs "$constructed_dir" constructed
 node tools/css-reference/cssom-sheets/verify-constructed.mjs "$constructed_dir"

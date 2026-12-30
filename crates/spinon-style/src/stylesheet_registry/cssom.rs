@@ -9,9 +9,7 @@ use style::stylesheets::{
     CssRule, CssRuleType, CssRuleTypes, CssRules, RulesMutateError, StylesheetInDocument,
 };
 
-/// 쉼표가 포함된 함수와 잘못된 항목을 매체 질의 파서의 복구 규칙으로 분리한다.
-pub fn cssom_media_queries(source: &str) -> Option<Vec<String>> {
-    let _preferences = acquire_cssom_preferences();
+fn parse_media(source: &str) -> Option<MediaList> {
     initialize_stylo_preferences();
     let base = UrlExtraData::from(Url::parse("https://spinon.invalid/document.html").ok()?);
     let mut context = style::parser::ParserContext::new(
@@ -26,7 +24,21 @@ pub fn cssom_media_queries(source: &str) -> Option<Vec<String>> {
         Default::default(),
     );
     let mut parser = cssparser::Parser::new(source);
-    let list = MediaList::parse(&mut context, &mut parser);
+    Some(MediaList::parse(&mut context, &mut parser))
+}
+
+/// HTML의 조건을 CSS 본문과 분리해 계산한다. 본문 파서의 규칙 경계를 바꾸지 않는다.
+pub fn cssom_media_matches(source: &str, viewport: crate::CssViewport) -> Option<bool> {
+    viewport.validate().ok()?;
+    let _preferences = acquire_cssom_preferences();
+    let list = parse_media(source)?;
+    Some(crate::stylo_dom::media_applies(&list, viewport))
+}
+
+/// 쉼표가 포함된 함수와 잘못된 항목을 매체 질의 파서의 복구 규칙으로 분리한다.
+pub fn cssom_media_queries(source: &str) -> Option<Vec<String>> {
+    let _preferences = acquire_cssom_preferences();
+    let list = parse_media(source)?;
     Some(
         list.media_queries
             .iter()
@@ -249,6 +261,37 @@ pub fn cssom_rule_parts(namespaces: &str, input: &str) -> Option<(String, String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn media_list_display_and_matching_share_the_same_parser() {
+        let viewport = crate::CssViewport::C04_FIXTURE;
+        for (text, expected, applies) in [
+            ("", "", true),
+            (" \t\n", "", true),
+            ("PRINT", "print", false),
+            ("???", "not all", false),
+            (
+                "screen and (min-width: 800px)",
+                "screen and (min-width: 800px)",
+                true,
+            ),
+            ("(max-width: 799px)", "(max-width: 799px)", false),
+            ("print, screen", "print, screen", true),
+            ("(orientation: portrait)", "(orientation: portrait)", false),
+        ] {
+            assert_eq!(
+                cssom_media_queries(text).unwrap().join(", "),
+                expected,
+                "{text}"
+            );
+            assert_eq!(cssom_media_matches(text, viewport), Some(applies), "{text}");
+        }
+        let invalid = crate::CssViewport {
+            width_css_px: f32::NAN,
+            ..viewport
+        };
+        assert_eq!(cssom_media_matches("screen", invalid), None);
+    }
 
     #[test]
     fn rule_selector_consumes_the_entire_input_with_its_own_namespaces() {

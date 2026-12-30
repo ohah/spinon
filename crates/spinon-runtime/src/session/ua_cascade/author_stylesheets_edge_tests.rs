@@ -311,3 +311,75 @@ fn adopted_sheet_order_and_changes_invalidate_even_without_node_changes() {
     }
     assert_eq!(width(&initial), "128px");
 }
+
+#[test]
+fn sheet_media_uses_the_current_viewport_and_preserves_independent_sources() {
+    use super::author_stylesheets::collect_stylesheets_for_viewport;
+    let mut doc = HostDocument::new().unwrap();
+    let root = doc.reserve_node_handle().unwrap();
+    let sheet = doc.reserve_node_handle().unwrap();
+    let text = doc.reserve_node_handle().unwrap();
+    let other = doc.reserve_node_handle().unwrap();
+    let owner = OwnerId::new(9061).unwrap();
+    let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+    element(&mut batch, root, "div", &[]);
+    element(&mut batch, sheet, "style", &[("media", "PRINT")]);
+    element(&mut batch, other, "style", &[("media", "screen")]);
+    let original = "div {width:30px}";
+    batch.push(DocumentOperation::CreateText {
+        node: text,
+        data: original.into(),
+    });
+    append(&mut batch, HostParent::Root, root);
+    append(&mut batch, HostParent::Node(root), sheet);
+    append(&mut batch, HostParent::Node(sheet), text);
+    append(&mut batch, HostParent::Node(root), other);
+    doc.commit(batch).unwrap();
+    let initial = request(&doc);
+    let width = |q: &WorkRequest| {
+        let output = compute_request(q).unwrap();
+        output.roots[0]
+            .styles
+            .elements
+            .iter()
+            .find(|s| s.node_id == root.id())
+            .unwrap()
+            .properties["width"]
+            .clone()
+    };
+    let set = |doc: &mut HostDocument, media: Option<&str>| {
+        let before = doc.snapshot();
+        let mut batch = DocumentChangeBatch::new(owner, doc.document_revision());
+        batch.push(DocumentOperation::SetStyleSheetMedia {
+            node: sheet,
+            media: media.map(Into::into),
+        });
+        doc.commit(batch).unwrap();
+        let after = doc.snapshot();
+        assert!(matches!(
+            invalidation::classify_style_invalidation(Some(&before), &after),
+            invalidation::RuntimeStyleInvalidation::Full
+        ));
+        assert_eq!(after.text_content(sheet), before.text_content(sheet));
+        assert_eq!(after.text_content(other), before.text_content(other));
+        request(doc)
+    };
+    assert_eq!(width(&initial), "auto");
+    let wide = set(&mut doc, Some("(min-width: 301px), print"));
+    let mut narrow = request(&doc);
+    narrow.viewport.width_css_px = 300.0;
+    assert_eq!(width(&wide), "30px");
+    assert_eq!(width(&narrow), "auto");
+    let sources = collect_stylesheets_for_viewport(&wide.snapshot, wide.viewport).unwrap();
+    assert_eq!(sources.len(), 2);
+    assert_eq!(sources[0].css, original);
+    let malformed = set(&mut doc, Some("??? { } div { width: 49px } /*"));
+    let remaining =
+        collect_stylesheets_for_viewport(&malformed.snapshot, malformed.viewport).unwrap();
+    assert_eq!(remaining, &sources[1..]);
+    assert_eq!(width(&malformed), "auto");
+    assert_eq!(width(&set(&mut doc, Some(""))), "30px");
+    assert_eq!(width(&set(&mut doc, None)), "auto");
+    assert_eq!(width(&wide), "30px");
+    assert_eq!(width(&initial), "auto");
+}

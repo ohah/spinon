@@ -153,6 +153,9 @@ impl HostDocumentBridge {
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
                 let name_units = name.encode_utf16().count();
                 let old_units = usage.attributes.get(name).copied().unwrap_or(0);
+                if name.eq_ignore_ascii_case("media") {
+                    stage.string_units -= std::mem::take(&mut usage.media_units);
+                }
                 stage.string_units = stage.string_units.saturating_sub(old_units);
                 add_string_units(&mut stage.string_units, name_units + value.len()).map_err(at)?;
                 usage
@@ -178,6 +181,9 @@ impl HostDocumentBridge {
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
                 let old_units = usage.attributes.remove(name).unwrap_or(0);
+                if old_units != 0 && name.eq_ignore_ascii_case("media") {
+                    stage.string_units -= std::mem::take(&mut usage.media_units);
+                }
                 stage.string_units = stage.string_units.saturating_sub(old_units);
                 let name = AttributeName::new(None, name.clone())
                     .ok_or_else(|| at("속성 이름이 잘못되었습니다".to_owned()))?;

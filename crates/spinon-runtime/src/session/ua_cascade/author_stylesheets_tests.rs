@@ -137,7 +137,7 @@ fn collector_keeps_connected_dom_order_and_ignores_non_css_style_data_blocks() {
 }
 
 #[test]
-fn collector_rejects_unsupported_media_svg_style_and_external_stylesheet_links() {
+fn collector_skips_print_and_rejects_svg_style_and_external_stylesheet_links() {
     let (media_document, _, _) = make_document_with_stylesheets(&[(
         "style",
         &[("media", "print")],
@@ -145,9 +145,8 @@ fn collector_rejects_unsupported_media_svg_style_and_external_stylesheet_links()
     )]);
     assert!(
         collect_runtime_author_stylesheets(&media_document.snapshot())
-            .unwrap_err()
-            .to_string()
-            .contains("media")
+            .unwrap()
+            .is_empty()
     );
 
     let mut svg_document = HostDocument::new().unwrap();

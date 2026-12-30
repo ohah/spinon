@@ -106,6 +106,10 @@ export const catalog=[
       addRun(constructed,'constructed',['nestedrules','rulestyle','ruleedit','sheets','inline','indices'],
         ' 및 생성 시트의 동기·비동기 교체, 문서 적용 순서와 중복, 매체 조건 변경과 해제');
       commands.push(['tools/css-reference/cssom-sheets/verify-constructed.mjs',proof(constructed)]);
+      const elementMedia='c29-element-media-2026-12-31';
+      addRun(elementMedia,'elementmedia',['constructed','nestedrules','rulestyle','ruleedit','sheets','inline','clone'],
+        ' 및 요소 시트의 매체 목록과 속성, 인쇄·화면과 너비 조건, 복제·분리와 재연결');
+      commands.push(['tools/css-reference/cssom-sheets/verify-element-media.mjs',proof(elementMedia)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

@@ -36,8 +36,16 @@ impl fmt::Display for RuntimeAuthorStylesheetError {
     }
 }
 
+#[cfg(test)]
 pub(super) fn collect_runtime_author_stylesheets(
     snapshot: &HostDocumentSnapshot,
+) -> Result<Vec<StylesheetSource>, RuntimeAuthorStylesheetError> {
+    collect_stylesheets_for_viewport(snapshot, spinon_style::CssViewport::C04_FIXTURE)
+}
+
+pub(super) fn collect_stylesheets_for_viewport(
+    snapshot: &HostDocumentSnapshot,
+    viewport: spinon_style::CssViewport,
 ) -> Result<Vec<StylesheetSource>, RuntimeAuthorStylesheetError> {
     let mut sources = Vec::new();
     let mut pending = snapshot.root_children().collect::<Vec<_>>();
@@ -48,7 +56,7 @@ pub(super) fn collect_runtime_author_stylesheets(
             continue;
         };
         if let HostNodeKind::Element(element) = node.kind() {
-            collect_element_stylesheet(snapshot, handle, element, &mut sources)?;
+            collect_element_stylesheet(snapshot, handle, element, viewport, &mut sources)?;
         }
         if let Some(children) = snapshot.children(handle) {
             pending.extend(children.collect::<Vec<_>>().into_iter().rev());
@@ -71,6 +79,7 @@ fn collect_element_stylesheet(
     snapshot: &HostDocumentSnapshot,
     handle: HostNodeHandle,
     element: &HostElement,
+    viewport: spinon_style::CssViewport,
     sources: &mut Vec<StylesheetSource>,
 ) -> Result<(), RuntimeAuthorStylesheetError> {
     let local_name = element.local_name();
@@ -83,7 +92,7 @@ fn collect_element_stylesheet(
         }
         if !style_type_is_css(element)
             || element.stylesheet_disabled()
-            || !style_media_is_supported(element, handle)?
+            || !style_media_matches(element, handle, viewport)?
         {
             return Ok(());
         }
@@ -144,24 +153,28 @@ pub(crate) fn style_type_is_css(element: &HostElement) -> bool {
     essence.eq_ignore_ascii_case("text/css")
 }
 
-fn style_media_is_supported(
+fn style_media_matches(
     element: &HostElement,
     handle: HostNodeHandle,
+    viewport: spinon_style::CssViewport,
 ) -> Result<bool, RuntimeAuthorStylesheetError> {
-    let Some(media) = attribute(element, "media") else {
+    let attribute_text;
+    let text = if let Some(media) = element.stylesheet_media() {
+        media
+    } else if let Some(media) = attribute(element, "media") {
+        attribute_text = media.to_string_lossy();
+        &attribute_text
+    } else {
         return Ok(true);
     };
-    let value = media.to_string_lossy();
-    let trimmed = value.trim();
-    if trimmed.is_empty()
-        || trimmed.eq_ignore_ascii_case("all")
-        || trimmed.eq_ignore_ascii_case("screen")
-    {
+    if text.is_empty() || text.eq_ignore_ascii_case("all") || text.eq_ignore_ascii_case("screen") {
         return Ok(true);
     }
-    Err(RuntimeAuthorStylesheetError::UnsupportedMedia {
-        node_id: handle.id().get(),
-        media: trimmed.to_owned(),
+    spinon_style::cssom_media_matches(text, viewport).ok_or_else(|| {
+        RuntimeAuthorStylesheetError::UnsupportedMedia {
+            node_id: handle.id().get(),
+            media: text.to_owned(),
+        }
     })
 }
 

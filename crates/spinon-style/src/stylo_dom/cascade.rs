@@ -31,7 +31,7 @@ pub(crate) use initial_only::DrawnDeclarations;
 
 pub(crate) use device::{
     acquire_cssom_preferences, acquire_standard_stylo_preferences, enable_root_html_preferences,
-    initialize_stylo_preferences,
+    initialize_stylo_preferences, media_applies,
 };
 
 pub use incremental::{

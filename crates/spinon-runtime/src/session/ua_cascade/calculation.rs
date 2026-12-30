@@ -1,4 +1,4 @@
-use super::author_stylesheets::collect_runtime_author_stylesheets;
+use super::author_stylesheets::collect_stylesheets_for_viewport;
 use super::runtime_layout::{
     RuntimeLayoutContext, RuntimeLayoutFailure, compute_runtime_layout, layout_failure,
     root_html_default_render::generated,
@@ -432,8 +432,8 @@ where
     let mut cascade_reused_style_elements = 0_u64;
     let mut cascade_context_style_elements = 0_u64;
     let mut layout_diagnostics = Vec::new();
-    let author_stylesheets =
-        collect_runtime_author_stylesheets(&request.snapshot).map_err(|error| error.to_string())?;
+    let author_stylesheets = collect_stylesheets_for_viewport(&request.snapshot, request.viewport)
+        .map_err(|error| error.to_string())?;
     for root in request.snapshot.root_children() {
         let Some(node) = request.snapshot.node(root) else {
             return Err("HostRoot가 snapshot에 없는 노드를 가리킵니다".to_owned());

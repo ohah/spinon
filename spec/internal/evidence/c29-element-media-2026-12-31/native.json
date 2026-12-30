@@ -1,0 +1,204 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "html": "<!doctype html><html lang=\"ko\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>p { width: 17px }</style></head><body><div id=\"box\"></div></body></html>",
+  "source": "731768d80758082160f758bfe7fbb36ccdd927625deffc405a6b7b2ca8cb6aaa",
+  "input": "ad67eb8c1c219c872466838b3a22e6a5630ba203233e4089c92e62141a774154",
+  "rows": [
+    [
+      "요소 매체 제공",
+      true
+    ],
+    [
+      "초기",
+      "PRINT",
+      "PRINT",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "시트 대입",
+      "PRINT",
+      "PRINT",
+      "screen",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "같은 속성",
+      "PRINT",
+      "PRINT",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "두 조건",
+      "print, screen",
+      "print, screen",
+      "print, screen",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "조건 삭제",
+      "print, screen",
+      "print, screen",
+      "screen",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "조건 추가",
+      "print, screen",
+      "print, screen",
+      "screen, print",
+      true,
+      true,
+      true,
+      false,
+      1
+    ],
+    [
+      "비활성 중 대입",
+      "all",
+      "all",
+      "all",
+      true,
+      true,
+      true,
+      true,
+      2
+    ],
+    [
+      "활성",
+      "all",
+      "all",
+      "screen and (min-width: 10px)",
+      true,
+      true,
+      true,
+      false,
+      2
+    ],
+    [
+      "속성 제거",
+      "",
+      null,
+      "",
+      true,
+      true,
+      true,
+      false,
+      2
+    ],
+    [
+      "없는 속성 제거",
+      "",
+      null,
+      "print",
+      true,
+      true,
+      true,
+      false,
+      2
+    ],
+    [
+      "속성 두 번",
+      "Print",
+      "Print",
+      "print",
+      true,
+      true,
+      true,
+      false,
+      2
+    ],
+    [
+      "목록 비우기",
+      "Print",
+      "Print",
+      "",
+      true,
+      true,
+      true,
+      false,
+      2
+    ],
+    [
+      "분리",
+      "screen",
+      "screen",
+      "screen",
+      true,
+      false,
+      false,
+      false,
+      2
+    ],
+    [
+      "다시 연결",
+      "print",
+      "print",
+      "screen",
+      true,
+      false,
+      false,
+      false,
+      2
+    ],
+    [
+      "이전 목록",
+      "screen, all",
+      "print",
+      true,
+      true,
+      1,
+      true
+    ],
+    [
+      "원문 교체",
+      true,
+      true,
+      "all",
+      "print",
+      true,
+      "print"
+    ],
+    [
+      "공백",
+      "",
+      0
+    ],
+    [
+      "잘못된 조건",
+      "not all",
+      1
+    ]
+  ],
+  "android": {
+    "version": "17",
+    "host": "fce956c8b78a067f41506bd28d48a8f39f5bccc2ce5e32765acfee2777d84de3",
+    "log": "검사 통과 1\n검사 통과 2"
+  },
+  "ios": {
+    "version": "26.2",
+    "host": "b16795013b3ca455d5d86ef14677d8e93d1d1faaa76e4f0fe4b409721685990f",
+    "log": "검사 통과 1\n검사 통과 2"
+  }
+}

@@ -12,7 +12,7 @@ mod style;
 
 pub(crate) use cascade::{
     DrawnDeclarations, acquire_cssom_preferences, acquire_standard_stylo_preferences,
-    enable_root_html_preferences, initialize_stylo_preferences,
+    enable_root_html_preferences, initialize_stylo_preferences, media_applies,
 };
 
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]

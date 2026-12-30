@@ -54,6 +54,8 @@ R"SPINONJS(
     }
     get type() { owner(sheetOwners, this); return "text/css"; }
     get href() { owner(sheetOwners, this); return null; }
+    get media() { return mediaFor(owner(sheetOwners, this), false); }
+    set media(value) { mediaFor(owner(sheetOwners, this), false).mediaText = value; }
     get ownerNode() { return currentOwner(owner(sheetOwners, this)); }
     get parentStyleSheet() { owner(sheetOwners, this); return null; }
     get disabled() { return owner(sheetOwners, this).disabled; }
@@ -104,14 +106,6 @@ R"SPINONJS(
     constructor(options = undefined) {
       super(constructionKey);
       constructSheet(this, options);
-    }
-    get media() {
-      const state = owner(sheetOwners, this);
-      return state.constructed ? mediaFor(state, false) : undefined;
-    }
-    set media(value) {
-      const state = owner(sheetOwners, this);
-      if (state.constructed) mediaFor(state, false).mediaText = value;
     }
     replaceSync(text) { replaceSheet(this, text, arguments.length, "replaceSync"); }
     async replace(text) {
@@ -214,6 +208,7 @@ R"SPINONJS(
     const data = read(query.sheet, id, 2);
     const state = {node, token: key.text, title: exactAttributeValue(node, "title") || null,
       disabled: Boolean(data.value & 1), edited: Boolean(data.value & 2),
+      mediaSource: read(query.sheet, id, 3).text,
       items: readRuleTree(sheet, null, JSON.parse(data.text))};
     listForRules(state);
     sheetOwners.set(sheet, state);
