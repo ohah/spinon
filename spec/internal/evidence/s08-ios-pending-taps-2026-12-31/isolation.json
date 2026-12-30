@@ -1,0 +1,60 @@
+[
+  {
+    "name": "product",
+    "dev": false,
+    "probe": "1",
+    "cancel": "1",
+    "executable": {
+      "sha256": "8c20cd42a160c11d785145fe61ca813896c7798140fbd878b81d7894546d4a42",
+      "size": 58883200,
+      "found": [
+        "SpinonView"
+      ]
+    }
+  },
+  {
+    "name": "preview",
+    "dev": true,
+    "probe": "0",
+    "cancel": "1",
+    "executable": {
+      "sha256": "442c8b4aaff7c4dbe8cbdf48f758105746a6b2fa829c411fd5d2de4c26e76a23",
+      "size": 59002576,
+      "found": [
+        "SpinonView"
+      ]
+    }
+  },
+  {
+    "name": "probe",
+    "dev": true,
+    "probe": "1",
+    "cancel": "0",
+    "executable": {
+      "sha256": "af27bb03bdcbca2d944446f63c262effa4623061d91169d2fe06cf4b80234a28",
+      "size": 59003312,
+      "found": [
+        "SpinonView"
+      ]
+    }
+  },
+  {
+    "name": "fixture",
+    "dev": true,
+    "probe": "1",
+    "cancel": "1",
+    "executable": {
+      "sha256": "ca68e45b08d81e68e22985c9ca832ce93edb5c594b5d4a5644e968f8e1392aba",
+      "size": 59024272,
+      "found": [
+        "SpinonView",
+        "CancelTestView",
+        "CompletedTap",
+        "PendingTestView",
+        "pendingSample",
+        "spinon-pending.json",
+        "SPINON_S08_PENDING"
+      ]
+    }
+  }
+]

@@ -1,0 +1,1956 @@
+{
+  "version": "0.1.0-draft",
+  "bundler": "vite",
+  "suite": "queue",
+  "sources": {
+    "app.h": "3b79be8f8f0438090398c005f998b1eb6c272e1edd8191436f87e5c140304a2d",
+    "tap_frames.h": "e586afe2c946952ff637b8fdfed9181a9a7850c60e7470d8e6f72d58c461a1bb",
+    "tap_history.rs": "af14c6347e4ec9967930f79f6227004434d996273917bd62d904fecf3afe2098",
+    "controls.rs": "ee5f53d99cac215046f4ae296a6b583e3d70e52462c2769b1c8551d658edd5da",
+    "tap_probe.rs": "f1361b926887cbd96687c210dff900e3fdd21dfd47b662aa9a1244417afc57d2",
+    "../spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "../App.css": "0eefe12648b721151d6c92aea0e5420e20cb302359f53d17a0210b940a438115",
+    "../App.jsx": "19ec23afa923970dfbb6cd7163ff9634e7e108821db82b9c2cca9f64300ed2b9",
+    "capture.mjs": "17c55cb122bd11875a6dcaa28adde9dfa5806f8a63f34aeeb65ca68f39d36100",
+    "send.py": "256a0772d3fbccf36471c7956af4c42b8657012b8122dd76cda7082e988547f7",
+    "PendingView.inc": "f56d240fc6645c2cde4420c908d17b10743f3dd0d56498acca63ea0526138e7d",
+    "../cancel/Touch.mm": "75edaab3b1e5288536ddfb2e2479f860deb457dbcb1cb04d4778e1833bc97b7a",
+    "../../../native/ios.mm": "1311faedeeec3dc0fffdf88bde727e820e1fa96dde5275347f22062aaedf9328",
+    "../../../native/ios_taps.h": "5409b07f3732bf5970dafc502c1131e8425279fcf5c9d9b882b0e00012280b25",
+    "../../../../../spikes/js-compat/counter-app/build.sh": "f81794473c2b91c19c0add216d5fc7d8a2c0f80c872f14ea544a5d344c04aa16"
+  },
+  "steps": [
+    {
+      "action": "start",
+      "points": [],
+      "buttons": [
+        {
+          "label": "A",
+          "frame": {
+            "y": 148,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "B",
+          "frame": {
+            "y": 216,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "C",
+          "frame": {
+            "y": 284,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "D",
+          "frame": {
+            "y": 352,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "E",
+          "frame": {
+            "y": 420,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "L",
+          "frame": {
+            "y": 488,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "R",
+          "frame": {
+            "y": 556,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        }
+      ],
+      "labels": [
+        "결과 시작"
+      ],
+      "ui": {
+        "queued": 0,
+        "taken": 0,
+        "stale": 0,
+        "unavailable": 0,
+        "full": 0,
+        "expired": 0,
+        "cleared": 0,
+        "attempts": 0,
+        "depth": 0,
+        "peak": 0,
+        "pid": "61462",
+        "direct": 0
+      },
+      "scene": {
+        "pid": "61462",
+        "frame": 1,
+        "revision": 1,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 2,
+          "render": 2,
+          "style": 0,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 2
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 0
+          }
+        }
+      },
+      "trace": [
+        61462,
+        false,
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "nodes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ],
+      "gesture": {
+        "pid": "61462",
+        "events": [
+          [
+            "start",
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "png": "8b45161b43eb38bb40e2c2dbd6860d91bae908fb33fb32f495309ed8bdc2a731"
+    },
+    {
+      "action": "plain",
+      "points": [
+        [
+          142,
+          177
+        ],
+        [
+          142,
+          245
+        ]
+      ],
+      "buttons": [
+        {
+          "label": "A",
+          "frame": {
+            "y": 148,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "B",
+          "frame": {
+            "y": 216,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "C",
+          "frame": {
+            "y": 284,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "D",
+          "frame": {
+            "y": 352,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "E",
+          "frame": {
+            "y": 420,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "L",
+          "frame": {
+            "y": 488,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "R",
+          "frame": {
+            "y": 556,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        }
+      ],
+      "labels": [
+        "결과 AB"
+      ],
+      "ui": {
+        "queued": 1,
+        "taken": 1,
+        "stale": 0,
+        "unavailable": 0,
+        "full": 0,
+        "expired": 0,
+        "cleared": 0,
+        "attempts": 2,
+        "depth": 0,
+        "peak": 1,
+        "pid": "61462",
+        "direct": 1
+      },
+      "scene": {
+        "pid": "61462",
+        "frame": 4,
+        "revision": 3,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 4,
+          "render": 4,
+          "style": 4,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 5
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 2,
+              "failed": 0,
+              "full": 0,
+              "removed": 2
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 3
+          }
+        }
+      },
+      "trace": [
+        61462,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3,
+            1,
+            2,
+            3,
+            1,
+            3,
+            3,
+            14
+          ],
+          [
+            1,
+            4
+          ]
+        ]
+      ],
+      "nodes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ],
+      "gesture": {
+        "pid": "61462",
+        "events": [
+          [
+            "start",
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              1,
+              2,
+              1,
+              0,
+              0
+            ]
+          ]
+        ]
+      },
+      "png": "2ff31d08b36770e3519ec80ae9d5292f5c4957d2c996bc49b970a9924441d787"
+    },
+    {
+      "action": "duplicates",
+      "points": [
+        [
+          142,
+          177
+        ],
+        [
+          142,
+          245
+        ],
+        [
+          142,
+          313
+        ],
+        [
+          142,
+          381
+        ]
+      ],
+      "buttons": [
+        {
+          "label": "A",
+          "frame": {
+            "y": 148,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "B",
+          "frame": {
+            "y": 216,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "C",
+          "frame": {
+            "y": 284,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "D",
+          "frame": {
+            "y": 352,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "E",
+          "frame": {
+            "y": 420,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "L",
+          "frame": {
+            "y": 488,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "R",
+          "frame": {
+            "y": 556,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        }
+      ],
+      "labels": [
+        "결과 ABA"
+      ],
+      "ui": {
+        "queued": 4,
+        "taken": 1,
+        "stale": 0,
+        "unavailable": 3,
+        "full": 0,
+        "expired": 0,
+        "cleared": 3,
+        "attempts": 9,
+        "depth": 0,
+        "peak": 1,
+        "pid": "61462",
+        "direct": 2
+      },
+      "scene": {
+        "pid": "61462",
+        "frame": 5,
+        "revision": 4,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 5,
+          "render": 5,
+          "style": 6,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 6
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 3,
+              "failed": 0,
+              "full": 0,
+              "removed": 3
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 4
+          }
+        }
+      },
+      "trace": [
+        61462,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3,
+            1,
+            2,
+            3,
+            1,
+            3,
+            3,
+            14
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5,
+            4,
+            4,
+            5,
+            1,
+            4,
+            4,
+            12
+          ]
+        ]
+      ],
+      "nodes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ],
+      "gesture": {
+        "pid": "61462",
+        "events": [
+          [
+            "start",
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              1,
+              2,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              1,
+              false,
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              2,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              3,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              3,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              3,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              3,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              4,
+              2,
+              0,
+              0
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              5,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              5,
+              2,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              5,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              5,
+              2,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              6,
+              3,
+              1,
+              1
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              6,
+              3,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              7,
+              3,
+              2,
+              2
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              7,
+              3,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              7,
+              3,
+              2,
+              2
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              7,
+              3,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              8,
+              4,
+              2,
+              2
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              8,
+              4,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              9,
+              4,
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "png": "f2b394dfb81498fb06355b35bac28d26932f3317fc341693dbb66f7eadb788e7"
+    },
+    {
+      "action": "fresh",
+      "points": [
+        [
+          142,
+          381
+        ]
+      ],
+      "buttons": [
+        {
+          "label": "A",
+          "frame": {
+            "y": 148,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "B",
+          "frame": {
+            "y": 216,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "C",
+          "frame": {
+            "y": 284,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "D",
+          "frame": {
+            "y": 352,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "E",
+          "frame": {
+            "y": 420,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "L",
+          "frame": {
+            "y": 488,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        },
+        {
+          "label": "R",
+          "frame": {
+            "y": 556,
+            "x": 32,
+            "width": 220,
+            "height": 58
+          }
+        }
+      ],
+      "labels": [
+        "결과 ABAD"
+      ],
+      "ui": {
+        "queued": 4,
+        "taken": 1,
+        "stale": 0,
+        "unavailable": 3,
+        "full": 0,
+        "expired": 0,
+        "cleared": 3,
+        "attempts": 10,
+        "depth": 0,
+        "peak": 1,
+        "pid": "61462",
+        "direct": 3
+      },
+      "scene": {
+        "pid": "61462",
+        "frame": 7,
+        "revision": 6,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 6,
+          "render": 6,
+          "style": 8,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 8
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 4,
+              "failed": 0,
+              "full": 0,
+              "removed": 4
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 5
+          }
+        }
+      },
+      "trace": [
+        61462,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3,
+            1,
+            2,
+            3,
+            1,
+            3,
+            3,
+            14
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5,
+            4,
+            4,
+            5,
+            1,
+            4,
+            4,
+            12
+          ],
+          [
+            1,
+            6,
+            5,
+            5,
+            6,
+            1,
+            5,
+            5,
+            18
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      ],
+      "nodes": [
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        24
+      ],
+      "gesture": {
+        "pid": "61462",
+        "events": [
+          [
+            "start",
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              0,
+              false,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              1,
+              1,
+              false,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              1,
+              1,
+              true,
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              false,
+              1,
+              2,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              1,
+              false,
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              2,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              2,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              3,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              3,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              3,
+              1,
+              0,
+              0
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              3,
+              1,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              4,
+              2,
+              0,
+              0
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              5,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              5,
+              2,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              5,
+              2,
+              1,
+              1
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              5,
+              2,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              6,
+              3,
+              1,
+              1
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              6,
+              3,
+              1,
+              1
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              7,
+              3,
+              2,
+              2
+            ]
+          ],
+          [
+            "began",
+            [
+              4,
+              4,
+              false,
+              0,
+              7,
+              3,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              true,
+              0,
+              7,
+              3,
+              2,
+              2
+            ]
+          ],
+          [
+            "tap",
+            [
+              4,
+              4,
+              true,
+              0,
+              7,
+              3,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              false,
+              1,
+              8,
+              4,
+              2,
+              2
+            ]
+          ],
+          [
+            "duplicate",
+            [
+              4,
+              4,
+              false,
+              1,
+              8,
+              4,
+              2,
+              2
+            ],
+            [
+              4,
+              4,
+              false,
+              0,
+              9,
+              4,
+              3,
+              3
+            ]
+          ],
+          [
+            "began",
+            [
+              5,
+              4,
+              false,
+              0,
+              9,
+              4,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              true,
+              0,
+              9,
+              4,
+              3,
+              3
+            ]
+          ],
+          [
+            "tap",
+            [
+              5,
+              5,
+              true,
+              0,
+              9,
+              4,
+              3,
+              3
+            ],
+            [
+              5,
+              5,
+              false,
+              0,
+              10,
+              4,
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "png": "be09f0c448f769323e12dd827acd3e3eeda592d885caa61652036efdcc17a391"
+    }
+  ],
+  "device": {
+    "os_version": "iOS 26.2",
+    "screen_dimensions": {
+      "width": 1206,
+      "height": 2622,
+      "density": 3,
+      "width_points": 402,
+      "height_points": 874
+    }
+  },
+  "binary": {
+    "sha256": "921646412ebe9a82e0187d52e45c4ab1f899cedb00692437703cd0992b2067ab",
+    "size": 59713744,
+    "found": [
+      "SpinonView",
+      "CancelTestView",
+      "CompletedTap",
+      "PendingTestView",
+      "pendingSample",
+      "spinon-pending.json",
+      "SPINON_S08_PENDING"
+    ]
+  },
+  "exit": 0,
+  "published": [
+    [
+      1,
+      1,
+      1,
+      2
+    ],
+    [
+      1,
+      2,
+      2,
+      3
+    ],
+    [
+      1,
+      3,
+      4,
+      5
+    ],
+    [
+      1,
+      4,
+      5,
+      6
+    ],
+    [
+      1,
+      5,
+      6,
+      7
+    ],
+    [
+      1,
+      6,
+      7,
+      8
+    ]
+  ]
+}

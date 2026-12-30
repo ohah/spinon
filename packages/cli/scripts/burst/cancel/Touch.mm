@@ -14,6 +14,8 @@
 - (UIGestureRecognizerState)state { return UIGestureRecognizerStateEnded; }
 @end
 
+#include "../ios-pending/PendingView.inc"
+
 @interface CancelTestView : SpinonView
 @end
 @implementation CancelTestView {
@@ -89,7 +91,10 @@
   self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
   self.window.rootViewController = [UIViewController new];
   UIView *root = self.window.rootViewController.view;
-  CancelTestView *view = [[CancelTestView alloc] initWithFrame:CGRectZero];
+  NSString *suite = NSProcessInfo.processInfo.environment[@"SPINON_S08_PENDING"];
+  SpinonView *view = [@[@"queue", @"cancel"] containsObject:suite]
+      ? [[PendingTestView alloc] initWithSuite:suite]
+      : [[CancelTestView alloc] initWithFrame:CGRectZero];
   view.translatesAutoresizingMaskIntoConstraints = NO;
   [root addSubview:view];
   UILayoutGuide *safe = root.safeAreaLayoutGuide;

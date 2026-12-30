@@ -406,5 +406,9 @@
   "spec/internal/evidence/s08-android-batched-motion-2026-12-31": {
     "files": 76,
     "sha256": "e7e92db7e83047fb7d1ad332a109bb38db4c5c29badd2f632aa66ea13b3d06d2"
+  },
+  "spec/internal/evidence/s08-ios-pending-taps-2026-12-31": {
+    "files": 61,
+    "sha256": "5e9f3901ba4c7caa1704dbece33069c98b88fb7e884c6987eaabba4b996bf3f0"
   }
 }

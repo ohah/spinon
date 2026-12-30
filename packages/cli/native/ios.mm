@@ -1046,7 +1046,8 @@ static UIKeyboardType keyboardHint(NSString *mode) {
       !_downRevision || !self.window || _dragging || _coast ||
       UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
     _waiting.recordUnavailable();
-    _waiting.clear();
+    // 이미 처리한 접촉의 추가 종료는 앞서 보류한 다른 탭을 취소하지 않는다.
+    if (down) _waiting.clear();
     return;
   }
   // 다음 접촉 도중 앞선 탭의 제출이 끝났다면 먼저 보류한 입력부터 처리한다.

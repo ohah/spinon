@@ -66,9 +66,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.paths.length,14);
-  assert.equal(input.files,1297);
-  assert.equal(input.checks,20);
+  assert.equal(input.paths.length,15);
+  assert.equal(input.files,1358);
+  assert.equal(input.checks,21);
   const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
   assert.equal(order.paths.length,10);
   assert.equal(order.files,1080);
@@ -100,9 +100,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(styles.files,3149);
   assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,102);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12572);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),184);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,103);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12633);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),185);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1390,5 +1390,35 @@ test('Android의 묶음 이동 이력과 대기 취소 및 새 접촉의 제출�
     [[queue],r=>{r.sources['../../../native/SpinonActivity.java']='0'.repeat(64);}],
     [['isolation.json'],r=>{r.product.apk.found.push('spinon-motion.json');}],
     [['isolation.json'],r=>{r.cancel.apk.found.pop();}],
+  ]);
+});
+
+test('iOS의 추가 종료 뒤 대기 순서와 UIKit 취소, 이동 및 다음 탭을 구별한다',t=>{
+  const queue='vite/queue/run.json',cancel='rspack/cancel/run.json';
+  const extra='spec/internal/evidence/s08-ios-pending-taps-2026-12-31';
+  checkAppEvidence(t,'SC-INPUT-001',extra,'packages/cli/scripts/burst/ios-pending/verify.mjs',61,[
+    [['before/queue/run.json'],r=>{r.steps[2].ui.cleared=0;}],
+    [['before/queue/run.json'],r=>{r.steps[2].labels=['결과 ABABCD'];}],
+    [[queue],r=>{r.steps[2].points.reverse();}],
+    [[queue],r=>{r.steps[2].gesture.events[9][2][3]=0;}],
+    [[queue],r=>{r.steps[2].gesture.events[15][0]='tap';}],
+    [[queue],r=>{r.steps[2].ui.peak=2;}],
+    [[queue],r=>{r.steps[2].ui.taken--;}],
+    [[queue],r=>{r.steps[2].trace[2][6][2]++;}],
+    [[queue],r=>{r.steps[2].trace[2][7][8]=16;}],
+    [[queue],r=>{r.steps[2].scene.scheduler.commands.presented.removed--;}],
+    [[queue],r=>{r.steps[3].png=r.steps[2].png;}],
+    [[queue],r=>{r.steps[3].scene.sceneKey.style++;}],
+    [[cancel],r=>{r.steps[1].gesture.events[7][2][3]=1;}],
+    [[cancel],r=>{r.steps[2].gesture.events[16][2][3]=1;}],
+    [[cancel],r=>{r.steps[2].gesture.events[17][0]='tap';}],
+    [[cancel],r=>{r.steps[2].ui.unavailable--;}],
+    [[cancel],r=>{r.steps[3].gesture.pid='0';}],
+    [[cancel],r=>{r.published.at(-1)[3]++;}],
+    [[cancel],r=>{r.sources['../../../native/ios.mm']='0'.repeat(64);}],
+    [['rspack/original-pan/run.json'],r=>{r.steps[2].scene.sceneKey.document--;}],
+    [['rspack/repeat-pan/run.json'],r=>{r.steps[2].frames.trace[2].pop();}],
+    [['isolation.json'],r=>{r[0].executable.found.push('spinon-pending.json');}],
+    [['isolation.json'],r=>{r[3].executable.found.pop();}],
   ]);
 });

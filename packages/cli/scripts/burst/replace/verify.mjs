@@ -39,6 +39,10 @@ function inspect(folder,run,bundler,profile,platform){
   if(!prior)expectedSources['tap_probe.rs']=recordedTapProbe(folder,platform,expectedSources['tap_probe.rs']);
   expectedSources[main]=recordedHost(folder,platform,expectedSources[main]);
   if(cancel)Object.assign(expectedSources,hashes('../cancel/',[platform==='ios'?'Touch.mm':'CancelTestSurface.java']));
+  // 보관한 iOS 취소 기록은 보류 입력을 주입하는 별도 뷰를 추가하기 전의 시험 진입점이다.
+  if(prior&&cancel&&platform==='ios'){
+    expectedSources['Touch.mm']='8c5fe90c92e4ebfb215b371fd0b20e56f50a111783fa9e565227e272a9a76786';
+  }
   assert.deepEqual(run.hostSources,expectedSources);
   const first=steps[0],changed=steps.at(-3);
   const start=first.frames.buttons[0],end=changed.frames.buttons[0];
@@ -51,10 +55,12 @@ function inspect(folder,run,bundler,profile,platform){
   const pid=first.scene.pid;
   const detailed=replaced&&!prior;
   const sampled=(cancel&&platform==='android')||detailed;
-  // 이전 기록에는 누름 표시 복원 제출이 없다. 현재 Android 시험은 호출마다 복원 한 번을 검사한다.
-  const restores=platform==='android'&&(pan||cancel)&&!prior;
-  const ends=restores?[1,4,6,8]:[1,3,4,5];
-  const chosen=restores?[2,5,7]:[2,4,5];
+  // 이전 기록에는 누름 표시 복원 제출이 없다. 현재 iOS 이동 시험의 첫 탭은
+  // 교체와 표시 복원이 끝난 상태가 한 번의 제출에 나타나는 경우도 있다.
+  const restores=(pan||cancel)&&!prior;
+  const firstEnd=platform==='ios'&&pan&&changed.scene.frame===2?2:4;
+  const ends=restores?[1,firstEnd,firstEnd+2,firstEnd+4]:[1,3,4,5];
+  const chosen=[2,ends[1]+1,ends[2]+1];
   // 제출, 검사 파일 작성, 세션 관찰은 서로 다른 순번이다. 제어 순번까지 함께 대조한다.
   const skipped=Number(detailed&&platform==='android'&&changed.scene.frame===2);
   if(sampled&&restores){
@@ -138,10 +144,10 @@ function inspect(folder,run,bundler,profile,platform){
       assert(positive(scene.revision));
       assert.deepEqual(run.published[scene.revision-1],[1,scene.revision,scene.frame,scene.sceneKey.sequence]);
     }else if(restores){
-      // pan은 전체 관찰 기록을 남기지 않는다. 같은 화면과 다음 화면에서 가능한 관찰 횟수만 대조한다.
+      // 이동 및 iOS 취소는 전체 관찰 기록을 남기지 않는다. 같은 화면과 다음 화면에서 가능한 관찰 횟수만 대조한다.
       assert(positive(scene.revision));
       const advance=scene.revision-observed;
-      assert(action==='pan'?advance===0:advance>0&&advance<=frame-(pressed?ends[pressed-1]:0));
+      assert(initial&&action!=='start'?advance===0:advance>0&&advance<=frame-(pressed?ends[pressed-1]:0));
       observed=scene.revision;
     }else assert.equal(scene.revision,frame);
     const key=first.scene.sceneKey;
@@ -199,9 +205,9 @@ export function verifyReplacement(folder,bundler,profile,platform){
     s=>{s[1].frames.trace[3].push([3,2,3]);},
     ...[0,1,2].map(index=>s=>{s[1].frames.trace[3][0][index]++;}),
   );
-  if(platform==='android'&&['cancel','pan'].includes(profile)&&!recordedFrameSources(folder,platform))changes.push(
-    s=>{s.at(-1).frames.trace[2][6][3]++;},
-    s=>{s.at(-1).frames.trace[2][6].splice(2,2,1,1);},
+  if(['cancel','pan'].includes(profile)&&!recordedFrameSources(folder,platform))changes.push(
+    s=>{s.at(-1).frames.trace[2].at(-2)[3]++;},
+    s=>{s.at(-1).frames.trace[2].at(-2).splice(2,2,1,1);},
     s=>{s[2].scene.sceneKey.style--;},
     s=>{s.at(-1).frames.trace[2].pop();},
   );
