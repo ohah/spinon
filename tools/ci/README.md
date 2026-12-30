@@ -21,6 +21,7 @@ mise exec -- bun run test:ci
 | [런타임 문서와 편집기](../../spec/internal/evidence/d06-document-host-2026-12-30/README.md) | 현재 코드로 문서의 소유권·회수, 선택과 활성 입력을 직접 검사한다. 활성 입력 조회, [포커스에 따른 스타일과 배치](../../plan/c20-editor-state.md), [조건에 맞는 형제 순번](../../plan/c20-filtered-position.md), [탭의 배치 변경과 해제 기한 및 예외 처리](../../plan/c20-tap-state.md) 중 하나라도 빠진 실행은 실패한다. 이 테스트 이름을 바꾸면 [실행 명령](runtime-document.sh)과 [명령 연결 검사](runtime-document.test.mjs)도 갱신한다. |
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
+| [웹 기록 저장과 라우터](../../spec/internal/evidence/u10-history-write-2026-12-31/README.md) | Node에서 쓰기 취소, 중첩 이동, 기록 소유권과 복귀, 메모리 기록과 Svelte 구독·링크를 검사한다. 실제 Chrome의 navigate 취소는 별도 실행한다. |
 | [모듈 교체 검사 종료](../../spec/internal/evidence/d06-hot-close-2026-12-31/README.md) | 브라우저를 열기 전후와 기록 저장·닫기 실패에서 수집기가 해당 세션에만 종료를 요청하고 시험 서버를 정리한다. CI에서는 명령을 기록하는 시험 도구를 사용한다. 실제 Chrome 검사는 별도다. |
 | [일반 요소 생성](../../spec/internal/evidence/j10-element-names-2026-12-29/README.md) | 유니코드 이름과 옵션, 이름공간 생성과의 차이를 두 번들러와 세 플랫폼의 기록에서 확인 |
 | [HTML 이름공간 생성과 조회](../../spec/internal/evidence/j10-create-element-ns-2026-12-29/README.md) | 혼합 대소문자, 부모 변경과 조회, 예외를 앱 6개에서 확인하고 관련 입력 3종은 적합성 검사에서 재검사 |

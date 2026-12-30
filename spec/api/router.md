@@ -27,6 +27,29 @@ router.close();
 - subscribe(fn)은 해제 함수를 반환한다. 초기 호출은 없으며 이동 시 등록 순서대로 호출한다. 해제는 여러 번 해도 된다. 구독자의 예외는 다른 구독자 호출 후 AggregateError로 전달하고 확정된 기록은 유지한다. close()는 구독과 기록 소유권을 해제한다. 웹 브라우저의 방문 기록은 지우지 않는다.
 - RouterError.code는 경로 오류 INVALID_URL·ROUTES·UNREGISTERED, 브라우저·소유권 오류 BROWSER·OWNER, 구독자 오류 SUBSCRIBER, 이동 중 BUSY, 종료 후 CLOSED다. 브라우저 기록 쓰기 자체가 실패하면 원래 예외를 전달한다. 다른 소유자의 기록으로 popstate가 발생하면 라우터를 닫고 오류를 알린다.
 
+## 웹에서 기록 저장을 취소한 경우
+
+2026-12-31 · `0.1.0-draft` · [Chrome 전후 비교](../internal/evidence/u10-history-write-2026-12-31/README.md)
+
+브라우저의 `navigate` 처리기가 이동을 취소하면 History 호출은 예외 없이 끝날 수 있다. createBrowserRouter는 첫 기록 생성과 push·replace 후에 현재 URL, 소유자, 방문 키와 깊이를 다시 읽는다. 같은 URL을 다시 방문해도 새 키가 저장되어야 한다.
+
+```js
+import {createBrowserRouter, RouterError} from '@spinon/router';
+
+const router = createBrowserRouter({routes: ['/', '/feed']});
+const before = router.current();
+try {
+  router.push('/feed');
+} catch (error) {
+  if (!(error instanceof RouterError) || error.code !== 'BROWSER') throw error;
+  console.assert(router.current() === before);
+}
+```
+
+- 저장 결과가 요청과 다르면 BROWSER를 던진다. 앱의 현재 위치를 유지하고 구독자에게 알리지 않는다. 시작할 때 실패하면 소유권을 해제한다. 원래 기록이 남아 있다면 다시 시도할 수 있다. 브라우저가 직접 던진 예외는 그대로 전달한다.
+- 기록은 한 라우터가 전용으로 쓴다. 정해진 필드 외에 다른 정보가 섞이면 복원이나 다음 쓰기 전에 OWNER로 거부한다. 연결 중에는 저장된 방문 정보와 현재 항목이 일치하는지도 검사한다. 다른 코드의 변경을 되돌리지 않는다. popstate의 방문 정보와 실제 기록이 다르면 라우터를 닫는다.
+- 동기 쓰기 중에는 중첩 이동이 BUSY이고 canBack은 false다. 이때 직접 보낸 popstate는 무시한다. 기록을 쓰는 동안 닫힌 라우터는 CLOSED를 던진다. 뒤로 가기 요청 후 popstate를 받기까지의 대기 계약은 그대로다.
+
 ## Android 시스템 뒤로 가기
 
 2026-12-28 · `0.1.0-draft` · [예제](../../packages/cli/examples/history/App.jsx) · [두 번들러와 대조군](../internal/evidence/u13-android-back-2026-12-28/README.md)

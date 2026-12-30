@@ -35,7 +35,7 @@ node tools/css-reference/compare-graph-background.mjs "$background/chrome.json" 
 
 printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js
-node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
+node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs packages/router/test/*.test.mjs \
     packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs packages/cli/test/hot-close.test.mjs \
     packages/cli/test/graph-import.test.mjs packages/cli/test/graph-font.test.mjs \

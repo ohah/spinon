@@ -89,6 +89,145 @@ function host() {
   };
 }
 
+test('첫 기록이 저장되지 않으면 소유권을 놓고 새로 연결할 수 있다',()=>{
+  const browser=host();
+  const replace=browser.history.replaceState;
+  browser.history.replaceState=()=>{};
+  assert.throws(()=>createBrowserRouter({routes,browser}),problem('BROWSER'));
+  browser.history.replaceState=(...args)=>{
+    replace(...args);
+    assert.throws(()=>createBrowserRouter({routes,browser}),problem('OWNER'));
+  };
+  createBrowserRouter({routes,browser}).close();
+});
+
+for(const method of ['push','replace']){
+  test('웹 '+method+' 취소 후 주소와 키를 유지하고 같은 라우터로 재시도한다',()=>{
+    const browser=host(),r=createBrowserRouter({routes,browser});
+    const name=method+'State',write=browser.history[name];
+    const calls=[];
+    r.subscribe(value=>calls.push(value));
+    for(const to of ['/feed?a=1&a=2#list','/feed?a=1&a=2#list']){
+      const first=r.current(),count=calls.length,canBack=r.canBack();
+      browser.history[name]=()=>{};
+      assert.throws(()=>r[method](to),problem('BROWSER'));
+      assert.equal(r.current(),first);
+      assert.equal(r.canBack(),canBack);
+      assert.equal(calls.length,count);
+      browser.history[name]=(state,title,href)=>{
+        for(const move of [r.back,()=>r.push('/'),()=>r.replace('/')])assert.throws(move,problem('BUSY'));
+        write(structuredClone(state),title,href);
+        assert.throws(()=>r.push('/'),problem('BUSY'));
+      };
+      const next=r[method](to);
+      assert.notEqual(next.key,first.key);
+      assert.equal(browser.history.state.__spinon_visit_v1.key,next.key);
+      assert.equal(r.current(),next);
+      assert.deepEqual(calls.slice(count),[next]);
+    }
+    r.close();
+  });
+}
+
+test('저장 중 바뀐 주소·소유자·키·깊이와 다른 기록의 부가 데이터는 통지하거나 덮어쓰지 않는다',()=>{
+  for(const patch of [{href:'/'},{owner:'other'},{key:'other'},{depth:77},{extra:true},null]){
+    const browser=host(),r=createBrowserRouter({routes,browser});
+    const first=r.current(),write=browser.history.pushState;
+    let calls=0;
+    r.subscribe(()=>calls++);
+    browser.history.pushState=(state,title,href)=>{
+      if(patch)Object.assign(state.__spinon_visit_v1,patch);
+      else state.editor=1;
+      write(state,title,patch?.href ?? href);
+    };
+    assert.throws(()=>r.push('/feed'),problem('BROWSER'));
+    assert.equal(r.current(),first);
+    assert.equal(calls,0);
+    const stored=structuredClone(browser.history.state);
+    assert.throws(()=>r.replace('/'),problem('OWNER'));
+    assert.deepEqual(browser.history.state,stored);
+    r.close();
+  }
+});
+
+test('기록을 다시 읽을 때 원래 소유자의 상태와 다른 필드가 섞이면 거부한다',()=>{
+  for(const change of [
+    state=>{state.editor=1;},
+    state=>{state.__spinon_visit_v1.editor=1;},
+    state=>{state.__spinon_visit_v1.owner='';},
+    state=>{state.__spinon_visit_v1.depth=-1;},
+  ]){
+    const browser=host(),r=createBrowserRouter({routes,browser});
+    const state=browser.history.state;
+    change(state);
+    assert.throws(r.canBack,problem('OWNER'));
+    r.close();
+    assert.throws(()=>createBrowserRouter({routes,browser}),problem('OWNER'));
+    assert.equal(browser.history.state,state);
+  }
+});
+
+test('복원한 기록 객체를 나중에 고쳐도 활성 방문 정보는 바뀌지 않는다',()=>{
+  for(const restore of ['초기화','복귀']){
+    const browser=host();
+    let r=createBrowserRouter({routes,browser});
+    if(restore==='초기화'){
+      r.close();
+      r=createBrowserRouter({routes,browser});
+    }else{
+      r.push('/feed');
+      browser.pop(0);
+    }
+    const state=browser.history.state;
+    state.__spinon_visit_v1.href='/feed';
+    browser.history.replaceState(state,'','/feed');
+    assert.throws(r.canBack,problem('OWNER'));
+    assert.throws(()=>r.replace('/'),problem('OWNER'));
+    r.close();
+  }
+});
+
+test('실제 브라우저의 키와 다른 popstate는 구독자에게 알리지 않고 닫는다',()=>{
+  const browser=host();
+  let pop;
+  browser.addEventListener=(_,fn)=>{pop=fn;};
+  browser.removeEventListener=(_,fn)=>{assert.equal(fn,pop);pop=null;};
+  const r=createBrowserRouter({routes,browser});
+  const state=structuredClone(browser.history.state);
+  r.push('/');
+  let calls=0;
+  r.subscribe(()=>calls++);
+  assert.throws(()=>pop({state}),problem('OWNER'));
+  assert.equal(calls,0);
+  assert.equal(pop,null);
+  assert.throws(r.current,problem('CLOSED'));
+});
+
+test('pushState 안에서 직접 보낸 popstate는 취소를 성공으로 바꾸거나 대기를 풀 수 없다',()=>{
+  const browser=host(),r=createBrowserRouter({routes,browser});
+  const first=r.current();
+  let calls=0;
+  r.subscribe(()=>calls++);
+  browser.history.pushState=()=>{
+    browser.pop(0);
+    assert.throws(()=>r.replace('/'),problem('BUSY'));
+  };
+  assert.throws(()=>r.push('/feed'),problem('BROWSER'));
+  assert.equal(r.current(),first);
+  assert.equal(calls,0);
+  r.close();
+});
+
+test('동기 쓰기 중 닫힌 라우터는 종료 후 위치를 반환하지 않는다',()=>{
+  const browser=host(),r=createBrowserRouter({routes,browser});
+  const push=browser.history.pushState;
+  browser.history.pushState=(...args)=>{push(...args);r.close();};
+  assert.throws(()=>r.push('/feed'),problem('CLOSED'));
+  const next=createBrowserRouter({routes,browser});
+  assert.equal(next.current().href,'/feed');
+  next.close();
+});
+
 test('웹은 실제 기록 변경 통지에 맞춰 이동하며 한 소유자만 허용한다',()=>{
   const browser=host();
   const r=createBrowserRouter({routes,browser});

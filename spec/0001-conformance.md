@@ -456,6 +456,8 @@ S12의 [개발 진단 대조](../plan/s12-preview-diagnostics.md)는 원본 코�
 
 R01과 S05는 [첫 HTML 대상의 React 문서 대조](../plan/r01-react-document.md)에서 Chrome과 모바일 HostDocument의 태그, 텍스트, 자식 순서, 속성, 변경 수명을 확인한다.
 
+U10·D06은 [웹 기록 쓰기 취소](../plan/u10-history-write.md)에서 Chrome이 저장한 주소와 방문 키를 기준으로 새 항목·교체의 취소, 재시도와 중첩 호출을 판정한다. 저장되지 않은 위치를 구독자에게 보내면 실패다.
+
 U10은 [위치와 기록 대조](../plan/u10-location-history.md)에서 웹 URL과 두 모바일 호스트의 방문 키, 검색 조건, 교체와 복귀를 확인한다.
 
 X03의 [번들러 대조](../plan/x03-rspack-cli.md)는 Vite와 Rspack의 단일 번들, 원본 위치와 세 대상의 동작을 비교한다.

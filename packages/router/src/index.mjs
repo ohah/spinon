@@ -49,7 +49,7 @@ function router(initial,resolve,driver) {
   const open = ()=>ensure(!closed,'CLOSED','종료된 라우터입니다.');
   const idle = ()=>{
     open();
-    ensure(!pending && !notifying,'BUSY','이미 방문 기록을 변경 중입니다.');
+    ensure(!pending && !driver.writing && !notifying,'BUSY','이미 방문 기록을 변경 중입니다.');
   };
   function publish(next) {
     current = next;
@@ -68,6 +68,7 @@ function router(initial,resolve,driver) {
     idle();
     const next = resolve(to,key());
     driver.write(next,replace);
+    open();
     publish(next);
     return next;
   }
@@ -80,7 +81,7 @@ function router(initial,resolve,driver) {
   driver.connect?.(publish,close);
   return Object.freeze({
     current() { open(); return current; },
-    canBack() { open(); return !pending && driver.canBack(); },
+    canBack() { open(); return !pending && !driver.writing && driver.canBack(); },
     push:to=>move(to,false),
     replace:to=>move(to,true),
     back() {
@@ -157,47 +158,75 @@ export function createBrowserRouter({routes,browser=globalThis.window}) {
     'BROWSER','브라우저 방문 기록이 필요합니다.');
   const {history} = browser;
   ensure(!owners.has(history),'OWNER','이 기록을 소유한 라우터가 이미 있습니다.');
-  const resolve = locations(routes);
+  // 첫 replaceState 도중에도 브라우저가 앱의 이동 콜백을 동기 호출할 수 있다.
+  owners.add(history);
+  try {
+    return browserRouter(browser,history,locations(routes));
+  } catch (error) {
+    owners.delete(history);
+    throw error;
+  }
+}
+
+function browserRouter(browser,history,resolve) {
   const here = ()=>{ const {pathname,search,hash} = browser.location; return pathname+search+hash; };
-  const valid = entry=>entry && typeof entry.key==='string' && entry.key.length>0 &&
-    typeof entry.owner==='string' && Number.isSafeInteger(entry.depth) && entry.depth>=0 &&
-    entry.href===here();
-  const prior = history.state?.[marker];
-  ensure(history.state==null || valid(prior),'OWNER','다른 기록 상태를 덮어쓸 수 없습니다.');
+  function visit(state) {
+    // 다른 클라이언트의 정보를 덮어쓰지 않는다. 브라우저가 돌려준 객체와도 분리한다.
+    if (!state || typeof state!=='object' || !Object.hasOwn(state,marker) || Reflect.ownKeys(state).length!==1) return;
+    const entry = state[marker];
+    if (!entry || typeof entry!=='object' || Reflect.ownKeys(entry).length!==4 ||
+        !['owner','key','href','depth'].every(name=>Object.hasOwn(entry,name))) return;
+    const {owner,key,href,depth} = entry;
+    if (typeof key==='string' && key && typeof owner==='string' && owner &&
+        Number.isSafeInteger(depth) && depth>=0 && href===here()) return {owner,key,href,depth};
+  }
+  function stored(expected) {
+    const actual = visit(history.state);
+    return actual && actual.owner===expected.owner && actual.key===expected.key &&
+      actual.depth===expected.depth && actual.href===expected.href;
+  }
+  const state = history.state;
+  const prior = visit(state);
+  ensure(state==null || prior,'OWNER','다른 기록 상태를 덮어쓸 수 없습니다.');
   const initial = resolve(here(),prior?.key ?? key());
   let active = prior ?? {owner:key(),depth:0,key:initial.key,href:initial.href};
   // 브라우저가 오래된 방문 항목을 버려도 복원할 수 없는 기록으로 이동하지 않는다.
   let oldest = Math.max(0,active.depth+1-history.length);
   function write(entry,replace) {
-    history[replace?'replaceState':'pushState']({[marker]:entry},'',entry.href);
+    history[replace?'replaceState':'pushState']({[marker]:{...entry}},'',entry.href);
+    // navigate가 취소되면 예외 없이 원래 항목이 남을 수 있다. 같은 URL에서도 키를 대조한다.
+    ensure(stored(entry),'BROWSER','요청한 방문 기록이 저장되지 않았습니다.');
     active = entry;
     oldest = Math.max(oldest,active.depth+1-history.length);
   }
   if (!prior) write(active,true);
-  let pop;
+  let pop, writing = false;
   function verify() {
-    const stored = history.state?.[marker];
-    ensure(valid(stored) && stored.owner===active.owner && stored.key===active.key && stored.depth===active.depth,
-      'OWNER','방문 기록의 소유권이 바뀌었습니다.');
+    ensure(stored(active),'OWNER','방문 기록의 소유권이 바뀌었습니다.');
   }
   return router(initial,resolve,{
+    get writing() { return writing; },
     connect(publish,close) {
       pop = event=>{
-        const entry = event.state?.[marker];
-        let next;
+        // 동기 쓰기 도중 직접 발송한 이벤트는 브라우저의 앞뒤 이동이 아니다.
+        if (writing) return;
+        let entry,next;
         try {
-          ensure(valid(entry) && entry.owner===active.owner,'OWNER','다른 기록으로 이동했습니다.');
+          entry = visit(event.state);
+          ensure(entry && entry.owner===active.owner && stored(entry),'OWNER','다른 기록으로 이동했습니다.');
           next = resolve(here(),entry.key);
         } catch (error) { close(); throw error; }
         active = entry;
         publish(next);
       };
       browser.addEventListener('popstate',pop);
-      owners.add(history);
     },
     write(next,replace) {
-      verify();
-      write({...active,key:next.key,href:next.href,depth:active.depth+(replace?0:1)},replace);
+      writing = true;
+      try {
+        verify();
+        write({...active,key:next.key,href:next.href,depth:active.depth+(replace?0:1)},replace);
+      } finally { writing = false; }
     },
     canBack() { verify(); return active.depth>oldest && browser.navigation?.canGoBack!==false; },
     back() { history.back(); },

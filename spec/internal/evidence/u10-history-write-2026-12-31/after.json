@@ -1,0 +1,94 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "browserHash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "control": {
+    "result": "ok",
+    "prevented": true,
+    "href": "/",
+    "empty": true
+  },
+  "initial": {
+    "result": "BROWSER",
+    "prevented": true,
+    "created": false,
+    "empty": true
+  },
+  "rows": [
+    {
+      "method": "push",
+      "same": false,
+      "canceled": {
+        "result": "BROWSER",
+        "prevented": true,
+        "unchanged": true,
+        "notifications": 0
+      },
+      "retry": {
+        "result": "ok",
+        "saved": true,
+        "notifications": 1
+      }
+    },
+    {
+      "method": "push",
+      "same": true,
+      "canceled": {
+        "result": "BROWSER",
+        "prevented": true,
+        "unchanged": true,
+        "notifications": 0
+      },
+      "retry": {
+        "result": "ok",
+        "saved": true,
+        "notifications": 1
+      }
+    },
+    {
+      "method": "replace",
+      "same": false,
+      "canceled": {
+        "result": "BROWSER",
+        "prevented": true,
+        "unchanged": true,
+        "notifications": 0
+      },
+      "retry": {
+        "result": "ok",
+        "saved": true,
+        "notifications": 1
+      }
+    },
+    {
+      "method": "replace",
+      "same": true,
+      "canceled": {
+        "result": "BROWSER",
+        "prevented": true,
+        "unchanged": true,
+        "notifications": 0
+      },
+      "retry": {
+        "result": "ok",
+        "saved": true,
+        "notifications": 1
+      }
+    }
+  ],
+  "back": {
+    "isTrusted": true,
+    "notifications": 1,
+    "restored": true
+  },
+  "forward": {
+    "isTrusted": true,
+    "notifications": 1,
+    "restored": true
+  },
+  "reentrant": {
+    "outer": "ok",
+    "nested": "BUSY",
+    "notifications": 1,
+    "consistent": true
+  }
+}
