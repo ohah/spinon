@@ -9,7 +9,8 @@ const load=(key,file)=>readFileSync(join(process.argv[2],key,file));
 const read=(key,file)=>JSON.parse(load(key,file+'.json'));
 const before=read('before','result'),after=read('after','result');
 const scene=process.argv[3];
-assert.ok(!scene || scene==='folders');
+assert.ok(!scene || ['folders','features'].includes(scene));
+const features=scene==='features' && await import('../feature-entries/checks.mjs');
 const folders=scene && await import('../style-folders/checks.mjs');
 const styles=folders?folders.styles:['theme.css','type.css'];
 const assets=[...styles,image,face];
@@ -25,6 +26,12 @@ function checkBrowser(key,rows) {
       assert.ok(!row.initial.includes(file));
       assert.equal(row.requests.filter(x=>x===file).length,1);
     }
+    if(features && row.key!=='reference'){
+      const build=after.builds.find(b=>b.bundler===row.key && b.platform==='web');
+      const [{entryChunkId}]=build.entries;
+      assert.ok(!row.initial.includes(entryChunkId));
+      assert.equal(row.requests.filter(x=>x===entryChunkId).length,1);
+    }
     assert.ok(row.requests.indexOf(styles[0])<row.requests.indexOf(styles[1]));
     assert.deepEqual(row.measure,{title:'Ready',width:80,path:image});
     assert.equal(row.sha256,digest(load(key,row.key+'.png')));
@@ -35,9 +42,11 @@ function checkBrowser(key,rows) {
 function checkGraph({manifest:m,packet,candidate,platform},app) {
   assert.equal(m.graphSchemaVersion,1);
   assert.equal(m.target.platform,platform);
-  assert.equal(m.runtimeId,'runtime:0.1.0:chunk-styles');
+  assert.equal(m.runtimeId,features?features.runtimeId:'runtime:0.1.0:chunk-styles');
   assert.deepEqual({...app,snapshotId:m.snapshotId},m);
-  const entry=m.chunks.find(c=>c.kind==='entry'),lazy=m.chunks.filter(c=>c.kind==='dynamic');
+  const entry=m.chunks.find(c=>c.id==='app.js');
+  assert.equal(entry.kind,'entry');
+  const lazy=m.chunks.filter(c=>c!==entry && c.kind===(features?'entry':'dynamic'));
   assert.deepEqual(entry.resourceIds,[]);
   assert.equal(lazy.length,1);
   const resource=id=>m.resources.find(r=>r.id===id);
@@ -100,6 +109,7 @@ function pixels(bytes,ready,s,units,button,text) {
 function checkMobile(row) {
   const {platform,bundler}=row,key=platform+'-'+bundler;
   checkGraph(row,read(key,'manifest'));
+  if(features) assert.deepEqual(read(key,'features'),{featureEntries:row.entries,featureDependencies:row.dependencies});
   const o=read(key,'observed'),android=platform==='android',s=android?2.625:3;
   assert.equal(o.platform,platform);
   assert.equal(o.bundler,bundler);
@@ -118,13 +128,18 @@ function checkMobile(row) {
 
 assert.equal(before.product,after.product);
 assert.equal(before.sha256,after.sha256);
+if(features) {
+  features.checkBaseline(read('','baseline'),read('','host'));
+  features.checkChanges(read('','changes'),after.builds);
+}
 checkBrowser('before',before.rows);
 checkBrowser('after',after.rows);
 for(const group of [before,after])assert.equal(group.builds.length,6);
 for(const bundler of ['vite','rspack'])for(const platform of ['web','android','ios']){
   const find=group=>group.builds.find(b=>b.platform===platform && b.bundler===bundler);
   const old=find(before),row=find(after);
-  if(folders) folders.checkSources(old,row);
+  if(features) features.checkSources(old,row);
+  else if(folders) folders.checkSources(old,row);
   else {
     for(const id of ['both','image','font']) {
       assert.equal(old[id].code,'BUILD');

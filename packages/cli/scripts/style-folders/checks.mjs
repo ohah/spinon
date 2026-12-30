@@ -14,6 +14,10 @@ export function checkSources(old,row){
     assert.equal(old[key].details.file,key==='import'?'App.css':'ui/panel/show.js');
   }
   assert.equal(old.root,'ok');
+  checkOwners(row);
+}
+
+export function checkOwners(row,kind='dynamic'){
   const names=row.platform==='web'?styles:ids;
   assert.deepEqual(row.sources,paths.map((file,i)=>({file,resourceId:names[i]})));
   assert.equal(row.owners.length,1);
@@ -26,7 +30,10 @@ export function checkSources(old,row){
   assert.notEqual(classes[0],classes[1]);
   assert.equal(classes[1],imports[1].classes.icon);
   if(row.platform==='web') assert.ok(row.files.includes(chunkId));
-  else assert.equal(row.manifest.chunks.find(c=>c.kind==='dynamic').id,chunkId);
+  else {
+    assert.notEqual(chunkId,'app.js');
+    assert.equal(row.manifest.chunks.find(c=>c.id===chunkId).kind,kind);
+  }
 }
 
 export function checkStyles(m,lazy,resource){

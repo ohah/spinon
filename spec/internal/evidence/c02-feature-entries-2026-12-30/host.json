@@ -1,0 +1,62 @@
+[
+  [
+    "android-vite",
+    "source",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "android-vite",
+    "feature-dynamic",
+    "graph Reference"
+  ],
+  [
+    "android-vite",
+    "feature-entry",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "android-rspack",
+    "source",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "android-rspack",
+    "feature-dynamic",
+    "graph Reference"
+  ],
+  [
+    "android-rspack",
+    "feature-entry",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "ios-vite",
+    "source",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "ios-vite",
+    "feature-dynamic",
+    "graph Reference"
+  ],
+  [
+    "ios-vite",
+    "feature-entry",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "ios-rspack",
+    "source",
+    "ok initial=false deferred=3"
+  ],
+  [
+    "ios-rspack",
+    "feature-dynamic",
+    "graph Reference"
+  ],
+  [
+    "ios-rspack",
+    "feature-entry",
+    "ok initial=false deferred=3"
+  ]
+]

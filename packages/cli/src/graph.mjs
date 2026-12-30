@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
+import { featureDependencies,graphFeatures,webFeatureDependencies } from './feature-entries.mjs';
 import { validAsset,validStyle } from './style-assets.mjs';
 import { compile } from './bundle.mjs';
 import { installDeferredStyles } from './deferred-styles.mjs';
@@ -70,7 +71,7 @@ function attachStyles(chunks,sheets,groups) {
   demand(roots.size===sheets.size,'BUILD','소유 청크가 없는 스타일이 있습니다.');
 }
 
-export function snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,deferredStyles=[]) {
+export function snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,deferredStyles=[],featureEntries) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
@@ -154,7 +155,7 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
   }
   const manifest = {
     graphSchemaVersion:1,applicationId,target:{platform,architecture:platform==='ios' ? 'arm64' : 'arm64-v8a'},
-    runtimeId,snapshotId:'local:'+randomUUID(),features:[{id:'main',entryChunkId:'app.js'}],
+    runtimeId,snapshotId:'local:'+randomUUID(),features:graphFeatures(chunks,featureEntries),
     chunks,resources,objects:Array.from(objects,([id,data])=>({id,sizeBytes:data.length})),
   };
   demand(Buffer.byteLength(JSON.stringify(manifest))<=4*1024*1024,'BUILD','로컬 그래프의 크기 한도를 넘었습니다.');
@@ -188,7 +189,8 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 export async function writeGraph(result,out,applicationId,runtimeId,embedded,start) {
   const {files,shell,images,css,font,sheets,...report}=result;
   const {platform}=report;
-  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,report.deferredStyles);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,report.deferredStyles,report.featureEntries);
+  if (report.featureEntries) report.featureDependencies=featureDependencies(graph.manifest);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);
@@ -255,6 +257,7 @@ export async function webChunks(result,storageId) {
   if (report.deferredStyles) {
     keys.push(...installDeferredStyles(files,names,report.deferredStyles,dependencies));
   }
+  if (report.featureEntries) report.featureDependencies=webFeatureDependencies(files,names,sheets,font,report,dependencies);
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
   const metadata={...report,analysis:'analysis.json',renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
     files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};

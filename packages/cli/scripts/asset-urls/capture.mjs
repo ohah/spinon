@@ -12,9 +12,11 @@ import {findChromiumExecutable,runChromiumPage,sha256File} from '../../../../too
 import {face,image} from './fixture.mjs';
 
 const [out,mode,scene]=process.argv.slice(2);
-assert.ok(!scene || scene==='folders');
-const {reference,styles,edit,project,save,checkInputs}=scene?
-  await import('../style-folders/fixture.mjs'):await import('./fixture.mjs');
+assert.ok(!scene || ['folders','features'].includes(scene));
+const features=scene==='features';
+const fixture=features ? await import('../feature-entries/fixture.mjs') :
+  scene ? await import('../style-folders/fixture.mjs') : await import('./fixture.mjs');
+const {reference,styles,edit,project,save,checkInputs,runtimeId='runtime:0.1.0:chunk-styles'}=fixture;
 assert.ok(out && ['before','after'].includes(mode));
 mkdirSync(out);
 const before=mode==='before';
@@ -72,13 +74,20 @@ async function build(bundler,platform,record,root=dir){
   if(record && scene) {
     record.sources=result.styleSources;
     record.owners=result.deferredStyles;
+    if(features)record.entries=result.featureEntries??null;
   }
   if(platform==='web'){
-    await webChunks(result);
+    const report=await webChunks(result);
+    if(features && record)record.dependencies=report.featureDependencies??null;
     return result.files;
   }
   const {files,images,css,font,sheets,deferredStyles}=result;
-  return snapshot(files,platform,'dev.spinon.styles','runtime:0.1.0:chunk-styles',images,css,font,sheets,deferredStyles);
+  const graph=snapshot(files,platform,'dev.spinon.styles',runtimeId,images,css,font,sheets,deferredStyles,result.featureEntries);
+  if(features && record && !before){
+    const {featureDependencies}=await import('../../src/feature-entries.mjs');
+    record.dependencies=featureDependencies(graph.manifest);
+  }
+  return graph;
 }
 
 async function observe({page,browserVersion}){
@@ -87,6 +96,12 @@ async function observe({page,browserVersion}){
   for(const bundler of ['vite','rspack'])for(const platform of ['web','android','ios']){
     const row={platform,bundler};
     builds.push(row);
+    if(before && features){
+      save(dir);
+      const current=await build(bundler,platform,row);
+      if(platform!=='web')row.manifest=current.manifest;
+      continue;
+    }
     if(before){
       for(const [id,changes] of checkInputs){
         const root=join(dir,bundler+'-'+platform+'-'+id);

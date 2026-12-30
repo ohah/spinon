@@ -211,15 +211,7 @@ pub(crate) fn document_styles(snapshot: &Snapshot) -> Result<DocumentStyles, &'s
     let has_root = styles.contains(ROOT);
     let mut roots = Vec::new();
     let mut seen = HashSet::new();
-    let mut eager: HashSet<_> = snapshot.entries().map(|(_, chunk)| chunk).collect();
-    let mut lazy = HashSet::new();
-    for (_, kind, _, to) in snapshot.imports() {
-        if kind == "dynamic" {
-            lazy.insert(to);
-        } else {
-            eager.insert(to);
-        }
-    }
+    let lazy = snapshot.deferred_style_owners();
     for chunk in snapshot.chunk_ids() {
         let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
         if ids.iter().filter(|id| *id == ROOT).count() != usize::from(chunk == main && has_root) {
@@ -233,7 +225,7 @@ pub(crate) fn document_styles(snapshot: &Snapshot) -> Result<DocumentStyles, &'s
             if id == ROOT || !styles.contains(id) {
                 continue;
             }
-            if eager.contains(chunk) || !lazy.contains(chunk) || !local.insert(id) {
+            if !lazy.contains(chunk) || !local.insert(id) {
                 return Err("지연 스타일의 청크 연결 오류");
             }
             if seen.insert(id) {

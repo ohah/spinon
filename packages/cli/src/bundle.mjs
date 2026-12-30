@@ -241,14 +241,14 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
     if (graph) {
-      const {result:style,styleImports,webCss,deferredStyles}=styles?.read(chunk.owners) ?? {};
+      const {result:style,styleImports,webCss,deferredStyles,featureEntries}=styles?.read(chunk.owners) ?? {};
       const page=styleImports && !mobile ?
         shell.replace('<style>'+css+'</style>',()=>'<style>'+webCss+'</style>') : shell;
       return {files:chunk.files,bundler,platform,
         ...(png ? {images:png.files,...style}:style?.font || style?.sheets ?
           {font:style.font,sheets:style.sheets,css:webCss,...(style.styleSources && {styleSources:style.styleSources})}:{}),
         ...(renderer ? {shell:page} : {}),...(styleImports && {styleImports}),
-        ...(deferredStyles && {deferredStyles}),...boundary.result()};
+        ...(deferredStyles && {deferredStyles}),...(featureEntries && {featureEntries}),...boundary.result()};
     }
     if (part?.host) return {code:chunk.code, modules};
     if (part?.key && checked.size !== part.sources.size) return { refresh: null };

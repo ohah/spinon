@@ -51,15 +51,50 @@ fn a_deferred_owner_cannot_also_be_eager_or_repeat_a_root() {
                 .push(json!({"kind":"static","specifier":"./static","chunkId":"late"}))
         }),
         lazy(b"p{}", |m| {
-            m["chunks"][1]["kind"] = json!("entry");
-            m["features"]
+            register(m);
+            m["chunks"][0]["dependencies"] = json!([]);
+        }),
+        lazy(b"p{}", |m| {
+            register(m);
+            m["chunks"][0]["dependencies"] = json!([]);
+            m["chunks"][1]["dependencies"] =
+                json!([{"kind":"dynamic","specifier":"./self","chunkId":"late"}]);
+        }),
+        lazy(b"p{}", |m| {
+            register(m);
+            m["chunks"][0]["dependencies"]
                 .as_array_mut()
                 .unwrap()
-                .push(json!({"id":"second","entryChunkId":"late"}));
+                .push(json!({"kind":"static","specifier":"./static","chunkId":"late"}));
         }),
     ] {
         assert!(document_styles(&snapshot).is_err());
     }
+}
+
+fn register(m: &mut Value) {
+    m["chunks"][1]["kind"] = json!("entry");
+    m["features"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"second","entryChunkId":"late"}));
+}
+
+#[test]
+fn registered_dynamic_feature_stays_out_of_the_main_style() {
+    let snapshot = lazy(b"p{}", register);
+    assert_eq!(snapshot.entry("second"), Some("late"));
+    let plan = document_styles(&snapshot).unwrap();
+    assert!(plan.initial.is_none());
+    assert_eq!(plan.deferred["later.css"], "p{}");
+    assert!(document_styles(&lazy(b"@invalid", register)).is_err());
+    let loop_to_main = lazy(b"p{}", |m| {
+        register(m);
+        m["chunks"][1]["dependencies"] =
+            json!([{"kind":"dynamic","specifier":"./home","chunkId":"app.js"}]);
+        m["chunks"][0]["resourceIds"] = json!(["later.css"]);
+    });
+    assert!(document_styles(&loop_to_main).is_err());
 }
 
 #[test]

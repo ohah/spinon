@@ -97,9 +97,9 @@ export const color = getComputedStyle(document.querySelector('button')).color
 
 위의 panel.js를 Vite 또는 Rspack으로 빌드하면 [그래프 작성기](../../packages/cli/src/graph.mjs)가 동적 요청 대상의 resourceIds에 panel.css를 넣는다. 이 파일이 가져온 자식은 stylesheet-import로만 연결한다. 번들러에서 확인한 정적 자식의 CSS도 같은 묶음에 첫 참조 순서대로 둔다. 지연 모듈만 CSS를 쓰면 app.css를 생략한다.
 
-- 소유 청크는 최종 ESM에서 동적 요청의 대상이어야 한다. 기능 진입점과 정적 요청의 대상은 제외한다. 같은 루트는 여러 지연 청크가 공유할 수 있다. 한 청크에서 중복되거나 CSS 안의 가져오기와 겹치면 허용하지 않는다. 조건이 맞지 않는 빌드는 BUILD(6)다. 앱은 모든 스타일의 연결과 원문, 32개와 1 MiB 합계를 JS 실행 전에 다시 검사한다. 묶음을 합칠 때 넣는 줄바꿈을 포함한 문서 본문에도 1 MiB 한도를 적용한다.
+- 소유 청크는 최종 ESM에서 동적 요청의 대상이어야 한다. main과 정적 요청의 대상은 제외한다. [기능으로 등록한 진입점](0105-bundler-graph.md#문서-앱의-기능별-의존성)은 main에서 도달할 수 있고 동적으로만 요청될 때 소유 청크가 될 수 있다. 같은 루트는 여러 지연 청크가 공유할 수 있다. 한 청크에서 중복되거나 CSS 안의 가져오기와 겹치면 허용하지 않는다. 조건이 맞지 않는 빌드는 BUILD(6)다. 앱은 모든 스타일의 연결과 원문, 32개와 1 MiB 합계를 JS 실행 전에 다시 검사한다. 묶음을 합칠 때 넣는 줄바꿈을 포함한 문서 본문에도 1 MiB 한도를 적용한다.
 - [런타임](../../crates/spinon-runtime/src/session/modules/styles.rs)은 처음 쓰는 루트만 기존 본문 뒤에 순서대로 한 번에 붙인다. 문서 변경이 실패하면 적용 목록을 바꾸지 않는다. [V8](0106-v8-modules.md)은 동적 모듈과 그 정적 자식의 평가를 [현재 장면 제출](0142-layout-read.md)까지 미룬다. 같은 청크의 동시 요청은 평가를 공유한다. 이후 모듈이 예외를 던져도 적용된 스타일은 유지한다. 개발 시 지연 스타일이 있으면 전체 청크를 다시 로드한다.
-- 지연하는 동작은 스타일 적용과 JS 평가다. [서명 앱](0133-ota-gpu.md)에서도 실행 중 서버로부터 파일을 추가로 받지 않는다. 그래프 형식은 숫자 1로 유지한다. 이전 바이너리는 이 연결을 해석하지 못하므로 빌드와 배포 시 [새 runtimeId](0013-r15-ota-chunk-compatibility.md#runtimeid-호환-규칙)를 함께 사용한다. 예제의 runtime:0.1.0:chunk-styles는 시험용이다.
+- 지연하는 동작은 스타일 적용과 JS 평가다. [서명 앱](0133-ota-gpu.md)에서도 실행 중 서버로부터 파일을 추가로 받지 않는다. 그래프 형식은 숫자 1로 유지한다. 이전 바이너리는 이 연결을 해석하지 못하므로 빌드와 배포 시 [새 runtimeId](0013-r15-ota-chunk-compatibility.md#runtimeid-호환-규칙)를 함께 사용한다. 기능 진입점에도 지연 스타일을 지정하는 [시험 앱](evidence/c02-feature-entries-2026-12-30/README.md)은 runtime:0.1.0:feature-styles를 쓴다. 종전의 시험용 runtime:0.1.0:chunk-styles와 구별한다. 모바일 앱은 main에서 시작한다. Rust 세션이 별도 기능을 직접 시작하는 경우 첫 JS 평가 전에 공통 본문과 선택한 그룹을 한 번에 적용한다. 실패하면 적용 상태를 바꾸지 않는다.
 
 ## CSS Modules의 로컬 클래스
 

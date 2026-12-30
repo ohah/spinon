@@ -1,3 +1,4 @@
+import {featureDependencies} from './feature-entries.mjs';
 import { compile } from './bundle.mjs';
 import { digest } from './graph-files.mjs';
 import { embeddedSource,snapshot,webChunks } from './graph.mjs';
@@ -8,16 +9,21 @@ export async function developmentChunks(directory,platform,bundler,storageId,web
   const result=await compile(directory,platform,'production',bundler,true,'document',undefined,webButtonTaps);
   const {files,shell,images,css,font,sheets,diagnostics,execution}=result;
   const report={renderer:'document',platform,bundler:result.bundler,diagnostics,execution,
+    ...(result.featureEntries && {featureEntries:result.featureEntries}),
     ...(result.styleSources && {styleSources:result.styleSources}),
     ...(result.styleImports && {styleImports:result.styleImports}),
     ...(result.deferredStyles && {deferredStyles:result.deferredStyles}),
     files:Object.keys(files).sort().map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
   let bundle;
   if (platform==='web') {
-    report.files=(await webChunks(result,storageId)).files;
+    const web=await webChunks(result,storageId);
+    report.files=web.files;
+    if (web.featureDependencies) report.featureDependencies=web.featureDependencies;
     bundle={html:files['index.html'],files,modules:report.files.filter(f=>f.name.endsWith('.js')).map(f=>f.name)};
   } else {
-    const graph=snapshot(files,platform,'dev.spinon.preview','preview:0.1.0:chunk-styles',images,css,font,sheets,result.deferredStyles);
+    const runtimeId=result.featureEntries?'preview:0.1.0:feature-styles':'preview:0.1.0:chunk-styles';
+    const graph=snapshot(files,platform,'dev.spinon.preview',runtimeId,images,css,font,sheets,result.deferredStyles,result.featureEntries);
+    if (result.featureEntries) report.featureDependencies=featureDependencies(graph.manifest);
     const {payload,target}=embeddedSource(graph);
     for (const {id,kind,objectId} of graph.manifest.resources) {
       if (kind!=='javascript') report.files.push({name:id,bytes:graph.files.get(objectId).length,sha256:objectId.slice(7)});

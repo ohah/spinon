@@ -1,0 +1,42 @@
+[
+  {
+    "key": "android-vite",
+    "newObject": "sha256:bdab4825689193ddb95ed31f09e8753d8c5adcc4f6e3d208b4b4b5e978277fdc",
+    "affectedFeatureIds": [
+      "main",
+      "panel"
+    ],
+    "unknownScope": "app",
+    "unknownObjects": 8
+  },
+  {
+    "key": "ios-vite",
+    "newObject": "sha256:bdab4825689193ddb95ed31f09e8753d8c5adcc4f6e3d208b4b4b5e978277fdc",
+    "affectedFeatureIds": [
+      "main",
+      "panel"
+    ],
+    "unknownScope": "app",
+    "unknownObjects": 8
+  },
+  {
+    "key": "android-rspack",
+    "newObject": "sha256:bdab4825689193ddb95ed31f09e8753d8c5adcc4f6e3d208b4b4b5e978277fdc",
+    "affectedFeatureIds": [
+      "main",
+      "panel"
+    ],
+    "unknownScope": "app",
+    "unknownObjects": 9
+  },
+  {
+    "key": "ios-rspack",
+    "newObject": "sha256:bdab4825689193ddb95ed31f09e8753d8c5adcc4f6e3d208b4b4b5e978277fdc",
+    "affectedFeatureIds": [
+      "main",
+      "panel"
+    ],
+    "unknownScope": "app",
+    "unknownObjects": 9
+  }
+]

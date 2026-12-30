@@ -101,6 +101,32 @@ export function projectRoot(path) {
   catch { throw new Diagnostic('PROJECT','프로젝트 경로를 확인할 수 없습니다.'); }
 }
 
+function projectFeatures(root,config) {
+  const entries=config?.featureEntries;
+  if (entries===undefined) return;
+  demand(config.renderer==='document' && config.framework===undefined && Array.isArray(entries) && entries.length<=1023,
+    'PROJECT','featureEntries는 React 문서 앱의 기능 진입점 목록입니다.');
+  const names=new Set(['main']),sources=new Set(['App.jsx']);
+  for (const item of entries) {
+    const {id,entrySourceKey:file}=item??{};
+    demand(typeof id==='string' && id.length && id.trim()===id && id.isWellFormed() &&
+      !/\p{Cc}/u.test(id) && Buffer.byteLength(id)<=4096 && !names.has(id) &&
+      typeof file==='string' && file.isWellFormed() && !sources.has(file) && Object.keys(item).length===2,
+      'PROJECT','기능의 id와 entrySourceKey를 중복 없이 지정하세요.');
+    const parts=file.split('/');
+    demand(/\.[cm]?[jt]sx?$/.test(file) && !/[\\?#:\p{Cc}]/u.test(file) &&
+      parts.every(s=>s && s!=='.' && s!=='..' && s!=='node_modules'),
+      'PROJECT','기능 소스는 프로젝트 안의 JS 또는 TS 상대 경로여야 합니다.',{feature:id,file});
+    const path=join(root,file);
+    let valid=false;
+    try { valid=lstatSync(path).isFile() && realpathSync.native(path)===path; } catch {}
+    demand(valid,'PROJECT','기능 소스의 실제 경로와 파일 이름을 확인하세요.',{feature:id,file});
+    names.add(id);
+    sources.add(file);
+  }
+  return entries.length ? entries : undefined;
+}
+
 export function projectInfo(input) {
   try {
     const directory = projectRoot(resolve(input ?? '.'));
@@ -126,7 +152,8 @@ export function projectInfo(input) {
       'PROJECT','linkScheme은 문서 앱에서 spinon- 다음에 소문자로 시작하는 1~40자의 소문자·숫자·하이픈을 사용하세요.');
     if (storageId!==undefined) demand(config.renderer==='document' && validStorageId(storageId),
       'PROJECT','storageId는 문서 앱에서 영문 소문자로 시작하는 64자 이내의 소문자·숫자·밑줄·하이픈으로 지정하세요.');
-    const capabilities={...(webButtonTaps ? {webButtonTaps} : {}),...(platformActions ? {platformActions} : {}),...(nativeModule ? {nativeModule} : {}),...(platformEvents ? {platformEvents} : {}),...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
+    const featureEntries=projectFeatures(directory,config);
+    const capabilities={...(featureEntries ? {featureEntries} : {}),...(webButtonTaps ? {webButtonTaps} : {}),...(platformActions ? {platformActions} : {}),...(nativeModule ? {nativeModule} : {}),...(platformEvents ? {platformEvents} : {}),...(external ? {external} : {}),...(linkScheme ? {linkScheme} : {}),...(origin ? {origin} : {}),...(storageId ? {storageId} : {})};
     if (origin && config.renderer !== 'document') throw new Diagnostic('PROJECT','networkOrigin은 문서 앱에서만 지원합니다.');
     if (config?.framework !== undefined) {
       const {framework,entry} = config;

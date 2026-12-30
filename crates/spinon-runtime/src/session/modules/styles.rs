@@ -39,20 +39,12 @@ impl Styles {
         }
         let mut groups = Vec::new();
         let mut seen = HashSet::new();
-        let mut lazy = HashSet::new();
-        let mut eager: HashSet<_> = graph.entries().map(|(_, id)| id).collect();
-        for (_, kind, _, to) in graph.imports() {
-            if kind == "dynamic" {
-                lazy.insert(to);
-            } else {
-                eager.insert(to);
-            }
-        }
+        let lazy = graph.deferred_style_owners();
         for id in graph.chunk_ids() {
             let mut order = Vec::new();
             for asset in graph.chunk_resources(id).ok_or("청크 누락")? {
                 if let Some(&index) = indices.get(asset) {
-                    if !lazy.contains(id) || eager.contains(id) || order.contains(&index) {
+                    if !lazy.contains(id) || order.contains(&index) {
                         return Err("지연 스타일의 소유 청크가 잘못됐습니다");
                     }
                     seen.insert(index);
@@ -76,20 +68,13 @@ impl Styles {
 
     fn apply(&mut self, document: &mut HostDocumentBridge, index: usize) -> Result<(), String> {
         let group = self.groups.get(index).ok_or("스타일 청크 번호 오류")?;
-        if !self.started {
-            if self.entry != index {
-                return Err("진입점보다 먼저 지연 스타일을 요청했습니다".into());
-            }
-            if !self.current.is_empty() {
-                document.replace_app_style(&self.current)?;
-            }
-            self.started = true;
+        if !self.started && self.entry != index {
+            return Err("진입점보다 먼저 지연 스타일을 요청했습니다".into());
+        }
+        // 직접 선택한 기능의 첫 스타일도 공통 본문과 한 번에 적용한다.
+        if self.started && group.iter().all(|&id| self.applied[id]) {
             return Ok(());
         }
-        if group.iter().all(|&id| self.applied[id]) {
-            return Ok(());
-        }
-        // 문서 변경 성공 전에는 적용 목록과 기존 문자열을 바꾸지 않는다.
         let mut next = self.current.clone();
         for &id in group {
             if !self.applied[id] {
@@ -99,7 +84,10 @@ impl Styles {
                 next.push_str(&self.roots[id]);
             }
         }
-        document.replace_app_style(&next)?;
+        if !next.is_empty() {
+            document.replace_app_style(&next)?;
+        }
+        self.started = true;
         for &id in group {
             self.applied[id] = true;
         }
@@ -151,6 +139,29 @@ mod tests {
             current: "p{}".into(),
             started: false,
         }
+    }
+
+    #[test]
+    fn selected_feature_applies_its_group_on_the_first_commit() {
+        let mut state = styles();
+        state.entry = 2;
+        let mut doc = document();
+        let before = doc.document_revision();
+        assert!(state.apply(&mut doc, 1).is_err());
+        state.apply(&mut doc, 2).unwrap();
+        assert_eq!(state.current, "p{}\nb{}\na{}");
+        assert_eq!(doc.document_revision(), before + 1);
+        state.apply(&mut doc, 2).unwrap();
+        state.apply(&mut doc, 0).unwrap();
+        assert_eq!(doc.document_revision(), before + 1);
+        let mut failed = styles();
+        failed.entry = 0;
+        failed.roots[1] = "</style>".into();
+        assert!(failed.apply(&mut doc, 0).is_err());
+        assert!(!failed.started);
+        assert_eq!(failed.current, "p{}");
+        assert_eq!(failed.applied, [false; 3]);
+        assert_eq!(doc.document_revision(), before + 1);
     }
 
     #[test]

@@ -6,14 +6,20 @@ import {digest} from '../src/graph-files.mjs';
 const root=process.argv[2];
 const bytes=(...parts)=>readFileSync(join(root,...parts));
 const read=(...parts)=>JSON.parse(bytes(...parts));
-const runtime='runtime:0.1.0:chunk-styles';
-const {before,after}=read('comparison.json');
+const features=process.argv[3]==='features';
+assert.ok(features || !process.argv[3]);
+const runtime=features?'runtime:0.1.0:feature-styles':'runtime:0.1.0:chunk-styles';
 
 function graph(m,platform,owner,roots,parent,child) {
   assert.equal(m.graphSchemaVersion,1);
   assert.equal(m.target.platform,platform);
   assert.equal(m.runtimeId,runtime);
   const entry=m.chunks.find(c=>c.id==='app.js');
+  assert.equal(entry.kind,'entry');
+  if(features){
+    assert.deepEqual(m.features,[{id:'main',entryChunkId:entry.id},{id:'record',entryChunkId:owner}]);
+    assert.equal(m.chunks.find(c=>c.id===owner).kind,'entry');
+  }
   assert.deepEqual(entry.resourceIds,['app.css']);
   assert.ok(entry.dependencies.some(d=>d.kind==='dynamic' && d.chunkId===owner));
   assert.ok(!m.chunks.some(c=>c.dependencies.some(d=>d.kind==='static' && d.chunkId===owner)));
@@ -66,6 +72,15 @@ function checkRecovery(platform) {
     assert.equal(digest(raw),record.manifest);
     const m=JSON.parse(raw);
     graph(m,platform,record.owner,['theme.css'],'theme.css','spacing.css');
+    if(features){
+      const previous=new URL('../../../spec/internal/evidence/c02-mobile-lazy-css-2026-12-30/',import.meta.url);
+      const old=JSON.parse(readFileSync(new URL('ota/'+platform+'/'+key+'-manifest.json',previous)));
+      const owner=old.chunks.find(c=>c.id===record.owner);
+      assert.equal(owner.kind,'dynamic');
+      owner.kind='entry';
+      old.features.push({id:'record',entryChunkId:owner.id});
+      assert.deepEqual(m,{...old,runtimeId:runtime,snapshotId:record.snapshotId});
+    }
     assert.equal(m.snapshotId,record.snapshotId);
     assert.deepEqual(record.objects,Object.fromEntries(m.resources.map(r=>[r.id,r.objectId])));
     if (key==='F') {
@@ -110,8 +125,13 @@ function checkRecovery(platform) {
   console.log(platform,'서명 앱',index,'개 화면, 변경 CSS 24바이트, 전송',F.wireBytes,'바이트');
 }
 
-checkScreen('android','vite',true);
+if(!features) checkScreen('android','vite',true);
 for (const platform of ['android','ios']) {
+  if(features){
+    checkRecovery(platform);
+    continue;
+  }
+  const {before,after}=read('comparison.json');
   for (const bundler of ['vite','rspack']) {
     const row=data=>data.builds.find(b=>b.platform===platform && b.bundler===bundler);
     assert.equal(row(before).code,'BUILD');

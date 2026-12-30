@@ -176,7 +176,7 @@ export async function dev(directory, device, options, emit) {
     let changed = 0;
     vite = await watchProject(directory,work,file=>{
       const documentAsset = options.renderer === 'document' &&
-        (file === join(directory,'App.css') || extname(file).toLowerCase() === '.png' ||
+        (file === join(directory,'App.css') || (options.chunks && file===join(directory,'spinon.json')) || extname(file).toLowerCase() === '.png' ||
          (options.chunks && ['.ttf','.css'].includes(extname(file).toLowerCase())));
       const component = options.framework && extname(file) === '.'+options.framework;
       return documentAsset || component || /^\.[cm]?[jt]sx?$/.test(extname(file));
@@ -210,7 +210,7 @@ export async function dev(directory, device, options, emit) {
     } else app = await webPreview(session,initial,Number(options.port || 0),()=>runtime,options.pick);
     session.record('ready',app.url ? {url:app.url} : {});
     // 실행 코드가 같아도 원본 코드의 위치가 달라지면 새 소스맵으로 교체한다.
-    const identity = bundle => JSON.stringify(bundle.report.files.map(f=>[f.name,f.sha256]));
+    const identity = bundle => JSON.stringify([bundle.report.featureEntries,bundle.report.files.map(f=>[f.name,f.sha256])]);
     let last, previous = identity(initial), active = initial;
     let failure = false;
     let pendingSince = Date.now();

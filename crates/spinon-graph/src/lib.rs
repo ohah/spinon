@@ -9,7 +9,7 @@ pub use changes::{Changes, Continuity, Scope};
 pub use local::open_local;
 pub use review::Review;
 use sha2::{Digest, Sha256};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, Read};
 
 pub const GRAPH_SCHEMA_VERSION: u64 = 1;
@@ -211,6 +211,42 @@ impl Snapshot {
                 )
             })
         })
+    }
+
+    /// 지연 스타일을 소유할 수 있는 청크다. 기능으로 등록한 청크도 main에서
+    /// 동적으로만 열리면 첫 화면에 포함되지 않는다. 정적 요청은 항상 우선한다.
+    pub fn deferred_style_owners(&self) -> HashSet<&str> {
+        let mut reachable = HashSet::new();
+        let main = self.entry("main");
+        let mut pending: Vec<_> = main.into_iter().collect();
+        while let Some(id) = pending.pop() {
+            if reachable.insert(id)
+                && let Some(&index) = self.chunks.get(id)
+            {
+                pending.extend(
+                    self.manifest.chunks[index]
+                        .dependencies
+                        .iter()
+                        .map(|edge| edge.chunk_id.as_str()),
+                );
+            }
+        }
+        let mut owners = HashSet::new();
+        let mut eager: HashSet<_> = main.into_iter().collect();
+        for (_, id) in self.entries() {
+            if !reachable.contains(id) {
+                eager.insert(id);
+            }
+        }
+        for (_, kind, _, target) in self.imports() {
+            if kind == "dynamic" {
+                owners.insert(target);
+            } else {
+                eager.insert(target);
+            }
+        }
+        owners.retain(|id| !eager.contains(id));
+        owners
     }
 
     pub fn object_count(&self) -> usize {

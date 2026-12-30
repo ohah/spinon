@@ -15,11 +15,12 @@ import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
 const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
-assert.ok(['plain','styles','font','limit','staging','deferred'].includes(profile));
+assert.ok(['plain','styles','font','limit','staging','deferred','features'].includes(profile));
 const font=profile==='font';
 const limited=profile==='limit';
 const bounded=profile==='staging';
-const deferred=profile==='deferred';
+const features=profile==='features';
+const deferred=profile==='deferred'||features;
 const styles=profile==='styles'||font||limited||bounded||deferred;
 const fontId='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
@@ -34,13 +35,18 @@ mkdirSync(output,{mode:0o700});
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
-const applicationId='dev.spinon.notes',runtimeId=deferred?'runtime:0.1.0:chunk-styles':'runtime:0.1.0';
+const applicationId='dev.spinon.notes',runtimeId=features?'runtime:0.1.0:feature-styles':deferred?'runtime:0.1.0:chunk-styles':'runtime:0.1.0';
 const config={feature:'main',keyId:'dev',channel:'stable',dataVersion:'db-1'};
 const sheet=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8');
 
 async function prepare(dir,platform) {
   const project=join(dir,'project');
   run('create',project,'--renderer','document');
+  const feature={id:'record',entrySourceKey:'record.js'};
+  if(features){
+    const path=join(project,'spinon.json');
+    writeFileSync(path,JSON.stringify({...JSON.parse(readFileSync(path)),featureEntries:[feature]}));
+  }
   const {privateKey,publicKey}=generateKeyPairSync('ed25519');
   const architecture=platform==='android'?'arm64-v8a':'arm64';
   const policy=join(dir,'policy.json');
@@ -100,10 +106,17 @@ export default function App(){
       const refs=graph.resources.filter(r=>r.kind==='stylesheet').map(r=>[r.id,(r.references??[]).map(c=>c.resourceId)]);
       assert.deepEqual(refs,[['app.css',deferred?[]:['theme.css']],['theme.css',font?['spacing.css',fontId]:['spacing.css']],['spacing.css',[]]]);
       if (deferred) {
-        const [entry]=graph.chunks.filter(c=>c.kind==='entry');
+        const entry=graph.chunks.find(c=>c.id==='app.js');
+        assert.equal(entry.kind,'entry');
         const [owner]=graph.chunks.filter(c=>c.resourceIds.includes('theme.css'));
         assert.deepEqual(entry.resourceIds,['app.css']);
         assert.ok(entry.dependencies.some(d=>d.kind==='dynamic' && d.chunkId===owner.id));
+        if(features){
+          assert.equal(owner.kind,'entry');
+          assert.deepEqual(graph.features,[{id:'main',entryChunkId:entry.id},{id:feature.id,entryChunkId:owner.id}]);
+          assert.deepEqual(build.featureEntries,[{...feature,entryChunkId:owner.id}]);
+          assert.deepEqual(build.featureDependencies[1].resourceIds,[owner.id,'theme.css','spacing.css'].sort());
+        }
         graphs[key].owner=owner.id;
         writeFileSync(join(dir,key+'-manifest.json'),readFileSync(join(out,'manifest.json')),{flag:'wx'});
       }

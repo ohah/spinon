@@ -7,16 +7,20 @@ import {digest} from '../../src/graph-files.mjs';
 import {mobile} from '../record-host.mjs';
 
 const [dest,platform,bundler,id,socket,scene]=process.argv.slice(2);
-assert.ok(!scene || scene==='folders');
-const {save}=scene?await import('../style-folders/fixture.mjs'):await import('./fixture.mjs');
+assert.ok(!scene || ['folders','features'].includes(scene));
+const {save,runtimeId='runtime:0.1.0:chunk-styles'}=scene==='features' ? await import('../feature-entries/fixture.mjs') :
+  scene ? await import('../style-folders/fixture.mjs') : await import('./fixture.mjs');
 assert.ok(dest && ['vite','rspack'].includes(bundler));
 assert.ok(platform==='android'?/^emulator-\d+$/.test(id):
   platform==='ios' && /^[a-f0-9-]{36}$/i.test(id) && socket && process.env.SPINON_SIM_DEVICE_SET);
 const dir=resolve(dest),project=join(dir,'project'),out=join(dir,'build');
 mkdirSync(dir);
 save(project);
-const runtimeId='runtime:0.1.0:chunk-styles';
-await buildGraph(project,out,platform,bundler,'dev.spinon.styles',runtimeId,{});
+const report=await buildGraph(project,out,platform,bundler,'dev.spinon.styles',runtimeId,{});
+if(scene==='features') {
+  const {featureEntries,featureDependencies}=report;
+  writeFileSync(join(dir,'features.json'),JSON.stringify({featureEntries,featureDependencies},null,2)+'\n');
+}
 const host=mobile(platform,out,JSON.parse(readFileSync(join(out,'preview.json'))),id,socket);
 try {
   const device=await host.start();

@@ -1,0 +1,47 @@
+{
+  "featureEntries": [
+    {
+      "id": "panel",
+      "entrySourceKey": "ui/panel/show.js",
+      "entryChunkId": "chunk-2.js"
+    }
+  ],
+  "featureDependencies": [
+    {
+      "id": "main",
+      "entryChunkId": "app.js",
+      "chunkIds": [
+        "0.js",
+        "app.js",
+        "chunk-2.js"
+      ],
+      "resourceIds": [
+        "0.js",
+        "app.js",
+        "chunk-2.js",
+        "spinon:///fonts/4168656d.ttf",
+        "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+        "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+        "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+        "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+        "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css"
+      ]
+    },
+    {
+      "id": "panel",
+      "entryChunkId": "chunk-2.js",
+      "chunkIds": [
+        "chunk-2.js"
+      ],
+      "resourceIds": [
+        "chunk-2.js",
+        "spinon:///fonts/4168656d.ttf",
+        "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+        "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+        "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+        "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+        "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css"
+      ]
+    }
+  ]
+}

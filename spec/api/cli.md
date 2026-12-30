@@ -372,6 +372,34 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈의 위치를 기준으로 정한다. [하위 폴더의 스타일](../internal/0134-style-import.md#하위-폴더의-스타일)을 쓰면 `styleSources`에 하위 원본의 `file`과 웹 또는 모바일에서 사용하는 `resourceId`가 기록된다. [지연 JS에서 같은 스타일을 다시 가져오면](../internal/0134-style-import.md#지연-js에서-스타일을-재사용할-때) 진입점이 먼저 적용한 파일을 한 번만 사용한다. [웹 지연 모듈의 전용 스타일](../internal/0134-style-import.md#웹-지연-모듈의-전용-스타일)은 해당 JS 실행 직전에 적용한다. 보고서의 `deferredStyles`에서 대상 청크와 순서를 확인할 수 있다. [모바일 전용 스타일 적용 시점](../internal/0134-style-import.md#모바일-지연-모듈의-전용-스타일)도 해당 모듈의 평가 전이다. `import('./panel.js')`의 대상에서 `import './panel.css'`를 쓰면 청크의 `resourceIds`에 연결된다. 새 바이너리와 OTA 묶음에는 같은 새 `--runtime-id`를 지정한다. 전역 CSS의 값 바인딩과 CSS 파일 자체의 동적 import는 BUILD(6)다.
 
+### 동적으로 여는 기능
+
+0.1.0-draft · React 문서 앱 · Vite와 Rspack의 웹·Android·iOS 청크
+
+예를 들어 App.jsx에서 `import('./ui/panel/show.js')`로 패널을 열 때, 다음처럼 spinon.json에 기능 이름과 원본 파일을 지정할 수 있다.
+
+```json
+{
+  "schemaVersion": 1,
+  "entry": "App.jsx",
+  "renderer": "document",
+  "featureEntries": [
+    { "id": "panel", "entrySourceKey": "ui/panel/show.js" }
+  ]
+}
+```
+
+앱은 항상 main에서 시작한다. 목록을 생략하거나 빈 배열을 쓰면 기존처럼 main만 사용한다. 기능을 추가하면 build --chunks, graph --embed와 [독립 플러그인](plugins.md)의 결과에 다음 두 목록이 생긴다. dev --chunks는 내부에서 같은 정보를 사용하며 콘솔에는 빌드 요약을 보낸다.
+
+- `featureEntries`는 선언 순서대로 id, entrySourceKey와 번들러가 만든 실제 entryChunkId를 기록한다.
+- `featureDependencies`는 main부터 각 기능의 id, entryChunkId, 도달할 수 있는 청크 목록 chunkIds와 자원 목록 resourceIds를 기록한다. 동적으로 여는 하위 기능까지 포함한다. 웹은 별도로 출력한 JS·CSS·이미지·글꼴의 파일명, 모바일은 그래프의 자원 ID를 쓴다. 자세한 규칙은 [기능별 의존성](../internal/0105-bundler-graph.md#문서-앱의-기능별-의존성)을 따른다.
+
+기능은 1,023개까지 추가할 수 있다. id는 앞뒤 공백과 제어 문자가 없는 비어 있지 않은 UTF-8 문자열로 4,096바이트까지 허용한다. main과 App.jsx는 예약되어 있다. 같은 이름이나 경로를 두 번 지정할 수 없다. entrySourceKey는 프로젝트 루트 기준 JS·TS 원본 파일 경로다. 대소문자 또는 실제 경로가 다르거나 심볼릭 링크, node_modules, 빈 경로 조각, `.`과 `..` 조각이 있으면 PROJECT(3)다. 정적으로도 가져오는 모듈, 사용하지 않는 모듈, 별도 청크에 대응하지 않는 모듈은 BUILD(6)다.
+
+앱은 [기능별 스타일](../internal/0134-style-import.md#모바일-지연-모듈의-전용-스타일)을 해석하는 바이너리와 일치하도록 새 runtimeId를 지정해야 한다. 이 설정만으로 OTA 공개 범위나 다운로드 시점을 바꾸지 않는다.
+
+### 문서 청크의 배경과 클래스
+
 [로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. `url(tile.png)` 또는 `URL( './tile.png' )`로도 같은 파일을 참조한다. [하위 폴더의 그림](../internal/0134-style-import.md#그림과-글꼴의-상대-주소)은 `url(images/panel/tile.png)`처럼 쓴다. 웹에서는 app.css와 PNG를 폴더 구조까지 유지해 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 프로젝트 밖으로 나가는 이동, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
 
 [CSS Modules](../internal/0134-style-import.md#css-modules의-로컬-클래스)는 프로젝트 루트에 card.module.css 파일을 만들고 `.card { color: green }`을 적는다. App.jsx에서 `import styles, { card } from './card.module.css'`로 가져오면 `<p className={styles.card}>`와 `<p className={card}>`가 같은 클래스를 가리킨다. 별도 파일의 card에는 다른 이름이 붙는다.

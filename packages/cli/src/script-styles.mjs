@@ -1,7 +1,8 @@
 import {lstatSync} from 'node:fs';
 import {join,relative,sep} from 'node:path';
 import {relativeStyle,styleFile,styleId,validModule,validStyle} from './style-assets.mjs';
-import {Diagnostic,demand} from './common.mjs';
+import {Diagnostic,demand,projectInfo} from './common.mjs';
+import {featureBindings} from './feature-entries.mjs';
 import {classModules} from './css-classes.mjs';
 import {graphStyle} from './graph-font.mjs';
 import {styleOrder,bindStyles} from './style-order.mjs';
@@ -14,6 +15,7 @@ const alias='spinon-entry.css';
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
 export function scriptStyles(root,css,png,web=false) {
   const requests=new Map(),resolved=new Map(),edges=new Map(),dynamic=new Map();
+  const features=lstatSync(join(root,'spinon.json'),{throwIfNoEntry:false}) ? projectInfo(root).featureEntries : undefined;
   const {modules,load:loadModule}=classModules(root);
   const load=name=>modules.get(name)?.js ?? 'export {};';
   let unknownStyle=false,captured,failure,viteOwners;
@@ -78,7 +80,7 @@ export function scriptStyles(root,css,png,web=false) {
           resolved.get(c.originModule?.resource)?.get(c.dependency.request)!==name)) unknownStyle=true;
         continue;
       }
-      if (!requests.size || !isProject(m.resource)) continue;
+      if ((!requests.size && !features) || !isProject(m.resource)) continue;
       const connections=graph.getOutgoingConnectionsInOrder(m);
       dynamic.set(m.resource,connections.filter(c=>c.dependency?.type==='import()')
         .map(c=>c.module?.resource).filter(Boolean));
@@ -111,7 +113,9 @@ export function scriptStyles(root,css,png,web=false) {
   function read(owners=viteOwners) {
     if (failure) throw failure;
     demand(captured,'BUILD','번들러의 스타일 수집 결과가 없습니다.');
-    return captured.groups?.size ? {...captured,deferredStyles:bindStyles(captured.groups,owners)} : captured;
+    return {...captured,
+      ...(features && {featureEntries:featureBindings(root,features,dynamic,edges,owners)}),
+      ...(captured.groups?.size && {deferredStyles:bindStyles(captured.groups,owners)})};
   }
 
   function finish() {
