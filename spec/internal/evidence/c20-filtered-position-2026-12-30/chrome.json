@@ -1,0 +1,172 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "html": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>\nbody { margin:0 }\ndiv { display:block; width:40px; height:18px }\ndiv:nth-child(2 of .pick, #absent) { width:72px }\n#b, #c, #d { width:40px }\ndiv:nth-last-child(2 of .pick) { height:28px }\ndiv:nth-child(odd of :where(.pick)) { margin-left:6px }\n</style></head><body><div id=\"a\" class=\"pick\"></div>text<span></span><div id=\"b\"></div><div id=\"c\" class=\"pick\"></div><div id=\"d\" class=\"pick\"></div><div id=\"e\" class=\"pick\"></div></body></html>",
+  "rows": [
+    {
+      "picks": "acde",
+      "first": "c",
+      "last": "d",
+      "odd": "ad",
+      "boxes": [
+        [
+          6,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          72,
+          18
+        ],
+        [
+          6,
+          40,
+          28
+        ],
+        [
+          0,
+          40,
+          18
+        ]
+      ]
+    },
+    {
+      "picks": "abcde",
+      "first": "b",
+      "last": "d",
+      "odd": "ace",
+      "boxes": [
+        [
+          6,
+          40,
+          18
+        ],
+        [
+          0,
+          72,
+          18
+        ],
+        [
+          6,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          28
+        ],
+        [
+          6,
+          40,
+          18
+        ]
+      ]
+    },
+    {
+      "picks": "abcd",
+      "first": "b",
+      "last": "c",
+      "odd": "ac",
+      "boxes": [
+        [
+          6,
+          40,
+          18
+        ],
+        [
+          0,
+          72,
+          18
+        ],
+        [
+          6,
+          40,
+          28
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ]
+      ]
+    },
+    {
+      "picks": "",
+      "first": "",
+      "last": "",
+      "odd": "",
+      "boxes": [
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ]
+      ]
+    },
+    {
+      "picks": "acde",
+      "first": "c",
+      "last": "d",
+      "odd": "ad",
+      "boxes": [
+        [
+          6,
+          40,
+          18
+        ],
+        [
+          0,
+          40,
+          18
+        ],
+        [
+          0,
+          72,
+          18
+        ],
+        [
+          6,
+          40,
+          28
+        ],
+        [
+          0,
+          40,
+          18
+        ]
+      ]
+    }
+  ]
+}

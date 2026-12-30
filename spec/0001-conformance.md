@@ -125,6 +125,8 @@ D06 [문서 예제의 V8 실행](../plan/d06-bootstrap-v8.md)은 시험 이름·
 
 D06 [문서 예제 시험 종료](../plan/d06-bootstrap-process.md)는 같은 시험 목록과 검사 수, 오류 전파, 프로세스 종료 상태를 함께 대조한다.
 
+C20 [조건에 맞는 형제 중 순번](../plan/c20-filtered-position.md)은 Chrome과 같은 문서에서 조건 변경 전후의 순번, 스타일과 형제 배치, 선언의 명시도를 비교한다.
+
 C20 [탭과 :active](../plan/c20-tap-state.md)는 승인된 단일 탭과 포인터 취소·비활성 버튼을 구분해 이벤트 도중의 조회와 별도 스타일 변경, 해제를 비교한다.
 
 C20 [편집 가능 여부와 안내 문구](../plan/c20-editor-eligibility.md)는 한 줄 입력의 값과 읽기 전용·비활성 속성을 바꾸며 편집 중 조회와 CSS 표시를 Chrome과 대조한다.

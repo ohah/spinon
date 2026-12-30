@@ -37,7 +37,7 @@ pub enum DomQueryError {
 }
 
 // Servo 빌드의 기본 설정은 :has와 :nth-child(... of ...)를 막는다.
-// 문서 조회에 한해 selectors 파서의 두 기능을 사용하고 프로세스 설정을 건드리지 않는다.
+// 조회는 HTML 스타일시트의 설정과 독립적으로 두 기능을 사용하고 프로세스 설정을 바꾸지 않는다.
 struct QueryParser<'a>(SelectorParser<'a>);
 
 impl<'i> selectors::Parser<'i> for QueryParser<'_> {

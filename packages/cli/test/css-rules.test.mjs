@@ -15,6 +15,31 @@ test('입력 상태는 의사 클래스 한 개의 명시도를 사용하며 잘
   }
 });
 
+test('조건에 맞는 형제의 순번에는 조건 목록에서 가장 높은 명시도만 더한다',()=>{
+  for(const [selector,weight] of [
+    ['div:nth-child(2 of .pick, #absent)',65793],
+    ['div:nth-last-child(2 of .pick)',513],
+    ['div:nth-child(odd of :where(.pick))',257],
+    [':NTH-LAST-CHILD( -n + 2\tOF\n.pick, a > p.pick )',514],
+    [':nth-child(even of :not(.no), .x.y)',768],
+    [':nth-child(n of :nth-child(1 of #x))',66048],
+    [':where(:nth-child(1 of #x))',0],
+    [':nth-child(1 of *)',256],
+  ]){
+    assert.equal(specificity(selector),weight,selector);
+    assert.equal(ruleTable(selector+'{font-size:24px}').entries[0].weight,weight);
+  }
+  const css='div:nth-child(2 of .pick, #absent){font-size:24px}#b{font-size:18px}';
+  assert.deepEqual(resolve(css,2,3).map(e=>e.reason??e.status),['winner','specificity']);
+  for(const s of [':nth-of-type(2 of .x)',':nth-last-of-type(2 of .x)',':nth-child(1 of )',
+    ':nth-child(1of .x)',':nth-child(odd of > p)',':nth-child(2 of .x,)',':nth-child(2 of .x,,a)',
+    ':nth-child(n of .x',':nth-child(n of :where())',':nth-child(2 of .x)extra',
+    ':nth-child(2 of '+'.x'.repeat(128)+')',':nth-child(2 of '.repeat(5)+'p'+')'.repeat(5)]){
+    assert.equal(specificity(s),null,s);
+    assert.equal(ruleTable(s+'{font-size:24px}'),null,s);
+  }
+});
+
 const node = {computed:{color:[1,1,1,1],fontSize:24,opacity:1}};
 const resolve = (css,count,mask) => explainRules(ruleTable(css),[count,mask],node);
 const css = 'p{font-size:14px}\n#private{font-size:13px}\n.a{font-size:16px!important}\np{font-size:24px!important}\n.a{font-size:24px!important}';

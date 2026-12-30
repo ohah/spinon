@@ -260,6 +260,8 @@ node packages/cli/src/main.mjs dev --project ./refresh-demo --platform web --bun
 
 선택한 요소의 [declarations](../internal/0117-source-locations.md#선택한-요소의-css-선언)가 있으면 App.css의 행과 열에서 선언을 찾을 수 있다. 예를 들어 `{"file":"App.css","line":4,"column":10,"property":"color","important":false,"status":"overridden","reason":"order"}`는 같은 중요도·명시도에서 나중에 쓴 선언이 이겼다는 뜻이다.
 
+[조건에 맞는 형제의 순번](../internal/0117-source-locations.md#형제의-순번)은 of 양옆에 공백이 있는 제한된 목록을 읽는다. 목록에 없는 문법을 만나면 시트의 선언 설명을 생략한다.
+
 [여러 조건을 조합한 선택자](../internal/0117-source-locations.md#복합-선택자의-명시도)에서도 적용 결과를 볼 수 있다. [선택·교체 예제](../internal/evidence/x19-complex-2026-12-28/README.md)는 중요도를 제거한 뒤 같은 문단을 다시 선택한다.
 
 [상속한 글자색과 글자 크기](../internal/0117-source-locations.md#텍스트-상속)의 출처는 inherited로 읽는다. 예를 들어 depth가 2인 항목의 from을 같은 revision에서 inspect node로 조회하면 두 단계 위의 출처 노드가 나온다.

@@ -1,0 +1,7 @@
+picks="acde" first=c last=d odd=ad boxes=[[6.0, 40.0, 18.0], [0.0, 40.0, 18.0], [0.0, 72.0, 18.0], [6.0, 40.0, 28.0], [0.0, 40.0, 18.0]]
+picks="abcde" first=b last=d odd=ace boxes=[[6.0, 40.0, 18.0], [0.0, 72.0, 18.0], [6.0, 40.0, 18.0], [0.0, 40.0, 28.0], [6.0, 40.0, 18.0]]
+picks="abcd" first=b last=c odd=ac boxes=[[6.0, 40.0, 18.0], [0.0, 72.0, 18.0], [6.0, 40.0, 28.0], [0.0, 40.0, 18.0], [0.0, 40.0, 18.0]]
+picks="" first= last= odd= boxes=[[0.0, 40.0, 18.0], [0.0, 40.0, 18.0], [0.0, 40.0, 18.0], [0.0, 40.0, 18.0], [0.0, 40.0, 18.0]]
+picks="acde" first=c last=d odd=ad boxes=[[6.0, 40.0, 18.0], [0.0, 40.0, 18.0], [0.0, 72.0, 18.0], [6.0, 40.0, 28.0], [0.0, 40.0, 18.0]]
+test session::ua_cascade::partial_layout_tests::filtered_position::filtered_child_positions_follow_sibling_changes_in_queries_and_layout ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 813 filtered out; finished in 0.70s

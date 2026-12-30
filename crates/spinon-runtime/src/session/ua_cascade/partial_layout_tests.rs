@@ -3,6 +3,7 @@ use crate::host::{DocumentBatchOperation, HostDocumentBridge};
 use spinon_layout::PartialLayoutStats;
 
 mod editor_focus;
+mod filtered_position;
 mod grid_implicit;
 mod grid_repeat;
 mod tap;

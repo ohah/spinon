@@ -87,6 +87,19 @@ PR [#1396](https://github.com/ohah/spinon/pull/1396)은 직접 항 `% + px`를 �
 | 대체 요소·플랫폼 스타일 | replaced element 크기와 `object-fit`/`object-position`, SVG CSS, form control appearance·상태·focus, UA 기본 스타일 | P1 → P4 |
 | CSSOM 연결 | 일반 `id`·`class` DOM 변경에 따른 재계산과 프레임워크 어댑터가 전달하는 초기 inline declaration은 첫 수직 CSS 경로에 포함할 수 있다. 공개 `setAttribute("style", ...)`, `Element.style`/`CSSStyleDeclaration`, CSSStyleSheet 편집, 계산 스타일·박스 조회와 관찰자는 각 동기화 계약을 정한 뒤 C29에서 연결한다. | P0 → P4 |
 
+## 조건에 맞는 형제의 순번
+
+0.1.0-draft · [기준과 범위](../plan/c20-filtered-position.md) · [Chrome과 문서 세션의 비교](internal/evidence/c20-filtered-position-2026-12-30/README.md)
+
+기본 HTML 문서는 `:nth-child(2 of .pick)`과 `:nth-last-child(2 of .pick)`에서 .pick에 맞는 형제 요소만 센다. 앞이나 뒤에서 두 번째 항목이 없으면 일치하지 않는다. 텍스트와 조건에 맞지 않는 요소는 순번에서 빠진다. 형제의 속성이 바뀌면 다음 스타일 계산에 변경된 순서를 적용한다.
+
+```css
+div:nth-child(2 of .pick, #absent) { width: 72px }
+#b { width: 40px }
+```
+
+위 예에서 b가 조건에 맞는 둘째 div라면 적용 너비는 72px이다. 문서에 absent라는 ID가 없어도 선택자 목록의 가장 높은 [명시도](internal/0117-source-locations.md#형제의-순번)를 더한다. 문법이 잘못되면 현재 문서의 스타일시트 오류 경로를 따른다. [문서 검색](internal/0140-selectors.md)은 별도 파서를 사용한다. 실기기의 표시와 모든 구조 조합은 확인하지 않았다.
+
 ## 미지원과 오류 처리
 
 CSS 파싱 성공, Stylo 계산 스타일 생성, Taffy 입력 변환, GPU 표시를 각각 구분한다. 어느 단계에서든 지원하지 않는 선언·선택자·at-rule이 있으면 빌드 또는 개발 실행에서 원본 위치와 원인을 진단한다. 웹에서는 동작하지만 모바일에서 빠지는 경우 `차이`로 기록한다. 의미를 보존하지 못하는 값을 기본값으로 바꿔 놓고 지원으로 표시하지 않는다. 모바일의 외부 네트워크 CSS `@import`와 `url()` 자원 요청 로더는 미구현이며, 로컬 번들 자원만 이 범위에서 읽는다. 외부 참조를 요청하지 않고 미지원으로 진단한다. 이 항목은 `<img src>`의 원격 이미지 로딩 계약과 별개다.

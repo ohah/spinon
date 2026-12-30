@@ -1,0 +1,3 @@
+test stylo_dom::cascade::device::tests::filtered_positions_are_scoped_to_root_html ... ok
+test stylo_dom::tests::document_queries_keep_the_stylesheet_profile_and_detached_root_rules ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 370 filtered out; finished in 0.00s

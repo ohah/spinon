@@ -13,18 +13,16 @@ export function specificity(selector) {
     return result[0];
   };
   const space=()=>take(/[ \t\n\r\f]+/y);
-  function position() {
-    const start=index;
-    if (!take(/:nth-(?:last-)?(?:child|of-type)\(/iy)) return false;
+  function position(name,depth) {
     space();
     // 일치는 엔진이 판정한다. 계수와 상수는 각각 여섯 자리까지 허용한다.
     const expression=take(/(?:odd|even|[+-]?[0-9]{0,6}n(?:[ \t\n\r\f]*[+-][ \t\n\r\f]*[0-9]{1,6})?|[+-]?[0-9]{1,6})/iy);
-    space();
-    if (!expression || !take(/\)/y)) {
-      index=start;
-      return false;
-    }
-    return true;
+    if (!expression) return null;
+    const gap=space();
+    if (take(/\)/y)) return 256;
+    if (!gap || !/child\($/i.test(name) || !take(/of/iy) || !space()) return null;
+    const inner=list(depth+1);
+    return inner!==null && take(/\)/y) ? 256+inner : null;
   }
   function compound(depth) {
     const type=take(/(?:[a-zA-Z][a-zA-Z0-9_-]*|\*)/y);
@@ -38,14 +36,21 @@ export function specificity(selector) {
       if (take(/#[a-zA-Z_][a-zA-Z0-9_-]*/y)) weight+=65536;
       else if (take(/\.[a-zA-Z_][a-zA-Z0-9_-]*/y) ||
         take(/\[[a-zA-Z_][a-zA-Z0-9_-]*(?:=(?:"[a-zA-Z0-9_-]*"|'[a-zA-Z0-9_-]*'|[a-zA-Z_][a-zA-Z0-9_-]*))?\]/y) ||
-        take(/:(?:(?:first|last|only)-(?:child|of-type)|active|disabled|enabled|read-only|read-write|placeholder-shown|focus(?:-visible|-within)?|empty|root)(?![a-zA-Z0-9_-])/iy) || position()) {
+        take(/:(?:(?:first|last|only)-(?:child|of-type)|active|disabled|enabled|read-only|read-write|placeholder-shown|focus(?:-visible|-within)?|empty|root)(?![a-zA-Z0-9_-])/iy)) {
         weight+=256;
       } else {
-        const fn=take(/:(?:where|is|not)\(/y);
-        if (!fn) break;
-        const inner=list(depth+1);
-        if (inner===null || !take(/\)/y)) return null;
-        if (fn!==':where(') weight+=inner;
+        const nth=take(/:nth-(?:last-)?(?:child|of-type)\(/iy);
+        if (nth) {
+          const value=position(nth,depth);
+          if (value===null) return null;
+          weight+=value;
+        } else {
+          const fn=take(/:(?:where|is|not)\(/y);
+          if (!fn) break;
+          const inner=list(depth+1);
+          if (inner===null || !take(/\)/y)) return null;
+          if (fn!==':where(') weight+=inner;
+        }
       }
       tokens++;
     }

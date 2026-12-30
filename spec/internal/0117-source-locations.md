@@ -73,4 +73,5 @@ p:nth-last-of-type(-n + 1) { color: #007799; }
 
 - nth-child와 nth-last-child는 요소 형제의 순번을, nth-of-type과 nth-last-of-type은 같은 종류의 순번을 앞 또는 뒤에서 센다. first-of-type, last-of-type, only-of-type도 지원한다. 텍스트는 형제 수에 포함하지 않는다. 스타일시트의 일치는 웹 브라우저와 모바일의 Stylo가 판정한다.
 - 설명을 만들 때는 ASCII 대소문자를 구분하지 않는다. 홀짝, 정수, An+B의 계수와 상수는 부호를 제외하고 각각 6자리까지 읽는다. 클래스 하나의 명시도를 더한다. where 안에서는 0이며 is 또는 not에서는 가장 높은 인수를 쓴다.
-- 공백으로 숫자와 n을 분리한 식, 소수, 생략한 항이 있는 불완전한 식과 of 선택자 목록은 설명에서 제외한다. 지원하지 않는 식이 있으면 시트의 선언 설명 전체를 생략한다. [DOM 검색](0140-selectors.md)의 문법과는 구분한다.
+- [조건에 맞는 형제](../0008-css-compatibility.md#조건에-맞는-형제의-순번)의 순번에서는 nth-child와 nth-last-child에 한해 of 뒤의 목록 중 가장 큰 명시도를 한 번 더한다. 예를 들어 div:nth-child(2 of .pick, #absent)는 ID 1개, 의사 클래스 1개, 태그 1개다. 설명기는 of의 앞뒤에 공백이 있고 기존 선택자 깊이·토큰 한도 안에 있을 때 처리한다.
+- 공백으로 숫자와 n을 분리한 식, 소수, 생략한 항이 있는 불완전한 식, 빈 목록과 nth-of-type이나 nth-last-of-type에 붙인 of는 설명에서 제외한다. 지원하지 않는 식이 있으면 시트의 선언 설명 전체를 생략한다. [DOM 검색](0140-selectors.md)의 문법과는 구분한다.

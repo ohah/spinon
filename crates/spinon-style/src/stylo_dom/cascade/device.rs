@@ -31,23 +31,34 @@ pub(crate) enum StyloPreferenceGuard {
 /// Stylo가 Servo 빌드에서 막아 둔 속성을 읽게 합니다. 지원하지 않는 속성은 읽은 뒤에 거부해야 합니다.
 /// `outline-offset`은 Stylo가 기기의 픽셀에 맞추지 않은 값으로 읽습니다.
 pub(crate) struct UnimplementedPreferenceGuard {
+    previous_nth_child_of: bool,
     _guard: RwLockWriteGuard<'static, ()>,
 }
 
 impl UnimplementedPreferenceGuard {
-    fn enter(containers: bool) -> Self {
+    fn enter(root_html: bool) -> Self {
         let guard = STYLO_PREFERENCE_LOCK
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         stylo_static_prefs::set_pref!("layout.unimplemented", true);
-        stylo_static_prefs::set_pref!("layout.container-queries.enabled", containers);
+        stylo_static_prefs::set_pref!("layout.container-queries.enabled", root_html);
         stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 0);
-        Self { _guard: guard }
+        // 기본 HTML 문서에서만 조건에 맞는 형제의 순번을 스타일시트로 읽는다.
+        let previous_nth_child_of = stylo_static_prefs::pref!("layout.css.nth-child-of.enabled");
+        stylo_static_prefs::set_pref!("layout.css.nth-child-of.enabled", root_html);
+        Self {
+            _guard: guard,
+            previous_nth_child_of,
+        }
     }
 }
 
 impl Drop for UnimplementedPreferenceGuard {
     fn drop(&mut self) {
+        stylo_static_prefs::set_pref!(
+            "layout.css.nth-child-of.enabled",
+            self.previous_nth_child_of
+        );
         stylo_static_prefs::set_pref!("layout.container-queries.enabled", false);
         stylo_static_prefs::set_pref!("layout.unimplemented", false);
         stylo_static_prefs::set_pref!("layout.css.outline-offset.snapping", 1);
@@ -236,6 +247,22 @@ impl Drop for LayoutThreadState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn filtered_positions_are_scoped_to_root_html() {
+        let enabled = || stylo_static_prefs::pref!("layout.css.nth-child-of.enabled");
+        for root_html in [false, true, false, true] {
+            {
+                let _preferences = UnimplementedPreferenceGuard::enter(root_html);
+                assert_eq!(enabled(), root_html);
+                assert!(!stylo_static_prefs::pref!(
+                    "layout.css.has-selector.enabled"
+                ));
+            }
+            let _preferences = acquire_standard_stylo_preferences();
+            assert!(!enabled());
+        }
+    }
 
     #[test]
     fn orthogonal_writing_mode_guard_restores_its_pref_without_enabling_unimplemented() {

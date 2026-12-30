@@ -27,6 +27,7 @@ cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota
 
 printf '\n런타임 문서의 회수, 편집기 입력과 포커스 검사\n'
 sh tools/ci/runtime-document.sh
+node tools/css-reference/verify-filtered-position.mjs
 
 printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js

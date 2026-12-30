@@ -8,12 +8,13 @@ import {test} from 'node:test';
 const root = new URL('../../', import.meta.url);
 const probe = 'test host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion ... ';
 const focus = 'session::ua_cascade::partial_layout_tests::editor_focus::focus_updates_ancestor_and_sibling_without_reusing_the_previous_style_or_layout';
+const position = 'session::ua_cascade::partial_layout_tests::filtered_position::filtered_child_positions_follow_sibling_changes_in_queries_and_layout';
 const touch = [
   'session::ua_cascade::partial_layout_tests::tap::tap_replaces_layout_and_restores_it_without_a_document_edit',
   'session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn',
   'session::tests::button::touch_exception_releases_without_a_js_timer_or_another_command',
 ];
-const passed = [focus, ...touch].map(name => '\ntest ' + name + ' ... ok');
+const passed = [focus, position, ...touch].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
 // 실제 회귀 명령에서 Cargo의 출력과 종료 상태만 바꾸고 다음 단계에서 멈춘다.
@@ -27,7 +28,7 @@ exit 79`);
   mock('cargo', `echo "증분 $CARGO_INCREMENTAL" >&2
 case " $* " in
   *' -p spinon-core '*) exit 0 ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${touch.join(" ")} '*) printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${touch.join(" ")} '*) printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
   *) exit 78 ;;
 esac`);
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, REPORT: output, STATUS: String(status)};
@@ -63,8 +64,14 @@ test('문서가 통과해도 포커스 배치 검사가 제외되면 멈춘다',
   assert.doesNotMatch(stdout, /후속 검사 진입/);
 });
 
+test('조건에 맞는 형제 순번을 확인하지 않은 실행은 거부한다', t => {
+  const {status, stderr} = run(t, probe + 'ok' + passed.filter((_, i) => i !== 1).join(''));
+  assert.equal(status, 1);
+  assert.match(stderr, /조건에 맞는 형제 순번 검사 기록이 없습니다/);
+});
+
 test('탭의 배치, 기한, 예외 뒤 해제를 각각 확인한다', t => {
-  for (const line of passed.slice(1)) {
+  for (const line of passed.slice(2)) {
     const {status, stderr} = run(t, probe + 'ok' + passed.filter(x => x !== line).join(''));
     assert.equal(status, 1);
     assert.match(stderr, /탭 검사 기록이 없습니다/);

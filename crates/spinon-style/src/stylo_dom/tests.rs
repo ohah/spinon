@@ -414,7 +414,11 @@ fn document_queries_keep_the_stylesheet_profile_and_detached_root_rules() {
     let snapshot = fixture.document.snapshot();
     let query = |scope, selector: &str| query_dom(snapshot.clone(), scope, DomQuery::All, selector);
     let original_has = stylo_static_prefs::pref!("layout.css.has-selector.enabled");
-    let original_nth = stylo_static_prefs::pref!("layout.css.nth-child-of.enabled");
+    let standard_nth = || {
+        let _guard = super::acquire_standard_stylo_preferences();
+        stylo_static_prefs::pref!("layout.css.nth-child-of.enabled")
+    };
+    let original_nth = standard_nth();
     assert_eq!(query(None, ":root"), Ok(vec![fixture.root]));
     assert_eq!(query(None, "main:has(> span)"), Ok(vec![fixture.root]));
     assert_eq!(
@@ -441,8 +445,5 @@ fn document_queries_keep_the_stylesheet_profile_and_detached_root_rules() {
         stylo_static_prefs::pref!("layout.css.has-selector.enabled"),
         original_has
     );
-    assert_eq!(
-        stylo_static_prefs::pref!("layout.css.nth-child-of.enabled"),
-        original_nth
-    );
+    assert_eq!(standard_nth(), original_nth);
 }
