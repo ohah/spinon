@@ -90,7 +90,7 @@ export function inputEvidence(sources,location,mode){
     return pkg.editor;
   }
 
-  function capture(name,platform,labels,value,focus,extraFields=[]){
+  function capture(name,platform,labels,value,focus,extraFields=[],enabled=true){
     const row=json(name),image=read(name+'.png');
     const web=platform==='web',android=platform==='android';
     const device=devices.get(platform);
@@ -105,7 +105,7 @@ export function inputEvidence(sources,location,mode){
       const field=controls[index+1];
       assert.equal(field.tag??field.role,web?'input':android?'android.widget.EditText':'AXTextField');
       assert.equal(field.value,text,name);
-      assert.equal(field.enabled,true);
+      assert.equal(field.enabled,index===0?enabled:true,name);
       if(android)assert.equal(field.focused,focused);
     }
     for(const control of controls){
@@ -117,7 +117,7 @@ export function inputEvidence(sources,location,mode){
       const text=read(name+'.png.txt');
       assert.equal(digest(text),row.snapshot);
       for(const [i,label] of labels.entries()){
-        const role=i>0&&i<=fields.length?'textbox':'StaticText';
+        const role=i>0&&i<=fields.length?'textbox':mode==='eligibility'&&i===2?'button':'StaticText';
         assert.ok(text.includes(role+' "'+label+'"'));
       }
     }else assert.equal(row.snapshot,undefined);

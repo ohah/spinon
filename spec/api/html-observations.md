@@ -66,6 +66,32 @@ document.addEventListener('focusin', event => {
 - `querySelectorAll()`로 저장한 결과의 항목은 이동 전 상태를 유지한다. 현재 상태는 다시 검색하거나 `matches()`로 확인한다. 잘못된 문법은 [선택자 조회 규칙](../internal/0140-selectors.md)에 따라 거부한다.
 - 한 줄 입력에서 관찰한 결과다. 버튼의 포커스 표시, 하드웨어 키보드의 이동 순서, 실기기에서 기본 강조선이 같은지는 확인하지 않았다.
 
+## 편집 가능 여부와 안내 문구
+
+2026-12-30 · 0.1.0-draft · [입력 처리 규칙](../internal/0109-document-controls.md#편집-가능-여부와-안내-문구) · [화면과 조회 결과](../internal/evidence/c20-editor-eligibility-2026-12-30/README.md)
+
+텍스트 입력이 편집 가능하면 `:read-write`, 읽기 전용이거나 비활성이면 `:read-only`에 일치한다. 읽기 전용 입력도 `:enabled`에 일치할 수 있다. 비활성 여부는 `:disabled`로 따로 확인한다.
+
+```css
+input:read-write ~ .status { color: #145a37; }
+input:read-only ~ .status { color: #424857; }
+input:placeholder-shown ~ .hint { background-color: #fff2b1; }
+```
+
+```js
+document.addEventListener('input', event => {
+  const field = event.target
+  if (field.matches('input:read-write')) {
+    console.log(field.matches(':placeholder-shown'))
+  }
+})
+```
+
+- 한 줄 입력의 값이 비었고 placeholder 속성이 있으면 안내 문구 선택자가 일치한다. 빈 placeholder도 속성이 있다. 값이 공백 한 칸이면 일치하지 않는다. 읽기 전용이거나 비활성인 입력도 이 기준을 따른다.
+- 모바일에서 첫 글자를 입력한 처리기는 앱이 값을 다시 지정하기 전부터 새 값으로 안내 문구 상태를 읽는다. 앱이 확정한 값으로 다음 화면을 그린다. 속성 선택자 `[value]`는 문서에 저장한 속성을 읽는다.
+- `querySelectorAll()`로 저장한 목록은 고정된다. 현재 일치 여부는 다시 검색하거나 `matches()`로 확인한다. 문법이 잘못되면 [선택자 조회 규칙](../internal/0140-selectors.md)에 따라 예외가 발생한다.
+- 이 동작은 텍스트 입력의 상태를 검사한다. 안내 문구 자체의 모양을 꾸미는 `::placeholder`, 여러 줄 편집기, 임의 HTML 편집은 범위 밖이다.
+
 ## 편집 중인 입력과 이벤트
 
 2026-12-30 · 내부 0.1.0-draft · [한 줄 입력 계약](../internal/0109-document-controls.md#편집-이벤트-전달) · [플랫폼별 기록](../internal/evidence/j12-editor-input-2026-12-30/README.md)

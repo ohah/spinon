@@ -1,0 +1,111 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 320,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "EditorNextAccessHintUseState 5 W-W-RHRHR-W-WH",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 24
+      },
+      "label": "Editor",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 56
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 112
+      },
+      "label": "Next",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 168
+      },
+      "label": "Access",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 200
+      },
+      "label": "Hint",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 232
+      },
+      "label": "Use",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 264
+      },
+      "label": "State 5 W-W-RHRHR-W-WH",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "matches": [
+    true,
+    false,
+    true,
+    true,
+    false
+  ],
+  "png": "c5f4582b60de3e4b4c5de70e913fafcdcdf7145bdcc0cba8a57d57e1c2ebb90f",
+  "snapshot": "0d099beb1f05086a060847989cec3bd3bf303b0a7c718e0639b0e8ec4993047f"
+}

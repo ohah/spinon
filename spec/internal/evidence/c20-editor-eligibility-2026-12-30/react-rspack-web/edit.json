@@ -1,0 +1,111 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 320,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "EditorNextAccessHintUseState 0 -",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 24
+      },
+      "label": "Editor",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 56
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": "7"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 112
+      },
+      "label": "Next",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 168
+      },
+      "label": "Access",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 200
+      },
+      "label": "Hint",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 232
+      },
+      "label": "Use",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 264
+      },
+      "label": "State 0 -",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "matches": [
+    true,
+    false,
+    false,
+    true,
+    false
+  ],
+  "png": "b75a76a01defbed40d734af983658759e347c8d1bc6ac515e92c91057c709223",
+  "snapshot": "5ad0ddb39faca324109f7db21348de4c0748b48193749e3c969601281799065c"
+}

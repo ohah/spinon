@@ -7,7 +7,7 @@ import {digest} from '../../src/graph-files.mjs';
 
 const [record,...paths]=process.argv.slice(2);
 const notices=['--selection-events','--editor-focus'].includes(paths[0]),direction=paths[0]==='--selection-direction';
-const state=paths[0]==='--editor-state';
+const state=['--editor-state','--editor-eligibility'].includes(paths[0]);
 if(notices||direction||state)paths.shift();
 const payload={};
 for(const root of paths){

@@ -1,3 +1,4 @@
+mod editability;
 mod name_matching;
 
 use selectors::Element;

@@ -1,0 +1,13 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Editor"
+  - textbox "Code" [disabled, ref=e2]
+  - button "Next" [ref=e3]
+  - paragraph
+    - StaticText "Access"
+  - paragraph
+    - StaticText "Hint"
+  - paragraph
+    - StaticText "Use"
+  - paragraph
+    - StaticText "State 2 -"

@@ -4,8 +4,9 @@ import { ruleTable, explainRules, inheritedRules, specificity } from '../src/css
 import { parseWebTree } from '../src/tree.mjs';
 import { publish, query } from '../src/session.mjs';
 
-test('포커스 상태는 의사 클래스 한 개의 명시도를 사용하며 잘못된 확장 이름은 거부한다',()=>{
-  for(const state of [':focus', ':focus-visible', ':focus-within', ':FOCUS-WITHIN']){
+test('입력 상태는 의사 클래스 한 개의 명시도를 사용하며 잘못된 확장 이름은 거부한다',()=>{
+  for(const state of [':focus', ':focus-visible', ':focus-within', ':FOCUS-WITHIN',
+    ':read-write', ':READ-ONLY', ':placeholder-shown', ':enabled', ':disabled']){
     assert.equal(specificity('input'+state),257);
     assert.equal(specificity('.page'+state+' .inside'),768);
     assert.equal(specificity('#a'+state+' ~ .marker'),65536+512);

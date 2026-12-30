@@ -1,0 +1,101 @@
+{
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Editor",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 86,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    },
+    {
+      "label": "Code",
+      "value": "Hint",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 118,
+        "x": 24,
+        "width": 276,
+        "height": 48
+      }
+    },
+    {
+      "label": "Next",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 174,
+        "x": 24,
+        "width": 276,
+        "height": 48
+      }
+    },
+    {
+      "label": "Access",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 230,
+        "x": 24,
+        "width": 276,
+        "height": 32
+      }
+    },
+    {
+      "label": "Hint",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 262,
+        "x": 24,
+        "width": 276,
+        "height": 32
+      }
+    },
+    {
+      "label": "Use",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 294,
+        "x": 24,
+        "width": 276,
+        "height": 32
+      }
+    },
+    {
+      "label": "State 5 W-W-RHRHR-W-WH",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 326,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    }
+  ],
+  "png": "5bc34d9a6ba32c1eea291ec888fe41051cafbf05115eda3add6484f6861ff312"
+}

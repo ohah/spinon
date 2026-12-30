@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-editor-state-2026-12-30/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-editor-eligibility-2026-12-30/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -172,6 +172,7 @@ node --test tools/conformance/check.test.mjs
 
 2026-12-29 · `0.1.0-draft` · X16, U06 · [입력 계약](internal/0109-document-controls.md#enter-키-표시) · [재검사 계획](../plan/x16-input-namespace.md) · [결과와 범위](internal/evidence/x16-input-namespace-2026-12-29/README.md)
 
+- [입력의 편집 가능 여부와 안내 문구](internal/evidence/c20-editor-eligibility-2026-12-30/README.md)는 편집 직후, 읽기 전용, 비활성, 두 속성의 동시 적용, 안내 문구 제거와 복원에서 세 선택자의 조회와 형제의 색을 대조한다.
 - [편집기의 포커스 선택자](internal/evidence/c20-editor-state-2026-12-30/README.md)는 같은 입력의 반복 활성화, 제어 값 편집, 읽기 전용 입력과의 왕복, 이탈에서 세 표시 영역의 배경색과 문서 조회를 비교한다. 이탈 전파 중에는 두 입력의 공통 조상과 외부 이탈을 구분한다.
 - [한 줄 입력의 포커스](internal/evidence/j12-editor-focus-2026-12-30/README.md)는 편집 가능한 입력과 읽기 전용 입력을 왕복한다. 같은 입력을 다시 누르거나 문자를 입력할 때 알림이 늘지 않아야 한다. 네 이벤트의 순서, 이동 상대, 활성 입력, 캡처와 버블 횟수, 앱 처리기와 실제 편집기 값을 대조한다.
 - [한 줄 선택 방향](internal/evidence/u06-direction-2026-12-30/README.md)은 같은 범위에서 방향만 바꾼 경우와 같은 요청을 반복한 경우를 구분한다. 포커스가 있을 때와 없을 때 즉시 읽은 방향과 편집기 응답 이후의 방향, 두 알림의 횟수, 역방향 선택을 교체한 문자열과 커서를 비교한다.
@@ -265,5 +266,7 @@ bun run test:conformance:dom --verify "$out"
 2026-12-30 · [입력 사이의 포커스 이동](internal/evidence/x16-editor-focus-2026-12-30/README.md)을 SC-KEYBOARD-001에 추가했다. 12개 경로의 파일 2,960개를 15개 검사로 확인한다.
 
 2026-12-30 · [한 줄 편집기와 CSS](internal/evidence/x16-editor-state-2026-12-30/README.md)를 SC-KEYBOARD-001에 추가했다. 13개 경로에서 3,303개 파일을 16개 검사로 확인한다.
+
+2026-12-30 · [편집 가능 여부와 안내 문구](internal/evidence/x16-editor-eligibility-2026-12-30/README.md)를 SC-KEYBOARD-001에 추가했다. 14개 경로에서 3,693개 파일을 17개 검사로 확인한다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

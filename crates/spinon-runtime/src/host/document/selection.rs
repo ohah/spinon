@@ -208,6 +208,14 @@ impl HostDocumentBridge {
         });
     }
 
+    pub(super) fn query_editor(&self) -> Option<spinon_style::QueryEditor> {
+        let edit = self.selections.incoming.as_ref()?;
+        Some(spinon_style::QueryEditor {
+            element: self.handle(edit.id)?,
+            value_is_empty: edit.value.is_empty(),
+        })
+    }
+
     pub(super) fn input_value(&self, id: i32) -> Result<(&[u16], bool), String> {
         let el = self.input_element(id).ok_or("값을 읽을 입력이 없습니다")?;
         if let Some(edit) = &self.selections.incoming

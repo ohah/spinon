@@ -38,7 +38,7 @@ export function specificity(selector) {
       if (take(/#[a-zA-Z_][a-zA-Z0-9_-]*/y)) weight+=65536;
       else if (take(/\.[a-zA-Z_][a-zA-Z0-9_-]*/y) ||
         take(/\[[a-zA-Z_][a-zA-Z0-9_-]*(?:=(?:"[a-zA-Z0-9_-]*"|'[a-zA-Z0-9_-]*'|[a-zA-Z_][a-zA-Z0-9_-]*))?\]/y) ||
-        take(/:(?:(?:first|last|only)-(?:child|of-type)|disabled|enabled|focus(?:-visible|-within)?|empty|root)(?![a-zA-Z0-9_-])/iy) || position()) {
+        take(/:(?:(?:first|last|only)-(?:child|of-type)|disabled|enabled|read-only|read-write|placeholder-shown|focus(?:-visible|-within)?|empty|root)(?![a-zA-Z0-9_-])/iy) || position()) {
         weight+=256;
       } else {
         const fn=take(/:(?:where|is|not)\(/y);

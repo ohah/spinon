@@ -60,6 +60,7 @@ pub struct StyloDocumentView {
     synthetic_body: Option<StyloElementData>,
     shared_lock: SharedRwLock,
     document_base_url: Url,
+    pub(super) editing: Option<super::QueryEditor>,
     pub(super) container_sizes: Option<Arc<BTreeMap<NodeId, [f32; 2]>>>,
 }
 
@@ -378,6 +379,7 @@ impl StyloDocumentView {
                 .then(|| StyloElementData::synthetic_html("body")),
             shared_lock,
             document_base_url,
+            editing: None,
             container_sizes: None,
         })
     }

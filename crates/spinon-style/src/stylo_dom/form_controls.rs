@@ -10,7 +10,14 @@ const DISABLEABLE: [&str; 7] = [
     "button", "fieldset", "input", "optgroup", "option", "select", "textarea",
 ];
 
-impl StyloElement<'_> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InputKind {
+    Text,
+    Date,
+    Other,
+}
+
+impl<'a> StyloElement<'a> {
     pub(super) fn is_html_button(self) -> bool {
         self.is_html("button")
     }
@@ -59,10 +66,100 @@ impl StyloElement<'_> {
         self.is_html_element_in_html_document() && atom_text(&self.local_name().0) == name
     }
 
+    fn html_attribute(self, name: &str) -> Option<&'a str> {
+        self.data()
+            .attributes
+            .iter()
+            .find(|attr| {
+                atom_text(&attr.namespace.0).is_empty()
+                    && attribute_name_matches(&attr.local_name, name, true)
+            })
+            .map(|attr| attr.value.as_str())
+    }
+
+    // 읽기 전용과 안내 문구를 지원하는 입력 종류는 서로 다르다.
+    // type을 생략하거나 알 수 없는 이름을 쓰면 텍스트 입력이다.
+    fn input_kind(self) -> InputKind {
+        let name = self.html_attribute("type").unwrap_or("text");
+        if [
+            "color", "checkbox", "radio", "range", "file", "hidden", "button", "submit", "image",
+            "reset",
+        ]
+        .iter()
+        .any(|kind| name.eq_ignore_ascii_case(kind))
+        {
+            InputKind::Other
+        } else if ["date", "datetime-local", "time", "week", "month"]
+            .iter()
+            .any(|kind| name.eq_ignore_ascii_case(kind))
+        {
+            InputKind::Date
+        } else {
+            InputKind::Text
+        }
+    }
+
+    pub(super) fn is_read_write(self) -> bool {
+        if self.is_html("input") || self.is_html("textarea") {
+            return !self.has_state(stylo_dom::ElementState::DISABLED)
+                && !self.is_disabled()
+                && self.html_attribute("readonly").is_none()
+                && (self.is_html("textarea") || self.input_kind() != InputKind::Other);
+        }
+        // contenteditable은 가장 가까운 유효한 키워드를 따르며 잘못된 값은 상속한다.
+        for el in std::iter::successors(Some(self), |el| el.parent_element()) {
+            if !el.is_html_element_in_html_document() {
+                return false;
+            }
+            if let Some(value) = el.html_attribute("contenteditable") {
+                if value.is_empty()
+                    || value.eq_ignore_ascii_case("true")
+                    || value.eq_ignore_ascii_case("plaintext-only")
+                {
+                    return true;
+                }
+                if value.eq_ignore_ascii_case("false") {
+                    return false;
+                }
+            }
+        }
+        false
+    }
+
+    pub(super) fn placeholder_shown(self) -> bool {
+        if !self.is_html_element_in_html_document() || self.html_attribute("placeholder").is_none()
+        {
+            return false;
+        }
+        if self.is_html("textarea") {
+            // textarea의 초기값은 value 속성 대신 자식 텍스트에서 온다.
+            let doc = self.view.snapshot();
+            let Some(children) = self.handle().and_then(|node| doc.children(node)) else {
+                return false;
+            };
+            for child in children {
+                if let Some(spinon_core::HostNodeKind::Text(text)) =
+                    doc.node(child).map(|n| n.kind())
+                    && !text.code_units().is_empty()
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if !self.is_html("input") || self.input_kind() != InputKind::Text {
+            return false;
+        }
+        if let Some(edit) = self.view.editing
+            && Some(edit.element) == self.handle()
+        {
+            return edit.value_is_empty;
+        }
+        let value = self.html_attribute("value").unwrap_or_default();
+        value.bytes().all(|ch| matches!(ch, b'\n' | b'\r'))
+    }
+
     fn has_disabled_attribute(self) -> bool {
-        self.data().attributes.iter().any(|attribute| {
-            atom_text(&attribute.namespace.0).is_empty()
-                && attribute_name_matches(&attribute.local_name, "disabled", true)
-        })
+        self.html_attribute("disabled").is_some()
     }
 }

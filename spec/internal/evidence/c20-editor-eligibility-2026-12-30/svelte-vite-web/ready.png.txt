@@ -1,0 +1,13 @@
+- main
+  - paragraph
+    - StaticText "Editor"
+  - textbox "Code" [ref=e1]
+  - button "Next" [ref=e2]
+  - paragraph
+    - StaticText "Access"
+  - paragraph
+    - StaticText "Hint"
+  - paragraph
+    - StaticText "Use"
+  - paragraph
+    - StaticText "State 0 -"

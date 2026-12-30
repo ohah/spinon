@@ -98,6 +98,24 @@ pub fn query_dom(
     query: DomQuery,
     selector: &str,
 ) -> Result<Vec<HostNodeHandle>, DomQueryError> {
+    query_dom_with_editor(snapshot, scope, query, selector, None)
+}
+
+/// 편집기가 알린 값이 비었는지만 전달한다. 기존 value 속성 선택자는 문서에 확정된 값을 본다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct QueryEditor {
+    pub element: HostNodeHandle,
+    pub value_is_empty: bool,
+}
+
+/// 입력 처리 중인 한 요소의 안내 문구 상태를 이번 조회에만 적용한다.
+pub fn query_dom_with_editor(
+    snapshot: HostDocumentSnapshot,
+    scope: Option<HostNodeHandle>,
+    query: DomQuery,
+    selector: &str,
+    editing: Option<QueryEditor>,
+) -> Result<Vec<HostNodeHandle>, DomQueryError> {
     if selector.encode_utf16().count() > 1024 || selector.matches('(').count() > 32 {
         return Err(DomQueryError::Limit);
     }
@@ -126,8 +144,9 @@ pub fn query_dom(
     };
     let mut found = Vec::new();
     for root in roots {
-        let view = StyloDocumentView::for_selector_query(Arc::clone(&snapshot), root)
+        let mut view = StyloDocumentView::for_selector_query(Arc::clone(&snapshot), root)
             .map_err(|_| DomQueryError::InvalidTree)?;
+        view.editing = editing;
         let anchor = scope.unwrap_or(root);
         let element = view.element(anchor).ok_or(DomQueryError::InvalidTree)?;
         let mut caches = SelectorCaches::default();

@@ -260,17 +260,20 @@ fn read_query(
                         .ok_or_else(|| "알 수 없는 노드 연결 키입니다".to_owned())?,
                 )
             };
-            let nodes =
-                spinon_style::query_dom(bridge.focus_snapshot(leaving), scope, mode, &selector)
-                    .map_err(|error| match error {
-                        spinon_style::DomQueryError::Syntax => "SyntaxError: 잘못된 선택자입니다",
-                        spinon_style::DomQueryError::Limit => {
-                            "QuotaExceededError: 선택자 한도를 넘었습니다"
-                        }
-                        spinon_style::DomQueryError::InvalidTree => {
-                            "선택자 조회 기준이 잘못되었습니다"
-                        }
-                    })?;
+            let nodes = spinon_style::query_dom_with_editor(
+                bridge.focus_snapshot(leaving),
+                scope,
+                mode,
+                &selector,
+                bridge.query_editor(),
+            )
+            .map_err(|error| match error {
+                spinon_style::DomQueryError::Syntax => "SyntaxError: 잘못된 선택자입니다",
+                spinon_style::DomQueryError::Limit => {
+                    "QuotaExceededError: 선택자 한도를 넘었습니다"
+                }
+                spinon_style::DomQueryError::InvalidTree => "선택자 조회 기준이 잘못되었습니다",
+            })?;
             if let Some(first) = nodes.first() {
                 result.exists = 1;
                 result.value = node_id(bridge, *first)?;
@@ -478,6 +481,8 @@ pub(crate) unsafe extern "C" fn query_callback(
     }
 }
 
+#[cfg(test)]
+mod editability_tests;
 #[cfg(test)]
 mod focus_tests;
 #[cfg(test)]

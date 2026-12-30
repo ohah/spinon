@@ -122,6 +122,15 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [스타일 계산](../../crates/spinon-runtime/src/session/ua_cascade.rs)은 포커스 전환마다 스타일 번호를 하나 올리고 조상과 형제까지 다시 계산한다. 이전 스타일 번호로 완성한 장면은 최신 문서의 결과로 쓰지 않는다. 스타일 사본을 접수하면 세션 잠금을 놓고 기존 호스트의 문서 갱신 함수를 깨운다. 포커스만으로 문서·렌더 트리 번호는 바뀌지 않는다. 선택 위치만 바뀌거나 동일한 포커스가 다시 오면 이 재계산을 요청하지 않는다.
 - [레이아웃 회귀 검사](../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/editor_focus.rs)는 일반 입력, 읽기 전용 입력, 복귀와 이탈에서 형제의 너비와 높이를 확인한다. 포커스 규칙이 없는 앱에서도 실제 이동은 스타일 계산을 요청한다. 스타일 의존성에 따른 생략, 다른 컨트롤과 키보드 탐색의 표시 규칙, OS의 포커스 표시 모양과 실기기 성능은 미검증이다.
 
+## 편집 가능 여부와 안내 문구
+
+2026-12-30 · 0.1.0-draft · C20·U06 · [사용 예](../api/html-observations.md#편집-가능-여부와-안내-문구) · [비교 기준](../../plan/c20-editor-eligibility.md) · [앱 실행](evidence/c20-editor-eligibility-2026-12-30/README.md)
+
+- [폼 요소 판정](../../crates/spinon-style/src/stylo_dom/form_controls.rs)은 HTML 문서의 HTML 요소와 이름공간이 없는 속성을 본다. 한 줄 텍스트 입력은 비활성 상태나 readonly 속성이 있으면 읽기 전용이다. readonly의 문자열 값으로 참과 거짓을 정하지 않는다. 비활성 fieldset의 첫 legend 자손 예외도 기존 비활성 판정과 같다. `:read-only`는 `:read-write`의 여집합이다.
+- [문서 조회](0140-selectors.md)는 입력 전파 중인 요소의 키와 값이 비었는지만 추가로 참조한다. 조합 중인 값도 같다. `:placeholder-shown`은 그 요소에만 편집 중인 값으로 판정한다. `[value]`와 다른 요소의 조회, 스타일 계산에 넘기는 문서 사본을 덮어쓰지 않는다. 입력이 끝나면 확정한 문서 값으로 돌아간다. [편집 폐기와 수락 검사](../../crates/spinon-runtime/src/host/document/query/editability_tests.rs)에서 두 입력을 비교한다.
+- [스타일 검사](../../crates/spinon-style/src/stylo_dom/tests/editability.rs)는 입력 종류 전환, 초기 textarea 자식 텍스트, 가장 가까운 유효한 contenteditable 키워드, 이름공간과 비활성 조상도 다룬다. 이 검사는 다른 종류의 편집기 실행, 종류별 값 정규화 전체나 네이티브 HTML 편집 기능을 보증하지 않는다.
+- 렌더러가 확정한 속성이 달라지면 문서와 스타일을 다시 계산한다. 안내 문구 표시 여부와 실제 사용 가능 여부는 독립적이다. 두 모바일의 접근성 트리에서 빈 입력의 값 자리에 안내 문구가 표시될 수 있으므로 웹 DOM의 빈 값과 구분해서 대조한다.
+
 ## 선택 위치의 관측
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#한-줄-선택-읽기) · [판정 기준](../../plan/u06-selection-read.md) · [원본](evidence/u06-selection-read-2026-12-30/README.md)

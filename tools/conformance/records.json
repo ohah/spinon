@@ -354,5 +354,9 @@
   "spec/internal/evidence/c20-editor-state-2026-12-30": {
     "files": 343,
     "sha256": "187a14b5f74c103f41276aaeb7c67dc9f300274bf618507e01518d02ba5719b8"
+  },
+  "spec/internal/evidence/c20-editor-eligibility-2026-12-30": {
+    "files": 390,
+    "sha256": "a2ce3c74c302ba1784d2b8ec17a0b445b67f128a6d25bd598d6e02e5cab121bf"
   }
 }

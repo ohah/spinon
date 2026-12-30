@@ -150,6 +150,9 @@ impl SelectorsElement for StyloElement<'_> {
                     && !self.has_state(stylo_dom::ElementState::DISABLED)
                     && !self.is_disabled()
             }
+            NonTSPseudoClass::ReadOnly => !self.is_read_write(),
+            NonTSPseudoClass::ReadWrite => self.is_read_write(),
+            NonTSPseudoClass::PlaceholderShown => self.placeholder_shown(),
             NonTSPseudoClass::Focus => self.has_state(stylo_dom::ElementState::FOCUS),
             NonTSPseudoClass::FocusVisible => self.has_state(stylo_dom::ElementState::FOCUSRING),
             NonTSPseudoClass::FocusWithin => {
