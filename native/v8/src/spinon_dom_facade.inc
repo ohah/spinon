@@ -577,6 +577,15 @@ R"SPINONJS(
     }
   }
 
+  const htmlElements = new WeakSet();
+  class HTMLElement extends Element {
+    constructor(key, id) {
+      super(key, id);
+      htmlElements.add(this);
+    }
+  }
+  Object.defineProperty(HTMLElement.prototype, Symbol.toStringTag, {value: "HTMLElement", configurable: true});
+
   // 선택은 HTML 속성을 만들지 않는다. 렌더러가 소유한 입력에도 같은 한 건을 보낸다.
   function inputId(element) {
     requireNodeType(element, 1, "HTMLInputElement");
@@ -624,7 +633,7 @@ R"SPINONJS(
     }
   }
 
-  class HTMLInputElement extends Element {
+  class HTMLInputElement extends HTMLElement {
     get value() { return read(query.inputValue, inputId(this)).text; }
     set value(value) {
       const id = inputId(this);
@@ -714,7 +723,7 @@ R"SPINONJS(
   function elementWrapper(name, id) {
     if (name === "style") return new HTMLStyleElement(constructionKey, id);
     if (name === "img") return new HTMLImageElement(constructionKey, id);
-    return name === "input" ? new HTMLInputElement(constructionKey, id) : new Element(constructionKey, id);
+    return name === "input" ? new HTMLInputElement(constructionKey, id) : new HTMLElement(constructionKey, id);
   }
 
   function wrap(id) {
@@ -722,9 +731,14 @@ R"SPINONJS(
     const cached = getNodeWrapper(id);
     if (cached !== undefined) return cached;
     const info = read(query.nodeInfo, id);
-    const node = info.value === 1
-      ? elementWrapper(info.text === "INPUT" || info.text === "STYLE" || info.text === "IMG" ? read(query.elementName, id, 1).text : "", id)
-      : new Text(constructionKey, id);
+    let node;
+    if (info.value !== 1) node = new Text(constructionKey, id);
+    else if (read(query.elementName, id).text !== htmlNamespace) node = new Element(constructionKey, id);
+    else {
+      // HTML에서는 nodeName의 대문자 표기만으로 원래 철자를 알 수 없다.
+      const specialized = info.text === "INPUT" || info.text === "STYLE" || info.text === "IMG";
+      node = elementWrapper(specialized ? read(query.elementName, id, 1).text : "", id);
+    }
     if (!registerNodeWrapper(id, node)) {
       fail("InvalidStateError", "같은 문서 노드에 다른 wrapper가 등록되어 있습니다");
     }
@@ -862,6 +876,7 @@ R"SPINONJS(
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_sheets.inc"
 #include "spinon_dom_image.inc"
+#include "spinon_dom_reflection.inc"
 #include "spinon_dom_rule_style.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"
@@ -907,6 +922,11 @@ R"SPINONJS(
   Object.defineProperty(globalThis, "Document", {
     configurable: true,
     value: Document,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "HTMLElement", {
+    configurable: true,
+    value: HTMLElement,
     writable: true,
   });
   Object.defineProperty(globalThis, "HTMLInputElement", {

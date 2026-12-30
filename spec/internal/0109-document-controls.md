@@ -16,6 +16,30 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 편집 가능한 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
 - [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. [입력 이벤트](#편집-이벤트-전달)를 처리하는 동안 target과 currentTarget은 같은 입력 요소다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상과 읽기 전용 입력의 편집을 처리하지 않는다. 앱이 직접 보낸 이벤트로 편집을 요청할 수 없다. composition 이벤트와 키 단위 취소는 제공하지 않는다.
 
+## HTML 공통 속성과 입력 속성
+
+2026-12-31 추가 · 0.1.0-draft · [비교 기준](../../plan/u06-input-properties.md) · [사용 예](../api/html-observations.md#입력-프로퍼티와-속성) · [실행 기록](evidence/u06-input-properties-2026-12-31/README.md)
+
+[모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 HTML 이름공간의 요소에 Element를 상속한 HTMLElement를 사용한다. HTMLInputElement, HTMLImageElement, HTMLStyleElement가 그 아래에 있다. 기존 문서에서 처음 찾은 노드는 이름공간을 확인한다. 같은 이름의 다른 이름공간 요소는 Element다. HTML 전용 생성자는 앱에서 직접 호출할 수 없다.
+
+[프로퍼티 구현](../../native/v8/src/spinon_dom_reflection.inc)은 이름공간 없는 실제 속성을 읽고 쓴다. JS 객체에 별도 값을 저장하지 않는다. 아래 표의 프로퍼티는 열거와 재정의가 가능하다. 문서 속성 이름은 defaultChecked의 checked를 제외하면 프로퍼티 이름의 ASCII 소문자다.
+
+| 대상 | 프로퍼티 | 변환 |
+| --- | --- | --- |
+| HTMLElement | title, lang, accessKey | 문자열 원문, 누락 시 빈 문자열 |
+| HTMLElement | dir, inputMode, enterKeyHint | ASCII 대소문자를 구분하지 않고 일치하는 키워드만 소문자로 반환한다. 공백을 제거하지 않는다. 누락과 미지원 값은 빈 문자열이다. |
+| HTMLElement | autofocus | 속성의 존재 여부 |
+| HTMLInputElement | name, placeholder, accept, alt, dirName, pattern, min, max, step, formTarget | 문자열 원문, 누락 시 빈 문자열 |
+| HTMLInputElement | readOnly, disabled, required, multiple, formNoValidate, defaultChecked | 속성의 존재 여부 |
+| HTMLInputElement | type | HTML 입력 종류를 소문자로 읽고 누락과 알 수 없는 값은 text로 읽는다. |
+| HTMLInputElement | formMethod, formEnctype | 누락 시 빈 문자열이다. 잘못된 값은 각각 get과 application/x-www-form-urlencoded로 읽는다. |
+| HTMLInputElement | minLength, maxLength, size | HTML 정수 속성을 읽고 각각 부호 있는 32비트 길이 또는 부호 없는 32비트 크기로 변환해 쓴다. |
+
+- 문자열 쓰기는 변환한 원문을 유지한다. 불리언 쓰기는 참이면 빈 문자열로 속성을 만들고 거짓이면 삭제한다. 잘못된 수신자는 변환 전에 TypeError를 낸다. setter를 인수 없이 직접 호출하면 dir, type, formMethod, formEnctype와 정수 세 가지는 undefined를 변환하며 나머지는 TypeError다. 변환 코드가 예외를 던지면 추가 대입은 없다.
+- 정수는 앞쪽 HTML 공백과 부호 다음의 연속 십진 숫자를 읽는다. 음수이거나 2147483647을 넘거나 숫자가 없으면 길이는 -1, size는 20으로 읽는다. size의 0도 20으로 읽는다. 대입 시 정수 변환 뒤 길이가 음수거나 size가 0이면 IndexSizeError로 기존 속성을 보존한다. size가 2147483647을 넘으면 20을 쓴다.
+- 렌더러가 소유한 입력의 변경은 [공통 렌더러](../../packages/renderer/src/document.mjs)의 속성 검사를 거친다. 실제 속성을 직접 변경하려는 경우 기존 DOM의 setAttribute와 removeAttribute와 같이 권한 거절을 InvalidCharacterError로 보고한다. 같은 객체로 앱이 교체하거나 지운 속성을 읽을 수 있다. 일반 DOM으로 복제한 입력의 변경은 원본에 영향을 주지 않는다.
+- DOM에 기록한 키워드와 앱이 OS에 넘길 수 있는 값은 구분한다. 예를 들어 inputMode의 none은 DOM에서 읽을 수 있지만 앱의 [키보드 힌트](#키보드-힌트)로 지원하지 않는다. type 프로퍼티의 기본값이 text여도 직접 지정한 문자열이 text와 다르면 기존 모바일 선택 API가 거절할 수 있다. 이 변경은 렌더러가 허용하는 속성, 편집 종류나 포커스 이동을 늘리지 않는다. defaultChecked는 초기 checked 속성이다. 실제 체크 상태, 폼 제출·유효성 검사, IME에서의 길이 제한과 화면 너비는 이 표의 판정 대상이 아니다.
+
 ## 읽기 전용 입력
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#읽기-전용-입력) · [관찰값](evidence/u06-readonly-2026-12-30/README.md)

@@ -195,6 +195,27 @@ input.select()
 - 편집기에서 왼쪽 키로 커서만 움직이면 selectionchange가 온다. 다음 문자를 입력해 커서가 움직이면 input 뒤에 selectionchange가 온다. 편집기에서 범위를 펼치면 select도 온다.
 - 전체 선택에서 Chrome은 select를 먼저 보내고 두 모바일은 selectionchange를 먼저 보냈다. 두 이벤트의 상대 순서에 의존하지 않는다. 문서 전체의 선택이나 앱이 값 속성만 바꿨을 때의 알림은 여기서 다루지 않는다.
 
+## 입력 프로퍼티와 속성
+
+2026-12-31 추가 · 0.1.0-draft · [29개 프로퍼티와 예외](../internal/0109-document-controls.md#html-공통-속성과-입력-속성) · [비교 결과](../internal/evidence/u06-input-properties-2026-12-31/README.md)
+
+앱의 한 줄 입력에서 이벤트를 받으면 `event.currentTarget`으로 현재 이름, 안내 문구, 읽기 전용 여부와 키보드 힌트를 읽을 수 있다. 앱 렌더러가 관리하는 값은 앱 상태에서 갱신한다. 직접 생성한 입력은 프로퍼티에 대입해 HTML 속성을 바꿀 수 있다.
+
+```js
+const field = document.createElement('input')
+field.name = 'query'
+field.placeholder = '검색어'
+field.inputMode = 'TeXt'
+field.enterKeyHint = 'SeArCh'
+field.setAttribute('readonly', 'false')
+console.log(field.readOnly) // true
+field.readOnly = false
+console.log(field.hasAttribute('readonly')) // false
+console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search SeArCh
+```
+
+불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
+
 ## 선택한 글자 바꾸기
 
 2026-12-31 추가 · 0.1.0-draft · [호출 규칙](../internal/0109-document-controls.md#한-줄-범위-교체)

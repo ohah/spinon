@@ -23,7 +23,7 @@ R"SPINONJS(
     setAttributeValue(element, name, pixels <= 0x7fffffff ? pixels : 0);
   }
 
-  class HTMLImageElement extends Element {
+  class HTMLImageElement extends HTMLElement {
     constructor(key, id) {
       super(key, id);
       imageElements.add(this);

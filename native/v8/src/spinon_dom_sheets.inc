@@ -12,7 +12,7 @@ R"SPINONJS(
     return element;
   }
 
-  class HTMLStyleElement extends Element {
+  class HTMLStyleElement extends HTMLElement {
     constructor(key, id) {
       super(key, id);
       styleElements.add(this);
@@ -24,7 +24,7 @@ R"SPINONJS(
       if (sheet) sheet.disabled = value;
     }
   }
-  for (const name of ["title", "type", "media"]) {
+  for (const name of ["type", "media"]) {
     Object.defineProperty(HTMLStyleElement.prototype, name, {
       enumerable: true, configurable: true,
       get() { return exactAttributeValue(checkedStyleElement(this), name) ?? ""; },

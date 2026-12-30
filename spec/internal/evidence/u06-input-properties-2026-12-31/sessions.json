@@ -1,0 +1,29 @@
+{
+  "v8Revision": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "fixtureSha256": "a6dafa872dc1c935ad3cf240480e37da734e88307552315daeef9b7215d04ecb",
+  "chromeSha256": "097672021a493b962b54bff4ea322394aed9027d2e0fa5cafbbc9ff92ac227de",
+  "bundleSha256": "404881129cd6ce804ef265031a1d347dda8b690a44335f00e438713bf5da6984",
+  "rangeSha256": "1440e0678f944493fcbcf8f8e20805b37c6ca3a9a732491f3651524f5b1e78d1",
+  "sessions": [
+    {
+      "os": "Android AVD API 37",
+      "triple": "aarch64-linux-android",
+      "sessionSha256": "6ec362f8ee517dd1d5a650ae47d795997a3042bc2e5005a29d7a48b59f6d4ad7",
+      "ffiSha256": "f52c492c322b2e81d9e427adfb086beb493e08974fb1dfccc0f2d60a74e8ce6a",
+      "stdout": {
+        "compare": "browser_apis=matched",
+        "range": "browser_apis=matched"
+      }
+    },
+    {
+      "os": "iOS 26.2 Simulator",
+      "triple": "aarch64-apple-ios-sim",
+      "sessionSha256": "9330c892f04c226b9747f01e5ccbde18254d5423c275e8950dd76a8df5321551",
+      "ffiSha256": "310fbd29ba9cc1fe4bf24f3bb9aa5f1f5b847f386b0e9c23e1efcb9380ba7243",
+      "stdout": {
+        "compare": "browser_apis=matched",
+        "range": "browser_apis=matched"
+      }
+    }
+  ]
+}
