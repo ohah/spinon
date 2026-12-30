@@ -88,7 +88,8 @@ React 문서 앱의 프로덕션 청크와 같은 방식으로 다시 빌드하�
 }
 ```
 
-- React 문서 앱의 App.css, 가져온 전역 CSS와 CSS Modules에서 [background 또는 background-image 선언](../../packages/cli/src/graph-background.mjs)의 로컬 PNG를 읽는다. 예시처럼 소문자 url 안에 따옴표 한 쌍을 두고 ./ 다음에 소문자 ASCII 영문·숫자·밑줄·하이픈 1~64자와 .png를 쓴다. 작은따옴표도 허용한다. 루트 바로 아래 일반 파일만 지원한다. 링크, 경로 이탈, 외부 주소, 쿼리, 조각, 이스케이프와 잘못된 서명은 BUILD(6)다. 가져오기와 같은 지시문 제한을 적용한다.
+- React 문서 앱의 App.css, 가져온 전역 CSS와 CSS Modules에서 [background 또는 background-image 선언](../../packages/cli/src/graph-background.mjs)의 로컬 PNG를 읽는다. 함수 이름 url의 ASCII 대소문자는 구별하지 않는다. 파일명은 소문자 ASCII 영문·숫자·밑줄·하이픈 1~64자와 .png로 쓴다. `url(tile.png)`, `URL( './tile.png' )`도 허용한다. 앞의 ./와 따옴표 한 쌍은 생략할 수 있고 작은따옴표와 큰따옴표를 모두 지원한다. 괄호 안에서 주소를 감싸는 CSS 공백만 허용한다. 루트 바로 아래 일반 파일만 지원한다. 링크, 경로 이탈, 외부 주소, 쿼리, 조각, 이스케이프와 잘못된 서명은 BUILD(6)다. 가져오기와 같은 지시문 제한을 적용한다.
+- [주소 표기와 오류 위치 비교](evidence/c02-png-urls-2026-12-30/README.md)에서 CSS Modules의 선택자 이름과 조합 선언이 바뀌어도 파일이 없는 PNG의 원본 위치를 보고한다. 표기만 바뀌면 모바일 스타일의 바이트와 그림 참조는 같다.
 - 웹은 스타일 원문에 상대 경로를 남기고 해당 파일을 CSS 옆에 한 번 출력한다. 개발 청크의 응답 형식은 image/png다. 모바일에서는 [PNG 주소와 파일 한도](0125-graph-png.md)를 공유한다. 원문에서 주소만 `url("spinon:///images/…png")` 형태로 바꾼다. 파일별 첫 사용 순서로 가져오기 뒤에 asset-url을 한 번씩 쓴다. 글꼴이 있으면 마지막에 기록한다. 변환 전후에 각각 CSS 합계 1 MiB 한도를 적용한다.
 - 내장 앱과 OTA 앱은 스타일의 참조 순서, 누락, 중복과 경로를 검사한다. [문서 그래프 실행](../../crates/spinon-runtime/src/session/modules.rs)에서 스타일을 JS보다 먼저 적용하고, 실행에 성공하면 이미지와 글꼴을 등록해 한 번에 배치에 제출한다. PNG 미등록 또는 디코드 실패는 invalid_root_html_background_png로 배치를 거부한다. 별도 네트워크 요청은 보내지 않는다.
 - [문서 이미지 캐시](../../crates/spinon-image/src/snapshot/inline_png.rs)는 같은 주소의 픽셀을 공유한다. img 요소와 배경 층은 합계 4,096개, 디코드 후 64 MiB까지 각각 사용 횟수만큼 센다. 배경은 요소의 고유 크기에 영향을 주지 않는다. [크기와 색 계산](../../crates/spinon-render/src/runtime/background/bitmap.rs)은 원본 크기, 한 축 자동 비율, cover·contain, 반복과 위치, 투명도를 곱한 보간과 기존 층 합성을 사용한다.

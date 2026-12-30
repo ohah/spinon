@@ -1,0 +1,103 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "viewport": [
+    320,
+    480
+  ],
+  "scale": 1,
+  "rows": {
+    "png": "73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+    "reference": "../c02-background-png-2026-12-30/chrome.json#/rows/reference",
+    "builds": [
+      {
+        "bundler": "vite",
+        "matched": 432,
+        "mobile": [
+          {
+            "platform": "android",
+            "prior": {
+              "app.js": "sha256:fe6bbcdecc017bff4f66c377a5115d9dcaa5b9fc9ef9d23932bb34046ed2438a",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "candidate": {
+              "app.js": "sha256:fe6bbcdecc017bff4f66c377a5115d9dcaa5b9fc9ef9d23932bb34046ed2438a",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:a1e7d1362caaa4e26ec988554cb88f7b723dfc426ae424335fc17a455fab22d8",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "changed": [
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            ]
+          },
+          {
+            "platform": "ios",
+            "prior": {
+              "app.js": "sha256:fe6bbcdecc017bff4f66c377a5115d9dcaa5b9fc9ef9d23932bb34046ed2438a",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "candidate": {
+              "app.js": "sha256:fe6bbcdecc017bff4f66c377a5115d9dcaa5b9fc9ef9d23932bb34046ed2438a",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:a1e7d1362caaa4e26ec988554cb88f7b723dfc426ae424335fc17a455fab22d8",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "changed": [
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            ]
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "matched": 432,
+        "mobile": [
+          {
+            "platform": "android",
+            "prior": {
+              "app.js": "sha256:72a5aa59e0cbdd79591ec3fb9aa726b0ff82e2802b4ff7f3364146b30ab5342b",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "candidate": {
+              "app.js": "sha256:72a5aa59e0cbdd79591ec3fb9aa726b0ff82e2802b4ff7f3364146b30ab5342b",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:a1e7d1362caaa4e26ec988554cb88f7b723dfc426ae424335fc17a455fab22d8",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "changed": [
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            ]
+          },
+          {
+            "platform": "ios",
+            "prior": {
+              "app.js": "sha256:72a5aa59e0cbdd79591ec3fb9aa726b0ff82e2802b4ff7f3364146b30ab5342b",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "candidate": {
+              "app.js": "sha256:72a5aa59e0cbdd79591ec3fb9aa726b0ff82e2802b4ff7f3364146b30ab5342b",
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png": "sha256:a1e7d1362caaa4e26ec988554cb88f7b723dfc426ae424335fc17a455fab22d8",
+              "app.css": "sha256:7579b72d3412ac9d1594b7b3a10a4e3e3ffdfd27fac8692ddae5697214879718"
+            },
+            "changed": [
+              "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            ]
+          }
+        ]
+      }
+    ],
+    "input": "body{margin:0;background:white}.tile{width:8px;height:6px}.offset{background:url(\"./tile.png\") 1px 1px no-repeat}.repeat{background:url(./tile.png) repeat}.scaled{background:url(tile.png) 0 0 / 4px auto no-repeat}.cover{background:url( \"tile.png\" ) 0 0 / cover no-repeat}.center{background:URL( './tile.png' ) 0 center / cover no-repeat}.bottom{background:uRl(\n\t ./tile.png\f) 0 bottom / cover no-repeat}.contain{background:url('tile.png') 0 0 / contain no-repeat}.layers{background:url(  tile.png  ) no-repeat,linear-gradient(blue,blue)}.twice{background:url(\"tile.png\") no-repeat,url(\"./tile.png\") 2px 2px no-repeat}",
+    "addresses": [
+      "url(\"./tile.png\")",
+      "url(./tile.png)",
+      "url(tile.png)",
+      "url( \"tile.png\" )",
+      "URL( './tile.png' )",
+      "uRl(\n\t ./tile.png\f)",
+      "url('tile.png')",
+      "url(  tile.png  )",
+      "url(\"tile.png\")"
+    ]
+  }
+}

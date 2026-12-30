@@ -2,6 +2,7 @@ import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs
 import { join } from 'node:path';
 import postcss from 'postcss';
 import { importedStyles } from './graph-import.mjs';
+import { hasLocalPng } from './graph-background.mjs';
 import { Diagnostic, demand } from './common.mjs';
 
 // 단일 TrueType의 Windows 유니코드 이름만 읽는다. 실제 등록은 모바일 텍스트 엔진에서 확인한다.
@@ -71,7 +72,7 @@ function extractFont(root,sheet,file,allowImports=false) {
 
 export function graphStyle(root,css,generated,png) {
   if (!css) return {css};
-  if (/@import|url\(['"]\.\/[a-z0-9_-]{1,64}\.png['"]\)/i.test(css)) {
+  if (/@import/i.test(css) || hasLocalPng(css)) {
     return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated,png);
   }
   let sheet;

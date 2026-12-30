@@ -372,7 +372,7 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈에서 프로젝트 루트 파일까지의 직접 상대 경로다. 전역 CSS의 값 바인딩과 지연 모듈만의 CSS는 지원하지 않는다.
 
-[로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. 웹에서는 app.css와 PNG도 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 상위 디렉터리, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
+[로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. `url(tile.png)` 또는 `URL( './tile.png' )`로도 같은 파일을 참조한다. 웹에서는 app.css와 PNG도 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 상위 디렉터리, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
 
 [CSS Modules](../internal/0134-style-import.md#css-modules의-로컬-클래스)는 프로젝트 루트에 card.module.css 파일을 만들고 `.card { color: green }`을 적는다. App.jsx에서 `import styles, { card } from './card.module.css'`로 가져오면 `<p className={styles.card}>`와 `<p className={card}>`가 같은 클래스를 가리킨다. 별도 파일의 card에는 다른 이름이 붙는다.
 

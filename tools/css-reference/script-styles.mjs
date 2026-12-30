@@ -40,7 +40,8 @@ async function observe({page,browserVersion}) {
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:480,deviceScaleFactor:1,mobile:true});
   if (process.argv.includes('--png')) {
     const {observePng}=await import('./graph-background.mjs');
-    const rows=await observePng({dir,page,publish,measure,packet:process.argv.includes('--packet')});
+    const rows=await observePng({dir,page,publish,measure,packet:process.argv.includes('--packet'),
+      urls:process.argv.includes('--urls')});
     return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
   }
   if (process.argv.includes('--files')) {

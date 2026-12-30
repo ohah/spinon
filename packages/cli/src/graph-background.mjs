@@ -2,10 +2,16 @@ import {join} from 'node:path';
 
 // 선언의 따옴표와 주석을 건너뛴 실제 url()만 바꾼다. 로컬 파일명 외의 주소는
 // 상위 검사에 그대로 남아 있으므로 지원 범위를 벗어난 표기는 거절된다.
-const token=/\/\*[\s\S]*?\*\/|url\((['"])\.\/([a-z0-9_-]{1,64}\.png)\1\)|"[^"]*"|'[^']*'/g;
+// CSS 함수명에만 대소문자 구분을 없앤다. 파일명과 확장자는 소문자를 유지한다.
+const local=/[uU][rR][lL]\([\t\n\r\f ]*(['"]?)(?:\.\/)?([a-z0-9_-]{1,64}\.png)\1[\t\n\r\f ]*\)/;
+const token=new RegExp([/\/\*[\s\S]*?\*\//.source,local.source,/"[^"]*"|'[^']*'/.source].join('|'),'g');
+
+export function hasLocalPng(source) {
+  return local.test(source);
+}
 
 export function maskLocalPng(source) {
-  return source.replace(token,(text,quote)=>quote?' '.repeat(text.length):text);
+  return source.replace(token,(text,quote,name)=>name?text.replace(/[^\r\n\f]/g,' '):text);
 }
 
 export function backgroundUrls(directory,source,sheet,png,fail) {
@@ -17,7 +23,7 @@ export function backgroundUrls(directory,source,sheet,png,fail) {
       const name=match[2];
       if (!name) continue;
       const offset=start.offset+match.index;
-      if (/[\w-]/.test(raw[match.index-1])) fail('PNG의 url() 앞에 함수 이름을 붙일 수 없습니다.',offset);
+      if (/[\w#\u0080-\uffff-]/.test(raw[match.index-1])) fail('PNG의 url() 앞에 함수 이름을 붙일 수 없습니다.',offset);
       let image=pictures.get(name);
       if (!image) {
         try {

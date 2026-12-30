@@ -137,6 +137,20 @@ export function classModule(root,file,available,compositionBudget) {
   return classModules(root,available,compositionBudget).load(file);
 }
 
+// 선택자를 늘리거나 composes를 없애도 남은 선언의 본문은 그대로다.
+// 주소 검사에 실패한 경우에만 출력의 위치를 원본 선언 안의 위치로 돌린다.
+function serialize(sheet,source) {
+  let css='';
+  const spans=[];
+  postcss.stringify(sheet,(text,node)=>{
+    if (node?.type==='decl' && /url\s*\(/i.test(text)) {
+      spans.push({start:css.length,end:css.length+text.length,original:node.source.start.offset});
+    }
+    css+=text;
+  });
+  return {css,urlLocations:spans.length?{source,spans}:undefined};
+}
+
 function convert(source,file,budget,load) {
   const stem=file.slice(0,-'.module.css'.length);
   const id='spm-'+stem+'.css';
@@ -159,12 +173,12 @@ function convert(source,file,budget,load) {
   demand(seen.size && seen.size===Object.keys(names).length,'BUILD','내보낸 클래스와 선택자가 다릅니다.',{file});
   const {expanded,bytes,dependencies}=compose(rules,file,names,budget,load);
   for (const [index,rule] of rules.entries()) rule.selector=selectors[index];
-  const css=sheet.toString();
+  const {css,urlLocations}=serialize(sheet,source);
   budget.output-=Buffer.byteLength(css);
   demand(budget.output>=0,'BUILD','CSS Modules 변환 뒤 전체 스타일이 1 MiB를 넘습니다.',{file});
   const classes=Object.fromEntries([...seen].sort().map(key=>[key,expanded.get(key)]));
   const bindings=Object.entries(classes).map(([key,value],i)=>
     'const c'+i+'='+JSON.stringify(value)+';export {c'+i+' as '+JSON.stringify(key)+'};');
   const js=bindings.join('\n')+'\nexport default '+JSON.stringify(classes)+';';
-  return {id,file,source:css,classes,js,dependencies,originalBytes:Buffer.byteLength(source),compositionBytes:bytes};
+  return {id,file,source:css,classes,js,dependencies,urlLocations,originalBytes:Buffer.byteLength(source),compositionBytes:bytes};
 }

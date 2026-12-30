@@ -1,0 +1,96 @@
+{
+  "initial": [
+    {
+      "css": ".card{}\n.featured{background:url(x.png)}",
+      "expected": [
+        2,
+        22
+      ],
+      "vite": [
+        2,
+        33
+      ],
+      "rspack": [
+        2,
+        33
+      ]
+    },
+    {
+      "css": ".card{background:url(tile.png)}\n:local(.featured){composes:card;\n  background:url(\"./missing.png\")}",
+      "expected": [
+        3,
+        14
+      ],
+      "vite": [
+        3,
+        14
+      ],
+      "rspack": [
+        3,
+        14
+      ]
+    },
+    {
+      "css": ".card{background:url(tile.png)}\n.featured{composes:\ncard;background:url(missing.png)}",
+      "expected": [
+        3,
+        17
+      ],
+      "vite": [
+        2,
+        33
+      ],
+      "rspack": [
+        2,
+        33
+      ]
+    }
+  ],
+  "corrected": [
+    {
+      "css": ".card{}\n.featured{background:url(x.png)}",
+      "expected": [
+        2,
+        22
+      ],
+      "vite": [
+        2,
+        22
+      ],
+      "rspack": [
+        2,
+        22
+      ]
+    },
+    {
+      "css": ".card{background:url(tile.png)}\n:local(.featured){composes:card;\n  background:url(\"./missing.png\")}",
+      "expected": [
+        3,
+        14
+      ],
+      "vite": [
+        3,
+        14
+      ],
+      "rspack": [
+        3,
+        14
+      ]
+    },
+    {
+      "css": ".card{background:url(tile.png)}\n.featured{composes:\ncard;background:url(missing.png)}",
+      "expected": [
+        3,
+        17
+      ],
+      "vite": [
+        3,
+        17
+      ],
+      "rspack": [
+        3,
+        17
+      ]
+    }
+  ]
+}

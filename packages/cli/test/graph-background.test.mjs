@@ -24,7 +24,65 @@ function project(t) {
   return {root,save};
 }
 
+test('루트 스타일의 PNG 표기에서 함수명, 빈칸과 따옴표만 달라도 같은 자원이 된다',t=>{
+  const {root,save}=project(t);
+  const build=token=>graphStyle(root,'.tile{background-image:'+token+'}');
+  const normal='url("'+imageId+'")';
+  for (const name of ['tile.png','./tile.png']) for (const quote of ['',"'",'"']) {
+    for (const space of ['',' ','\r\n\t\f']) for (const fn of ['url','URL','uRl']) {
+      const token=fn+'('+space+quote+name+quote+space+')';
+      const {sheets}=build(token);
+      const {source,webSource,pictures}=sheets.get('app.css');
+      assert.equal(source,'.tile{background-image:'+normal+'}');
+      assert.equal(webSource,'.tile{background-image:'+token+'}');
+      assert.deepEqual(pictures.map(p=>p.id),[imageId]);
+    }
+  }
+  const name='a'.repeat(64);
+  save(name+'.png',tile);
+  save(name+'b.png',tile);
+  assert.equal(build('URL('+name+'.png)').sheets.get('app.css').pictures[0].name,name+'.png');
+  assert.throws(()=>build('URL('+name+'b.png)'),{code:'BUILD'});
+  assert.throws(()=>graphStyle(root,'.tile{\n  background:url(missing.png)}'),
+    e=>e.code==='BUILD' && e.details.file==='App.css' && e.details.line===2 && e.details.column===14);
+});
+
 for (const bundler of ['vite','rspack']) {
+  test(bundler+' CSS Modules와 가져온 스타일은 PNG 주소 표기만 바뀌면 모바일 자원을 모두 재사용한다',async t=>{
+    const {root,save}=project(t);
+    save('App.jsx',"import s from './card.module.css';export default function App(){return <div className={s.tile}/>}");
+    save('App.css','@import "./child.css";');
+    async function build(platform,token) {
+      save('child.css','p{background-image:'+token+'}');
+      save('card.module.css','.tile{background:'+token+' no-repeat}');
+      const {files,images,css,font,sheets}=await compile(root,platform,'production',bundler,true,'document');
+      const {manifest}=snapshot(files,platform,'dev.test','runtime:1',images,css,font,sheets);
+      for (const key of ['child.css','spm-card.css']) {
+        const sheet=sheets.get(key);
+        assert.ok(sheet.webSource.includes(token));
+        assert.ok(sheet.source.includes('url("'+imageId+'")'));
+        assert.deepEqual(manifest.resources.find(r=>r.id===key).references,[link]);
+      }
+      assert.equal(manifest.resources.filter(r=>r.kind==='image').length,1);
+      return manifest.resources;
+    }
+    for (const platform of ['android','ios']) {
+      const before=await build(platform,'url("./tile.png")');
+      assert.deepEqual(await build(platform,'UrL(\n tile.png\t)'),before);
+    }
+    for (const [suffix,line,column] of [
+      ['.featured{composes:\ntile;background:url(missing.png)}',3,17],
+      [':local(.featured){composes:tile;\n  background:URL( "./missing.png" )}',3,14],
+      ['.featured{background:url(tile.png),\n   url(./missing.png)}',3,4],
+      ['.featured{background:url(tile.png),url(missing.png)}',2,36],
+    ]) {
+      save('card.module.css','.tile{background:url(tile.png)}\n'+suffix);
+      await assert.rejects(compile(root,'web','production',bundler,true,'document'),
+        e=>e.code==='BUILD' && e.details.file==='card.module.css' &&
+          e.details.line===line && e.details.column===column,suffix);
+    }
+  });
+
   test(bundler+' 웹 배경은 원문 옆에 딱 한 번 저장하고 개발 서버가 PNG로 응답한다',async t=>{
     const {root}=project(t);
     const out=join(root,'out');
@@ -96,7 +154,12 @@ test('CSS 주소는 로컬 배경 선언에만 허용하고 경로와 파일, �
     deny('p{background:url("'+path+'")}');
   }
   for (const value of ['cursor:url("./tile.png")','background:otherurl("./tile.png")',
-    'background:/* url("./tile.png") */ red','background:url(./tile.png)','--var:url("./tile.png")']) {
+    'background:/* url("./tile.png") */ red','background:url(./tile .png)','background:앞url(tile.png)',
+    'background:#url(tile.png)','background:uRl(/**/tile.png)','background:url(./tile.png/**/)',
+    'background:url(\u00a0tile.png)','background:url( tile.PNG )','background:url(./Tile.png)',
+    'background:url(./nested/tile.png)','background:url(./tile.png?x)','background:url(//host/tile.png)',
+    'background:url(../tile.png)','background:url(./link.png)','background:url(./big.png)',
+    'background:url("tile.png\')','background:url(\\74ile.png)','background:url (tile.png)','--var:url("./tile.png")']) {
     deny('p{'+value+'}');
   }
   deny(style+' '.repeat(1048576-style.length));

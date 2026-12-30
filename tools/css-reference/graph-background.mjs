@@ -54,9 +54,13 @@ async function capture(page,measure,base) {
   return Object.fromEntries(Object.keys(styles).map((name,i)=>[name,rgb.slice(i*48,i*48+48)]));
 }
 
-export async function observePng({dir,page,publish,measure,packet}) {
+export async function observePng({dir,page,publish,measure,packet,urls=false}) {
   const write=(name,data)=>writeFileSync(join(dir,name),data);
-  write('App.css',css);
+  // 기준 HTML은 항상 큰따옴표와 ./를 사용한다.
+  const addresses=["url(\"./tile.png\")","url(./tile.png)","url(tile.png)","url( \"tile.png\" )","URL( './tile.png' )","uRl(\n\t ./tile.png\f)","url('tile.png')","url(  tile.png  )","url(\"tile.png\")"];
+  let index=0;
+  const input=urls?css.replaceAll(image,()=>addresses[index++%addresses.length]):css;
+  write('App.css',input);
   write('App.jsx','export default function App(){return <>'+markup.replaceAll('class=','className=')+'</>}');
   publish('reference',{'index.html':'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<link rel="stylesheet" href="./app.css">'+markup,'app.css':css,'tile.png':tile});
@@ -66,6 +70,8 @@ export async function observePng({dir,page,publish,measure,packet}) {
     write('tile.png',tile);
     const web=await compile(dir,'web','production',bundler,true,'document');
     await webChunks(web);
+    assert.equal(web.files['app.css'],input);
+    assert.deepEqual(web.files['tile.png'],tile);
     publish(bundler,web.files);
     const pixels=await capture(page,measure,bundler);
     assert.deepEqual(pixels,reference);
@@ -86,10 +92,16 @@ export async function observePng({dir,page,publish,measure,packet}) {
       assert.deepEqual(Object.keys(prior),Object.keys(candidate));
       const changed=Object.keys(prior).filter(k=>prior[k]!==candidate[k]);
       assert.deepEqual(changed,[imageId]);
+      if (urls) {
+        write('App.css',css);
+        const canonical=await build(tile);
+        assert.deepEqual(canonical.manifest.resources,before.manifest.resources);
+        write('App.css',input);
+      }
       const size=packet?await measurePacket(dir,bundler+platform,before,after,imageId):undefined;
       mobile.push({platform,prior,candidate,changed,size});
     }
     builds.push({bundler,matched:classes.length*48,mobile});
   }
-  return {png:digest(tile),reference,builds};
+  return {png:digest(tile),reference,builds,...(urls && {input,addresses})};
 }

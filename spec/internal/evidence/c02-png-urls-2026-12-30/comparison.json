@@ -1,0 +1,201 @@
+{
+  "baseline": "f46863a9cf81861bd109e86bd072f4cc6e2bca10",
+  "before": {
+    "version": "Chrome/159.0.8154.113",
+    "rows": [
+      {
+        "token": "url(\"./tile.png\")",
+        "chrome": "url(\"./tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url(./tile.png)",
+        "chrome": "url(\"./tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "url(tile.png)",
+        "chrome": "url(\"tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "url( \"tile.png\" )",
+        "chrome": "url(\"tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "URL( './tile.png' )",
+        "chrome": "url(\"./tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "uRl(\n\t ./tile.png\f)",
+        "chrome": "url(\"./tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "url('tile.png')",
+        "chrome": "url(\"tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "url(  tile.png  )",
+        "chrome": "url(\"tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      },
+      {
+        "token": "url(\"tile.png\")",
+        "chrome": "url(\"tile.png\")",
+        "vite": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ],
+        "rspack": [
+          "BUILD",
+          "App.css",
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "after": {
+    "version": "Chrome/159.0.8154.113",
+    "rows": [
+      {
+        "token": "url(\"./tile.png\")",
+        "chrome": "url(\"./tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url(./tile.png)",
+        "chrome": "url(\"./tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url(tile.png)",
+        "chrome": "url(\"tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url( \"tile.png\" )",
+        "chrome": "url(\"tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "URL( './tile.png' )",
+        "chrome": "url(\"./tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "uRl(\n\t ./tile.png\f)",
+        "chrome": "url(\"./tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url('tile.png')",
+        "chrome": "url(\"tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url(  tile.png  )",
+        "chrome": "url(\"tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      },
+      {
+        "token": "url(\"tile.png\")",
+        "chrome": "url(\"tile.png\")",
+        "vite": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}",
+        "rspack": ".tile{background-image:url(\"spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png\")}"
+      }
+    ]
+  }
+}
