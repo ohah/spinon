@@ -17,34 +17,52 @@ const touch = [
 const passed = [focus, position, ...touch].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
-// 실제 회귀 명령에서 Cargo의 출력과 종료 상태만 바꾸고 다음 단계에서 멈춘다.
-function run(t, output, status = 0, incremental) {
+// 13522eb9b에서 문서 검사 성공 뒤 세 번째 호출을 모형이 거부했다.
+// 문서까지 두 번, 지연 스타일과 내장 그래프까지 네 번 호출하고 첫 실패에서 멈춘다.
+const stages = ['core', 'document', 'styles', 'embedded'];
+function run(t, output, status = 0, incremental, through = 'document', fail = false) {
   const dir = mkdtempSync(join(tmpdir(), 'spinon-document-ci-'));
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   const mock = (name, body) => writeFileSync(join(dir, name), '#!/bin/sh\nset -eu\n' + body, {mode: 0o700});
   mock('bun', `if [ "$1" = --version ]; then echo "${bun}"; exit 0; fi
 echo '후속 검사 진입'
 exit 79`);
-  mock('cargo', `echo "증분 $CARGO_INCREMENTAL" >&2
+  mock('cargo', `observe() {
+  echo "증분 $CARGO_INCREMENTAL $1" >&2
+  if [ "$FAIL_AT" = "$1" ]; then exit 101; fi
+}
 case " $* " in
-  *' -p spinon-core '*) exit 0 ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${touch.join(" ")} '*) printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-core '*) observe core ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${touch.join(" ")} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  ' test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests:: ') observe styles ;;
+  ' test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests:: ') observe embedded ;;
   *) exit 78 ;;
 esac`);
   const env = {...process.env, PATH: dir + ':' + process.env.PATH, REPORT: output, STATUS: String(status)};
+  env.FAIL_AT = fail ? through : '';
   if (incremental === undefined) delete env.CARGO_INCREMENTAL;
   else env.CARGO_INCREMENTAL = incremental;
   const result = spawnSync('sh', ['tools/ci/regression.sh'], {cwd: root, encoding: 'utf8', env});
   assert.ifError(result.error);
-  assert.deepEqual(result.stderr.match(/^증분 .*$/gm), Array(2).fill('증분 ' + (incremental ?? '0')), result.stderr);
+  const expected = stages.slice(0, stages.indexOf(through) + 1);
+  assert.deepEqual(result.stderr.match(/^증분 .*$/gm),
+    expected.map(name => '증분 ' + (incremental ?? '0') + ' ' + name), result.stderr);
   return result;
 }
 
 test('활성 입력 조회가 통과해야 후속 검사에 진입하며 호출자의 증분 설정을 유지한다', t => {
   for (const value of [undefined, '1']) {
-    const {status, stdout} = run(t, probe + 'ok' + passed.join(''), 0, value);
+    const {status, stdout} = run(t, probe + 'ok' + passed.join(''), 0, value, 'embedded');
     assert.equal(status, 79);
     assert.match(stdout, /후속 검사 진입/);
+  }
+});
+
+test('지연 스타일과 내장 그래프 검사 중 처음 실패한 단계에서 멈춘다', t => {
+  for (const stage of ['styles', 'embedded']) {
+    const {status, stdout} = run(t, probe + 'ok' + passed.join(''), 0, '1', stage, true);
+    assert.equal(status, 101);
+    assert.doesNotMatch(stdout, /후속 검사 진입/);
   }
 });
 
