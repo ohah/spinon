@@ -22,13 +22,13 @@ const server=createServer((req,res)=>{
 function publish(base,files) {
   for (const [id,body] of Object.entries(files)) pages.set('/'+base+'/'+id,body);
 }
-async function measure(page,base) {
+async function measure(page,base,selector='.tag') {
   const url='http://127.0.0.1:'+server.address().port+'/'+base+'/index.html';
   await page.send('Page.navigate',{url});
   for (let i=0;i<100;i++) {
     await new Promise(resolve=>setTimeout(resolve,25));
     const {result}=await page.send('Runtime.evaluate',{returnByValue:true,expression:
-      '(()=>{const n=document.querySelector(".tag");if(location.href!=='+JSON.stringify(url)+
+      '(()=>{const n=document.querySelector('+JSON.stringify(selector)+');if(location.href!=='+JSON.stringify(url)+
       '||document.readyState!=="complete"||!n)return;const {x,width,height}=n.getBoundingClientRect();'+
       'return {x,width,height,color:getComputedStyle(n).color,text:n.textContent}})()'});
     if (result.value) return result.value;
@@ -38,6 +38,11 @@ async function measure(page,base) {
 async function observe({page,browserVersion}) {
   await page.send('Page.enable');
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:480,deviceScaleFactor:1,mobile:true});
+  if (process.argv.includes('--classes')) {
+    const {observeClasses}=await import('./class-modules.mjs');
+    const rows=await observeClasses({dir,page,publish,measure,packet:process.argv.includes('--packet')});
+    return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
+  }
   const order=['base.css','component.css','last.css'];
   const previous=new Map(),rows=[];
   for (const margin of [9,27]) {

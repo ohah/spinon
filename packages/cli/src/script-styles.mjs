@@ -1,33 +1,52 @@
 import {lstatSync} from 'node:fs';
 import {join,relative,sep} from 'node:path';
 import {Diagnostic,demand} from './common.mjs';
+import {classModule} from './css-classes.mjs';
 import {graphStyle} from './graph-font.mjs';
 
 const style=/\.css(?:[?#]|$)/i;
 const prefix='\0spinon:sheet/';
 const alias='spinon-entry.css';
 
-// 빈 ESM으로 가져오기 위치를 유지한다. CSS 원문은 그래프를 닫을 때 기존 CSS 판독기로 읽는다.
+// ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
 export function scriptStyles(root,css) {
   const requests=new Map(),edges=new Map();
-  let unknownStyle=false,captured,failure;
+  const modules=new Map();
+  const load=name=>modules.get(name)?.js ?? 'export {};';
+  let unknownStyle=false,captured,failure,available=1048576;
   const isProject=id=>id?.startsWith(root+sep) && !id.includes(sep+'node_modules'+sep);
   const viteId=name=>prefix+name+'.js';
   function request(file,value,parent,node) {
     if (!style.test(value)) return;
     const {line,column}=node.loc.start;
     const location={file,line,column:column+1};
-    demand(parent.type==='ImportDeclaration' && !parent.specifiers.length,
+    const local=value.endsWith('.module.css');
+    demand(parent.type==='ImportDeclaration' && (local || !parent.specifiers.length),
       'BUILD','전역 CSS는 값 바인딩 없는 정적 import로 가져오세요.',location);
     const depth=file.split('/').length-1;
     const start=depth?'../'.repeat(depth):'./';
     const name=value.slice(start.length);
-    demand(value.startsWith(start) && (name==='App.css' ||
+    demand(value.startsWith(start) && (local ? /^[a-z0-9_-]{1,60}\.module\.css$/.test(name) : name==='App.css' ||
       (/^[a-z0-9_-]{1,64}\.css$/.test(name) && name!=='app.css')),
       'BUILD','프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.',location);
     const stat=lstatSync(join(root,name),{throwIfNoEntry:false});
     demand(stat?.isFile() && stat.size>0 && stat.size<=1048576,
       'BUILD','CSS 파일이 없거나 비어 있거나 1 MiB 이하의 일반 파일이 아닙니다.',location);
+    if (local) {
+      if (!modules.has(name)) {
+        demand(modules.size<31,'BUILD','진입점과 스타일 전체는 최대 32개입니다.',location);
+        const sheet=classModule(root,name,available);
+        modules.set(name,sheet);
+        available-=Buffer.byteLength(sheet.source);
+      }
+      const {classes}=modules.get(name);
+      for (const s of parent.specifiers) {
+        if (s.type!=='ImportSpecifier' || s.importKind==='type') continue;
+        const key=s.imported.name??s.imported.value;
+        demand(key==='default' || Object.hasOwn(classes,key),'BUILD','스타일에 없는 클래스입니다.',
+          {file,line:s.loc.start.line,column:s.loc.start.column+1});
+      }
+    }
     const id=join(root,file);
     if (!requests.has(id)) requests.set(id,new Map());
     const records=requests.get(id);
@@ -54,7 +73,7 @@ export function scriptStyles(root,css) {
         // 원본을 검사하지 않는 패키지에서 들어온 CSS도 빈 모듈로 사라지지 않게 한다.
         const owners=graph.getIncomingConnections(m);
         const name=relative(root,m.resource);
-        if (!owners.length || owners.some(c=>c.dependency?.type!=='esm import' ||
+        if (!owners.length || owners.some(c=>!['esm import','esm import specifier'].includes(c.dependency?.type) ||
           requests.get(c.originModule?.resource)?.get(name)?.specifier!==c.dependency.request)) unknownStyle=true;
         continue;
       }
@@ -113,13 +132,20 @@ export function scriptStyles(root,css) {
     if (explicit) demand(css,'BUILD','App.css의 내용을 확인하세요.',explicit);
     const separate=explicit && names.at(-1)!=='App.css';
     if (separate) demand(!order.has(alias),'BUILD','App.css를 중간에 배치하면 '+alias+' 이름은 예약됩니다.',order.get(alias));
-    const resources=names.map(name=>name==='App.css'?(separate?alias:'app.css'):name);
-    const styleImports=names.map((name,i)=>({...order.get(name),resourceId:resources[i]}));
+    const generated=new Map();
+    if (separate) generated.set(alias,{file:'App.css',source:css});
+    for (const sheet of modules.values()) {
+      demand(!order.has(sheet.id),'BUILD','생성된 CSS Modules 자원과 이름이 겹칩니다.',order.get(sheet.id));
+      generated.set(sheet.id,sheet);
+    }
+    const resources=names.map(name=>name==='App.css'?(separate?alias:'app.css'):modules.get(name)?.id??name);
+    const styleImports=names.map((name,i)=>({...order.get(name),resourceId:resources[i],
+      ...(modules.has(name) && {classes:modules.get(name).classes})}));
     const children=resources.filter(id=>id!=='app.css');
     const before=children.map(id=>'@import "./'+id+'";\n').join('');
     const webCss=before+(separate?'':css);
     try {
-      const result=graphStyle(root,webCss,separate?{id:alias,source:css}:undefined);
+      const result=graphStyle(root,webCss,generated);
       return {result,styleImports,webCss};
     } catch(error) {
       // 생성한 가져오기 행을 원래 App.css의 행 번호에 포함하지 않는다.
@@ -131,5 +157,6 @@ export function scriptStyles(root,css) {
     }
   }
   return {request,viteResolve,viteModule,rspackModules,capture,read,
-    viteLoad:id=>id.startsWith(prefix)?'export {};':undefined};
+    rspackLoad:id=>load(relative(root,id)),
+    viteLoad:id=>id.startsWith(prefix)?load(id.slice(prefix.length,-3)):undefined};
 }

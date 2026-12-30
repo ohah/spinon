@@ -5,7 +5,8 @@ import { Diagnostic, demand } from './common.mjs';
 
 const limit=1048576;
 const head=/^[\t\n\f\r ]*@import "\.\/([a-z0-9_-]{1,64}\.css)";/;
-function read(directory,file,available) {
+export const unsupportedStyleIndex=source=>source.search(/@|\\|(?:url|image-set|image|src)\s*\(/i);
+export function readStylesheet(directory,file,available) {
   let fd;
   try {
     fd=openSync(join(directory,file),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
@@ -19,11 +20,10 @@ function read(directory,file,available) {
 }
 
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
-export function importedStyles(directory,css,extractFont,app) {
+export function importedStyles(directory,css,extractFont,generated) {
   const sheets=new Map();
   let remaining=limit,mobileBytes=0,font;
-  function visit(id,source,appFile=false) {
-    const file=id==='app.css'||appFile?'App.css':id;
+  function visit(id,source,file=id==='app.css'?'App.css':id) {
     const fail=(message,offset=0)=>{
       const prefix=source.slice(0,offset).split(/\r\n?|\n/);
       throw new Diagnostic('BUILD',message,{file,line:prefix.length,column:prefix.at(-1).length+1});
@@ -37,8 +37,9 @@ export function importedStyles(directory,css,extractFont,app) {
       const child=match[1];
       if (sheets.has(child) || sheets.size===32) fail('중복 또는 순환 참조와 스타일 32개 한도를 확인하세요.',source.length-body.length+match[0].indexOf('@'));
       imports.push(child);
-      if (id==='app.css' && child===app?.id) visit(child,app.source,true);
-      else visit(child,read(directory,child,remaining));
+      const linked=id==='app.css' && generated?.get(child);
+      if (linked) visit(child,linked.source,linked.file);
+      else visit(child,readStylesheet(directory,child,remaining));
       body=body.slice(match[0].length);
     }
     let sheet;
@@ -46,7 +47,7 @@ export function importedStyles(directory,css,extractFont,app) {
     catch (error) {throw new Diagnostic('BUILD','가져온 스타일 문법을 확인하세요.',{file,line:error.line,column:error.column});}
     const offset=source.length-body.length;
     const validate=(start,end)=>{
-      const bad=source.slice(start,end).search(/@|\\|(?:url|image-set|image|src)\s*\(/i);
+      const bad=unsupportedStyleIndex(source.slice(start,end));
       if (bad>=0) fail('가져오기와 로컬 글꼴 하나 외의 지시문과 URL은 지원하지 않습니다.',start+bad);
     };
     const face=extractFont(sheet,file);

@@ -69,9 +69,9 @@ function extractFont(root,sheet,file,allowImports=false) {
   return font && {font,range};
 }
 
-export function graphStyle(root,css,app) {
+export function graphStyle(root,css,generated) {
   if (!css) return {css};
-  if (/@import/i.test(css)) return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),app);
+  if (/@import/i.test(css)) return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated);
   let sheet;
   try { sheet=postcss.parse(css,{from:'App.css'}); }
   catch { throw new Diagnostic('BUILD','문서 그래프의 App.css를 해석할 수 없습니다.'); }

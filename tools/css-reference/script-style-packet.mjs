@@ -10,7 +10,7 @@ import {signLocalUpdate} from '../../packages/cli/src/ota-release.mjs';
 const cli=fileURLToPath(new URL('../../packages/cli/src/main.mjs',import.meta.url));
 
 // 두 화면의 실제 그래프를 사용한다. 테스트 키는 프로세스 안에서만 보관한다.
-export async function measurePacket(dir,key,before,after) {
+export async function measurePacket(dir,key,before,after,changedId='component.css') {
   const base=join(dir,key+'-base'),directory=join(dir,key+'-candidate');
   const policy=join(dir,key+'.json'),packet=join(dir,key+'.spu');
   const {applicationId,runtimeId,target}=after.manifest;
@@ -26,7 +26,7 @@ export async function measurePacket(dir,key,before,after) {
   const run=(...flags)=>JSON.parse(execFileSync(process.execPath,[...args,...flags],{encoding:'utf8'})).data;
   const {wireBytes,sizes}=run('--dry-run');
   assert.equal(sizes.payloadBytes,after.manifest.objects.find(o=>o.id===
-    after.manifest.resources.find(r=>r.id==='component.css').objectId).sizeBytes);
+    after.manifest.resources.find(r=>r.id===changedId).objectId).sizeBytes);
   assert.equal(sizes.metadataBytes+sizes.payloadBytes,wireBytes);
   const written=run('--out',packet,'--max-wire-bytes',String(wireBytes));
   assert.equal(statSync(packet).size,wireBytes);

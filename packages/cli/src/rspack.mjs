@@ -41,6 +41,7 @@ export class SpinonRspackPlugin {
     compiler.hooks.thisCompilation.tap(name,compilation=>{
       rspack.NormalModule.getCompilationHooks(compilation).loader.tap(name,context=>{
         if (this.png) context.spinonPng = this.png.load;
+        if (this.boundary.styles) context.spinonStyle = this.boundary.styles.rspackLoad;
         context.spinonInspect = this.boundary.plugin.transform;
         if (this.component) context.spinonComponent = this.component.transform;
       });
