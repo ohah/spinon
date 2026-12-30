@@ -83,6 +83,14 @@ export function recordedFrameSources(folder,platform){
 function add(platform,hash,...path){
   records.set(join(evidence,...path),{platform,hash});
 }
+// 83876390d의 이동 시험에서 함께 실행한 취소와 드래그만 당시의 소스로 대조한다.
+const motion='s08-android-batched-motion-2026-12-31';
+export const motionArchive=join(evidence,motion);
+for(const bundler of ['vite','rspack']){
+  for(const profile of ['path','queue','cancel','pan']){
+    add('android','1beb46a8ea593072d6fce79cbaed88c09e2097ccf56cffc3a3fd23831ceed4b0',motion,bundler,profile);
+  }
+}
 const transitions='s08-android-accessibility-transitions-2026-12-29';
 add('android',android,transitions);
 const reasons='e05-tap-reasons-2026-12-29';

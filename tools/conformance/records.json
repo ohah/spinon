@@ -410,5 +410,9 @@
   "spec/internal/evidence/s08-ios-pending-taps-2026-12-31": {
     "files": 61,
     "sha256": "5e9f3901ba4c7caa1704dbece33069c98b88fb7e884c6987eaabba4b996bf3f0"
+  },
+  "spec/internal/evidence/s11-android-attach-2026-12-31": {
+    "files": 14,
+    "sha256": "cb68c3ae107eb9460eba03fd4bd7d792131e6f3d021366d2df8394942e8a997c"
   }
 }

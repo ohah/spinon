@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-ios-pending-taps-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-android-attach-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -133,7 +133,7 @@ node --test tools/conformance/check.test.mjs
 - **입력:** `320×240` CSS viewport에 고정 UI tree를 표시한 뒤 Android Activity resize/백그라운드 복귀 또는 iOS scene resize/background 전환으로 surface를 다시 만든다. 이전 generation의 pending frame을 재생성 뒤 제출하려는 negative control을 주입한다.
 - **기대:** 새 `SurfaceGeneration`과 현재 viewport로 새 frame을 만들고, 이전 generation frame은 GPU 제출 전에 거부한다. document tree/generation/revision은 화면 재생성만으로 임의 증가·초기화되지 않는다. 복구 실패는 정의된 오류 상태로 관찰 가능해야 한다.
 - **관찰:** lifecycle callback trace, document/environment/surface revision, frame ID, admission/rejection, 표면 screenshot/hash를 기록한다. 제출과 OS 표시 완료를 구분한다.
-- **플랫폼 상태:** 웹은 네이티브 표면 주입에 해당하지 않는다. Android 17 AVD와 iOS 26.2 Simulator에서 [홈 전환과 재생성](internal/evidence/s08-surface-2026-12-28/README.md)을 두 배율로 실행했다. [이전 장면의 재예약 문제](../plan/s08-surface.md)를 고쳐 이전 표면·크기 변경 전의 프레임과 중복 제출을 거부했다. iOS에서는 검증 앱이 백그라운드 콜백에 맞춰 뷰를 교체했다. 실기기와 영구 손실 시 오류 정책은 미정이므로 최종 판정은 차단이다.
+- **플랫폼 상태:** 웹은 네이티브 표면 주입에 해당하지 않는다. Android 17 AVD와 iOS 26.2 Simulator에서 [홈 전환과 재생성](internal/evidence/s08-surface-2026-12-28/README.md)을 두 배율로 실행했다. [이전 장면의 재예약 문제](../plan/s08-surface.md)를 고쳐 이전 표면·크기 변경 전의 프레임과 중복 제출을 거부했다. iOS에서는 검증 앱이 백그라운드 콜백에 맞춰 뷰를 교체했다. [Android 연결 실패](internal/evidence/s11-android-attach-2026-12-31/README.md)에서는 생성 거절과 응답 전 분리 뒤 정상 연결에서만 파일과 권한 결과를 보냈다. [보관 자료 검사](internal/evidence/x16-android-attach-2026-12-31/README.md)에 이 경로를 포함한다. 실기기 확인이 남아 있고 영구 손실 시 오류 정책은 미정이므로 최종 판정은 차단이다.
 
 ### SC-A11Y-001 · 접근성 이름과 단일 활성화
 

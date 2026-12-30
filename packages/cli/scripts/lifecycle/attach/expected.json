@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0-draft",
+  "widthOnFailure": 0,
+  "file": "cancelled",
+  "camera": "unavailable",
+  "paths": ["normal", "failed", "superseded", "late", "destroyed"],
+  "steps": ["start", "pressed", "detached", "requested", "settled", "recovered", "changing", "rebound", "fresh"],
+  "duringRequest": {"attached": false, "frames": 0, "pending": true},
+  "afterFailure": {"attached": false, "frames": 0, "pending": true, "ready": false, "elements": 0},
+  "afterRecovery": "1 FC",
+  "afterNewTap": "2 FC"
+}

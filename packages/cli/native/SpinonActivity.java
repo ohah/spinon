@@ -275,6 +275,8 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private final AtomicBoolean pendingDocument = new AtomicBoolean();
 
     private long activeFrames, frameGeneration;
+    // 편집도 epoch를 바꾼다. 표면 연결 응답은 교체와 분리만으로 무효화한다.
+    private long surfaceGeneration;
     private boolean surfaceAttached;
 
     private void updateFrames() {
@@ -574,10 +576,23 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void complete(long token, boolean ok, boolean more) {
+        complete(token, ok, more, 0);
+    }
+
+    private void complete(long token, boolean ok, boolean more, long attachment) {
         long revision = ++controlRevision;
         lastDrawSucceeded = ok;
         byte[] data = ok ? controls(host, revision) : null;
         runOnUiThread(() -> {
+            if (attachment != 0) {
+                if (attachment != surfaceGeneration || isDestroyed()) return;
+                if (ok) {
+                    surfaceAttached = true;
+                    deliverFile();
+                    deliverCamera();
+                    updateFrames();
+                }
+            } else if (ok && !surfaceAttached) return;
             if (epoch != token) return;
             pressing = 0;
             shownRevision = revision;
@@ -1049,20 +1064,20 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     @Override public void surfaceCreated(SurfaceHolder holder) {}
 
     @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+        long generation = ++surfaceGeneration;
+        surfaceAttached = false;
+        updateFrames();
         long token = invalidateFrame();
         float scale = getResources().getDisplayMetrics().density;
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         Surface surface = holder.getSurface();
         sendPlatform();
-        render.post(() -> complete(token, attach(host, surface, width, height, scale, dark)));
-        surfaceAttached = true;
-        deliverFile();
-        deliverCamera();
-        updateFrames();
+        render.post(() -> complete(token, attach(host, surface, width, height, scale, dark), true, generation));
     }
 
     @Override public void surfaceDestroyed(SurfaceHolder holder) {
+        ++surfaceGeneration;
         surfaceAttached = false;
         // SurfaceView가 창 표시 변경을 전달하는 중에는 같은 부모의 자식을 지우지 않는다.
         main.post(() -> {

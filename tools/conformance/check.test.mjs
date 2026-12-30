@@ -99,10 +99,13 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(styles.paths.length,23);
   assert.equal(styles.files,3149);
   assert.equal(styles.checks,expectedCssomChecks);
+  const life=strict.rows.find(r=>r.id==='SC-LIFE-001');
+  assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
+  assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,103);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12633);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),185);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,104);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12647);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),186);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1365,10 +1368,41 @@ test('숨긴 이미지의 상자와 원본 크기를 구분하고 빈 상태의 
   ]);
 });
 
+test('Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다',t=>{
+  const extra='spec/internal/evidence/s11-android-attach-2026-12-31';
+  const before='before/run.json',vite='vite/run.json',rspack='rspack/run.json',home='vite/home/home.json';
+  checkAppEvidence(t,'SC-LIFE-001',extra,'packages/cli/scripts/lifecycle/attach/verify.mjs',14,[
+    [['before/initial.json'],r=>{r.runs[1].steps[4].revision++;}],
+    [[before],r=>{r.runs[1].steps[4].revision--;}],
+    [[before],r=>{r.runs[2].steps[4].attached=false;}],
+    [[before],r=>{r.runs[3].steps[3].filePending=true;}],
+    [[before],r=>{r.runs[4].steps[4].camera=2;}],
+    [[vite],r=>{r.target.dex=r.test.dex;}],
+    [[rspack],r=>{r.inputs['../../../native/android.cc']='0'.repeat(64);}],
+    [[vite],r=>{r.runs[0].steps[3].attached=true;}],
+    [[vite],r=>{r.runs[1].errors=[];}],
+    [[rspack],r=>{r.runs[1].steps[4].elements=1;}],
+    [[vite,rspack],r=>{r.runs[2].steps[3].frames=2;}],
+    [[vite,rspack],r=>{r.runs[2].steps[4].attached=true;}],
+    [[vite],r=>{r.runs[2].steps[5].name='1 FCFC';}],
+    [[rspack],r=>{r.runs[3].steps[4].file=false;}],
+    [[vite],r=>{r.runs[4].steps[4].camera=0;}],
+    [[vite],r=>{r.runs[4].steps[6].ready=true;}],
+    [[rspack],r=>{r.runs[0].steps[8].node++;}],
+    [[home],r=>{r.steps[1].point[0]++;}],
+    [[home],r=>{r.steps[2].focused=true;}],
+    [[home],r=>{r.steps[3].processId='0';}],
+    [[home],r=>{r.steps[3].button.label='0 -';}],
+    [[home],r=>{r.steps[4].png=r.steps[1].png;}],
+  ]);
+});
+
 test('Android의 묶음 이동 이력과 대기 취소 및 새 접촉의 제출을 구별한다',t=>{
   const path='vite/path/run.json',queue='rspack/queue/run.json';
   const extra='spec/internal/evidence/s08-android-batched-motion-2026-12-31';
   checkAppEvidence(t,'SC-INPUT-001',extra,'packages/cli/scripts/burst/motion/verify.mjs',76,[
+    [[path],r=>{r.sources['../../../native/SpinonActivity.java']='0'.repeat(64);}],
+    [['vite/pan/run.json'],r=>{r.hostSources['SpinonActivity.java']='0'.repeat(64);}],
     [['before/path/run.json'],r=>{r.steps[3].labels=['결과 2'];}],
     [['before/queue/run.json'],r=>{r.steps[3].trace[3][0][3]=-8;}],
     [[path],r=>{r.steps[2].gesture.events[1].samples[1][0]--;}],

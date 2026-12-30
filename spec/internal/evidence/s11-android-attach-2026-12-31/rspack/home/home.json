@@ -1,0 +1,99 @@
+{
+  "app": {
+    "dex": "17346d8175a83a338aa1922c8fbf19a6fdb029be17a9b3d138b5c3dc3e27fdd1",
+    "native": "b16a5d3749d4aa0c2b1984c99eca0b79d36be4bf45e84ae845ef78e81eee9823",
+    "manifest": "562456bb12c9701d4a194b42bf14667a3fedbe91dab0b4943a72c7b042464375"
+  },
+  "driver": "3e4d028bd62abbe10a89a09539fb1b0db5b7fa5ad8a593a925add5d382189c9f",
+  "ui": "da7abdfd57034a923aa9560db4a2922ad53fdf1177143de776f781a43b1b849a",
+  "steps": [
+    {
+      "name": "start",
+      "point": null,
+      "focused": true,
+      "processId": "32637",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "0 -",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 74,
+          "y": 202,
+          "width": 693,
+          "height": 136
+        }
+      },
+      "png": "ba54951182dea8bc94434aee0fc34386a2e53da51b68a233bf72e432b67a98cd"
+    },
+    {
+      "name": "pressed",
+      "point": [
+        421,
+        270
+      ],
+      "focused": true,
+      "processId": "32637",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "1 -",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 74,
+          "y": 202,
+          "width": 693,
+          "height": 136
+        }
+      },
+      "png": "d96199450506db5f4c9e29ba7b7f72af5dd28039d586deedda614db9b22a8180"
+    },
+    {
+      "name": "home",
+      "point": null,
+      "focused": false,
+      "processId": "32637"
+    },
+    {
+      "name": "returned",
+      "point": null,
+      "focused": true,
+      "processId": "32637",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "1 -",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 74,
+          "y": 202,
+          "width": 693,
+          "height": 136
+        }
+      },
+      "png": "d96199450506db5f4c9e29ba7b7f72af5dd28039d586deedda614db9b22a8180"
+    },
+    {
+      "name": "fresh",
+      "point": [
+        421,
+        270
+      ],
+      "focused": true,
+      "processId": "32637",
+      "button": {
+        "role": "android.widget.Button",
+        "label": "2 -",
+        "value": "",
+        "enabled": true,
+        "frame": {
+          "x": 74,
+          "y": 202,
+          "width": 693,
+          "height": 136
+        }
+      },
+      "png": "2f6f3beaf3fb456cd605c563014267265420e190a75a4495525d27ee85e130e3"
+    }
+  ]
+}

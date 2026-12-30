@@ -182,11 +182,12 @@ function inspect(folder,run,bundler,profile,platform){
   }
 }
 
-export function verifyReplacement(folder,bundler,profile,platform){
-  const run=JSON.parse(readFileSync(join(folder,'run.json')));
+// 보존한 시험의 변조 검사는 사본의 실행 자료와 원본 위치의 소스 지문을 사용한다.
+export function verifyReplacement(input,bundler,profile,platform,folder=input){
+  const run=JSON.parse(readFileSync(join(input,'run.json')));
   inspect(folder,run,bundler,profile,platform);
   for(const step of run.steps){
-    const png=readFileSync(join(folder,step.action+'.png'));
+    const png=readFileSync(join(input,step.action+'.png'));
     assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     assert.equal(digest(png),step.png);
   }

@@ -112,12 +112,17 @@ Java_dev_spinon_counter_SpinonActivity_attach(JNIEnv *env, jclass, jlong ptr, jo
   if (!a->host || !a->observing) return a->result(false);
   a->window = ANativeWindow_fromSurface(env, surface);
   if (!a->window) return false;
-  if (!spinon_runtime_gpu_host_create_android(a->host, a->window, width, height, 0,
-                                              a->report, sizeof(a->report))) return a->result(false);
+  if (spinon_runtime_gpu_host_create_android(a->host, a->window, width, height, 0,
+                                             a->report, sizeof(a->report))) {
 #ifndef SPINON_CLI_PREVIEW
-  a->result(true);
+    a->result(true);
 #endif
-  return a->result(a->layout(width, height, scale, dark));
+    if (a->layout(width, height, scale, dark)) return a->result(true);
+  }
+  // 해제 보고가 원인을 덮기 전에 기록한다. 이후 갱신에서 실패한 창을 사용하지 않는다.
+  a->result(false);
+  a->detach();
+  return false;
 }
 
 extern "C" JNIEXPORT jint JNICALL

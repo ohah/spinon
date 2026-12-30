@@ -38,8 +38,9 @@ export const catalog=[
         [[cli+'async/verify.mjs',dir,...(i===runs.length-2?[]:['--records-only'])]])),
   make('DIAG',['pass','pass','pass'],'플랫폼을 지정한 개발용 CSS 진단 명령',['s08-css-diagnostic'],d=>[
     [cli+'check-css-diagnostics.mjs',d,'--verify']]),
-  make('LIFE',['na','blocked','blocked'],'표면 재생성 뒤 이전 프레임을 거부했으며 영구 손실 시 정책은 미정',
-    ['s08-surface'],d=>[[css+'lifecycle/verify.mjs',d],[cli+'rotation/verify.mjs',d+'/rotation']]),
+  make('LIFE',['na','blocked','blocked'],'이전 프레임을 거부하고 Android 연결 실패 시 응답을 보류했다. 영구 손실 정책은 미정',
+    ['s08-surface','s11-android-attach-2026-12-31'],(d,attach)=>[
+      [css+'lifecycle/verify.mjs',d],[cli+'rotation/verify.mjs',d+'/rotation'],[cli+'lifecycle/attach/verify.mjs',attach]]),
   make('A11Y',['pass','pass','pass'],'버튼 이름과 단일 활성화. Android 변경 전 처음 읽은 값의 불일치 15건, 변경 후 56단계 모두 일치',
     ['s08-button-name','j12-activation-names-2026-12-29','s08-android-accessibility-transitions-2026-12-29'],(d,current,changes)=>[
       ...both('button-name/check.mjs',d),...both('button-name/check.mjs',current),[cli+'button-name/transitions/verify.mjs',changes]]),

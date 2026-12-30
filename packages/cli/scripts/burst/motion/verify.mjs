@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mjs';
 import {sources} from './sources.mjs';
+import {motionArchive,recordedHost} from '../recorded-host.mjs';
 import {verifyReplacement} from '../replace/verify.mjs';
 
 assert.equal(process.argv.length,3);
@@ -112,7 +113,8 @@ function verify(folder,suite){
   assert.equal(run.suite,suite);
   assert.equal(run.exit,0);
   assert.deepEqual(run.device,{release:'17',sdk:'37',abi:'arm64-v8a'});
-  assert.deepEqual(run.sources,before?{...live,[host]:original}:live);
+  const recorded=before?original:recordedHost(join(motionArchive,dir),'android',live[host]);
+  assert.deepEqual(run.sources,{...live,[host]:recorded});
   apk(run.apk,motion);
   checkPublished(run.published);
   assert.deepEqual(run.steps.map(s=>s.action),suite==='path'?path:queue);
@@ -174,7 +176,8 @@ assert.equal(cuts.size,4);
 // 기존 adb 입력 경로로 전송한 취소와 실제 이동도 현재 앱의 복원 제출과 대조한다.
 for(const bundler of ['vite','rspack']){
   for(const profile of ['cancel','pan']){
-    const result=verifyReplacement(join(base,bundler,profile),bundler,profile,'android');
+    const result=verifyReplacement(join(base,bundler,profile),bundler,profile,'android',
+      join(motionArchive,bundler,profile));
     assert.equal(result.steps,5);
     assert.equal(result.controls,profile==='cancel'?33:12);
   }
