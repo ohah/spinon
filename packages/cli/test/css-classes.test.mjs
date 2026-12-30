@@ -3,6 +3,7 @@ import {mkdirSync,mkdtempSync,realpathSync,rmSync,symlinkSync,writeFileSync} fro
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+import {preprocessCSS,resolveConfig} from 'vite';
 import {compile} from '../src/bundle.mjs';
 import {classModule} from '../src/css-classes.mjs';
 import {developmentChunks} from '../src/dev-chunks.mjs';
@@ -103,3 +104,99 @@ for (const bundler of ['vite','rspack']) {
     await assert.rejects(run(),e=>at('card.module.css',2)(e) && e.details.column===22);
   });
 }
+
+test('선언 순서와 중복, 간접 조합과 선택자 목록은 Vite의 내보내기를 따른다',async t=>{
+  const {root,save}=setup(t);
+  const file='card.module.css';
+  const config=await resolveConfig({configFile:false,root,css:{modules:{generateScopedName:'spm_4_card_[local]'}}},'build');
+  for (const css of [
+    '.box{height:32px}.ink{color:green}.card{composes:box ink;margin-left:9px}.note{composes:card}',
+    '.a{}.b{composes:a}.c{composes:b a}',
+    '.a{}.b{composes:a}.c{composes:b;composes:a}',
+    '.a{}.b,.c{composes:a}',
+    '.a{}.b{composes:a}.b{color:red}.c{composes:b}',
+    '.a{}\n.b{ /* 첫째 */ composes: a; color:blue; /* 둘째 */ content:"composes:a" }',
+  ]) {
+    save(file,css);
+    const original=await preprocessCSS(css,join(root,file),config);
+    const out=classModule(root,file,1048576);
+    assert.deepEqual(out.classes,{...original.modules});
+    assert.equal(out.originalBytes,Buffer.byteLength(css));
+    assert.equal(out.source,original.code);
+    const bindings=await import('data:text/javascript;base64,'+Buffer.from(out.js).toString('base64'));
+    assert.deepEqual(bindings.default,out.classes);
+    for (const [key,value] of Object.entries(out.classes)) assert.equal(bindings[key],value);
+  }
+});
+
+test('조합의 출처와 순환, 중복 확장 크기를 선언 위치에서 검증한다',t=>{
+  const {root,save}=setup(t);
+  const file='card.module.css';
+  const read=budget=>classModule(root,file,1048576,budget);
+  for (const bad of [
+    '.b{composes:b}', '.b{composes:c}.c{}', '.a{composes:a}', '.b:hover{composes:a}',
+    '.b.c{composes:a}', '.b > .c{composes:a}', '.b{composes:a!important}', '.b{composes:global(a)}',
+    '.b{composes:a from "./other.module.css"}', '.b{composes:a}.a{composes:b}',
+    '.b{composes:absent}', '.b{compose-with:a}', '.b{composes:}', '.a,.b{composes:a}',
+  ]) {
+    save(file,'.a{}\n'+bad);
+    assert.throws(()=>read(),at(file,2),bad);
+  }
+  save(file,'.a{}\n.b{composes:a}');
+  const size=' spm_4_card_a'.length;
+  assert.equal(read(size).compositionBytes,size);
+  assert.throws(()=>read(size-1),e=>at(file,2)(e) && e.details.column===4);
+  save(file,'.a0{}'+Array.from({length:24},(_,i)=>'.a'+(i+1)+'{composes:a'+i+' a'+i+'}').join(''));
+  assert.throws(()=>read(),e=>at(file,1)(e) && e.message.includes('1 MiB'));
+});
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 같은 파일의 조합 값만 JS로 보내고 CSS와 PNG 참조를 보존한다',async t=>{
+    const {root,save}=setup(t);
+    save('App.jsx',"import s,{featured} from './card.module.css';"+
+      "export default function App(){return <div className={s.card}><div className={featured}/></div>}");
+    save('tile.png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nGP4z8DwHwwZGP7///+foQEAR0sIef1ucm8AAAAASUVORK5CYII=','base64'));
+    const content=key=>'.base{height:12px;background:url("./tile.png")}.ink{color:red}'+
+      '.card{composes:base ink;margin:1px}.featured{composes:'+key+';width:4px}';
+    for (const platform of ['web','android','ios']) {
+      const build=async key=>{
+        save('card.module.css',content(key));
+        const result=await compile(root,platform,'production',bundler,true,'document');
+        const {classes,resourceId}=result.styleImports[0];
+        assert.equal(classes.card,'spm_4_card_card spm_4_card_base spm_4_card_ink');
+        assert.equal(classes.featured,'spm_4_card_featured '+classes[key]);
+        assert.ok(result.files['app.js'].includes(classes.featured));
+        if (platform==='web') {
+          await webChunks(result);
+          assert.ok(!result.files[resourceId].includes('composes'));
+          return {style:result.files[resourceId],js:result.files['app.js']};
+        }
+        const {files,css,images,font,sheets}=result;
+        const {manifest}=snapshot(files,platform,'dev.test','runtime:1',images,css,font,sheets);
+        const sheet=manifest.resources.find(r=>r.id===resourceId);
+        assert.deepEqual(sheet.references,[{kind:'asset-url',resourceId:[...images.keys()][0]}]);
+        assert.ok(!sheets.get(resourceId).source.includes('composes'));
+        return {style:sheet,js:files['app.js']};
+      };
+      const before=await build('card'),after=await build('base');
+      assert.deepEqual(before.style,after.style);
+      assert.notEqual(before.js,after.js);
+    }
+  });
+}
+
+test('두 모듈에서 펼친 이름과 composes 제거 전 입력을 각각 합산한다',async t=>{
+  const {root,save}=setup(t);
+  save('App.jsx',"import './card.module.css';import './row.module.css';export default function App(){return <p/>}");
+  const run=()=>compile(root,'android','production','vite',true,'document');
+  const many='.a0{}'+Array.from({length:14},(_,i)=>'.a'+(i+1)+'{composes:a'+i+' a'+i+'}').join('');
+  save('card.module.css',many);
+  save('row.module.css',many);
+  const bytes=['card','row'].map(name=>classModule(root,name+'.module.css',1048576).compositionBytes);
+  assert.ok(bytes[0]+bytes[1]>1048576);
+  await assert.rejects(run(),e=>e.code==='BUILD' && e.message.includes('1 MiB'));
+  const one='.a{}.b{composes:'+' '.repeat(524288)+'a}';
+  save('card.module.css',one);
+  save('row.module.css',one);
+  await assert.rejects(run(),e=>e.code==='BUILD' && e.message.includes('1 MiB'));
+});

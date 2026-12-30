@@ -24,14 +24,16 @@ export function readStylesheet(directory,file,available) {
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
 export function importedStyles(directory,css,extractFont,generated,png=pngModules(directory)) {
   const sheets=new Map();
-  let remaining=limit,mobileBytes=0,font;
-  function visit(id,source,file=id==='app.css'?'App.css':id) {
+  let remaining=limit,webBytes=0,mobileBytes=0,font;
+  function visit(id,source,file=id==='app.css'?'App.css':id,originalBytes=0) {
     const fail=(message,offset=0)=>{
       const prefix=source.slice(0,offset).split(/\r\n?|\n/);
       throw new Diagnostic('BUILD',message,{file,line:prefix.length,column:prefix.at(-1).length+1});
     };
-    remaining-=Buffer.byteLength(source);
-    if (!source || remaining<0 || /<\/style|\0/i.test(source)) fail('빈 파일과 스타일 종료 태그, NUL, 전체 1 MiB 초과는 허용하지 않습니다.');
+    const size=Buffer.byteLength(source);
+    remaining-=originalBytes || size;
+    webBytes+=size;
+    if (!source || remaining<0 || webBytes>limit || /<\/style|\0/i.test(source)) fail('빈 파일과 스타일 종료 태그, NUL, 전체 1 MiB 초과는 허용하지 않습니다.');
     const imports=[];
     sheets.set(id,{source,imports});
     let body=source,match;
@@ -40,7 +42,7 @@ export function importedStyles(directory,css,extractFont,generated,png=pngModule
       if (sheets.has(child) || sheets.size===32) fail('중복 또는 순환 참조와 스타일 32개 한도를 확인하세요.',source.length-body.length+match[0].indexOf('@'));
       imports.push(child);
       const linked=id==='app.css' && generated?.get(child);
-      if (linked) visit(child,linked.source,linked.file);
+      if (linked) visit(child,linked.source,linked.file,linked.originalBytes);
       else visit(child,readStylesheet(directory,child,remaining));
       body=body.slice(match[0].length);
     }

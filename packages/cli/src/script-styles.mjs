@@ -13,7 +13,7 @@ export function scriptStyles(root,css,png) {
   const requests=new Map(),edges=new Map();
   const modules=new Map();
   const load=name=>modules.get(name)?.js ?? 'export {};';
-  let unknownStyle=false,captured,failure,available=1048576;
+  let unknownStyle=false,captured,failure,available=1048576,compositionBudget=1048576,outputBudget=1048576;
   const isProject=id=>id?.startsWith(root+sep) && !id.includes(sep+'node_modules'+sep);
   const viteId=name=>prefix+name+'.js';
   function request(file,value,parent,node) {
@@ -35,9 +35,11 @@ export function scriptStyles(root,css,png) {
     if (local) {
       if (!modules.has(name)) {
         demand(modules.size<31,'BUILD','진입점과 스타일 전체는 최대 32개입니다.',location);
-        const sheet=classModule(root,name,available);
+        const sheet=classModule(root,name,available,compositionBudget,outputBudget);
         modules.set(name,sheet);
-        available-=Buffer.byteLength(sheet.source);
+        available-=sheet.originalBytes;
+        outputBudget-=Buffer.byteLength(sheet.source);
+        compositionBudget-=sheet.compositionBytes;
       }
       const {classes}=modules.get(name);
       for (const s of parent.specifiers) {

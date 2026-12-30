@@ -33,8 +33,22 @@ React 문서 앱의 프로덕션 청크와 같은 방식으로 다시 빌드하�
 - 입력은 프로젝트 루트의 `이름.module.css`다. 이름은 소문자 ASCII, 숫자, 하이픈과 밑줄 1~60자다. 생성 자원은 `spm-이름.css`다. 같은 ID를 다른 스타일에서 쓰면 거부한다. 기존 스타일 파일 수와 합계 제한을 함께 적용한다.
 - 클래스 이름은 ASCII 영문 또는 밑줄로 시작하고 뒤에 영문·숫자·하이픈·밑줄을 쓴다. `default`와 `__proto__`는 사용할 수 없다. 같은 파일의 키는 기본 객체와 이름별 내보내기에서 같은 값을 갖는다. styleImports에는 해당 파일의 원래 키에서 생성 이름으로 가는 classes 객체도 담긴다.
 - [클래스 변환](../../packages/cli/src/css-classes.mjs)은 일반 선언을 가진 최상위 클래스 규칙과 빈 규칙을 처리한다. 클래스 조합과 목록, 자손·자식·인접·후속 형제 결합자 및 active, focus, hover, disabled, checked, first-child, last-child 의사 클래스를 허용한다. 선택자를 인식하는 것과 각 런타임에서 상태 변화를 제공하는 범위는 별개다.
-- Lightning CSS로 선택자별 내보내기를 추출해 `spm_이름길이_이름_키`를 확인하고 선택자의 클래스만 치환한다. 선언·주석·문자열은 원문을 사용한다. 이름으로 가져온 키가 없거나 외부 참조, 가져오기 지시문, 이스케이프, 중첩 규칙, composes, global·local 전환을 쓰면 BUILD(6)다. 기본 객체의 속성 접근은 JS에서 평가한다.
+- Lightning CSS로 선택자별 내보내기를 추출해 `spm_이름길이_이름_키`를 확인하고 선택자의 클래스를 치환한다. 아래 조합 지시문을 제외한 선언은 원문을 따른다. 이름으로 가져온 키가 없거나 외부 참조, 가져오기 지시문, 이스케이프, 중첩 규칙, 외부 클래스 조합, global·local 전환을 쓰면 BUILD(6)다. 기본 객체의 속성 접근은 JS에서 평가한다.
 - [같은 이름을 쓰는 두 파일](evidence/c02-style-modules-2026-12-30/README.md)의 Chrome 결과, Android·iOS 그래프와 서명 파일을 대조했다. 선언 값만 수정하면 나머지 파일의 해시는 바뀌지 않는다.
+
+## 같은 파일의 클래스 조합
+
+```css
+.box { height: 32px; color: red }
+.ink { color: green }
+.card { composes: box ink }
+.featured { composes: card; margin-left: 9px }
+```
+
+- [로컬 클래스 변환](../../packages/cli/src/css-classes.mjs)은 card.module.css에서 featured를 `spm_4_card_featured spm_4_card_card spm_4_card_box spm_4_card_ink`로 내보낸다. 기본 객체의 속성, 이름별 내보내기와 styleImports의 classes 값이 같다. 조합은 JS에서 클래스 이름을 나열한다. 웹과 모바일 CSS에서는 composes 선언만 빼고 규칙과 나머지 선언의 순서를 유지한다. 같은 우선순위의 색은 CSS의 선언 순서가 결정한다.
+- 소문자 composes의 값은 같은 파일에서 앞서 선언한 키를 공백으로 나열한다. 조합 대상은 클래스 하나 또는 각각 클래스 하나인 선택자 목록이다. 이미 조합한 키를 가져오면 그 키가 내보내는 전체 값을 이어 붙인다. 여러 선언과 여러 경로의 중복 이름도 나타난 순서대로 유지한다.
+- 선언되지 않은 키, 자기 참조와 순환, 다른 조합이 이미 가져간 클래스에 다시 composes 추가, 같은 목록 안의 키를 서로 참조, 외부 파일과 전역 이름, 복합 선택자, 중요 표시와 compose-with는 BUILD(6)다. 조합 대상이나 값을 거부하면 파일·줄·열을 보고한다. 입력 CSS와 변환한 CSS는 각각 기존 합계 한도를 지킨다. 조합으로 추가한 ASCII 이름과 구분 공백은 전체 모듈에서 합계 1 MiB까지 펼친다.
+- [Vite, Chrome과 서명 그래프 비교](evidence/c02-style-composes-2026-12-30/README.md)에서 기본 클래스의 선언만 바꾸면 CSS 객체만 달라지고, 조합 대상만 바꾸면 JS에 반영되는 것을 확인했다.
 
 ## 로컬 PNG 배경
 

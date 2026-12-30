@@ -5,7 +5,7 @@ import {measurePacket} from './script-style-packet.mjs';
 import {compile} from '../../packages/cli/src/bundle.mjs';
 import {snapshot,webChunks} from '../../packages/cli/src/graph.mjs';
 
-export async function observeClasses({dir,page,publish,measure,packet}) {
+export async function observeClasses({dir,page,publish,measure,packet,compose=false}) {
   const previous=new Map(),rows=[];
   async function boxes(base) {
     return [await measure(page,base,'#first'),await measure(page,base,'#second')];
@@ -27,6 +27,11 @@ export async function observeClasses({dir,page,publish,measure,packet}) {
       'card.module.css':'.card {height:32px;color:red}\n.featured {margin-left:'+margin+'px;color:green}',
       'row.module.css':'.card {width:78px;color:blue;height:21px}',
     };
+    if (compose) {
+      files['App.jsx']=files['App.jsx'].replace("styles.card+' '+featured","featured");
+      files['card.module.css']='.box{height:32px;color:red}.ink{color:green}'+
+        '.card{composes:box ink}.featured{composes:card;margin-left:'+margin+'px}';
+    }
     for (const [id,body] of Object.entries(files)) writeFileSync(join(dir,id),body);
     const builds=[];
     for (const bundler of ['vite','rspack']) {
@@ -34,6 +39,10 @@ export async function observeClasses({dir,page,publish,measure,packet}) {
       const {styleImports}=await webChunks(web);
       const [card,row]=styleImports;
       assert.notEqual(card.classes.card,row.classes.card);
+      if (compose) {
+        assert.equal(card.classes.featured,'spm_4_card_featured spm_4_card_card spm_4_card_box spm_4_card_ink');
+        assert.ok(!web.files[card.resourceId].includes('composes'));
+      }
       publish(bundler,web.files);
       const rendered=await boxes(bundler);
       assert.deepEqual(rendered,reference);
@@ -46,7 +55,8 @@ export async function observeClasses({dir,page,publish,measure,packet}) {
         for (const {resourceId,classes} of styleImports) {
           assert.equal(sheets.get(resourceId).source,web.files[resourceId]);
           for (const name of Object.values(classes)) {
-            assert.ok(files['app.js'].includes(name) && web.files[resourceId].includes('.'+name));
+            assert.ok(files['app.js'].includes(name));
+            for (const token of name.split(' ')) assert.ok(web.files[resourceId].includes('.'+token));
           }
         }
         const key=bundler+platform;

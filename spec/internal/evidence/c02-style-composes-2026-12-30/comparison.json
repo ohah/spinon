@@ -1,0 +1,107 @@
+[
+  {
+    "css": ".box{height:32px}.ink{color:green}.card{composes:box ink;margin-left:9px}.note{composes:card}",
+    "vite": {
+      "box": "spm_4_card_box",
+      "ink": "spm_4_card_ink",
+      "card": "spm_4_card_card spm_4_card_box spm_4_card_ink",
+      "note": "spm_4_card_note spm_4_card_card spm_4_card_box spm_4_card_ink"
+    },
+    "before": "BUILD",
+    "after": {
+      "box": "spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_box spm_4_card_ink",
+      "ink": "spm_4_card_ink",
+      "note": "spm_4_card_note spm_4_card_card spm_4_card_box spm_4_card_ink"
+    }
+  },
+  {
+    "css": ".box{color:red}.ink{composes:box}.card{composes:ink box}",
+    "vite": {
+      "box": "spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box spm_4_card_box"
+    },
+    "before": "BUILD",
+    "after": {
+      "box": "spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box"
+    }
+  },
+  {
+    "css": ".box{color:red}.ink{composes:box}.card{composes:ink;composes:box}",
+    "vite": {
+      "box": "spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box spm_4_card_box"
+    },
+    "before": "BUILD",
+    "after": {
+      "box": "spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box"
+    }
+  },
+  {
+    "css": ".box{color:red}.ink{composes:box}.ink{color:blue}.card{composes:ink}",
+    "vite": {
+      "box": "spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box"
+    },
+    "before": "BUILD",
+    "after": {
+      "box": "spm_4_card_box",
+      "card": "spm_4_card_card spm_4_card_ink spm_4_card_box",
+      "ink": "spm_4_card_ink spm_4_card_box"
+    }
+  },
+  {
+    "css": ".a{composes:b}.b{color:blue}",
+    "vite": {
+      "error": "referenced class name \"b\" in composes not found"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ".a{color:red}.b:hover{composes:a}",
+    "vite": {
+      "error": "[postcss] composition is only allowed when selector is single :local class name not in \":local(.b):hover\""
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ".a{color:red}.b,.c{composes:a}",
+    "vite": {
+      "a": "spm_4_card_a",
+      "b": "spm_4_card_b spm_4_card_a",
+      "c": "spm_4_card_c spm_4_card_a"
+    },
+    "before": "BUILD",
+    "after": {
+      "a": "spm_4_card_a",
+      "b": "spm_4_card_b spm_4_card_a",
+      "c": "spm_4_card_c spm_4_card_a"
+    }
+  },
+  {
+    "css": ".a{composes:a}",
+    "vite": {
+      "a": "spm_4_card_a spm_4_card_a"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ".a{color:red}.b{composes:a}.a{composes:b}",
+    "vite": {
+      "a": "spm_4_card_a spm_4_card_b spm_4_card_a",
+      "b": "spm_4_card_b spm_4_card_a"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  }
+]

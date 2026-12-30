@@ -24,7 +24,7 @@ function rulesOf(source,file) {
   for (const rule of rules) {
     const {line,column}=rule.source.start;
     demand(rule.type==='rule' && selector.test(rule.selector) && !rule.raws.selector &&
-      rule.nodes.every(n=>n.type==='comment' || n.type==='decl' && !/^(?:composes|compose-with)$/i.test(n.prop)),
+      rule.nodes.every(n=>n.type==='comment' || n.type==='decl' && !/^compose-with$/i.test(n.prop)),
       'BUILD','CSS Modules에는 로컬 클래스 선택자와 일반 선언만 사용할 수 있습니다.',{file,line,column});
   }
   return {rules,sheet};
@@ -47,7 +47,51 @@ function localNames(rules,file,pattern) {
   return result.exports;
 }
 
-export function classModule(root,file,available) {
+// 다른 클래스가 가져간 이름은 이후에 바꾸지 않는다. 이미 펼친 문자열만 이어서
+// 재귀 없이 소스 순서를 유지하고, 같은 이름이 두 경로로 들어와도 그대로 둔다.
+function compose(rules,file,names,available) {
+  const expanded=new Map(),used=new Set();
+  let bytes=0;
+  for (const rule of rules) {
+    const selector=rule.selector;
+    const added=[];
+    for (const decl of rule.nodes) {
+      if (decl.type!=='decl' || !/^composes$/i.test(decl.prop)) continue;
+      const {line,column}=decl.source.start;
+      const at={file,line,column};
+      const targets=selector.split(',').map(s=>s.trim());
+      const unique=new Set(targets);
+      demand(decl.prop==='composes' && !decl.important && !decl.raws.value &&
+        targets.every(s=>/^\.[a-zA-Z_][\w-]*$/.test(s)) && unique.size===targets.length &&
+        /^[a-zA-Z_][\w-]*(?:[\t\n\r\f ]+[a-zA-Z_][\w-]*)*$/.test(decl.value),
+        'BUILD','composes에는 로컬 클래스 선택자와 같은 파일의 키를 쓰세요.',at);
+      const keys=decl.value.split(/[\t\n\r\f ]+/);
+      for (const target of targets) {
+        const key=target.slice(1);
+        demand(!used.has(key),'BUILD','이미 조합에 쓰인 클래스의 composes를 바꿀 수 없습니다.',at);
+        let value=expanded.get(key)??names[key].name;
+        for (const parent of keys) {
+          demand(expanded.has(parent) && !unique.has('.'+parent),
+            'BUILD','앞에서 선언한 다른 로컬 클래스만 조합할 수 있습니다.',at);
+          const part=expanded.get(parent);
+          bytes+=1+part.length;
+          demand(bytes<=available,'BUILD','조합으로 추가되는 클래스 이름의 합계가 1 MiB를 넘습니다.',at);
+          value+=' '+part;
+          used.add(parent);
+        }
+        expanded.set(key,value);
+      }
+      added.push(decl);
+    }
+    for (const decl of added) decl.remove();
+    for (const [,key] of selector.matchAll(className)) {
+      if (!expanded.has(key)) expanded.set(key,names[key].name);
+    }
+  }
+  return {expanded,bytes};
+}
+
+export function classModule(root,file,available,compositionBudget=1048576,outputBudget=available) {
   const stem=file.slice(0,-'.module.css'.length);
   const id='spm-'+stem+'.css';
   const source=readStylesheet(root,file,available);
@@ -55,22 +99,25 @@ export function classModule(root,file,available) {
   const pattern='spm_'+stem.length+'_'+stem+'_[local]';
   const names=localNames(rules,file,pattern);
   const seen=new Set();
+  const selectors=[];
   for (const rule of rules) {
     const {line,column}=rule.source.start;
-    rule.selector=rule.selector.replace(className,(_,key)=>{
+    selectors.push(rule.selector.replace(className,(_,key)=>{
       demand(key!=='default' && key!=='__proto__' && Object.hasOwn(names,key) &&
         !names[key].composes.length && names[key].name===pattern.replace('[local]',key),
         'BUILD','CSS Modules에서 내보낼 수 없는 클래스입니다.',{file,line,column});
       seen.add(key);
       return '.'+names[key].name;
-    });
+    }));
   }
   demand(seen.size && seen.size===Object.keys(names).length,'BUILD','내보낸 클래스와 선택자가 다릅니다.',{file});
+  const {expanded,bytes}=compose(rules,file,names,compositionBudget);
+  for (const [index,rule] of rules.entries()) rule.selector=selectors[index];
   const css=sheet.toString();
-  demand(Buffer.byteLength(css)<=available,'BUILD','CSS Modules 변환 뒤 전체 스타일이 1 MiB를 넘습니다.',{file});
-  const classes=Object.fromEntries([...seen].sort().map(key=>[key,names[key].name]));
+  demand(Buffer.byteLength(css)<=outputBudget,'BUILD','CSS Modules 변환 뒤 전체 스타일이 1 MiB를 넘습니다.',{file});
+  const classes=Object.fromEntries([...seen].sort().map(key=>[key,expanded.get(key)]));
   const bindings=Object.entries(classes).map(([key,value],i)=>
     'const c'+i+'='+JSON.stringify(value)+';export {c'+i+' as '+JSON.stringify(key)+'};');
   const js=bindings.join('\n')+'\nexport default '+JSON.stringify(classes)+';';
-  return {id,file,source:css,classes,js};
+  return {id,file,source:css,classes,js,originalBytes:Buffer.byteLength(source),compositionBytes:bytes};
 }

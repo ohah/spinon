@@ -25,7 +25,8 @@ export async function measurePacket(dir,key,before,after,changedId='component.cs
   const args=[cli,'pack-local','--config',policy,'--base',base,'--graph',directory,'--json'];
   const run=(...flags)=>JSON.parse(execFileSync(process.execPath,[...args,...flags],{encoding:'utf8'})).data;
   const {wireBytes,sizes}=run('--dry-run');
-  assert.equal(sizes.payloadBytes,after.manifest.objects.find(o=>o.id===
+  // 한 객체의 원본은 압축 뒤 본문과 압축으로 줄어든 바이트를 합친 값이다.
+  assert.equal(sizes.payloadBytes+sizes.gzipSavingsBytes,after.manifest.objects.find(o=>o.id===
     after.manifest.resources.find(r=>r.id===changedId).objectId).sizeBytes);
   assert.equal(sizes.metadataBytes+sizes.payloadBytes,wireBytes);
   const written=run('--out',packet,'--max-wire-bytes',String(wireBytes));

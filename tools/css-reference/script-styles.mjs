@@ -45,7 +45,8 @@ async function observe({page,browserVersion}) {
   }
   if (process.argv.includes('--classes')) {
     const {observeClasses}=await import('./class-modules.mjs');
-    const rows=await observeClasses({dir,page,publish,measure,packet:process.argv.includes('--packet')});
+    const rows=await observeClasses({dir,page,publish,measure,packet:process.argv.includes('--packet'),
+      compose:process.argv.includes('--compose')});
     return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
   }
   const order=['base.css','component.css','last.css'];
