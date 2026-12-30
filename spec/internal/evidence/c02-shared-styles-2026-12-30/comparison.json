@@ -1,0 +1,553 @@
+{
+  "baseline": "3cfe1089fd13bd5590a9ba679d01f295de4d1ae1",
+  "before": [
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    }
+  ],
+  "after": [
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "web",
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "android",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "both",
+      "bundler": "vite",
+      "platform": "ios",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "web",
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "android",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "both",
+      "bundler": "rspack",
+      "platform": "ios",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "web",
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "android",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "compose",
+      "bundler": "vite",
+      "platform": "ios",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 2
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "web",
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "android",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "compose",
+      "bundler": "rspack",
+      "platform": "ios",
+      "owners": [
+        "entry"
+      ],
+      "styles": [
+        "base.css",
+        "spm-box.css",
+        "spm-row.css"
+      ],
+      "chunks": 3
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "partial",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        2,
+        19
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "vite",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "web",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "android",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    },
+    {
+      "name": "only",
+      "bundler": "rspack",
+      "platform": "ios",
+      "error": [
+        "BUILD",
+        "src/labels.js",
+        1,
+        8
+      ]
+    }
+  ]
+}

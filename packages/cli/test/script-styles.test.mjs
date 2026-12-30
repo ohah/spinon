@@ -103,6 +103,55 @@ for (const bundler of ['vite','rspack']) {
     save('last.css',face);
     await assert.rejects(build(),at('last.css'));
   });
+  test(bundler+' 지연 JS가 진입 시 적용한 스타일만 다시 쓸 수 있다',async t=>{
+    const {save,build}=setup(t,bundler);
+    const entry=source=>save('App.jsx',source+';export default function App(){return <button onClick={open}>Open</button>}');
+    const open="const open=()=>import('./src/labels')";
+    const imports="import '../base.css';\nimport {btn} from '../box.module.css';";
+    save('box.module.css','.btn{color:green}');
+    save('row.module.css','.row{composes:btn from "./box.module.css"}');
+    save('src/labels.js',imports+"\nexport const label='Loaded '+btn;");
+    for (const [name,extra] of [['box',[]],['row',['spm-row.css']]]) {
+      entry("import './base.css';\nimport './"+name+".module.css';\n"+open);
+      const order=['base.css','spm-box.css',...extra];
+      const web=await build();
+      const {styleImports}=await webChunks(web);
+      assert.deepEqual(styleImports.map(s=>s.resourceId),order);
+      assert.deepEqual(styleImports.map(s=>s.file),extra.length?['App.jsx','row.module.css','App.jsx']:['App.jsx','App.jsx']);
+      assert.equal(web.files['app.css'],order.map(id=>'@import "./'+id+'";\n').join(''));
+      for (const platform of ['ios','android']) {
+        const {files,images,css,font,sheets,styleImports:mobile}=await build(platform);
+        assert.deepEqual(mobile,styleImports);
+        const {manifest}=snapshot(files,platform,'dev.test','runtime:1',images,css,font,sheets);
+        assert.deepEqual(manifest.resources.find(r=>r.id==='app.css').references.map(r=>r.resourceId),order);
+        assert.deepEqual(manifest.chunks.filter(c=>c.resourceIds.includes('app.css')).map(c=>c.kind),['entry']);
+        assert.ok(manifest.chunks.some(c=>c.dependencies.some(d=>d.kind==='dynamic')));
+      }
+    }
+    save('src/labels.js',imports+"\nexport {btn}");
+    const reexport=await build();
+    await webChunks(reexport);
+    const maps=Object.keys(reexport.files).filter(k=>k.endsWith('.js.map') && k!=='app.js.map')
+      .map(k=>JSON.parse(reexport.files[k]));
+    const source=bundler==='vite'?'spinon/sheet/box.module.css.js':'box.module.css';
+    const map=maps.find(m=>m.sources.includes(source));
+    assert.ok(map?.mappings.length);
+    assert.ok(map.sourcesContent[map.sources.indexOf(source)].includes('spm_3_box_btn'));
+    assert.ok(maps.every(m=>m.sources.every(s=>!s.startsWith('/') && !s.includes('..'))));
+    entry("import './base.css';"+open);
+    await assert.rejects(build(),at('src/labels.js',2));
+    save('identical.css',base);
+    entry("import './identical.css';import './box.module.css';"+open);
+    await assert.rejects(build(),at('src/labels.js',1));
+    entry("import './base.css';import './box.module.css';"+open);
+    save('src/labels.js',"export const load=()=>import('../base.css')");
+    await assert.rejects(build(),at('src/labels.js',1));
+    save('src/labels.js',"export {btn} from '../box.module.css'");
+    await assert.rejects(build(),at('src/labels.js',1));
+    entry("import './box.module.css';import 'spinon:sheet/box.module.css.js';"+open);
+    save('src/labels.js',"export const btn='btn'");
+    await assert.rejects(build(),{code:'BUILD'});
+  });
   test(bundler+' 동적 경로와 잘못된 참조는 원본에서 거부한다',async t=>{
     const {dir,entry,save,build}=setup(t,bundler);
     symlinkSync(join(dir,'base.css'),join(dir,'link.css'));

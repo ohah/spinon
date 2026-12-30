@@ -26,6 +26,24 @@ React 문서 앱의 프로덕션 청크와 같은 방식으로 다시 빌드하�
 - 생성된 지시문도 기존 파일 수와 합계 한도에 포함한다. CSS 안의 중복·순환 참조는 계속 거부한다. 파일명은 위의 규칙과 App.css만 허용한다. 별칭이나 쿼리, 패키지에서 가져오는 CSS, 전역 CSS의 값 바인딩, 동적 CSS 요청과 지연 청크에서만 사용하는 스타일은 지원하지 않는다. 빌드 시 검증할 수 없는 스타일 연결은 BUILD(6)다.
 - [기준 화면과 두 번들러](evidence/c02-js-style-2026-12-30/README.md)에서 같은 클래스의 마지막 색과 각 파일이 정한 크기·위치를 대조했다. 모바일은 그래프와 변경된 객체를 비교했다.
 
+## 지연 JS에서 스타일을 재사용할 때
+
+```js
+// App.jsx
+import './base.css'
+import './box.module.css'
+const open = () => import('./src/labels.js')
+
+// src/labels.js
+import '../base.css'
+import {btn} from '../box.module.css'
+export {btn}
+```
+
+- [정적 의존성의 첫 적용](../../packages/cli/src/script-styles.mjs)에서 두 파일이 이미 들어갔다. 지연 모듈의 정적 import도 같은 루트 파일로 해석될 때만 이를 공유한다. 진입 JS의 CSS Modules가 composes로 가져온 모듈도 포함한다. 스타일 적용 순서와 첫 위치는 유지한다. 모바일에서 스타일은 계속 진입 청크가 소유한다.
+- 자동으로 읽은 App.css나 CSS 안의 @import만으로는 JS의 첫 참조가 성립하지 않는다. 내용이 같아도 경로가 다른 파일, 지연 모듈에서 처음 가져오는 스타일, CSS 자체의 동적 import, CSS 파일에서 직접 export하는 구문은 BUILD(6)다.
+- 기존 JS 바인딩을 다른 JS에서 가져갈 수 있다. Vite의 소스맵은 `spinon/sheet/box.module.css.js`, Rspack은 `box.module.css`에 생성한 JS를 기록한다. Vite의 내부 주소는 앱에서 직접 참조할 수 없다. [두 번들러와 기준 HTML](evidence/c02-shared-styles-2026-12-30/README.md)에서 버튼을 두 번 누르는 동안 적용 순서를 대조했다.
+
 ## CSS Modules의 로컬 클래스
 
 같은 정적 경로에서 `import styles, { featured } from './card.module.css'`와 `import { card as row } from './row.module.css'`를 지원한다. JSX에서는 `styles.card`, `featured`, `row`로 사용한다. 두 번들러에 공통 ESM 바인딩을 제공하므로 번들러 기본 설정의 내보내기 방식에 의존하지 않는다.

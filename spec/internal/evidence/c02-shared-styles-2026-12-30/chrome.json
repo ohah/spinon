@@ -1,0 +1,250 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "viewport": [
+    320,
+    480
+  ],
+  "scale": 1,
+  "rows": {
+    "expected": [
+      {
+        "text": "Start",
+        "x": 8,
+        "width": 96,
+        "height": 32,
+        "color": "rgb(255, 0, 0)"
+      },
+      {
+        "text": "Loaded",
+        "x": 8,
+        "width": 72,
+        "height": 32,
+        "color": "rgb(0, 128, 0)"
+      },
+      {
+        "text": "Start",
+        "x": 8,
+        "width": 96,
+        "height": 32,
+        "color": "rgb(255, 0, 0)"
+      }
+    ],
+    "builds": [
+      {
+        "bundler": "vite",
+        "samples": [
+          {
+            "box": {
+              "text": "Start",
+              "x": 8,
+              "width": 96,
+              "height": 32,
+              "color": "rgb(255, 0, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          },
+          {
+            "box": {
+              "text": "Loaded",
+              "x": 8,
+              "width": 72,
+              "height": 32,
+              "color": "rgb(0, 128, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          },
+          {
+            "box": {
+              "text": "Start",
+              "x": 8,
+              "width": 96,
+              "height": 32,
+              "color": "rgb(255, 0, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          }
+        ],
+        "styleImports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          },
+          {
+            "file": "row.module.css",
+            "line": 1,
+            "column": 24,
+            "specifier": "./box.module.css",
+            "resourceId": "spm-box.css",
+            "classes": {
+              "btn": "spm_3_box_btn"
+            }
+          },
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 28,
+            "specifier": "./row.module.css",
+            "resourceId": "spm-row.css",
+            "classes": {
+              "row": "spm_3_row_row spm_3_box_btn"
+            }
+          }
+        ],
+        "mobile": [
+          {
+            "platform": "android",
+            "owners": [
+              "entry"
+            ],
+            "dynamic": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-w1WDqg4d.js",
+                "chunkId": "chunk-w1WDqg4d.js"
+              }
+            ]
+          },
+          {
+            "platform": "ios",
+            "owners": [
+              "entry"
+            ],
+            "dynamic": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-w1WDqg4d.js",
+                "chunkId": "chunk-w1WDqg4d.js"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "samples": [
+          {
+            "box": {
+              "text": "Start",
+              "x": 8,
+              "width": 96,
+              "height": 32,
+              "color": "rgb(255, 0, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          },
+          {
+            "box": {
+              "text": "Loaded",
+              "x": 8,
+              "width": 72,
+              "height": 32,
+              "color": "rgb(0, 128, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          },
+          {
+            "box": {
+              "text": "Start",
+              "x": 8,
+              "width": 96,
+              "height": 32,
+              "color": "rgb(255, 0, 0)"
+            },
+            "sheets": 1,
+            "styles": [
+              "base.css",
+              "spm-box.css",
+              "spm-row.css"
+            ]
+          }
+        ],
+        "styleImports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          },
+          {
+            "file": "row.module.css",
+            "line": 1,
+            "column": 24,
+            "specifier": "./box.module.css",
+            "resourceId": "spm-box.css",
+            "classes": {
+              "btn": "spm_3_box_btn"
+            }
+          },
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 28,
+            "specifier": "./row.module.css",
+            "resourceId": "spm-row.css",
+            "classes": {
+              "row": "spm_3_row_row spm_3_box_btn"
+            }
+          }
+        ],
+        "mobile": [
+          {
+            "platform": "android",
+            "owners": [
+              "entry"
+            ],
+            "dynamic": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-2.js",
+                "chunkId": "chunk-2.js"
+              }
+            ]
+          },
+          {
+            "platform": "ios",
+            "owners": [
+              "entry"
+            ],
+            "dynamic": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-2.js",
+                "chunkId": "chunk-2.js"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

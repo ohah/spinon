@@ -44,6 +44,11 @@ async function observe({page,browserVersion}) {
       urls:process.argv.includes('--urls')});
     return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
   }
+  if (process.argv.includes('--shared')) {
+    const {observeShared}=await import('./shared-styles.mjs');
+    const rows=await observeShared({dir,page,publish,measure});
+    return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
+  }
   if (process.argv.includes('--files')) {
     const {observeFiles}=await import('./class-files.mjs');
     const rows=await observeFiles({dir,page,publish,measure,packet:process.argv.includes('--packet')});

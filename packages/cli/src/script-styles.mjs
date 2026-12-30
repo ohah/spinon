@@ -5,7 +5,8 @@ import {classModules} from './css-classes.mjs';
 import {graphStyle} from './graph-font.mjs';
 
 const style=/\.css(?:[?#]|$)/i;
-const prefix='\0spinon:sheet/';
+// NUL로 시작하면 Vite가 이 바인딩만 남은 지연 청크의 소스맵을 생략한다.
+const prefix='spinon:sheet/';
 const alias='spinon-entry.css';
 
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
@@ -48,6 +49,7 @@ export function scriptStyles(root,css,png) {
   }
 
   function viteResolve(id,importer) {
+    demand(!id.startsWith(prefix),'BUILD','스타일의 내부 모듈 주소를 직접 가져올 수 없습니다.');
     if (!style.test(id)) return;
     const name=id.split('/').at(-1);
     demand(requests.get(importer)?.get(name)?.specifier===id,
@@ -67,7 +69,7 @@ export function scriptStyles(root,css,png) {
         // 원본을 검사하지 않는 패키지에서 들어온 CSS도 빈 모듈로 사라지지 않게 한다.
         const owners=graph.getIncomingConnections(m);
         const name=relative(root,m.resource);
-        if (!owners.length || owners.some(c=>!['esm import','esm import specifier'].includes(c.dependency?.type) ||
+        if (!owners.length || owners.some(c=>!['esm import','esm import specifier','esm export import specifier'].includes(c.dependency?.type) ||
           requests.get(c.originModule?.resource)?.get(name)?.specifier!==c.dependency.request)) unknownStyle=true;
         continue;
       }
@@ -124,8 +126,11 @@ export function scriptStyles(root,css,png) {
         if (isProject(children[i])) pending.push({id:children[i],parent:id});
       }
     }
-    for (const records of requests.values()) for (const origin of records.values()) {
-      demand(reached.has(origin),'BUILD','CSS를 가져오는 모듈은 진입점에서 정적으로 연결해야 합니다.',origin);
+    for (const [id,records] of requests) for (const [name,origin] of records) {
+      if (reached.has(origin)) continue;
+      // 지연 모듈도 번들러가 같은 파일을 해석했고 진입점에서 이미 적용한 경우만 공유한다.
+      const shared=!visited.has(id) && order.has(name) && edges.get(id)?.includes(join(root,name));
+      demand(shared,'BUILD','지연 모듈에서는 진입점에서 이미 가져온 CSS만 사용할 수 있습니다.',origin);
     }
     const names=[...order.keys()];
     const explicit=order.get('App.css');

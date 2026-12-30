@@ -1,0 +1,223 @@
+{
+  "initial": [
+    {
+      "decl": "import {btn} from '../box.module.css';export {btn}",
+      "bundler": "vite",
+      "keys": [
+        "app.js",
+        "chunk-w1WDqg4d.js",
+        "app.js.map"
+      ],
+      "missing": [
+        [
+          "chunk-w1WDqg4d.js",
+          48,
+          "var c0 = \"spm_3_box_btn\";\nexport { c0 as btn };\n"
+        ]
+      ],
+      "status": "웹 ESM 파일과 소스맵 쌍이 필요합니다."
+    },
+    {
+      "bundler": "rspack",
+      "decl": "import {btn} from '../box.module.css';export {btn}",
+      "status": "원본에서 확인할 수 없는 CSS 참조입니다."
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button;",
+      "bundler": "vite",
+      "keys": [
+        "app.js",
+        "chunk-DE9gA0aG.js",
+        "app.js.map",
+        "chunk-DE9gA0aG.js.map"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button;",
+      "bundler": "rspack",
+      "keys": [
+        "app.js.map",
+        "0.js",
+        "0.js.map",
+        "chunk-2.js.map",
+        "chunk-2.js",
+        "app.js"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button+' loaded';",
+      "bundler": "vite",
+      "keys": [
+        "app.js",
+        "chunk-C__liQT2.js",
+        "app.js.map",
+        "chunk-C__liQT2.js.map"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button+' loaded';",
+      "bundler": "rspack",
+      "keys": [
+        "app.js.map",
+        "0.js",
+        "0.js.map",
+        "chunk-2.js.map",
+        "chunk-2.js",
+        "app.js"
+      ],
+      "missing": [],
+      "status": "ok"
+    }
+  ],
+  "corrected": [
+    {
+      "decl": "import {btn} from '../box.module.css';export {btn}",
+      "bundler": "vite",
+      "sources": [
+        [
+          "spinon/sheet/box.module.css.js"
+        ]
+      ],
+      "hasContent": [
+        true
+      ],
+      "keys": [
+        "app.js",
+        "chunk-w1WDqg4d.js",
+        "app.js.map",
+        "chunk-w1WDqg4d.js.map"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn} from '../box.module.css';export {btn}",
+      "bundler": "rspack",
+      "sources": [
+        [
+          "webpack/runtime/esm_register_module"
+        ],
+        [
+          "box.module.css",
+          "src/labels.js"
+        ]
+      ],
+      "hasContent": [
+        false,
+        true
+      ],
+      "keys": [
+        "app.js.map",
+        "0.js",
+        "0.js.map",
+        "chunk-2.js.map",
+        "chunk-2.js",
+        "app.js"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button;",
+      "bundler": "vite",
+      "sources": [
+        [
+          "spinon/sheet/box.module.css.js",
+          "src/labels.js"
+        ]
+      ],
+      "hasContent": [
+        true
+      ],
+      "keys": [
+        "app.js",
+        "chunk-DE9gA0aG.js",
+        "app.js.map",
+        "chunk-DE9gA0aG.js.map"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button;",
+      "bundler": "rspack",
+      "sources": [
+        [
+          "webpack/runtime/esm_register_module"
+        ],
+        [
+          "box.module.css",
+          "src/labels.js"
+        ]
+      ],
+      "hasContent": [
+        false,
+        true
+      ],
+      "keys": [
+        "app.js.map",
+        "0.js",
+        "0.js.map",
+        "chunk-2.js.map",
+        "chunk-2.js",
+        "app.js"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button+' loaded';",
+      "bundler": "vite",
+      "sources": [
+        [
+          "spinon/sheet/box.module.css.js",
+          "src/labels.js"
+        ]
+      ],
+      "hasContent": [
+        true
+      ],
+      "keys": [
+        "app.js",
+        "chunk-C__liQT2.js",
+        "app.js.map",
+        "chunk-C__liQT2.js.map"
+      ],
+      "missing": [],
+      "status": "ok"
+    },
+    {
+      "decl": "import {btn as button} from '../box.module.css';export const btn=button+' loaded';",
+      "bundler": "rspack",
+      "sources": [
+        [
+          "webpack/runtime/esm_register_module"
+        ],
+        [
+          "box.module.css",
+          "src/labels.js"
+        ]
+      ],
+      "hasContent": [
+        false,
+        true
+      ],
+      "keys": [
+        "app.js.map",
+        "0.js",
+        "0.js.map",
+        "chunk-2.js.map",
+        "chunk-2.js",
+        "app.js"
+      ],
+      "missing": [],
+      "status": "ok"
+    }
+  ]
+}
