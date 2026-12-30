@@ -1,0 +1,379 @@
+{
+  "baseline": "1e19e84e1d5deb5fc3a9f6bfce8b7a9dbdc5ca69",
+  "before": [
+    {
+      "css": ".card{composes:box ink from \"./base.module.css\";color:red}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_4_base_box spm_4_base_ink"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_4_card_card{color:red}"
+      },
+      "vite": [
+        "BUILD",
+        1,
+        7
+      ],
+      "rspack": [
+        "BUILD",
+        1,
+        7
+      ]
+    },
+    {
+      "css": ".card{composes:row from './theme.module.css'}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_5_theme_row spm_4_base_box"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_5_theme_row{margin-left:9px}.spm_4_card_card{}"
+      },
+      "vite": [
+        "BUILD",
+        1,
+        7
+      ],
+      "rspack": [
+        "BUILD",
+        1,
+        7
+      ]
+    },
+    {
+      "css": ".card{composes:box from \"./base.module.css\";composes:row from \"./theme.module.css\"}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_4_base_box spm_5_theme_row spm_4_base_box"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_5_theme_row{margin-left:9px}.spm_4_card_card{}"
+      },
+      "vite": [
+        "BUILD",
+        1,
+        7
+      ],
+      "rspack": [
+        "BUILD",
+        1,
+        7
+      ]
+    },
+    {
+      "css": ".card{composes:row from \"./theme.module.css\";composes:ink from \"./base.module.css\"}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+        },
+        "css": ".spm_5_theme_row{margin-left:9px}.spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_4_card_card{}"
+      },
+      "vite": [
+        "BUILD",
+        1,
+        7
+      ],
+      "rspack": [
+        "BUILD",
+        1,
+        7
+      ]
+    }
+  ],
+  "after": [
+    {
+      "css": ".card{composes:box ink from \"./base.module.css\";color:red}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_4_base_box spm_4_base_ink"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_4_card_card{color:red}"
+      },
+      "vite": [
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 29,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_4_base_box spm_4_base_ink"
+          }
+        }
+      ],
+      "rspack": [
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 29,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_4_base_box spm_4_base_ink"
+          }
+        }
+      ]
+    },
+    {
+      "css": ".card{composes:row from './theme.module.css'}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_5_theme_row spm_4_base_box"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_5_theme_row{margin-left:9px}.spm_4_card_card{}"
+      },
+      "vite": [
+        {
+          "file": "theme.module.css",
+          "line": 1,
+          "column": 24,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_5_theme_row spm_4_base_box"
+          }
+        }
+      ],
+      "rspack": [
+        {
+          "file": "theme.module.css",
+          "line": 1,
+          "column": 24,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_5_theme_row spm_4_base_box"
+          }
+        }
+      ]
+    },
+    {
+      "css": ".card{composes:box from \"./base.module.css\";composes:row from \"./theme.module.css\"}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_4_base_box spm_5_theme_row spm_4_base_box"
+        },
+        "css": ".spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_5_theme_row{margin-left:9px}.spm_4_card_card{}"
+      },
+      "vite": [
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 63,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_4_base_box spm_5_theme_row spm_4_base_box"
+          }
+        }
+      ],
+      "rspack": [
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 63,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_4_base_box spm_5_theme_row spm_4_base_box"
+          }
+        }
+      ]
+    },
+    {
+      "css": ".card{composes:row from \"./theme.module.css\";composes:ink from \"./base.module.css\"}",
+      "base": ".box{height:32px}.ink{color:green}",
+      "theme": ".row{composes:box from \"./base.module.css\";margin-left:9px}",
+      "reference": {
+        "classes": {
+          "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+        },
+        "css": ".spm_5_theme_row{margin-left:9px}.spm_4_base_box{height:32px}.spm_4_base_ink{color:green}.spm_4_card_card{}"
+      },
+      "vite": [
+        {
+          "file": "theme.module.css",
+          "line": 1,
+          "column": 24,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+          }
+        }
+      ],
+      "rspack": [
+        {
+          "file": "theme.module.css",
+          "line": 1,
+          "column": 24,
+          "specifier": "./base.module.css",
+          "resourceId": "spm-base.css",
+          "classes": {
+            "box": "spm_4_base_box",
+            "ink": "spm_4_base_ink"
+          }
+        },
+        {
+          "file": "card.module.css",
+          "line": 1,
+          "column": 25,
+          "specifier": "./theme.module.css",
+          "resourceId": "spm-theme.css",
+          "classes": {
+            "row": "spm_5_theme_row spm_4_base_box"
+          }
+        },
+        {
+          "file": "App.jsx",
+          "line": 1,
+          "column": 15,
+          "specifier": "./card.module.css",
+          "resourceId": "spm-card.css",
+          "classes": {
+            "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+          }
+        }
+      ]
+    }
+  ]
+}

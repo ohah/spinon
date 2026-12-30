@@ -1,7 +1,7 @@
 import {lstatSync} from 'node:fs';
 import {join,relative,sep} from 'node:path';
 import {Diagnostic,demand} from './common.mjs';
-import {classModule} from './css-classes.mjs';
+import {classModules} from './css-classes.mjs';
 import {graphStyle} from './graph-font.mjs';
 
 const style=/\.css(?:[?#]|$)/i;
@@ -11,9 +11,9 @@ const alias='spinon-entry.css';
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
 export function scriptStyles(root,css,png) {
   const requests=new Map(),edges=new Map();
-  const modules=new Map();
+  const {modules,load:loadModule}=classModules(root);
   const load=name=>modules.get(name)?.js ?? 'export {};';
-  let unknownStyle=false,captured,failure,available=1048576,compositionBudget=1048576,outputBudget=1048576;
+  let unknownStyle=false,captured,failure;
   const isProject=id=>id?.startsWith(root+sep) && !id.includes(sep+'node_modules'+sep);
   const viteId=name=>prefix+name+'.js';
   function request(file,value,parent,node) {
@@ -33,15 +33,7 @@ export function scriptStyles(root,css,png) {
     demand(stat?.isFile() && stat.size>0 && stat.size<=1048576,
       'BUILD','CSS 파일이 없거나 비어 있거나 1 MiB 이하의 일반 파일이 아닙니다.',location);
     if (local) {
-      if (!modules.has(name)) {
-        demand(modules.size<31,'BUILD','진입점과 스타일 전체는 최대 32개입니다.',location);
-        const sheet=classModule(root,name,available,compositionBudget,outputBudget);
-        modules.set(name,sheet);
-        available-=sheet.originalBytes;
-        outputBudget-=Buffer.byteLength(sheet.source);
-        compositionBudget-=sheet.compositionBytes;
-      }
-      const {classes}=modules.get(name);
+      const {classes}=loadModule(name,location);
       for (const s of parent.specifiers) {
         if (s.type!=='ImportSpecifier' || s.importKind==='type') continue;
         const key=s.imported.name??s.imported.value;
@@ -109,6 +101,12 @@ export function scriptStyles(root,css,png) {
     // 변환이 끝난 시각과 모듈 목록의 열거 순서는 CSS 우선순위가 아니다.
     // 각 JS 모듈의 정적 연결을 첫 평가 순서로 방문한다. 지연 청크는 진입 경로에서 제외한다.
     const visited=new Set(),order=new Map(),reached=new Set();
+    // 조합할 때 순환 검사를 마쳤다. 자식부터 첫 사용 위치에 한 번만 넣는다.
+    function add(name,origin) {
+      if (order.has(name)) return;
+      for (const [child,at] of modules.get(name)?.dependencies??[]) add(child,at);
+      order.set(name,origin);
+    }
     const pending=[{id:join(root,'App.jsx')}];
     while (pending.length) {
       const {id,parent}=pending.pop();
@@ -116,7 +114,7 @@ export function scriptStyles(root,css,png) {
         const name=relative(root,id),origin=requests.get(parent)?.get(name);
         demand(origin,'BUILD','번들러의 스타일 연결과 원본이 다릅니다.');
         reached.add(origin);
-        if (!order.has(name)) order.set(name,origin);
+        add(name,origin);
         continue;
       }
       if (visited.has(id) || !edges.has(id)) continue;

@@ -378,7 +378,9 @@ App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타
 
 [선택자 안의 전역 클래스](../internal/0134-style-import.md#선택자-안의-전역-클래스)는 `:global(.open) > :local(.card) { color: green }`처럼 쓴다. 부모에는 `className="open"`을 주고 자식에는 `className={styles.card}`를 준다. 괄호 안에는 클래스 하나만 쓴다. 각 선택자에 로컬 클래스가 없으면 BUILD(6)다.
 
-[같은 파일의 클래스 조합](../internal/0134-style-import.md#같은-파일의-클래스-조합)은 `.box { height: 32px } .card { composes: box; color: green }`처럼 쓴다. `styles.card`에 두 클래스 이름이 들어간다. 정의되지 않은 키, 자기 참조, 순환, 외부 파일과 전역 조합은 BUILD(6)다. 웹과 모바일 모두 조합 값은 JS에 담고 CSS에는 일반 선언을 남긴다.
+[같은 파일의 클래스 조합](../internal/0134-style-import.md#같은-파일의-클래스-조합)은 `.box { height: 32px } .card { composes: box; color: green }`처럼 쓴다. `styles.card`에 두 클래스 이름이 들어간다. 정의되지 않은 키, 자기 참조, 순환과 전역 조합은 BUILD(6)다. 웹과 모바일 모두 조합 값은 JS에 담고 CSS에는 일반 선언을 남긴다.
+
+[다른 파일의 클래스 조합](../internal/0134-style-import.md#다른-파일의-클래스-조합)은 `.card { composes: box ink from "./base.module.css" }`처럼 쓴다. 프로젝트 루트의 base.module.css가 내보내는 두 이름을 card에 붙인다. 가져오는 파일을 먼저 한 번만 적용한다. 여러 경로에서 같은 파일을 참조하면 Vite의 전처리 결과와 선언 순서가 달라질 수 있다. 디렉터리를 넘는 경로와 심볼릭 링크는 BUILD(6)다.
 
 [로컬 스타일 가져오기](../internal/0134-style-import.md)를 쓰려면 App.css의 첫 줄에 `@import "./theme.css";`를 넣고 같은 폴더에 theme.css를 둔다. 웹에서는 app.css와 자식 파일을 함께 배포한다. 모바일에서는 같은 스냅샷에서 읽는다. 최대 32개, 합계 1 MiB로 제한한다. App.css 또는 자식 파일 한 곳에서 마지막 가져오기 뒤에 [로컬 TTF](../internal/0132-graph-fonts.md)를 한 번 선언할 수 있다. 웹 배포에는 글꼴 파일도 포함한다. 조건부 참조, 외부 주소, 순환과 중복, 글꼴 선언 두 개 이상은 BUILD(6)다. 그래프의 단일 파일도 지원하는 글꼴·배경 이외의 URL 함수와 역슬래시 표기를 거절한다. [여백과 로딩 순서](../internal/evidence/x01-import-2026-12-28/README.md)를 확인했다.
 

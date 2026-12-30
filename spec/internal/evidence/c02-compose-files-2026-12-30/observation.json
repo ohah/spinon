@@ -1,0 +1,309 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "viewport": [
+    320,
+    480
+  ],
+  "scale": 1,
+  "rows": [
+    {
+      "margin": 9,
+      "reference": {
+        "x": 17,
+        "width": 295,
+        "height": 32,
+        "color": "rgb(0, 128, 0)",
+        "text": "Example"
+      },
+      "reversed": {
+        "x": 17,
+        "width": 295,
+        "height": 32,
+        "color": "rgb(255, 0, 0)",
+        "text": "Example"
+      },
+      "builds": [
+        {
+          "bundler": "vite",
+          "styleImports": [
+            {
+              "file": "theme.module.css",
+              "line": 1,
+              "column": 24,
+              "specifier": "./base.module.css",
+              "resourceId": "spm-base.css",
+              "classes": {
+                "box": "spm_4_base_box",
+                "ink": "spm_4_base_ink"
+              }
+            },
+            {
+              "file": "card.module.css",
+              "line": 1,
+              "column": 25,
+              "specifier": "./theme.module.css",
+              "resourceId": "spm-theme.css",
+              "classes": {
+                "row": "spm_5_theme_row spm_4_base_box"
+              }
+            },
+            {
+              "file": "App.jsx",
+              "line": 1,
+              "column": 15,
+              "specifier": "./card.module.css",
+              "resourceId": "spm-card.css",
+              "classes": {
+                "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+              }
+            }
+          ],
+          "rendered": {
+            "x": 17,
+            "width": 295,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            },
+            {
+              "platform": "ios",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            }
+          ]
+        },
+        {
+          "bundler": "rspack",
+          "styleImports": [
+            {
+              "file": "theme.module.css",
+              "line": 1,
+              "column": 24,
+              "specifier": "./base.module.css",
+              "resourceId": "spm-base.css",
+              "classes": {
+                "box": "spm_4_base_box",
+                "ink": "spm_4_base_ink"
+              }
+            },
+            {
+              "file": "card.module.css",
+              "line": 1,
+              "column": 25,
+              "specifier": "./theme.module.css",
+              "resourceId": "spm-theme.css",
+              "classes": {
+                "row": "spm_5_theme_row spm_4_base_box"
+              }
+            },
+            {
+              "file": "App.jsx",
+              "line": 1,
+              "column": 15,
+              "specifier": "./card.module.css",
+              "resourceId": "spm-card.css",
+              "classes": {
+                "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+              }
+            }
+          ],
+          "rendered": {
+            "x": 17,
+            "width": 295,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            },
+            {
+              "platform": "ios",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "margin": 27,
+      "reference": {
+        "x": 35,
+        "width": 277,
+        "height": 32,
+        "color": "rgb(0, 128, 0)",
+        "text": "Example"
+      },
+      "reversed": {
+        "x": 35,
+        "width": 277,
+        "height": 32,
+        "color": "rgb(255, 0, 0)",
+        "text": "Example"
+      },
+      "builds": [
+        {
+          "bundler": "vite",
+          "styleImports": [
+            {
+              "file": "theme.module.css",
+              "line": 1,
+              "column": 24,
+              "specifier": "./base.module.css",
+              "resourceId": "spm-base.css",
+              "classes": {
+                "box": "spm_4_base_box",
+                "ink": "spm_4_base_ink"
+              }
+            },
+            {
+              "file": "card.module.css",
+              "line": 1,
+              "column": 25,
+              "specifier": "./theme.module.css",
+              "resourceId": "spm-theme.css",
+              "classes": {
+                "row": "spm_5_theme_row spm_4_base_box"
+              }
+            },
+            {
+              "file": "App.jsx",
+              "line": 1,
+              "column": 15,
+              "specifier": "./card.module.css",
+              "resourceId": "spm-card.css",
+              "classes": {
+                "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+              }
+            }
+          ],
+          "rendered": {
+            "x": 35,
+            "width": 277,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png",
+              "changed": [
+                "spm-base.css"
+              ],
+              "packet": {
+                "wireBytes": 2900,
+                "gzipSavingsBytes": 17,
+                "metadataBytes": 2736,
+                "payloadBytes": 164,
+                "reusedBytes": 375420,
+                "targetBytes": 375601,
+                "oneByteBelow": "Size"
+              }
+            },
+            {
+              "platform": "ios",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png",
+              "changed": [
+                "spm-base.css"
+              ],
+              "packet": {
+                "wireBytes": 2892,
+                "gzipSavingsBytes": 17,
+                "metadataBytes": 2728,
+                "payloadBytes": 164,
+                "reusedBytes": 375420,
+                "targetBytes": 375601,
+                "oneByteBelow": "Size"
+              }
+            }
+          ]
+        },
+        {
+          "bundler": "rspack",
+          "styleImports": [
+            {
+              "file": "theme.module.css",
+              "line": 1,
+              "column": 24,
+              "specifier": "./base.module.css",
+              "resourceId": "spm-base.css",
+              "classes": {
+                "box": "spm_4_base_box",
+                "ink": "spm_4_base_ink"
+              }
+            },
+            {
+              "file": "card.module.css",
+              "line": 1,
+              "column": 25,
+              "specifier": "./theme.module.css",
+              "resourceId": "spm-theme.css",
+              "classes": {
+                "row": "spm_5_theme_row spm_4_base_box"
+              }
+            },
+            {
+              "file": "App.jsx",
+              "line": 1,
+              "column": 15,
+              "specifier": "./card.module.css",
+              "resourceId": "spm-card.css",
+              "classes": {
+                "card": "spm_4_card_card spm_5_theme_row spm_4_base_box spm_4_base_ink"
+              }
+            }
+          ],
+          "rendered": {
+            "x": 35,
+            "width": 277,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Example"
+          },
+          "mobile": [
+            {
+              "platform": "android",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png",
+              "changed": [
+                "spm-base.css"
+              ],
+              "packet": {
+                "wireBytes": 2900,
+                "gzipSavingsBytes": 17,
+                "metadataBytes": 2736,
+                "payloadBytes": 164,
+                "reusedBytes": 458411,
+                "targetBytes": 458592,
+                "oneByteBelow": "Size"
+              }
+            },
+            {
+              "platform": "ios",
+              "image": "spinon:///images/dd772e7dfc5da770145bfb4d61577889e0804cd36411a37d79ad2f9ce9f243bc.png",
+              "changed": [
+                "spm-base.css"
+              ],
+              "packet": {
+                "wireBytes": 2892,
+                "gzipSavingsBytes": 17,
+                "metadataBytes": 2728,
+                "payloadBytes": 164,
+                "reusedBytes": 458411,
+                "targetBytes": 458592,
+                "oneByteBelow": "Size"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
