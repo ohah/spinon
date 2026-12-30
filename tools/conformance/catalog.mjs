@@ -98,6 +98,10 @@ export const catalog=[
       addRun(declaration,'rulestyle',['ruleedit','sheets','inline','indices'],
         ' 및 스타일 규칙의 선언·선택자와 우선순위, 중첩 보존 및 삭제 후 변경');
       commands.push(['tools/css-reference/cssom-sheets/verify-declaration.mjs',proof(declaration)]);
+      const nested='c29-nested-rules-2026-12-30';
+      addRun(nested,'nestedrules',['rulestyle','ruleedit','sheets','inline','indices'],
+        ' 및 중첩 규칙의 연결과 분리, 그룹 편집, 두 단계 자식의 너비 변경과 복원');
+      commands.push(['tools/css-reference/cssom-sheets/verify-nested.mjs',proof(nested)]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

@@ -60,9 +60,10 @@ pub use computed_transform::{ComputedTransform, CssPlaneTransform};
 pub use inline_style::{InlineDeclaration, InlineOperation, InlineStyleError, inline_declaration};
 pub use opaque_css_srgb::{ComputedBackgroundPaint, ComputedSrgbColor, OpaqueCssSrgb};
 pub use stylesheet_registry::{
-    CssOrigin, CssParseDiagnostic, CssomInsertError, CssomRule, RegisteredStylesheet,
-    StylesheetRegistry, StylesheetRegistryError, StylesheetSource, cssom_rule_for_insert,
-    cssom_rule_parts, cssom_rules, cssom_selector,
+    CssOrigin, CssParseDiagnostic, CssomContext, CssomInsertError, CssomRow, CssomRule,
+    RegisteredStylesheet, StylesheetRegistry, StylesheetRegistryError, StylesheetSource,
+    cssom_rule_for_insert, cssom_rule_parts, cssom_rule_tree, cssom_rules, cssom_selector,
+    cssom_selector_in, cssom_tree_for_insert,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use stylo_dom::ComputedCssZoom;

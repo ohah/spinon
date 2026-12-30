@@ -111,6 +111,43 @@ pub(super) fn acquire_stylo_preferences(
     }
 }
 
+// CSSOM으로 시트를 다시 쓸 때 현재 화면에서 쓰지 않는 그룹도 잃지 않아야 한다.
+// 렌더링 쪽 프로필과 같은 잠금을 잡고 읽기·삽입이 끝나면 이전 설정을 복원한다.
+struct CssomPreferences {
+    container: bool,
+    scope: bool,
+    starting: bool,
+    filtered: bool,
+    _guard: RwLockWriteGuard<'static, ()>,
+}
+
+pub(crate) fn acquire_cssom_preferences() -> impl Drop {
+    let guard = STYLO_PREFERENCE_LOCK
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let saved = CssomPreferences {
+        container: stylo_static_prefs::pref!("layout.container-queries.enabled"),
+        scope: stylo_static_prefs::pref!("layout.css.at-scope.enabled"),
+        starting: stylo_static_prefs::pref!("layout.css.starting-style-at-rules.enabled"),
+        filtered: stylo_static_prefs::pref!("layout.css.nth-child-of.enabled"),
+        _guard: guard,
+    };
+    stylo_static_prefs::set_pref!("layout.container-queries.enabled", true);
+    stylo_static_prefs::set_pref!("layout.css.at-scope.enabled", true);
+    stylo_static_prefs::set_pref!("layout.css.starting-style-at-rules.enabled", true);
+    stylo_static_prefs::set_pref!("layout.css.nth-child-of.enabled", true);
+    saved
+}
+
+impl Drop for CssomPreferences {
+    fn drop(&mut self) {
+        stylo_static_prefs::set_pref!("layout.container-queries.enabled", self.container);
+        stylo_static_prefs::set_pref!("layout.css.at-scope.enabled", self.scope);
+        stylo_static_prefs::set_pref!("layout.css.starting-style-at-rules.enabled", self.starting);
+        stylo_static_prefs::set_pref!("layout.css.nth-child-of.enabled", self.filtered);
+    }
+}
+
 pub(crate) fn acquire_standard_stylo_preferences() -> StyloPreferenceGuard {
     StyloPreferenceGuard::Standard {
         _guard: STYLO_PREFERENCE_LOCK

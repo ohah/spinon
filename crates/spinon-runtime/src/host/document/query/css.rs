@@ -27,6 +27,14 @@ pub(super) fn rule_style(mode: i32, input: &str) -> Result<Vec<u16>, String> {
         serde_json::from_str(input).map_err(|_| "규칙 조회에 두 문자열이 필요합니다")?;
     let data = match mode {
         5 => serde_json::to_string(&spinon_style::cssom_selector(&source, &input)),
+        7 | 15 => {
+            let context = if mode == 7 {
+                spinon_style::CssomContext::Style
+            } else {
+                spinon_style::CssomContext::Scope
+            };
+            serde_json::to_string(&spinon_style::cssom_selector_in(&source, &input, context))
+        }
         6 => {
             let parts = spinon_style::cssom_rule_parts(&source, &input)
                 .ok_or("스타일 규칙을 읽을 수 없습니다")?;
@@ -77,16 +85,39 @@ pub(super) fn single_rule(index: i32, input: &str) -> Result<Vec<u16>, String> {
         serde_json::from_str(input).map_err(|_| "시트와 추가할 규칙이 필요합니다")?;
     let result = match spinon_style::cssom_rule_for_insert(&css, index, &rule) {
         Ok(row) => serde_json::to_string(&(row.kind, row.text, row.selector)),
-        Err(error) => {
-            use spinon_style::CssomInsertError;
-            serde_json::to_string(match error {
-                CssomInsertError::IndexSize => "IndexSizeError",
-                CssomInsertError::Syntax => "SyntaxError",
-                CssomInsertError::HierarchyRequest => "HierarchyRequestError",
-                CssomInsertError::InvalidState => "InvalidStateError",
-            })
-        }
+        Err(error) => return rule_error(error),
     };
+    result
+        .map(|s| s.encode_utf16().collect())
+        .map_err(|e| e.to_string())
+}
+
+pub(super) fn insert_tree(index: i32, input: &str) -> Result<Vec<u16>, String> {
+    use spinon_style::CssomContext;
+    let index = usize::try_from(index).map_err(|_| "규칙 위치가 잘못됐습니다")?;
+    let (source, rule, context): (String, String, String) =
+        serde_json::from_str(input).map_err(|_| "시트와 단일 규칙 및 부모 문맥이 필요합니다")?;
+    let context = match context.as_str() {
+        "sheet" => CssomContext::Sheet,
+        "group" => CssomContext::Group,
+        "style" => CssomContext::Style,
+        "scope" => CssomContext::Scope,
+        _ => return Err("규칙의 부모 문맥이 잘못됐습니다".into()),
+    };
+    match spinon_style::cssom_tree_for_insert(&source, index, &rule, context) {
+        Ok(rows) => super::super::sheets::encode_tree(rows),
+        Err(error) => rule_error(error),
+    }
+}
+
+fn rule_error(error: spinon_style::CssomInsertError) -> Result<Vec<u16>, String> {
+    use spinon_style::CssomInsertError;
+    let result = serde_json::to_string(match error {
+        CssomInsertError::IndexSize => "IndexSizeError",
+        CssomInsertError::Syntax => "SyntaxError",
+        CssomInsertError::HierarchyRequest => "HierarchyRequestError",
+        CssomInsertError::InvalidState => "InvalidStateError",
+    });
     result
         .map(|s| s.encode_utf16().collect())
         .map_err(|e| e.to_string())

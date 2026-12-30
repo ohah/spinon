@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-rule-declaration-2026-12-30/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-nested-rules-2026-12-30/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -230,6 +230,8 @@ bun run test:conformance:dom --verify "$out"
 ### SC-CSSOM-001 · 인라인 선언과 계산값
 
 버전 `0.1.0-draft` · X16, C21, C29 · [0008](0008-css-compatibility.md). [인라인 선언](internal/evidence/c29-inline-style-2026-12-29/README.md)과 [계산값](internal/evidence/c29-resolved-box-2026-12-29/README.md) 각 27행과 [상자 크기 조건과 단위](internal/evidence/c21-size-2026-12-29/README.md) 18행이다. [테두리 상자](internal/evidence/c21-content-box-2026-12-29/README.md)와 [일반 블록의 비율](internal/evidence/c21-block-ancestors-2026-12-29/README.md) 각 18행 및 [계산 속성 열거](internal/evidence/c29-computed-indices-2026-12-29/README.md) 27행을 더했다. [자동 높이](internal/evidence/c21-size-contained-height-2026-12-29/README.md)와 [Flex 분배](internal/evidence/c21-flex-containers-2026-12-29/README.md)는 각 18행, [계산 키워드](internal/evidence/c29-computed-keywords-2026-12-29/README.md)는 28행이다. [Flex 세로축](internal/evidence/c21-column-containers-2026-12-29/README.md)과 [Grid](internal/evidence/c21-grid-containers-2026-12-29/README.md)로 배분한 크기는 각 18행에서 확인한다. [표시 유형](internal/evidence/c29-computed-display-2026-12-29/README.md)은 19행에서 부모와 배치에 따른 변화를 대조한다. 같은 객체의 선언 변경, CSS 우선순위, 렌더러가 소유한 속성의 처리, 여백과 배경 등 계산 결과를 확인한다. Chrome은 각 입력에서 DPR 1·2.625·3을 따로 실행한다. 전체 CSSOM 또는 스타일시트 변경을 판정하지 않는다.
+
+2026-12-30 · [중첩 규칙과 그룹의 조회·편집](internal/evidence/c29-nested-rules-2026-12-30/README.md)은 두 단계 아래 규칙의 너비와 부모·자식 삭제 후 복원을 Vite·Rspack 앱 17행에서 대조한다. DOM 소유 문서의 28행과 그룹·이름공간·변환 중 삭제 9행, 기존 다섯 입력 90행을 각각 두 번 확인한다. 이전 선언·삽입·목록과 인라인 선언·계산값 번호 앱도 [재검사](internal/evidence/x16-nested-rules-2026-12-30/README.md)한다. 그룹 조건 편집과 모든 규칙의 렌더링은 판정하지 않는다.
 
 2026-12-30 · [규칙의 선언·선택자](internal/evidence/c29-rule-declaration-2026-12-30/README.md)는 Vite·Rspack 앱의 선택자 교체, 클래스 변경과 우선순위에 따른 너비를 16행으로 대조한다. DOM 소유 문서에서 소유 관계와 선언·선택자 25행, 초기 순서·중첩 보존·변환 실패 등 9행을 확인한다. 이전 편집·연결·번호 변환 문서 56행과 삽입·삭제, 시트 목록, 인라인 선언과 계산값 번호 앱도 [같은 환경에서 확인](internal/evidence/x16-rule-declaration-2026-12-30/README.md)한다. 중첩 규칙의 직접 편집은 제외한다.
 

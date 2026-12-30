@@ -19,6 +19,24 @@ impl Sheets {
     }
 }
 
+pub(super) fn encode_tree(rows: Vec<spinon_style::CssomRow>) -> Result<Vec<u16>, String> {
+    let values: Vec<_> = rows
+        .into_iter()
+        .map(|row| {
+            (
+                row.depth,
+                row.kind,
+                row.family,
+                row.header,
+                row.declarations,
+            )
+        })
+        .collect();
+    serde_json::to_string(&values)
+        .map(|s| s.encode_utf16().collect())
+        .map_err(|e| e.to_string())
+}
+
 impl HostDocumentBridge {
     pub(super) fn read_sheet(&mut self, id: i32, field: i32) -> Result<Option<Vec<u16>>, String> {
         if id == 0 && field == 0 {
@@ -30,7 +48,7 @@ impl HostDocumentBridge {
                     .collect(),
             ));
         }
-        if id <= 0 || !matches!(field, 0 | 1) {
+        if id <= 0 || !matches!(field, 0..=2) {
             return Err("시트 조회 번호가 잘못됐습니다".into());
         }
         let Some(token) = self.sheet_token(id)? else {
@@ -39,7 +57,7 @@ impl HostDocumentBridge {
         if field == 0 {
             Ok(Some(token.to_string().encode_utf16().collect()))
         } else {
-            self.sheet_rules(id).map(Some)
+            self.sheet_rules(id, field == 2).map(Some)
         }
     }
 
@@ -185,7 +203,7 @@ impl HostDocumentBridge {
         Ok(())
     }
 
-    fn sheet_rules(&self, id: i32) -> Result<Vec<u16>, String> {
+    fn sheet_rules(&self, id: i32, tree: bool) -> Result<Vec<u16>, String> {
         let handle = self.handle(id).ok_or("시트를 찾지 못했습니다")?;
         let css = if let Some(css) = self.style_element(id).and_then(|e| e.edited_stylesheet()) {
             css.to_owned()
@@ -197,6 +215,11 @@ impl HostDocumentBridge {
             String::from_utf16(source.code_units())
                 .map_err(|_| "시트 본문에 잘못된 UTF-16이 있습니다")?
         };
+        if tree {
+            return encode_tree(
+                spinon_style::cssom_rule_tree(&css).ok_or("중첩 규칙 목록을 읽지 못했습니다")?,
+            );
+        }
         let rules = spinon_style::cssom_rules(&css).ok_or("CSS 규칙을 읽지 못했습니다")?;
         let rows: Vec<_> = rules
             .into_iter()

@@ -1,7 +1,7 @@
 R"SPINONJS(
-  function styleRuleData(rule) {
+  function styleRuleData(rule, family = "style") {
     const data = owner(ruleData, rule);
-    if (data.selector === null) throw new TypeError("CSSStyleRule 객체가 필요합니다");
+    if (data.family !== family) throw new TypeError("해당 선언 규칙 객체가 필요합니다");
     return data;
   }
 
@@ -12,51 +12,43 @@ R"SPINONJS(
   }
 
   function ruleNamespaces(rule) {
-    if (!rule.sheet) return "";
-    const items = sheetOwners.get(rule.sheet).items;
+    const sheet = ruleRoot(rule).sheet;
+    if (!sheet) return "";
+    const items = sheetOwners.get(sheet).items;
     return ruleSource(items.filter(item => ruleData.get(item).type === CSSRule.NAMESPACE_RULE));
   }
 
-  // 시트 확정이 실패하면 규칙 문자열과 선언 객체 모두 이전 값을 유지한다.
-  function setRuleText(rule, text) {
-    if (text.length > 1048576) fail("QuotaExceededError", "스타일 규칙이 너무 깁니다");
-    if (rule.sheet) {
-      const state = sheetOwners.get(rule.sheet);
-      publishRules(state, state.items, true, state.disabled, rule, text);
+  // 시트가 수락한 뒤에만 기존 규칙을 바꾼다. 분리된 트리는 해당 루트만 갱신한다.
+  function changeRule(rule, key, value) {
+    const next = {...rule, [key]: value};
+    const root = ruleRoot(rule);
+    if (root.sheet) {
+      const state = sheetOwners.get(root.sheet);
+      publishRules(state, state.items, true, state.disabled, rule, next);
+    } else if (ruleText(root, rule, next).length > 1048576) {
+      fail("QuotaExceededError", "스타일 규칙이 너무 깁니다");
     }
-    rule.text = text;
+    rule[key] = value;
   }
 
   function replaceSelector(rule, text) {
-    const next = ruleQuery(5, ruleNamespaces(rule), text);
-    if (next === null || next === rule.selector) return;
-    // 처음의 선택자와 전체 표기는 같은 파서가 직렬화했다.
-    setRuleText(rule, next + rule.text.slice(rule.selector.length));
-    rule.selector = next;
+    const context = childContext(ruleData.get(rule.parent));
+    const mode = context === "style" ? 7 : context === "scope" ? 15 : 5;
+    const next = ruleQuery(mode, ruleNamespaces(rule), text);
+    if (next !== null && next !== rule.header) changeRule(rule, "header", next);
   }
 
-  function ruleStyleFor(object) {
-    const rule = styleRuleData(object);
+  function ruleStyleFor(object, family = "style") {
+    const rule = styleRuleData(object, family);
     if (!rule.style) rule.style = declarationFor(object);
     return rule.style;
   }
 
-  // 선언은 처음 읽을 때만 분리한다. 중첩 규칙은 선언을 교체해도 그대로 남는다.
   function ruleDeclaration(object, mode, input) {
-    const rule = styleRuleData(object);
-    if (!rule.block) {
-      const [source, nested] = ruleQuery(6, rule.previousNamespaces ?? ruleNamespaces(rule), rule.text);
-      rule.block = {source, nested};
-    }
-    const block = rule.block;
+    const rule = owner(ruleData, object);
     // 이미 파싱한 규칙의 선언 순서는 유지한다. 전체 대입은 새 순서를 계산한다.
-    const result = ruleQuery(mode | 8, block.source, input);
-    if (result.write) {
-      const css = result.cssText;
-      const declarations = css ? (block.nested ? "\n  " : " ") + css : "";
-      setRuleText(rule, rule.selector + " {" + declarations + (block.nested || " }"));
-      block.source = css;
-    }
+    const result = ruleQuery(mode | 8, rule.source, input);
+    if (result.write) changeRule(rule, "source", result.cssText);
     return result;
   }
 )SPINONJS"

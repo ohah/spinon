@@ -378,5 +378,9 @@
   "spec/internal/evidence/c29-rule-declaration-2026-12-30": {
     "files": 271,
     "sha256": "07decafeeb4ebb60b2b5d83aee12ff772be17604478f7c52b24de3bce5b1a0b5"
+  },
+  "spec/internal/evidence/c29-nested-rules-2026-12-30": {
+    "files": 321,
+    "sha256": "9140c5dd54654398546088a0a83dca0db7470ced886e61ffd732ebb5d8ad6fe0"
   }
 }

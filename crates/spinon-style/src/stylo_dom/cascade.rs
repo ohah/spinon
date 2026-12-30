@@ -30,7 +30,8 @@ pub(super) const MAX_COMPUTED_GRID_TRACKS: usize = 10_000;
 pub(crate) use initial_only::DrawnDeclarations;
 
 pub(crate) use device::{
-    acquire_standard_stylo_preferences, enable_root_html_preferences, initialize_stylo_preferences,
+    acquire_cssom_preferences, acquire_standard_stylo_preferences, enable_root_html_preferences,
+    initialize_stylo_preferences,
 };
 
 pub use incremental::{

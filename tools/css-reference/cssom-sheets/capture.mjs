@@ -10,6 +10,8 @@ const inputs={
   '--reentry':['reentry.js',4],
   '--declaration':['declaration.js',25,'선언 제공'],
   '--declaration-edges':['declaration-edges.js',9],
+  '--nested':['nested.js',28,'중첩 제공'],
+  '--nested-edges':['nested-edges.js',9],
 };
 const flag=flags.includes('--before'),modes=flags.filter(f=>f!=='--before');
 assert.ok(flags.length===new Set(flags).size&&modes.length<=1);

@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {verifyApp,verifySession} from './verify-record.mjs';
+import {rows,edges} from './declaration-rows.mjs';
 import {rows as lifecycle} from './list-rows.mjs';
 import {rows as edits,reentry} from './edit-rows.mjs';
 
@@ -25,46 +26,6 @@ const checks=[
   ["본문 대입","106px",true,true,true],
   ["삭제 뒤",true,null,"body { width: 5px; }",true],
   ["복원","128px",true,true,true],
-];
-
-const rows=[
-  ["선언 제공",true],
-  ["연결",true,true,true,"[object CSSStyleDeclaration]",true,null],
-  ["열거","width: 20px; height: 10px;",2,"width","height","",["width","height"],"20px","10px"],
-  ["대입","p { width: 30px; height: 10px; }",true,true,true,true],
-  ["중요","important","47px","width: 47px !important; height: 10px;","p { width: 47px !important; height: 10px; }"],
-  ["거절","width: 47px !important; height: 10px;","p { width: 47px !important; height: 10px; }"],
-  ["덮기","","6px","10px","","width: 6px;"],
-  ["목록","height: 16px; width: 25px !important;",2,"height","width","p { height: 16px; width: 25px !important; }"],
-  ["전달",true,"height: 17px; color: red;","p { height: 17px; color: red; }"],
-  ["비움",0,true,"p { }",true],
-  ["선택자","p, b","p, b { }",true],
-  ["선택자 거절","p, b","p, b { }",true,2],
-  ["기호","[title=\"}\"]","color: red;","[title=\"}\"] { color: red; }"],
-  ["사용자 속성","33px","33px",1],
-  ["수신자",["TypeError",0],["TypeError",0],["TypeError",0],["TypeError",0],["TypeError",0]],
-  ["변환",["이름","값","중요"],"[title=\"}\"] { color: red; width: 13px; }","13px"],
-  ["앞 추가",true,true,"section > p { color: red; width: 13px; }",true],
-  ["꺼진 시트",true,"section > p { color: red; width: 27px; }","27px",true],
-  ["삭제",true,null,"h1 { color: red; width: 38px; }",2,true,"b { color: red; }"],
-  ["분리",null,true,"span { color: blue; }","b { color: red; }",true],
-  ["변환 중 삭제",null,true,"p { width: 55px; height: 10px; }","b { color: red; }"],
-  ["변환 중 교체",null,"body { color: red; }","b { color: red; }"],
-  ["이름공간","x|a","16px","x|a { width: 16px; }"],
-  ["미등록 접두어","x|a",true],
-  ["복원",1],
-];
-
-const edges=[
-  ["초기 중요도","width: 15px !important; height: 14px;","p { width: 15px !important; height: 14px; }","width","height"],
-  ["객체 이름","[object CSSStyleDeclaration]","[object CSSStyleDeclaration]","[object CSSStyleDeclaration]"],
-  ["중첩","5px","",1,"a {\n  width: 5px;\n  & > b { height: 23px; }\n}"],
-  ["부모 선언 변경","height: 12px;","a {\n  height: 12px;\n  & > b { height: 23px; }\n}",true],
-  ["부모 비움",0,"h2 {\n  & > b { height: 23px; }\n}","h2"],
-  ["괄호","\"}\"","18px","[title=\"{\"]","[title=\"{\"] { --key: \"}\"; width: 18px; }"],
-  ["변환 실패","TypeError","TypeError","TypeError",true],
-  ["삭제 후 전달",true,"[title=\"{\"] { width: 29px; }",null,true],
-  ["삭제 후 첫 읽기","21px","x|p",null],
 ];
 
 const browser=verifyApp(dir,checks,'규칙 선언 누락');

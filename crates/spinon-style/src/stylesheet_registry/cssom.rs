@@ -1,10 +1,16 @@
 use super::{
     AllowImportRules, Arc, MediaList, Origin, QuirksMode, SharedRwLock, Stylesheet, Url,
-    UrlExtraData, acquire_standard_stylo_preferences, initialize_stylo_preferences,
+    UrlExtraData, initialize_stylo_preferences,
 };
+use crate::stylo_dom::acquire_cssom_preferences;
 use cssparser::ToCss;
 use style::shared_lock::{SharedRwLockReadGuard, ToCssWithGuard};
-use style::stylesheets::{CssRule, CssRuleTypes, RulesMutateError, StylesheetInDocument};
+use style::stylesheets::{
+    CssRule, CssRuleType, CssRuleTypes, CssRules, RulesMutateError, StylesheetInDocument,
+};
+
+mod tree;
+pub use tree::{CssomContext, CssomRow, cssom_rule_tree, cssom_tree_for_insert};
 
 /// 최상위 CSS 규칙 하나의 유형과 표기, 스타일 규칙인 경우의 선택자다.
 #[derive(Debug, Eq, PartialEq)]
@@ -46,7 +52,7 @@ fn serialize(rule: &CssRule, guard: &SharedRwLockReadGuard) -> Option<CssomRule>
 
 /// 렌더링용 변환을 적용하기 전의 원래 규칙을 읽는다. 외부 시트는 불러오지 않는다.
 pub fn cssom_rules(source: &str) -> Option<Vec<CssomRule>> {
-    let _preferences = acquire_standard_stylo_preferences();
+    let _preferences = acquire_cssom_preferences();
     initialize_stylo_preferences();
     let lock = SharedRwLock::new();
     let sheet = parse(source, &lock)?;
@@ -70,13 +76,45 @@ pub fn cssom_rule_for_insert(
     index: usize,
     input: &str,
 ) -> Result<CssomRule, CssomInsertError> {
-    let _preferences = acquire_standard_stylo_preferences();
+    parse_for_insert(source, index, input, CssomContext::Sheet, serialize)
+}
+
+fn parse_for_insert<T>(
+    source: &str,
+    index: usize,
+    input: &str,
+    context: CssomContext,
+    convert: impl FnOnce(&CssRule, &SharedRwLockReadGuard) -> Option<T>,
+) -> Result<T, CssomInsertError> {
+    let _preferences = acquire_cssom_preferences();
     initialize_stylo_preferences();
     let lock = SharedRwLock::new();
     let sheet = parse(source, &lock).ok_or(CssomInsertError::InvalidState)?;
     let guard = lock.read();
     let contents = sheet.contents(&guard);
-    let rules = contents.rules.read_with(&guard);
+    let empty = CssRules(Vec::new());
+    // 자식 위치는 현재 목록을 가진 V8에서 확인한다. 파서에는 부모 문맥과 이름공간을 넘긴다.
+    let (rules, index, types, relative) = match context {
+        CssomContext::Sheet => (
+            contents.rules.read_with(&guard),
+            index,
+            CssRuleTypes::default(),
+            None,
+        ),
+        CssomContext::Style => (
+            &empty,
+            0,
+            CssRuleType::Style.into(),
+            Some(CssRuleType::Style),
+        ),
+        CssomContext::Scope => (
+            &empty,
+            0,
+            CssRuleType::Scope.into(),
+            Some(CssRuleType::Scope),
+        ),
+        CssomContext::Group => (&empty, 0, CssRuleType::Media.into(), None),
+    };
     // Chrome은 @charset을 CSSOM 규칙으로 받지 않는다. 번호 오류가 구문 오류보다 앞선다.
     if index > rules.0.len() {
         return Err(CssomInsertError::IndexSize);
@@ -92,8 +130,8 @@ pub fn cssom_rule_for_insert(
             input,
             contents,
             index,
-            CssRuleTypes::default(),
-            None,
+            types,
+            relative,
             None,
             AllowImportRules::No,
         )
@@ -103,16 +141,34 @@ pub fn cssom_rule_for_insert(
             RulesMutateError::HierarchyRequest => CssomInsertError::HierarchyRequest,
             RulesMutateError::InvalidState => CssomInsertError::InvalidState,
         })?;
-    serialize(&rule, &guard).ok_or(CssomInsertError::InvalidState)
+    if context == CssomContext::Style
+        && !matches!(
+            rule,
+            CssRule::Style(_)
+                | CssRule::Media(_)
+                | CssRule::Supports(_)
+                | CssRule::Container(_)
+                | CssRule::Scope(_)
+                | CssRule::StartingStyle(_)
+                | CssRule::NestedDeclarations(_)
+        )
+    {
+        return Err(CssomInsertError::HierarchyRequest);
+    }
+    convert(&rule, &guard).ok_or(CssomInsertError::InvalidState)
 }
 
 /// CSSStyleRule의 선택자 하나를 해당 시트의 이름공간으로 해석한다.
 /// 전체 규칙을 만들어 파싱하면 선택자 뒤의 선언 블록까지 허용할 수 있다.
 pub fn cssom_selector(namespaces: &str, input: &str) -> Option<String> {
-    use selectors::parser::{ParseRelative, SelectorList};
+    cssom_selector_in(namespaces, input, CssomContext::Sheet)
+}
+
+pub fn cssom_selector_in(namespaces: &str, input: &str, context: CssomContext) -> Option<String> {
+    use selectors::parser::SelectorList;
     use style::selector_parser::SelectorParser;
 
-    let _preferences = acquire_standard_stylo_preferences();
+    let _preferences = acquire_cssom_preferences();
     initialize_stylo_preferences();
     let lock = SharedRwLock::new();
     let sheet = parse(namespaces, &lock)?;
@@ -125,15 +181,15 @@ pub fn cssom_selector(namespaces: &str, input: &str) -> Option<String> {
         for_supports_rule: false,
     };
     let mut tokens = cssparser::Parser::new(input);
-    let list = SelectorList::parse(&parser, &mut tokens, ParseRelative::No).ok()?;
+    let list = SelectorList::parse(&parser, &mut tokens, tree::relative(context)).ok()?;
     tokens.expect_exhausted().ok()?;
-    Some(list.to_css_string())
+    Some(tree::selector_text(&list, context))
 }
 
 /// 시트에서 직렬화한 스타일 규칙의 선언과 중첩 부분을 분리한다.
 /// 중괄호를 기준으로 자르면 선택자와 선언 값 안의 문자열이 깨진다.
 pub fn cssom_rule_parts(namespaces: &str, input: &str) -> Option<(String, String)> {
-    let _preferences = acquire_standard_stylo_preferences();
+    let _preferences = acquire_cssom_preferences();
     initialize_stylo_preferences();
     let lock = SharedRwLock::new();
     let sheet = parse(&format!("{namespaces}\n{input}"), &lock)?;

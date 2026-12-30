@@ -22,6 +22,7 @@ R"SPINONJS(
     sheet: 19,
     sheetRule: 20,
     ruleStyle: 21,
+    insertTree: 22,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();

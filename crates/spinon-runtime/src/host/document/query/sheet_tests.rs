@@ -97,7 +97,7 @@ fn sheet_reads_keep_css_delimiters_and_never_return_partial_rules() {
     assert_eq!(rules[0], (1, "p { width: 20px; }".into(), Some("p".into())));
     assert!(rules[399].2.as_ref().unwrap().contains('}'));
     assert_eq!(value(&mut doc, 1, 0), None);
-    for (id, index) in [(-1, 0), (0, 1), (2, 2), (99, 0)] {
+    for (id, index) in [(-1, 0), (0, 1), (2, 3), (99, 0)] {
         let (status, _) = query(&mut doc, QUERY_SHEET, id, index, &[], &mut []);
         assert_eq!(status, CALLBACK_REJECTED);
     }
@@ -265,4 +265,49 @@ fn declaration_queries_keep_the_document_unchanged_even_on_retry_or_invalid_inpu
     }
     assert_eq!(before, doc.snapshot());
     assert_eq!(before_usage, doc.string_units);
+}
+
+#[test]
+fn nested_rows_and_insert_candidates_preserve_the_sheet_on_retry_and_failure() {
+    let mut doc = input("p{width:10px;@media all{ & > b {height:2px} }}");
+    let token = value(&mut doc, 2, 0).unwrap();
+    let before = doc.snapshot();
+    let usage = doc.string_units;
+    let rows: serde_json::Value = serde_json::from_str(&value(&mut doc, 2, 2).unwrap()).unwrap();
+    assert_eq!(
+        rows,
+        serde_json::json!([
+            [0, 1, "style", "p", "width: 10px;"],
+            [1, 4, "media", "all", ""],
+            [2, 1, "style", "& > b", "height: 2px;"]
+        ])
+    );
+    let body: Vec<u16> = r#"["","> span {width:12px}","style"]"#.encode_utf16().collect();
+    let mut short = [0xffff];
+    let (status, first) = query(&mut doc, QUERY_INSERT_TREE, 0, 0, &body, &mut short);
+    assert_eq!(status, CALLBACK_BUFFER_TOO_SMALL);
+    assert_eq!(short, [0xffff]);
+    let mut out = vec![0; first.output_length];
+    let (status, second) = query(&mut doc, QUERY_INSERT_TREE, 0, 0, &body, &mut out);
+    assert_eq!(status, CALLBACK_OK);
+    assert_eq!(first.output_length, second.output_length);
+    assert_eq!(
+        String::from_utf16(&out).unwrap(),
+        r#"[[0,1,"style","& > span","width: 12px;"]]"#
+    );
+    let unknown: Vec<u16> = r#"["","a {}","bad"]"#.encode_utf16().collect();
+    let too_long = vec![32; crate::host::document::MAX_VALUE_UNITS + 1];
+    for (node, index, units) in [
+        (1, 0, &body),
+        (0, -1, &body),
+        (0, 0, &unknown),
+        (0, 0, &too_long),
+    ] {
+        let (status, _) = query(&mut doc, QUERY_INSERT_TREE, node, index, units, &mut short);
+        assert_eq!(status, CALLBACK_REJECTED);
+        assert_eq!(short, [0xffff]);
+    }
+    assert_eq!(value(&mut doc, 2, 0), Some(token));
+    assert_eq!(before, doc.snapshot());
+    assert_eq!(usage, doc.string_units);
 }

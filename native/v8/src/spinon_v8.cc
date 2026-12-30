@@ -628,8 +628,10 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
     constexpr int32_t kInlineStyleQuery = 11;
     constexpr int32_t kSheetRuleQuery = 20;
     constexpr int32_t kRuleStyleQuery = 21;
+    constexpr int32_t kInsertTreeQuery = 22;
     const int32_t kind = args[0].As<v8::Int32>()->Value();
-    if (kind == kInlineStyleQuery || kind == kSheetRuleQuery || kind == kRuleStyleQuery) {
+    if (kind == kInlineStyleQuery || kind == kSheetRuleQuery ||
+        kind == kRuleStyleQuery || kind == kInsertTreeQuery) {
       if (input->Length() > kMaximumValueUnits) {
         ThrowDocumentError(isolate, "QuotaExceededError: CSS 요청이 너무 깁니다", true);
         return;

@@ -38,6 +38,7 @@ const QUERY_ACTIVE_INPUT: i32 = 18;
 const QUERY_SHEET: i32 = 19;
 const QUERY_SHEET_RULE: i32 = 20;
 const QUERY_RULE_STYLE: i32 = 21;
+const QUERY_INSERT_TREE: i32 = 22;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -85,7 +86,7 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
 unsafe fn query_name(query: &SpinonDocumentQuery) -> Result<String, String> {
     if matches!(
         query.kind,
-        QUERY_INLINE_STYLE | QUERY_SHEET_RULE | QUERY_RULE_STYLE
+        QUERY_INLINE_STYLE | QUERY_SHEET_RULE | QUERY_RULE_STYLE | QUERY_INSERT_TREE
     ) {
         if query.name_length > super::MAX_VALUE_UNITS {
             return Err("QuotaExceededError: CSS 요청이 너무 깁니다".to_owned());
@@ -114,6 +115,11 @@ fn read_query(
             result.value = i32::from(structure::equal(bridge, query.node_id, query.index)?);
             result.exists = 1;
         }
+        QUERY_INSERT_TREE if query.node_id == 0 => {
+            let input = unsafe { query_name(query)? };
+            output = css::insert_tree(query.index, &input)?;
+            result.exists = 1;
+        }
         QUERY_RULE_STYLE if query.node_id == 0 => {
             let input = unsafe { query_name(query)? };
             output = css::rule_style(query.index, &input)?;
@@ -126,7 +132,7 @@ fn read_query(
         }
         QUERY_SHEET => {
             let value = bridge.read_sheet(query.node_id, query.index)?;
-            if query.index == 1 && value.is_some() {
+            if matches!(query.index, 1 | 2) && value.is_some() {
                 result.value = bridge.sheet_flags(query.node_id);
             }
             result.exists = i32::from(value.is_some());

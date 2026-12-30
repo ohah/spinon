@@ -68,17 +68,17 @@ R"SPINONJS(
     }
   }
 
-  function makeRule(sheet, [type, text, selector]) {
-    const rule = Object.create(selector === null ? CSSRule.prototype : CSSStyleRule.prototype);
-    ruleData.set(rule, {sheet, type, text, selector});
-    return rule;
+  function listForRules(state) {
+    if (!state.rules) {
+      state.rules = indexed(Object.create(CSSRuleList.prototype),
+        () => state.items.length, i => state.items[i] ?? null);
+      ruleLists.set(state.rules, state);
+    }
+    return state.rules;
   }
 
   function ruleSource(items, replacing, next) {
-    return items.map(rule => {
-      const data = ruleData.get(rule);
-      return data === replacing ? next : data.text;
-    }).join("\n");
+    return items.map(rule => ruleText(ruleData.get(rule), replacing, next)).join("\n");
   }
 
   // 문서 변경이 수락된 뒤에만 현재 목록을 바꾼다. 이전 시트는 독립적으로 편집한다.
@@ -105,12 +105,9 @@ R"SPINONJS(
       const text = toDOMString(rule).toWellFormed();
       const at = index >>> 0;
       if (at > state.items.length) fail("IndexSizeError", "규칙 삽입 위치가 목록을 넘었습니다");
-      const input = JSON.stringify([ruleSource(state.items), text]);
-      if (input.length > 1048576) fail("QuotaExceededError", "규칙 요청이 너무 깁니다");
-      const parsed = JSON.parse(read(query.sheetRule, 0, at, input).text);
-      if (typeof parsed === "string") fail(parsed, "규칙을 이 위치에 넣을 수 없습니다");
+      const added = parsedRule(this, null, ruleSource(state.items), text, "sheet", at);
       const items = state.items.slice();
-      items.splice(at, 0, makeRule(this, parsed));
+      items.splice(at, 0, added);
       publishRules(state, items, true, state.disabled);
       return at;
     }
@@ -126,9 +123,7 @@ R"SPINONJS(
       }
       const [removed] = items.splice(at, 1);
       const rule = ruleData.get(removed);
-      const context = rule.selector !== null && !rule.block ? ruleNamespaces(rule) : "";
       publishRules(state, items, true, state.disabled);
-      rule.previousNamespaces = context;
       rule.sheet = null;
     }
   }
@@ -136,13 +131,24 @@ R"SPINONJS(
   class CSSRule {
     constructor() { throw new TypeError("CSSRule을 직접 만들 수 없습니다"); }
     get type() { return owner(ruleData, this).type; }
-    get cssText() { return owner(ruleData, this).text; }
-    get parentStyleSheet() { return owner(ruleData, this).sheet; }
-    get parentRule() { owner(ruleData, this); return null; }
+    get cssText() { return ruleText(owner(ruleData, this)); }
+    get parentStyleSheet() { return ruleRoot(owner(ruleData, this)).sheet; }
+    get parentRule() { return owner(ruleData, this).parent; }
   }
 
   class CSSStyleRule extends CSSRule {
-    get selectorText() { return styleRuleData(this).selector; }
+    get cssRules() { return listForRules(styleRuleData(this)); }
+    insertRule(rule, index = 0) {
+      const data = styleRuleData(this);
+      requireArguments(arguments.length, 1, "insertRule");
+      return insertChild(this, data, rule, index);
+    }
+    deleteRule(index) {
+      const data = styleRuleData(this);
+      requireArguments(arguments.length, 1, "deleteRule");
+      deleteChild(data, index >>> 0);
+    }
+    get selectorText() { return styleRuleData(this).header; }
     set selectorText(value) {
       const rule = styleRuleData(this);
       replaceSelector(rule, toDOMString(value).toWellFormed());
@@ -151,6 +157,9 @@ R"SPINONJS(
     set style(value) { ruleStyleFor(this).cssText = value; }
   }
 
+)SPINONJS"
+#include "spinon_dom_nested_rules.inc"
+R"SPINONJS(
   for (const [name, value] of Object.entries({STYLE_RULE: 1, IMPORT_RULE: 3, MEDIA_RULE: 4,
       FONT_FACE_RULE: 5, PAGE_RULE: 6, KEYFRAMES_RULE: 7, KEYFRAME_RULE: 8, MARGIN_RULE: 9,
       NAMESPACE_RULE: 10, COUNTER_STYLE_RULE: 11, SUPPORTS_RULE: 12, FONT_FEATURE_VALUES_RULE: 14})) {
@@ -177,13 +186,11 @@ R"SPINONJS(
     const previous = styleSheets.get(node);
     if (previous && sheetOwners.get(previous).token === key.text) return previous;
     const sheet = Object.create(CSSStyleSheet.prototype);
-    const data = read(query.sheet, id, 1);
+    const data = read(query.sheet, id, 2);
     const state = {node, token: key.text, title: exactAttributeValue(node, "title") || null,
       disabled: Boolean(data.value & 1), edited: Boolean(data.value & 2),
-      items: JSON.parse(data.text).map(row => makeRule(sheet, row))};
-    state.rules = indexed(Object.create(CSSRuleList.prototype),
-      () => state.items.length, i => state.items[i] ?? null);
-    ruleLists.set(state.rules, state);
+      items: readRuleTree(sheet, null, JSON.parse(data.text))};
+    listForRules(state);
     sheetOwners.set(sheet, state);
     styleSheets.set(node, sheet);
     return sheet;
@@ -217,7 +224,8 @@ R"SPINONJS(
       value: Array.prototype.values, configurable: true, writable: true,
     });
   }
-  for (const ctor of [HTMLStyleElement, StyleSheet, CSSStyleSheet, CSSRule, CSSStyleRule, CSSRuleList, StyleSheetList]) {
+  for (const ctor of [HTMLStyleElement, StyleSheet, CSSStyleSheet, CSSRuleList, StyleSheetList,
+      CSSGroupingRule, CSSConditionRule, ...ruleClasses.values()]) {
     for (const key of Object.getOwnPropertyNames(ctor.prototype)) {
       if (key !== "constructor" && Object.getOwnPropertyDescriptor(ctor.prototype,key).configurable)
         Object.defineProperty(ctor.prototype, key, {enumerable: true});

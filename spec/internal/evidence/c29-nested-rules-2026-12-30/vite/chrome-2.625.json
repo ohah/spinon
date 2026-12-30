@@ -1,0 +1,127 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "부모",
+      "90px",
+      true,
+      true,
+      true
+    ],
+    [
+      "연결",
+      true,
+      true,
+      true,
+      "&.start"
+    ],
+    [
+      "자식",
+      "78px",
+      true,
+      true,
+      true
+    ],
+    [
+      "선언",
+      "73px",
+      true,
+      true,
+      true
+    ],
+    [
+      "대상 해제",
+      "90px",
+      true,
+      true,
+      true
+    ],
+    [
+      "클래스 변경",
+      "73px",
+      true,
+      true,
+      true
+    ],
+    [
+      "그룹",
+      true,
+      true,
+      true,
+      "90px",
+      "73px"
+    ],
+    [
+      "두 단계",
+      "57px",
+      true,
+      true,
+      true
+    ],
+    [
+      "손자 변경",
+      "62px",
+      true,
+      true,
+      true
+    ],
+    [
+      "그룹 삭제",
+      null,
+      null,
+      0,
+      true
+    ],
+    [
+      "손자 제거",
+      "73px",
+      true,
+      true,
+      true
+    ],
+    [
+      "복귀",
+      "90px",
+      true,
+      true,
+      true
+    ],
+    [
+      "부모 교체",
+      "128px",
+      true,
+      true,
+      true
+    ],
+    [
+      "부모 복귀",
+      "73px",
+      true,
+      true,
+      true
+    ],
+    [
+      "분리 뒤",
+      "90px",
+      true,
+      true,
+      true
+    ],
+    [
+      "삭제",
+      null,
+      true,
+      null,
+      null,
+      true
+    ],
+    [
+      "복원",
+      "128px",
+      true,
+      true,
+      true
+    ]
+  ],
+  "scale": 2.625
+}
