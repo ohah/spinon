@@ -1,0 +1,13 @@
+- main
+  - paragraph
+    - StaticText "Direction"
+  - textbox "Code" [ref=e1]: a💙bc
+    - StaticText "a💙bc"
+  - paragraph
+    - StaticText "Request 13f 13f 13b 13b 13n 22f 13b"
+  - paragraph
+    - StaticText "Later 13f 13f 13b 13b 13n 22f 13b"
+  - paragraph
+    - StaticText "Events 11 00 11 00 11 11 11"
+  - paragraph
+    - StaticText "State 1 a💙bc"

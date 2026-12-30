@@ -383,12 +383,12 @@ struct AppHost {
   }
 
   void observeSelection(uint64_t sequence, uint64_t node, const uint16_t *value,
-                        size_t length, int anchor, int caret) {
+                        size_t length, int anchor, int caret, uint32_t flags) {
     if (!mounted || anchor < 0 || caret < 0) return;
     static constexpr uint16_t empty = 0;
     // 새 장면이 이미 표시되었다면 이전 위치를 버린다. 재시도나 그리기가 필요하지 않다.
-    spinon_runtime_gpu_host_observe_selection(host, sequence, node, length ? value : &empty,
-                                              length, anchor, caret);
+    spinon_runtime_gpu_host_observe_editor_selection(host, sequence, node, length ? value : &empty,
+                                                     length, anchor, caret, flags);
   }
 
   SpinonScroll scroll{};

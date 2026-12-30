@@ -15,12 +15,12 @@ pub use bootstrap::{BootstrapSmokeError, run_bootstrap_smoke};
 #[cfg(any(target_os = "android", target_os = "ios", test))]
 pub use session::run_priority_fairness_probe;
 pub use session::{
-    MemoryPressureLevel, OperationResponse, RootHtmlCanvasError, RootHtmlCanvasSnapshot,
-    RuntimeButtonAdmissionError, RuntimeButtonDispatchError, RuntimeButtonReply,
-    RuntimeLayoutCompleted, RuntimeLayoutFailure, RuntimeLayoutFrame, RuntimeLayoutSnapshot,
-    RuntimeLayoutState, RuntimeSession, RuntimeUaCascadeCompleted, RuntimeUaCascadeError,
-    RuntimeUaCascadeKey, RuntimeUaCascadeRoot, RuntimeUaCascadeSnapshot, RuntimeUaCascadeState,
-    TaskPriority, run_priority_probe, run_shutdown_probe,
+    EditorSelectionContext, MemoryPressureLevel, OperationResponse, RootHtmlCanvasError,
+    RootHtmlCanvasSnapshot, RuntimeButtonAdmissionError, RuntimeButtonDispatchError,
+    RuntimeButtonReply, RuntimeLayoutCompleted, RuntimeLayoutFailure, RuntimeLayoutFrame,
+    RuntimeLayoutSnapshot, RuntimeLayoutState, RuntimeSession, RuntimeUaCascadeCompleted,
+    RuntimeUaCascadeError, RuntimeUaCascadeKey, RuntimeUaCascadeRoot, RuntimeUaCascadeSnapshot,
+    RuntimeUaCascadeState, TaskPriority, run_priority_probe, run_shutdown_probe,
 };
 #[cfg(feature = "c11-4-grid-track-sizing-fixture-test")]
 pub use session::{

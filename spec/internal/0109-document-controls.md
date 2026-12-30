@@ -109,11 +109,12 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 [편집기 연결부](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/selection.rs)는 한 줄 입력의 controls에 실린 selectionSequence와 편집기 값, UTF-16 기준점과 커서를 사용한다.
 
 - [모바일 호스트](../../packages/cli/native/app.h)는 글자를 바꾸면 위치와 조합 여부를 [함께 전달한다](#편집-이벤트-전달). 위치를 얻지 못한 경우 입력 직후의 새 위치를 보장하지 않는다. 이전 호출 spinon_runtime_gpu_host_edit_selected와 spinon_runtime_gpu_host_edit_text는 조합 여부를 거짓으로 전달한다.
-- 선택만 바뀐 경우 spinon_runtime_gpu_host_observe_selection을 사용한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 관측만으로 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다.
+- 모바일에서 선택이나 포커스가 바뀌면 spinon_runtime_gpu_host_observe_editor_selection을 사용한다. 마지막 인수 flags는 포커스가 있으면 1, 양끝을 문서 순서로만 전송하면 2를 비트 OR로 합친다. 예를 들어 포커스가 있는 iOS 필드는 3이다. 다른 비트가 있거나 문서 순서로 표시한 쌍이 역전된 경우, 위치가 값의 길이를 넘은 경우에는 ERR_ARGUMENT를 반환하고 기존 관찰을 유지한다. 기존 spinon_runtime_gpu_host_observe_selection은 포커스를 갱신하지 않고 위치 쌍만으로 방향을 판정한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 관측만으로 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다.
 - [문서 소유 스레드](../../crates/spinon-runtime/src/host/document/selection.rs)는 문서 세대·번호, 연결 상태, 소유자, 입력 종류와 disabled, 값의 UTF-16 원문을 검사한다. 읽기 전용일 때도 선택을 관찰한다. 다른 노드나 이전 값에서 넘어온 범위는 쓰지 않는다. 입력 중인 위치는 해당 이벤트에서만 우선하고, 앱이 그 값을 받아들이면 커서를 유지한다. 앱이 다른 값으로 바꾸면 끝으로 옮긴다. 노드가 회수되면 저장한 범위를 버린다.
-- [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 직후에는 앱이 지정한 방향을 읽고 UI에서 새 범위를 받으면 그 결과를 읽는다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
-- [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. OS가 방향 정보를 주지 않으면 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.
-- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 value 속성이 달라지면 위치를 0으로 초기화한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지, 포커스에 따른 방향 변경과 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 두 선택 이벤트의 상대 순서 일치와 실기기별 보정은 남아 있다.
+- [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 때 저장한 방향과 포커스에 따라 앱이 읽는 방향을 구분한다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
+- [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. 같은 값의 같은 범위에서 오름차순 응답만으로 forward와 none을 구별할 수 없으면 저장한 방향을 유지한다. Android는 실제 기준점 순서가 바뀌면 이를 우선한다. iOS는 같은 범위의 backward도 유지한다. 새 범위로 이동하면 기준점이 커서 뒤에 있는 경우에만 backward이고 그 밖에는 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.
+- [포커스별 방향](evidence/u06-direction-2026-12-30/README.md)은 편집기의 값과 위치를 검증한 뒤 적용한다. 커서만 있는 backward는 포커스를 가진 입력에서 forward로 노출하고 저장한 방향은 유지한다. 같은 편집기가 돌려준 위치와 방향이 앱에서 읽은 결과와 같으면 선택 이벤트를 다시 예약하지 않는다. 포커스는 값 반영과 선택 요청을 거쳐 유지하며 다른 입력으로 옮기거나 비활성화·분리·회수할 때 지운다. 다른 입력의 뒤늦은 포커스 해제로 새 포커스를 지우지 않는다.
+- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 value 속성이 달라지면 위치를 0으로 초기화한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지와 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 두 선택 이벤트의 상대 순서 일치와 실기기별 보정은 남아 있다.
 
 ## 선택 변경 알림
 

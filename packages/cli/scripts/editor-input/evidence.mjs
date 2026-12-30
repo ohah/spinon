@@ -5,6 +5,25 @@ import {join,relative,resolve} from 'node:path';
 import {digest} from '../../src/graph-files.mjs';
 import {fixture} from '../composition/fixture.mjs';
 
+// 포커스를 전달하기 전의 검증 앱 네 개는 당시의 원본과 가공 사본을 대조한다.
+// build.json 전체가 같은 경우만 허용한다. 입력 스크립트와 실행 파일은 계속 따로 확인한다.
+const archived={
+  android:{
+    source:'2ce5174cd923af8ffd9dbe992a57a01e8b593b17a085fb6fd367b3c4b34e85b8',
+    event:['008ee44d852de74081443e9e876595a5c104ec619a0b0c9be3f7855be0e733ce',
+      '26aa874e6842717a18b63ccd54f6f92f0da23207579f7c1ad9be2ff44cf81046'],
+    notice:['4f206427e2c9c6963a47259d27b87e13096ccf37c56a943c340cbbf1388cc9b9',
+      'ea6b79c4246bb987a78426a56b3f5ea976fdb13d790a316b221f647f601012ed'],
+  },
+  ios:{
+    source:'3c1b0d36d6b2e427ddd9791ce6afe6dddf9f8c2e89bdf58f42dc8bd9345524d2',
+    event:['51e71bd65cac3dd6809d03509c40aaad8be7853b6c93399b0cabcf5a4072f8d0',
+      '60394f2be55380fa9c169f6ac8d4dc0d101199cf3e0e731e232a392ebc1ad493'],
+    notice:['b3b7343a63e4689b69084b6201f02f92765c666d039c48ba3d29d40537411c63',
+      '22e4c162ac1f00096eb58f8d17cabf35f81d517848e37e2810ad9f20ed52d574'],
+  },
+};
+
 export function inputEvidence(sources,location,mode){
   assert.equal(process.argv.length,3);
   const root=resolve(process.argv[2]);
@@ -54,6 +73,10 @@ export function inputEvidence(sources,location,mode){
     if(editor){
       const native=local('../../native/'+(android?'SpinonActivity.java':'ios.mm')).toString();
       const hashes=fixture(platform,native,mode).hashes;
+      const old=archived[platform];
+      if(key==='editor-'+platform&&old[mode]?.[0]===digest(read(key+'/build.json'))){
+        Object.assign(hashes,{source:old.source,fixture:old[mode][1]});
+      }
       if(key==='duplicate-editor-android'){
         hashes.source='e9ae32db092c1f45a79af6b0de4318a08f764fbb4a13a43ec6c547d07281cb33';
         hashes.fixture='1ed19c7e48b257ee603b8973f22bc51c8c1865cef809777695ad4418090f4be4';

@@ -388,10 +388,10 @@ pub(super) fn actor_loop(
                     }
                     DispatchTarget::Viewport(top, height) => Event::Viewport(top, height),
                     DispatchTarget::External(id) => Event::Click(id),
-                    DispatchTarget::Selection(key, node, value, positions) => {
+                    DispatchTarget::Selection(key, node, value, positions, context) => {
                         let observed = callbacks
                             .document
-                            .observe_selection(key, node, &value, positions);
+                            .observe_selection(key, node, &value, positions, context);
                         let Some((id, true)) = observed else {
                             let status = if observed.is_some() {
                                 OK

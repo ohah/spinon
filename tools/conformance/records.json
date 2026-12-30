@@ -342,5 +342,9 @@
   "spec/internal/evidence/u06-selection-events-2026-12-30": {
     "files": 227,
     "sha256": "33c24a9cadfe76de7173e652b2df5004db147ef29b96c32048f5aa8dc1e7c6a9"
+  },
+  "spec/internal/evidence/u06-direction-2026-12-30": {
+    "files": 159,
+    "sha256": "de4aa50ab9899407cd82d501f4415dde1c9fb62144378aed1488b585ab761222"
   }
 }

@@ -229,12 +229,14 @@ Java_dev_spinon_counter_SpinonActivity_edit(JNIEnv *env, jclass, jlong ptr, jlon
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_spinon_counter_SpinonActivity_observeSelection(JNIEnv *env, jclass, jlong ptr, jlong sequence,
-                                                       jlong node, jstring text, jint anchor, jint caret) {
+                                                       jlong node, jstring text, jint anchor, jint caret,
+                                                       jboolean focused) {
   auto *a = app(ptr);
   if (!a) return;
   auto value = env->GetStringChars(text, nullptr);
   if (!value) return;
-  a->observeSelection(sequence, node, value, env->GetStringLength(text), anchor, caret);
+  a->observeSelection(sequence, node, value, env->GetStringLength(text), anchor, caret,
+                      focused ? SPINON_SELECTION_FOCUSED : 0u);
   env->ReleaseStringChars(text, value);
 }
 

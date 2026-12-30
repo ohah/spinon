@@ -44,12 +44,20 @@ struct Edit {
 #[derive(Debug, Default)]
 pub(super) struct Selections {
     fields: BTreeMap<i32, Range>,
+    focused: Option<i32>,
     // 새 편집값이 렌더러에서 아직 커밋되지 않았어도 입력 처리기는 해당 편집 위치를 읽는다.
     incoming: Option<Edit>,
 }
 
 impl Selections {
     pub(super) fn forget(&mut self, id: i32) {
+        if self.focused == Some(id) {
+            self.focused = None;
+        }
+        self.clear_range(id);
+    }
+
+    fn clear_range(&mut self, id: i32) {
         self.fields.remove(&id);
         if self.incoming.as_ref().is_some_and(|r| r.id == id) {
             self.incoming = None;
@@ -57,12 +65,21 @@ impl Selections {
     }
 
     pub(super) fn requested(&mut self, id: i32, start: u32, end: u32, direction: &str) {
-        self.forget(id);
+        self.clear_range(id);
         self.fields
             .insert(id, Range::requested(start, end, direction));
     }
 
     fn current(&self, id: i32) -> Range {
+        let mut range = self.stored(id);
+        // 커서만 있을 때 포커스를 잃으면 요청했던 방향을 다시 읽을 수 있다.
+        if self.focused == Some(id) && range.start == range.end && range.direction < 0 {
+            range.direction = 1;
+        }
+        range
+    }
+
+    fn stored(&self, id: i32) -> Range {
         self.incoming
             .as_ref()
             .filter(|r| r.id == id)
@@ -123,6 +140,7 @@ impl HostDocumentBridge {
         node: spinon_core::NodeId,
         value: &[u16],
         positions: [u32; 2],
+        context: Option<crate::EditorSelectionContext>,
     ) -> Option<(i32, bool)> {
         let id = self.presented_input_target(key, node, true)?;
         if positions.iter().any(|&i| i as usize > value.len())
@@ -130,10 +148,31 @@ impl HostDocumentBridge {
         {
             return None;
         }
-        let range = Range::measured(positions);
-        let changed = self.selections.current(id) != range;
+        let mut range = Range::measured(positions);
+        let previous = self.selections.current(id);
+        if let Some(editor) = context {
+            if editor.document_order && positions[0] > positions[1] {
+                return None;
+            }
+            let stored = self.selections.stored(id);
+            // 문서 순서만 돌려주는 편집기는 역방향을 구별하지 못한다.
+            // 기준점 순서를 아는 경우에도 오름차순은 forward와 none을 구별하지 못한다.
+            if range.start == stored.start
+                && range.end == stored.end
+                && (editor.document_order
+                    || range.start == range.end
+                    || (range.direction == 0 && stored.direction == 1))
+            {
+                range = stored;
+            }
+            if editor.focused {
+                self.selections.focused = Some(id);
+            } else if self.selections.focused == Some(id) {
+                self.selections.focused = None;
+            }
+        }
         self.selections.fields.insert(id, range);
-        Some((id, changed))
+        Some((id, self.selections.current(id) != previous))
     }
 
     // 값 편집을 전파하기 직전에만 읽는다. 편집 중인 범위와 직전 커밋을 비교한다.
@@ -261,6 +300,17 @@ impl HostDocumentBridge {
     }
 
     pub(super) fn accept_input_changes(&mut self, changed: BTreeSet<i32>) {
+        // 비활성화되거나 분리된 편집기는 포커스 해제 응답을 보낼 수 없다.
+        if let Some(id) = self.selections.focused
+            && (!self
+                .handle(id)
+                .is_some_and(|h| self.document.is_connected(h))
+                || self
+                    .input_element(id)
+                    .is_none_or(|el| !is_text_input(el) || attribute(el, "disabled").is_some()))
+        {
+            self.selections.focused = None;
+        }
         for id in changed {
             let Some(value) = self.current_value(id) else {
                 self.selections.forget(id);
@@ -283,7 +333,7 @@ impl HostDocumentBridge {
                 .filter(|e| e.id == id && e.value == value)
                 .and_then(|e| e.range)
                 .unwrap_or_else(|| Range::measured([end, end]));
-            self.selections.forget(id);
+            self.selections.clear_range(id);
             self.selections.fields.insert(id, range);
         }
     }

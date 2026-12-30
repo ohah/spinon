@@ -735,13 +735,21 @@ static UIKeyboardType keyboardHint(NSString *mode) {
     NSInteger end = [field offsetFromPosition:zero toPosition:range.end];
     NSString *value = [field.text copy];
     uint64_t node = field.tag, sequence = field.selectionSequence;
+    uint32_t flags = SPINON_SELECTION_DOCUMENT_ORDER | (field.isFirstResponder ? SPINON_SELECTION_FOCUSED : 0u);
     dispatch_async(self->_render, ^{
       if (!self->_app) return;
       std::vector<uint16_t> text(value.length);
       if (!text.empty()) [value getCharacters:text.data() range:NSMakeRange(0,value.length)];
-      self->_app->observeSelection(sequence, node, text.data(), text.size(), start, end);
+      self->_app->observeSelection(sequence, node, text.data(), text.size(), start, end, flags);
     });
   });
+}
+
+- (void)textFieldDidBeginEditing:(UITextField *)field {
+  SpinonField *editor = _fields[@(field.tag)];
+  if (editor != field) return;
+  editor.selectionDirty = YES;
+  [self sendPosition:editor];
 }
 
 - (void)textFieldDidChangeSelection:(UITextField *)field {
@@ -753,7 +761,7 @@ static UIKeyboardType keyboardHint(NSString *mode) {
 }
 
 - (void)textFieldDidEndEditing:(UITextField *)field {
-  if (_fields[@(field.tag)] == field) [self finishComposition:(SpinonField *)field];
+  [self textFieldDidChangeSelection:field];
 }
 
 - (void)edited:(UITextField *)field {

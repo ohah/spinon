@@ -48,22 +48,22 @@ fn moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target() {
     let first = key(&b);
     assert_eq!(read(&b, 14), [5, 5, 0]);
     assert_eq!(
-        b.observe_selection(first, node, &text("a💙bc"), [3, 1]),
+        b.observe_selection(first, node, &text("a💙bc"), [3, 1], None),
         Some((14, true))
     );
     assert_eq!(
-        b.observe_selection(first, node, &text("a💙bc"), [3, 1]),
+        b.observe_selection(first, node, &text("a💙bc"), [3, 1], None),
         Some((14, false))
     );
     assert_eq!(key(&b), first);
     assert_eq!(read(&b, 14), [1, 3, -1]);
     assert_eq!(read(&b, 41), [5, 5, 0]);
     assert!(
-        b.observe_selection(first, node, &text("a💚bc"), [4, 4])
+        b.observe_selection(first, node, &text("a💚bc"), [4, 4], None)
             .is_none()
     );
     assert!(
-        b.observe_selection(first, node, &text("a💙bc"), [6, 0])
+        b.observe_selection(first, node, &text("a💙bc"), [6, 0], None)
             .is_none()
     );
     assert!(
@@ -75,17 +75,17 @@ fn moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target() {
         .unwrap();
     assert_eq!(read(&b, 14), [1, 3, -1]);
     assert!(
-        b.observe_selection(first, node, &text("a💙bc"), [0, 0])
+        b.observe_selection(first, node, &text("a💙bc"), [0, 0], None)
             .is_none()
     );
     assert_eq!(
-        b.observe_selection(key(&b), node, &text("a💙bc"), [2, 2]),
+        b.observe_selection(key(&b), node, &text("a💙bc"), [2, 2], None),
         Some((14, true))
     );
     assert_eq!(read(&b, 14), [2, 2, 0]);
     b.commit_renderer(&[attr(14, "disabled", "")]).unwrap();
     assert!(
-        b.observe_selection(key(&b), node, &text("a💙bc"), [0, 0])
+        b.observe_selection(key(&b), node, &text("a💙bc"), [0, 0], None)
             .is_none()
     );
     b.commit_renderer(&[attr(14, "type", "checkbox")]).unwrap();
@@ -110,7 +110,7 @@ fn notice_compares_editor_positions_with_the_committed_field_only() {
         ([1, 1], false),
     ] {
         assert_eq!(
-            b.observe_selection(scene, node, &value, positions),
+            b.observe_selection(scene, node, &value, positions, None),
             Some((id, changed))
         );
         assert_eq!(key(&b), scene);
@@ -254,4 +254,160 @@ fn transformed_abandoned_and_repeated_editor_values_keep_independent_requests() 
     b.finish_text_selection();
     assert_eq!(submitted(&b, 14), Some((1, 2, true)));
     assert_eq!(read(&b, 14), [1, 2, -1]);
+}
+
+fn editor(focused: bool, document_order: bool) -> Option<crate::EditorSelectionContext> {
+    Some(crate::EditorSelectionContext {
+        focused,
+        document_order,
+    })
+}
+
+#[test]
+fn reports_keep_only_directions_the_editor_cannot_distinguish() {
+    let mut b = fields();
+    let node = b.handle(14).unwrap().id();
+    let value = text("a💙bc");
+    let scene = key(&b);
+    for direction in ["forward", "backward", "none"] {
+        let expected = match direction {
+            "forward" => 1,
+            "backward" => -1,
+            _ => 0,
+        };
+        b.selections.requested(14, 1, 3, direction);
+        for ordered in [true, false] {
+            let pair = if !ordered && expected < 0 {
+                [3, 1]
+            } else {
+                [1, 3]
+            };
+            for focus in [false, true, true] {
+                assert_eq!(
+                    b.observe_selection(scene, node, &value, pair, editor(focus, ordered)),
+                    Some((14, false))
+                );
+                assert_eq!(read(&b, 14), [1, 3, expected]);
+            }
+        }
+    }
+    b.selections.requested(14, 1, 3, "forward");
+    for (pair, expected) in [
+        ([3, 1], [1, 3, -1]),
+        ([1, 3], [1, 3, 0]),
+        ([2, 4], [2, 4, 0]),
+    ] {
+        assert_eq!(
+            b.observe_selection(scene, node, &value, pair, editor(true, false)),
+            Some((14, true))
+        );
+        assert_eq!(read(&b, 14), expected);
+    }
+    b.selections.requested(14, 1, 3, "backward");
+    assert_eq!(
+        b.observe_selection(scene, node, &value, [2, 4], editor(true, true)),
+        Some((14, true))
+    );
+    assert_eq!(read(&b, 14), [2, 4, 0]);
+    assert_eq!(key(&b), scene);
+    b.selections.requested(14, 1, 3, "forward");
+    assert_eq!(
+        b.observe_selection(scene, node, &value, [1, 3], None),
+        Some((14, true))
+    );
+    assert_eq!(read(&b, 14), [1, 3, 0]);
+}
+
+#[test]
+fn collapsed_direction_tracks_focus_and_rejects_stale_or_invalid_observations() {
+    let mut b = fields();
+    let node = b.handle(14).unwrap().id();
+    let other = b.handle(41).unwrap().id();
+    let value = text("a💙bc");
+    let scene = key(&b);
+    for id in [14, 41] {
+        b.selections.requested(id, 2, 2, "backward");
+    }
+    for (focused, changed) in [
+        (false, false),
+        (true, true),
+        (true, false),
+        (false, true),
+        (true, true),
+    ] {
+        assert_eq!(
+            b.observe_selection(scene, node, &value, [2, 2], editor(focused, true)),
+            Some((14, changed))
+        );
+        assert_eq!(read(&b, 14), [2, 2, if focused { 1 } else { -1 }]);
+        assert_eq!(read(&b, 41), [2, 2, -1]);
+    }
+    for (s, pos) in [("a💙bc", [3, 1]), ("a💙bc", [2, 6]), ("a💚bc", [2, 2])] {
+        assert_eq!(
+            b.observe_selection(scene, node, &text(s), pos, editor(false, true)),
+            None
+        );
+        assert_eq!(read(&b, 14), [2, 2, 1]);
+    }
+    assert_eq!(
+        b.observe_selection(scene, other, &value, [2, 2], editor(true, false)),
+        Some((41, true))
+    );
+    assert_eq!(read(&b, 14), [2, 2, -1]);
+    assert_eq!(
+        b.observe_selection(scene, node, &value, [2, 2], editor(false, false)),
+        Some((14, false))
+    );
+    assert_eq!(read(&b, 41), [2, 2, 1]);
+    b.commit_renderer(&[attr(41, "readonly", "")]).unwrap();
+    assert_eq!(
+        b.observe_selection(scene, other, &value, [2, 2], editor(false, false)),
+        None
+    );
+    assert_eq!(read(&b, 41), [2, 2, 1]);
+    b.commit_renderer(&[attr(41, "disabled", "")]).unwrap();
+    assert_eq!(read(&b, 41), [2, 2, -1]);
+    assert_eq!(
+        b.observe_selection(key(&b), other, &value, [2, 2], editor(true, false)),
+        None
+    );
+}
+
+#[test]
+fn focus_survives_edits_but_ends_on_removal_and_collection() {
+    let mut b = fields();
+    let node = b.handle(14).unwrap().id();
+    let focus = editor(true, false);
+    assert_eq!(
+        b.observe_selection(key(&b), node, &text("a💙bc"), [5, 5], focus),
+        Some((14, false))
+    );
+    b.begin_editor_input(14, &text("xy"), Some([1, 1]), false);
+    request(&mut b, 14, 7, 9);
+    assert_eq!(read(&b, 14), [2, 2, 1]);
+    b.commit_renderer(&[attr(14, "value", "xy")]).unwrap();
+    b.finish_text_selection();
+    assert_eq!(read(&b, 14), [2, 2, 1]);
+    b.commit_renderer(&[attr(14, "value", "zz")]).unwrap();
+    assert_eq!(read(&b, 14), [2, 2, 0]);
+    request(&mut b, 14, 1, 1);
+    assert_eq!(read(&b, 14), [1, 1, 1]);
+    b.commit_renderer(&[Op::Remove {
+        parent: 0,
+        node: 14,
+    }])
+    .unwrap();
+    assert_eq!(read(&b, 14), [1, 1, -1]);
+    b.commit_renderer(&[Op::Append {
+        parent: 0,
+        node: 14,
+    }])
+    .unwrap();
+    assert_eq!(
+        b.observe_selection(key(&b), node, &text("zz"), [1, 1], focus),
+        Some((14, true))
+    );
+    b.selections.forget(14);
+    b.selections.requested(14, 1, 1, "backward");
+    assert_eq!(read(&b, 14), [1, 1, -1]);
 }

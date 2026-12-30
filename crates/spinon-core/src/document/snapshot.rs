@@ -147,6 +147,12 @@ impl HostDocumentSnapshot {
 }
 
 impl HostDocument {
+    /// 사본을 만들지 않고 현재 문서 루트에 연결된 노드인지 확인합니다.
+    pub fn is_connected(&self, handle: HostNodeHandle) -> bool {
+        self.node(handle)
+            .is_some_and(|_| is_connected(&self.nodes, handle.id))
+    }
+
     pub fn root_children(&self) -> impl Iterator<Item = HostNodeHandle> + '_ {
         self.root_children.iter().copied().map(|id| self.handle(id))
     }

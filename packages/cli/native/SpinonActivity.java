@@ -64,7 +64,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private static native byte[] controls(long ptr, long revision);
     private static native boolean sameButton(long ptr, long from, long to, float x, float y);
     private static native boolean edit(long ptr, long node, String text, int anchor, int caret, boolean composing);
-    private static native void observeSelection(long ptr, long sequence, long node, String text, int anchor, int caret);
+    private static native void observeSelection(long ptr, long sequence, long node, String text, int anchor, int caret, boolean focused);
     private static native boolean systemBack(long ptr, long sequence, long node);
     private static native boolean drag(long ptr, float x, float y, int dx, int dy, boolean start);
 
@@ -707,6 +707,14 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             }
         }
 
+        @Override protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect previous) {
+            super.onFocusChanged(focused, direction, previous);
+            if (node != 0 && !pick) {
+                selectionDirty = true;
+                sendPosition();
+            }
+        }
+
         void sendPosition() {
             if (!selectionDirty || selectionPosted) return;
             selectionPosted = true;
@@ -718,9 +726,10 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 if (anchor < 0 || caret < 0) return;
                 selectionDirty = false;
                 final long sequence = selectionSequence;
+                final boolean focused = isFocused();
                 final String value = getText().toString();
                 render.post(() -> {
-                    if (host != 0) observeSelection(host, sequence, node, value, anchor, caret);
+                    if (host != 0) observeSelection(host, sequence, node, value, anchor, caret, focused);
                 });
             });
         }

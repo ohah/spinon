@@ -35,6 +35,16 @@ pub use button::{RuntimeButtonAdmissionError, RuntimeButtonDispatchError, Runtim
 mod priority_probe;
 mod report;
 mod scheduler;
+
+/// 편집기가 같은 위치 쌍을 다시 알릴 때 방향을 해석하는 기준입니다.
+#[derive(Clone, Copy, Debug)]
+pub struct EditorSelectionContext {
+    /// 해당 입력이 응답 시점에 포커스를 가졌습니다.
+    pub focused: bool,
+    /// 기준점과 커서를 구분할 수 없어 문서 순서로 정렬된 양끝만 보냅니다.
+    pub document_order: bool,
+}
+
 #[cfg(feature = "settings-host")]
 mod settings;
 mod shutdown;
@@ -215,6 +225,7 @@ enum DispatchTarget {
         spinon_core::NodeId,
         Vec<u16>,
         [u32; 2],
+        Option<EditorSelectionContext>,
     ),
 }
 
@@ -819,14 +830,29 @@ impl RuntimeSession {
         value: Vec<u16>,
         positions: [u32; 2],
     ) -> OperationResponse {
-        if value.len() > 1_048_576 || positions.iter().any(|&i| i as usize > value.len()) {
+        self.observe_editor_selection(key, node, value, positions, None)
+    }
+
+    /// 포커스와 위치의 순서를 같은 편집기 관찰에서 받습니다. 기존 호출에는 맥락이 없습니다.
+    pub fn observe_editor_selection(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        value: Vec<u16>,
+        positions: [u32; 2],
+        context: Option<EditorSelectionContext>,
+    ) -> OperationResponse {
+        if value.len() > 1_048_576
+            || positions.iter().any(|&i| i as usize > value.len())
+            || context.is_some_and(|c| c.document_order && positions[0] > positions[1])
+        {
             return OperationResponse {
                 status: ERR_ARGUMENT,
                 report: "선택 위치 오류".into(),
             };
         }
         self.dispatch_target(
-            DispatchTarget::Selection(key, node, value, positions),
+            DispatchTarget::Selection(key, node, value, positions, context),
             TaskPriority::UserBlocking,
         )
     }

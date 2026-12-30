@@ -61,10 +61,27 @@ input.selectionStart = 4
 // 시작이 끝을 넘으면 4에 커서를 둔다.
 ```
 
-- selectionDirection에 forward, backward를 지정할 수 있다. 그 밖의 문자열은 none으로 처리한다. 모바일에서는 두 위치를 편집기에 보낸 뒤, OS가 알려 준 실제 방향이 달라질 수 있다. Android에서 기준점이 커서보다 뒤에 있으면 backward다. iOS에서는 항상 문서 순서로 읽는다. 양끝만으로 방향을 식별할 수 없을 때는 none이다.
+- selectionDirection에 forward, backward를 지정할 수 있다. 그 밖의 문자열은 none으로 처리한다. 모바일은 [편집기 응답과 포커스](#선택-방향과-포커스)에 따라 표시 방향을 정한다.
 - 선택이나 커서가 이동하면 모바일 앱은 UI 스레드에서 전달받은 최근 위치를 읽는다. 입력 처리 중에는 그 편집과 함께 전달된 위치가 우선이다. [모바일 편집 이벤트](#편집-중인-입력과-이벤트) 안에서는 event.target으로도 같은 노드를 읽는다.
 - selectionEnd를 시작보다 작게 설정하면 새 끝에 커서를 둔다. 읽기 전용에서도 선택을 읽을 수 있다. 모바일에서 type이 없거나 text인 입력 이외에는 세 조회가 null이고, 값을 쓰면 InvalidStateError가 발생한다. 입력이 아닌 요소를 수신 객체로 쓰면 TypeError가 발생한다.
-- 모든 입력 종류와 각 플랫폼에서의 포커스별 방향 보정은 남아 있다.
+- 다른 입력 종류와 여러 줄에 걸친 선택은 검증 범위에 포함하지 않는다.
+
+## 선택 방향과 포커스
+
+2026-12-30 추가 · 0.1.0-draft · [모바일 계약](../internal/0109-document-controls.md#선택-위치의-관측) · [Chrome과 두 모바일 앱의 비교](../internal/evidence/u06-direction-2026-12-30/README.md)
+
+한 줄 입력의 값이 a💙bc일 때 다음 코드는 하트 하나를 뒤에서 앞으로 선택한다.
+
+```js
+const input = document.querySelector('input')
+input.setSelectionRange(1, 3, 'backward')
+console.log(input.selectionDirection) // backward
+input.setSelectionRange(1, 3, 'backward') // 같은 선택을 반복하면 알림이 늘지 않는다.
+```
+
+- 편집기가 같은 값의 같은 범위를 다시 알려오면 요청한 방향을 유지한다. 같은 양끝에서 앱이 방향만 바꾸면 select와 selectionchange가 각각 한 번 온다. 위 선택에 7을 입력하면 a7bc가 되고 커서는 UTF-16 위치 2로 이동한다.
+- 커서만 놓는 경우에 backward를 요청하면 포커스가 없는 입력에서는 backward, 포커스가 있는 입력에서는 forward로 읽힌다. 모바일은 마지막으로 전달받은 포커스 상태를 사용한다.
+- 사용자가 다른 범위로 옮기면 Android에서 기준점이 커서 뒤에 있을 때 backward, 그 밖에는 none이다. Android에서 기준점과 커서를 서로 뒤바꾼 경우에도 실제 순서를 따른다. iOS는 문서 순서만 알려 주므로 새 범위의 방향을 none으로 읽는다. iOS에서 같은 양끝을 유지한 채 사용자가 방향만 바꾸는 경우는 판별할 수 없다.
 
 ## 선택 변경 알림
 

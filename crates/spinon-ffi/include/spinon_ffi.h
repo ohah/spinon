@@ -480,6 +480,13 @@ int32_t spinon_runtime_gpu_host_editor_input(SpinonRuntimeGpuHost *host,
 int32_t spinon_runtime_gpu_host_observe_selection(SpinonRuntimeGpuHost *host,
     uint64_t sequence, uint64_t node, const uint16_t *text, size_t length,
     uint32_t anchor, uint32_t caret);
+/* 같은 관찰에 포커스(1)와 문서 순서로 정렬된 위치(2)를 함께 보냅니다.
+   나머지 비트는 0이며 문서 순서이면 anchor <= caret이어야 합니다. */
+#define SPINON_SELECTION_FOCUSED 1u
+#define SPINON_SELECTION_DOCUMENT_ORDER 2u
+int32_t spinon_runtime_gpu_host_observe_editor_selection(SpinonRuntimeGpuHost *host,
+    uint64_t sequence, uint64_t node, const uint16_t *text, size_t length,
+    uint32_t anchor, uint32_t caret, uint32_t flags);
 /* draw와 같은 큐에서 표시한 장면의 물리 픽셀을 전달합니다. 성공 뒤 다시 draw합니다.
    -13은 JS 호출 전 대상 거절입니다. 나머지 실패에는 탭을 재전송하지 않습니다. */
 int32_t spinon_runtime_gpu_host_tap(

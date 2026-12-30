@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,10);
-  assert.equal(keys.files,2428);
-  assert.equal(keys.checks,13);
+  assert.equal(keys.paths.length,11);
+  assert.equal(keys.files,2587);
+  assert.equal(keys.checks,14);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,86);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8092);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),115);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,87);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8251);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),116);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -792,4 +792,62 @@ test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조�
     assert.match(proc.stderr,/terminal\/verify\.mjs/);
     writeFileSync(file,bytes);
   }
+});
+
+test('선택 방향의 즉시 조회와 후속 조회, 중복 알림과 교체 결과를 개별 검증한다',t=>{
+  const path='spec/internal/evidence/u06-direction-2026-12-30';
+  const script='packages/cli/scripts/selection-direction/verify.mjs';
+  const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
+  assert.ok(row.paths.includes(path));
+  assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
+  const dir=workspace(t);
+  cpSync(join(root,path),dir,{recursive:true});
+  const original=fingerprint(dir);
+  assert.equal(original.files,159);
+  const run=status=>{
+    const result=spawnSync(process.execPath,[join(root,script),dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,status,result.stderr);
+    if(status)assert.match(result.stderr,/ERR_ASSERTION/);
+  };
+  run(0);
+  const label=(prefix,from,to)=>r=>{
+    const item=r.tree.find(x=>x.label?.startsWith(prefix+' '));
+    item.label=item.label.replace(from,to);
+  };
+  for(const [relative,change] of [
+    ['before-react-vite-ios/blurred',label('Later','13n','13b')],
+    ['before-react-vite-android/focused',label('Events','22','11')],
+    ['react-vite-web/blurred',r=>r.selection[3]=true],
+    ['react-rspack-web/focused',r=>r.selection[2]='none'],
+    ['svelte-rspack-web/replace',r=>r.selection[0]++],
+    ['vue-rspack-web/focused',r=>r.snapshot='0'.repeat(64)],
+    ['vue-vite-android/blurred',label('Request','22b','22f')],
+    ['svelte-rspack-android/focused',label('Later','22f','22b')],
+    ['vue-rspack-ios/focused',label('Later','13b','13n')],
+    ['react-rspack-ios/blurred',label('Events','11','22')],
+    ['svelte-vite-android/blurred',label('Events','00','11')],
+    ['react-rspack-android/focused',r=>r.tree.find(n=>n.label==='Code').focused=false],
+    ['vue-vite-ios/replace',label('State','a7bc','a💙7bc')],
+    ['svelte-vite-ios/replace',r=>r.tree.find(n=>n.label==='Code').value='a💙7bc'],
+    ['react-vite-ios/replace',label('Later','22n','22b')],
+    ['vue-vite-web/replace',r=>r.png='0'.repeat(64)],
+    ['svelte-rspack-ios/build',r=>r.inputs['trace.js']='0'.repeat(64)],
+    ['react-vite-android/build',r=>r.dex='0'.repeat(64)],
+    ['react-vite-ios/build',r=>r.files[0].bytes++],
+    ['payload',r=>Object.values(r)[0].fixture=true],
+    ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
+    ['payload',r=>Object.values(r)[2].diagnostic=true],
+  ]){
+    const file=join(dir,relative+'.json'),bytes=readFileSync(file);
+    const data=JSON.parse(bytes);
+    change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    try{
+      assert.notDeepEqual(fingerprint(dir),original);
+      run(1);
+    }finally{writeFileSync(file,bytes);}
+  }
+  assert.deepEqual(fingerprint(dir),original);
+  run(0);
 });
