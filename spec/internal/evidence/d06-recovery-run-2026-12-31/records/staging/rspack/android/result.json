@@ -1,0 +1,3108 @@
+{
+  "bundler": "rspack",
+  "platform": "android",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p837761c29c4b9b69"
+  },
+  "graphs": {
+    "A": {
+      "snapshotId": "local:061de2a7-8deb-46c7-8d6d-325ac0018e6c",
+      "chunks": 3,
+      "manifest": "f2c9b84864b1fdd22b413bf7f867aac427fbd26280996259313f721c096799b5",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:fef6e5195fd64291f5d80c5d0fcf8b850493832cf2cb7a1c277e76ebc3a62b7e",
+        "chunk-2.js": "sha256:79c242e2bc5f4ac06f75e0f7a2e503eef4a8546027422a193ad25218b2d99e02",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:4e0e0d7ae0c0c3954944827afe606060c0095fe268db80d644ec19d54b70c8c6"
+      }
+    },
+    "B": {
+      "snapshotId": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+      "chunks": 3,
+      "manifest": "f2a3a73ba9bcedf77fb18d35d934d56551cea8177515b387e562a9311cc64d42",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b",
+        "chunk-2.js": "sha256:f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 249090
+    },
+    "C": {
+      "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+      "chunks": 3,
+      "manifest": "77e32c346fff48a56a6b746d5aec8a20738c609d50af74d5dfbfaa16e38f38c1",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:a5be55d3021e95fccfa1214435425d1348eba3dbfe5d1b10aa4a6c2b2aabe271",
+        "chunk-2.js": "sha256:b9022b774c1d96e9689aa20ca2d0e99c5ff728e88b39b05a82abf085bc199ed0",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119533
+    },
+    "D": {
+      "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+      "chunks": 3,
+      "manifest": "259bef0a73e91578e60c3908726f38de632cf7cc394b790ee16dca22677649ae",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:86460ff064825aea7cad5b80f1cefdbcfe1fbf66887bcfb433a0d51ac27524b9",
+        "chunk-2.js": "sha256:210263047b132a0cbb090b238cd23a426672bce905fb52f25ac6c2332d51b56e",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119539
+    },
+    "E": {
+      "snapshotId": "local:902e5d1f-cb32-4188-8f78-59835bc9b50b",
+      "chunks": 3,
+      "manifest": "4d08040d725bd7c849d484c03b015d2cafa6a27c1758f998885a9d72c1b29d54",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:32b35608183bfc5c226fd8f5fca54bfdd964816bfb377fd83f5c16c50e59e63c",
+        "chunk-2.js": "sha256:9633b28ca21f9e8861ebd6549477a0eeb273df3cc37d9d4f2ffa9d1c60361137",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119506
+    },
+    "F": {
+      "snapshotId": "local:caa6de24-c6a5-489d-9c3d-351e5e15b312",
+      "chunks": 3,
+      "manifest": "4c2994f1060702642681ddb3417848cc7c877cc83cf38c5e118f31e2e4741ab8",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b",
+        "chunk-2.js": "sha256:f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:3a628c2bb8703b1aa84733d4d72ddf099e001f2d9a2e5c19ae831cc1fb69e8c5"
+      },
+      "wireBytes": 2881,
+      "transfer": {
+        "changed": [
+          "spacing.css"
+        ],
+        "reused": 5,
+        "fetched": 1
+      }
+    }
+  },
+  "observations": [
+    {
+      "name": "builtin",
+      "expected": "A",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "3649a93ed7c0bde3cc41b5079772965b0a19196baa39035895b97650b4003b66",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 1,
+        "reports": []
+      }
+    },
+    {
+      "name": "builtin-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "499f6f048f83e1d3b7a2948504c515b6a0034190b623abf9fc4157a9f1d9ecf2",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 1,
+        "reports": []
+      }
+    },
+    {
+      "name": "empty",
+      "expected": "A",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "5443a661311f5c0e6e15e5f05efee84fd1c0964c88fbe3da8c0f0eaeaf36a53a",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 2,
+        "reports": []
+      }
+    },
+    {
+      "name": "empty-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "442e57276102e333f4e634713e595ac02029e80b31b76d53ece857b2296e76d9",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 2,
+        "reports": []
+      }
+    },
+    {
+      "name": "damaged",
+      "expected": "A",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "5443a661311f5c0e6e15e5f05efee84fd1c0964c88fbe3da8c0f0eaeaf36a53a",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 3,
+        "reports": []
+      }
+    },
+    {
+      "name": "damaged-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "442e57276102e333f4e634713e595ac02029e80b31b76d53ece857b2296e76d9",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 3,
+        "reports": []
+      }
+    },
+    {
+      "name": "signed",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "b1e7080743ae8fd9f988620e9d56272e63b8e52838b2cb1684795e6e13ccc11e",
+      "state": {
+        "highWater": 1,
+        "trial": true,
+        "starting": true,
+        "attempt": 4,
+        "reports": []
+      }
+    },
+    {
+      "name": "signed-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "be4ac89d8e393c3797feccaa06955968e43582c7e97bfc36111b3873d62feb1b",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 4,
+        "reports": []
+      }
+    },
+    {
+      "name": "restart",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "b1e7080743ae8fd9f988620e9d56272e63b8e52838b2cb1684795e6e13ccc11e",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 5,
+        "reports": []
+      }
+    },
+    {
+      "name": "restart-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "be4ac89d8e393c3797feccaa06955968e43582c7e97bfc36111b3873d62feb1b",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 5,
+        "reports": []
+      }
+    },
+    {
+      "name": "forged",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "b1e7080743ae8fd9f988620e9d56272e63b8e52838b2cb1684795e6e13ccc11e",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 6,
+        "reports": []
+      }
+    },
+    {
+      "name": "forged-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "cc23e2f20caa909e2ed7edb6d7f34ceee7a8c705ce5438c15a5b9f514c208d2b",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 6,
+        "reports": []
+      }
+    },
+    {
+      "name": "replay",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "5893ef576f9a8e69cdd09591f471f29f976f1ae882e483b1e42a51e86fdd489e",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 7,
+        "reports": []
+      }
+    },
+    {
+      "name": "replay-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "cc23e2f20caa909e2ed7edb6d7f34ceee7a8c705ce5438c15a5b9f514c208d2b",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 7,
+        "reports": []
+      }
+    },
+    {
+      "name": "throw",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "5893ef576f9a8e69cdd09591f471f29f976f1ae882e483b1e42a51e86fdd489e",
+      "state": {
+        "highWater": 4,
+        "trial": false,
+        "starting": true,
+        "attempt": 9,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "throw-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "cc23e2f20caa909e2ed7edb6d7f34ceee7a8c705ce5438c15a5b9f514c208d2b",
+      "state": {
+        "highWater": 4,
+        "trial": false,
+        "starting": false,
+        "attempt": 9,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "18c71b72cb4526bf1573e84b431b65172bacc112f91dfbf081d1aeb076607ad7",
+      "state": {
+        "highWater": 6,
+        "trial": false,
+        "starting": true,
+        "attempt": 11,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "1c147ddab2abb96038340379bfd21cc8af64c1f9a2af8ee0ca5587d21f78d203",
+      "state": {
+        "highWater": 6,
+        "trial": false,
+        "starting": false,
+        "attempt": 11,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending",
+      "expected": "E",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "E",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "8b44fcf6097457f3ae623b10877581b4b7d74763cfbf94a8a2c7f86bf1bc6308",
+      "state": {
+        "highWater": 7,
+        "trial": true,
+        "starting": true,
+        "attempt": 12,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "recover",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "18c71b72cb4526bf1573e84b431b65172bacc112f91dfbf081d1aeb076607ad7",
+      "state": {
+        "highWater": 8,
+        "trial": false,
+        "starting": true,
+        "attempt": 13,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          },
+          {
+            "attempt": 12,
+            "snapshotId": "local:902e5d1f-cb32-4188-8f78-59835bc9b50b",
+            "reason": "interrupted",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "recover-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 244,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 328,
+            "width": 848,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 116,
+            "y": 412,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "1c147ddab2abb96038340379bfd21cc8af64c1f9a2af8ee0ca5587d21f78d203",
+      "state": {
+        "highWater": 8,
+        "trial": false,
+        "starting": false,
+        "attempt": 13,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          },
+          {
+            "attempt": 12,
+            "snapshotId": "local:902e5d1f-cb32-4188-8f78-59835bc9b50b",
+            "reason": "interrupted",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "next",
+      "expected": "B",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 223,
+            "width": 890,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 307,
+            "width": 890,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 391,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "29f7dfcbc9fb18ad19a8ea702ed1736f7973e6b8f6dfc4f3e547f6f78e63eaf2",
+      "state": {
+        "highWater": 9,
+        "trial": true,
+        "starting": true,
+        "attempt": 14,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          },
+          {
+            "attempt": 12,
+            "snapshotId": "local:902e5d1f-cb32-4188-8f78-59835bc9b50b",
+            "reason": "interrupted",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "next-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 223,
+            "width": 890,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "B+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 307,
+            "width": 890,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 95,
+            "y": 391,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "036452c5cadc252004bbbe77344243ec52a92321465b6314b1e61b20b862c105",
+      "state": {
+        "highWater": 9,
+        "trial": false,
+        "starting": false,
+        "attempt": 14,
+        "reports": [
+          {
+            "attempt": 8,
+            "snapshotId": "local:21088a5c-3362-4fe2-beb6-6c47adae807b",
+            "reason": "javascript",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 4
+          },
+          {
+            "attempt": 10,
+            "snapshotId": "local:9844f274-755d-4dbd-9d60-85b6a5f6e755",
+            "reason": "timeout",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 6
+          },
+          {
+            "attempt": 12,
+            "snapshotId": "local:902e5d1f-cb32-4188-8f78-59835bc9b50b",
+            "reason": "interrupted",
+            "fallback": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "corrupt",
+      "expected": "A",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "47fc90cf92b090feba2c7acd09b25ab1d2150c10eefbc8d758b68344e48e03c5",
+      "state": null
+    },
+    {
+      "name": "corrupt-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.LinearLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.widget.FrameLayout",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "width": 1080,
+            "height": 2400
+          }
+        },
+        {
+          "role": "android.view.SurfaceView",
+          "label": "",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 0,
+            "y": 128,
+            "width": 1080,
+            "height": 2209
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "출석 기록",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 202,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.TextView",
+          "label": "A+",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 286,
+            "width": 932,
+            "height": 84
+          }
+        },
+        {
+          "role": "android.widget.Button",
+          "label": "열기",
+          "value": "",
+          "enabled": true,
+          "frame": {
+            "x": 74,
+            "y": 370,
+            "width": 693,
+            "height": 136
+          }
+        }
+      ],
+      "png": "9a8608a2a2f5a74f869f179ec981f1429794a61bc7ec6c4c33935dc11467adeb",
+      "state": null
+    }
+  ],
+  "storage": {
+    "staging": 655360,
+    "wire": 327680,
+    "hash": "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92",
+    "bytes": 721028,
+    "damaged": "304fa36f811d786d7a1cc2398e04245db9945ed1bdc0be6f6c4eb1512cdbe52e",
+    "packet": "92e48da7a259d2d76c4ac1ec393a0e320deffe20491e0552b80618428027a659",
+    "report": {
+      "fetchedBytes": 1179817,
+      "fetchedObjects": 3,
+      "gzipObjects": 2,
+      "reusedObjects": 3,
+      "snapshotId": "local:b1680ced-8c54-4e5d-8255-1c67c88b1e60",
+      "wireBytes": 249090
+    },
+    "attempts": [
+      {
+        "step": "empty",
+        "before": {
+          "graphs": {},
+          "objects": {}
+        },
+        "input": {
+          "bytes": 249090,
+          "hash": "92e48da7a259d2d76c4ac1ec393a0e320deffe20491e0552b80618428027a659"
+        },
+        "removed": true,
+        "after": {
+          "graphs": {},
+          "objects": {}
+        }
+      },
+      {
+        "step": "damaged",
+        "before": {
+          "graphs": {},
+          "objects": {
+            "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92": {
+              "bytes": 721028,
+              "hash": "304fa36f811d786d7a1cc2398e04245db9945ed1bdc0be6f6c4eb1512cdbe52e"
+            }
+          }
+        },
+        "input": {
+          "bytes": 249090,
+          "hash": "92e48da7a259d2d76c4ac1ec393a0e320deffe20491e0552b80618428027a659"
+        },
+        "removed": true,
+        "after": {
+          "graphs": {},
+          "objects": {
+            "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92": {
+              "bytes": 721028,
+              "hash": "304fa36f811d786d7a1cc2398e04245db9945ed1bdc0be6f6c4eb1512cdbe52e"
+            }
+          }
+        }
+      },
+      {
+        "step": "signed",
+        "before": {
+          "graphs": {},
+          "objects": {
+            "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92": {
+              "bytes": 721028,
+              "hash": "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92"
+            }
+          }
+        },
+        "input": {
+          "bytes": 249090,
+          "hash": "92e48da7a259d2d76c4ac1ec393a0e320deffe20491e0552b80618428027a659"
+        },
+        "removed": true,
+        "after": {
+          "graphs": {
+            "f2a3a73ba9bcedf77fb18d35d934d56551cea8177515b387e562a9311cc64d42": {
+              "bytes": 2411,
+              "hash": "f2a3a73ba9bcedf77fb18d35d934d56551cea8177515b387e562a9311cc64d42"
+            }
+          },
+          "objects": {
+            "139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef": {
+              "bytes": 51,
+              "hash": "139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef"
+            },
+            "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b": {
+              "bytes": 886,
+              "hash": "9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b"
+            },
+            "9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661": {
+              "bytes": 24,
+              "hash": "9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+            },
+            "9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b": {
+              "bytes": 458765,
+              "hash": "9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b"
+            },
+            "e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310": {
+              "bytes": 792,
+              "hash": "e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310"
+            },
+            "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92": {
+              "bytes": 721028,
+              "hash": "f402d3e8724891fe02e31abb52a0059a2442b0a4ae0cb54bb657fa0c39559f92"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

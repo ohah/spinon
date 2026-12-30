@@ -1,0 +1,103 @@
+{
+  "version": "0.1.0-draft",
+  "files": 209,
+  "sha256": "b0353afd3415fa0211dba12515794843bba75e6ae6c1c87e81ead40b292c9c9a",
+  "updates": [
+    {
+      "profile": "limit",
+      "bundler": "vite",
+      "platform": "android",
+      "binary": "ea2a3efd2ae243810bec15ba7f4baeee877b6071a224d0b31093c038893e8c3f",
+      "policy": "a3ab6303c7a6d763987f4390c5478123d43b814e42d70d03b536c12df15e8412",
+      "observations": 23,
+      "recoveries": 3,
+      "wireBytes": 104148,
+      "limit": 131072,
+      "rejectedBytes": 379073
+    },
+    {
+      "profile": "limit",
+      "bundler": "vite",
+      "platform": "ios",
+      "binary": "8fe5f4efc69ef9b178f4f36c49d29f64d103d0b8fa8381f7d99752ed41d1c85c",
+      "policy": "50c403990ff5876921ecb326b545e1d45cb4fd714c68f6367e75b87a29d3b54d",
+      "observations": 23,
+      "recoveries": 3,
+      "wireBytes": 104140,
+      "limit": 131072,
+      "rejectedBytes": 379065
+    },
+    {
+      "profile": "limit",
+      "bundler": "rspack",
+      "platform": "android",
+      "binary": "e5f9492df5bc8c58aba92c6699825b3e7a19420b812d4d3a0843843b1d055f64",
+      "policy": "7539439acc022ba53e64269abaf7125f1139724d778f4f276522769a67973392",
+      "observations": 23,
+      "recoveries": 3,
+      "wireBytes": 119535,
+      "limit": 131072,
+      "rejectedBytes": 461759
+    },
+    {
+      "profile": "limit",
+      "bundler": "rspack",
+      "platform": "ios",
+      "binary": "640954d45d3f401c24a6f15c350f41fcfa192edbd22f7885734e676520b18a40",
+      "policy": "48a2b36685c2beb207b4d4720ffd753048be67ac297a098a2077d733da81e397",
+      "observations": 23,
+      "recoveries": 3,
+      "wireBytes": 119527,
+      "limit": 131072,
+      "rejectedBytes": 461751
+    },
+    {
+      "profile": "staging",
+      "bundler": "vite",
+      "platform": "android",
+      "binary": "a5bb5162ff081b38e1b16c481ca3634947c322ed5327b65be828e62ab0e6e93c",
+      "policy": "07efc8502e100d00bbd5e64c71dd20423c64f4de1f3a9be89e84d1de7aa2be2f",
+      "observations": 25,
+      "recoveries": 3,
+      "wireBytes": 233671,
+      "staging": 655360,
+      "reusedBytes": 721003
+    },
+    {
+      "profile": "staging",
+      "bundler": "vite",
+      "platform": "ios",
+      "binary": "4fe7b034887be1400bc79d07326bd78dafb5015b272fe76841791239f7d1f35d",
+      "policy": "807a67fdea06ba95bd2f0d776bcdd119e2b4abe9f3042d9729b7c14859a6444d",
+      "observations": 25,
+      "recoveries": 3,
+      "wireBytes": 233663,
+      "staging": 655360,
+      "reusedBytes": 721003
+    },
+    {
+      "profile": "staging",
+      "bundler": "rspack",
+      "platform": "android",
+      "binary": "bed16ddbdd62f92ebd59ed1206c422e1c1e184631dfa6044e72bee25304280cd",
+      "policy": "f1f808393648b56d8bca690e034329545ef3a16d4fa9ac4c5b6a5d52e7f1efcf",
+      "observations": 25,
+      "recoveries": 3,
+      "wireBytes": 249090,
+      "staging": 655360,
+      "reusedBytes": 721028
+    },
+    {
+      "profile": "staging",
+      "bundler": "rspack",
+      "platform": "ios",
+      "binary": "27be96fd1c4c2d8885b1308348f11571954224c1321b098388e1d752d4592ce6",
+      "policy": "3470796604ff3e0811355c8323fca862ebb7cc5ed316c017aec1703359ac9712",
+      "observations": 25,
+      "recoveries": 3,
+      "wireBytes": 249082,
+      "staging": 655360,
+      "reusedBytes": 721028
+    }
+  ]
+}

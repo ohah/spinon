@@ -1,0 +1,9 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "app": "dev.spinon.preview.p45db811b11c787db",
+  "binary": "27be96fd1c4c2d8885b1308348f11571954224c1321b098388e1d752d4592ce6",
+  "policy": "3470796604ff3e0811355c8323fca862ebb7cc5ed316c017aec1703359ac9712",
+  "packet": "123fb734a0d02137c0e980ac3f5454ed75f2599677b1cea1e0fde63e4b453c39",
+  "result": "2388d1d2de98eabec589da1e6ab85e2374fde70bfa8f3ea5303c4659eaed2511"
+}

@@ -1,0 +1,32 @@
+
+before
+✖ 상태가 맞아도 탭 전후나 다음 업데이트 화면과 그 지문을 함께 바꾼 기록은 거절한다 (329.215708ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ 상태가 맞아도 탭 전후나 다음 업데이트 화면과 그 지문을 함께 바꾼 기록은 거절한다 (329.215708ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+
+duplicate-before
+✖ 복구 수집 실패 시 독립된 다른 시험 기록 유지 · identity (174.457667ms)
+✖ 같은 설치를 다른 번들러의 실행으로 반복해서 쓰지 않는다 (6254.668375ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ 복구 수집 실패 시 독립된 다른 시험 기록 유지 · identity (174.457667ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (AggregateError).
+✖ 같은 설치를 다른 번들러의 실행으로 반복해서 쓰지 않는다 (6254.668375ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+
+redgreen
+✔ 상태가 맞아도 탭 전후나 다음 업데이트 화면과 그 지문을 함께 바꾼 기록은 거절한다 (1673.634125ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+identity-after
+✔ 복구 수집 실패 시 독립된 다른 시험 기록 유지 · identity (54.762875ms)
+✔ 같은 설치를 다른 번들러의 실행으로 반복해서 쓰지 않는다 (1769.176333ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

@@ -1,0 +1,9 @@
+{
+  "platform": "android",
+  "bundler": "vite",
+  "app": "dev.spinon.preview.p48fda2200626e6bc",
+  "binary": "a5bb5162ff081b38e1b16c481ca3634947c322ed5327b65be828e62ab0e6e93c",
+  "policy": "07efc8502e100d00bbd5e64c71dd20423c64f4de1f3a9be89e84d1de7aa2be2f",
+  "packet": "3d8e102c28e1b2552759d455c3053106c4ac609cf7b5ba2f6369ac60749d66e4",
+  "result": "834496a51dcff2535eca018e747d58690198649783a7a1bf85d56644091c8919"
+}

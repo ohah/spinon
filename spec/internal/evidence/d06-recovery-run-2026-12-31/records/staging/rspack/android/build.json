@@ -1,0 +1,9 @@
+{
+  "platform": "android",
+  "bundler": "rspack",
+  "app": "dev.spinon.preview.p837761c29c4b9b69",
+  "binary": "bed16ddbdd62f92ebd59ed1206c422e1c1e184631dfa6044e72bee25304280cd",
+  "policy": "f1f808393648b56d8bca690e034329545ef3a16d4fa9ac4c5b6a5d52e7f1efcf",
+  "packet": "92e48da7a259d2d76c4ac1ec393a0e320deffe20491e0552b80618428027a659",
+  "result": "c49d29f3e07fca0bfcd9096d090807353c49e8a9a958422f13377e29045203b2"
+}

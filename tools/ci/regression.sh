@@ -65,6 +65,7 @@ node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-style
 node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-feature-entries-2026-12-30 features
 node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
 node packages/cli/scripts/verify-ota-staging.mjs spec/internal/evidence/d04-staging-limit-2026-12-30
+node tools/ci/devices.mjs --verify-recovery spec/internal/evidence/d06-recovery-run-2026-12-31
 node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboard-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --enter spec/internal/evidence/u06-enter-key-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --field spec/internal/evidence/u06-keyboard-screen-2026-12-29

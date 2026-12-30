@@ -4,6 +4,7 @@ import {constants,copyFileSync,lstatSync,mkdirSync,readdirSync,readFileSync,writ
 import {join} from 'node:path';
 import {fingerprint} from '../conformance/catalog.mjs';
 import {screenshots} from './update-result.mjs';
+import {verifyScreens} from './recovery-screens.mjs';
 
 const profiles=['limit','staging'];
 const bundlers=['vite','rspack'];
@@ -33,6 +34,10 @@ function recordLimit(work,dest,run){
   for(const {bundler,platform} of apps){
     const from=join(work,bundler,platform),to=join(dest,bundler,platform);
     assert.ok(lstatSync(from).isDirectory());
+    const {device}=JSON.parse(read(join(from,'result.json')));
+    const preview=JSON.parse(read(join(from,'A','preview.json')));
+    assert.deepEqual(preview,{id:device.app,app:platform==='ios'?'Spinon.app':'Spinon.apk',dev:false},
+      '전송 한도 시험의 설치 대상 불일치');
     mkdirSync(to,{recursive:true});
     for(const name of files.limit){
       const source=join(from,name);
@@ -70,7 +75,7 @@ function directory(path,names){
 
 export function recoveryReport(records,run){
   directory(records,profiles);
-  const updates=[];
+  const updates=[],installations=new Set();
   for(const profile of profiles){
     const dir=join(records,profile);
     directory(dir,profile==='limit'?[...bundlers,'binaries.jsonl']:bundlers);
@@ -92,6 +97,10 @@ export function recoveryReport(records,run){
       const path=join(dir,bundler,platform);
       const data=JSON.parse(read(join(path,'result.json')));
       const {binary,policy}=profile==='limit'?installed[index]:JSON.parse(read(join(path,'build.json')));
+      assert.match(data.device.app,/^dev\.spinon\.preview\.p[a-f0-9]{16}$/);
+      assert.ok(!installations.has(data.device.app),'복구 시험의 앱 식별자 중복');
+      installations.add(data.device.app);
+      verifyScreens(path,profile,data);
       const recover=data.observations.find(row=>row.name==='recover');
       updates.push({profile,bundler,platform,binary,policy,observations:data.observations.length,
         recoveries:recover.state.reports.length,wireBytes:data.graphs.B.wireBytes,

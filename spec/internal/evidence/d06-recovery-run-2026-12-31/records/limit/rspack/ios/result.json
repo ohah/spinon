@@ -1,0 +1,1696 @@
+{
+  "bundler": "rspack",
+  "platform": "ios",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p3d5629508f792b4e"
+  },
+  "graphs": {
+    "A": {
+      "snapshotId": "local:2d7f5a62-ac68-4583-bee1-cdce3e9a052e",
+      "chunks": 3,
+      "manifest": "730c068056332137b4458bd3c71197f5ac4e7bb970a87d91d0582f6594103cd2",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:fef6e5195fd64291f5d80c5d0fcf8b850493832cf2cb7a1c277e76ebc3a62b7e",
+        "chunk-2.js": "sha256:79c242e2bc5f4ac06f75e0f7a2e503eef4a8546027422a193ad25218b2d99e02",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:4e0e0d7ae0c0c3954944827afe606060c0095fe268db80d644ec19d54b70c8c6"
+      }
+    },
+    "B": {
+      "snapshotId": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+      "chunks": 3,
+      "manifest": "05f1a5488f7ecc7740ad340d541e23fc5708bcde92a748be022e21c57db46d7b",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b",
+        "chunk-2.js": "sha256:528cce5011795c914de68a052e6ba0cfef2997437279c741209b2c4e5d061f52",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119527
+    },
+    "C": {
+      "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+      "chunks": 3,
+      "manifest": "77d832de15db45e0536f10f279d87267a477f4094aacc5bcdc7f39e212b116c4",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:a5be55d3021e95fccfa1214435425d1348eba3dbfe5d1b10aa4a6c2b2aabe271",
+        "chunk-2.js": "sha256:b9022b774c1d96e9689aa20ca2d0e99c5ff728e88b39b05a82abf085bc199ed0",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119525
+    },
+    "D": {
+      "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+      "chunks": 3,
+      "manifest": "d58c73b368a8b88a37267540435e620cb095ce9356ad73c281355dd6fb728511",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:86460ff064825aea7cad5b80f1cefdbcfe1fbf66887bcfb433a0d51ac27524b9",
+        "chunk-2.js": "sha256:210263047b132a0cbb090b238cd23a426672bce905fb52f25ac6c2332d51b56e",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119531
+    },
+    "E": {
+      "snapshotId": "local:84bcabae-a981-4c57-8ddf-358410d0894c",
+      "chunks": 3,
+      "manifest": "f0063dbba006aa0a5812deddae67209b06c3c3d0e5b1f4761bcf1930d609b8e8",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:32b35608183bfc5c226fd8f5fca54bfdd964816bfb377fd83f5c16c50e59e63c",
+        "chunk-2.js": "sha256:9633b28ca21f9e8861ebd6549477a0eeb273df3cc37d9d4f2ffa9d1c60361137",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:9bcf6da3c25e7c78d8590a7dcc185de3ffb1628203d6d137ed50dce514df0661"
+      },
+      "wireBytes": 119498
+    },
+    "F": {
+      "snapshotId": "local:2f221850-2d39-428a-98d7-e05422210566",
+      "chunks": 3,
+      "manifest": "d46761ad7456fca320866039390baafa3ee5a58cb47ed04b311f4601f6598798",
+      "objects": {
+        "0.js": "sha256:9aada0b9fe93263deb5ec817e811dc84481ae2c3039d1cbeedcc3e4f8c928e3b",
+        "app.js": "sha256:9dc8b1ef12ac93a8c4aa7c4605da9fe9b74f11c6e8bdbdb3a86df6f83a60282b",
+        "chunk-2.js": "sha256:528cce5011795c914de68a052e6ba0cfef2997437279c741209b2c4e5d061f52",
+        "app.css": "sha256:e91f4db87559dcc73300672a81f490b6d9d3ca9bce07d0fedb204ad6c0b15310",
+        "theme.css": "sha256:139414416c17993824e89bc50caf27dd9e1a1bf08d1aeaa954aa36005febeeef",
+        "spacing.css": "sha256:3a628c2bb8703b1aa84733d4d72ddf099e001f2d9a2e5c19ae831cc1fb69e8c5"
+      },
+      "wireBytes": 2870,
+      "transfer": {
+        "changed": [
+          "spacing.css"
+        ],
+        "reused": 5,
+        "fetched": 1
+      }
+    }
+  },
+  "observations": [
+    {
+      "name": "builtin",
+      "expected": "A",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "90a94459a3990f89943883ec4bcf2a1b7f08e75c21fd79520b041a65c7bfbad1",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 1,
+        "reports": []
+      }
+    },
+    {
+      "name": "builtin-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "97cbb3b4f2bacc0b158dca924aef661f090327fa0f09d6ef1130e0c3fa68dddd",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 1,
+        "reports": []
+      }
+    },
+    {
+      "name": "over",
+      "expected": "A",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "c1528ad20f7758caf41fc856c36c7461554a7055f6b2cbe37481f259e981b48b",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 2,
+        "reports": []
+      }
+    },
+    {
+      "name": "over-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "ed627f56f4ef28af161b025b9fe21052a8330854ab4591d621b6bdc957bae016",
+      "state": {
+        "highWater": 0,
+        "trial": false,
+        "starting": false,
+        "attempt": 2,
+        "reports": []
+      }
+    },
+    {
+      "name": "signed",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "0eb6584760ed5d5f1c2d4ceed5f65c55085d874eb1153fe90ab663c6d576d143",
+      "state": {
+        "highWater": 1,
+        "trial": true,
+        "starting": true,
+        "attempt": 3,
+        "reports": []
+      }
+    },
+    {
+      "name": "signed-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "57eb40e23f7b369fc7de810c9b7e961db5763f098aeda283c40b07a2f8ee926d",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 3,
+        "reports": []
+      }
+    },
+    {
+      "name": "restart",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "db1ba37bcb65da9ab6818c66cd9a82563eaa05cba2d13eac3483ea963b4f940a",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 4,
+        "reports": []
+      }
+    },
+    {
+      "name": "restart-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "57eb40e23f7b369fc7de810c9b7e961db5763f098aeda283c40b07a2f8ee926d",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 4,
+        "reports": []
+      }
+    },
+    {
+      "name": "forged",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "6ac1357eb99f32a5f8d10594bbfbc7e53434536dbabef0544c7ed5e5fe59bea7",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 5,
+        "reports": []
+      }
+    },
+    {
+      "name": "forged-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "57eb40e23f7b369fc7de810c9b7e961db5763f098aeda283c40b07a2f8ee926d",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 5,
+        "reports": []
+      }
+    },
+    {
+      "name": "replay",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "e9c7009e1f59d08706afd087b14f636735ca14d175e204ea8372c49d17692527",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": true,
+        "attempt": 6,
+        "reports": []
+      }
+    },
+    {
+      "name": "replay-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "57eb40e23f7b369fc7de810c9b7e961db5763f098aeda283c40b07a2f8ee926d",
+      "state": {
+        "highWater": 1,
+        "trial": false,
+        "starting": false,
+        "attempt": 6,
+        "reports": []
+      }
+    },
+    {
+      "name": "throw",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "6ac1357eb99f32a5f8d10594bbfbc7e53434536dbabef0544c7ed5e5fe59bea7",
+      "state": {
+        "highWater": 4,
+        "trial": false,
+        "starting": true,
+        "attempt": 8,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "throw-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "57eb40e23f7b369fc7de810c9b7e961db5763f098aeda283c40b07a2f8ee926d",
+      "state": {
+        "highWater": 4,
+        "trial": false,
+        "starting": false,
+        "attempt": 8,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "9df52fa9a16fbcdd271142c76b0dd53c1151c94fffd9cd500ace0371b962260f",
+      "state": {
+        "highWater": 6,
+        "trial": false,
+        "starting": true,
+        "attempt": 10,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "timeout-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "e89e52e33aa83cd70f2fbd855403ccbea084c1a850c832fcf0c6dc2d8abc52f8",
+      "state": {
+        "highWater": 6,
+        "trial": false,
+        "starting": false,
+        "attempt": 10,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending",
+      "expected": "E",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "E",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "0daef12122a16c2c23bc8ccdba1f09315676b035422300033151f97ea25b719b",
+      "state": {
+        "highWater": 7,
+        "trial": true,
+        "starting": true,
+        "attempt": 11,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "recover",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "7dcb1714f3996a08397061b9b262f228bf15e4aba4f017ace6bfdbf692c8ec42",
+      "state": {
+        "highWater": 8,
+        "trial": false,
+        "starting": true,
+        "attempt": 12,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          },
+          {
+            "attempt": 11,
+            "snapshotId": "local:84bcabae-a981-4c57-8ddf-358410d0894c",
+            "reason": "interrupted",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "recover-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 106,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 138,
+            "x": 44,
+            "width": 314,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 170,
+            "x": 44,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "60296082c333734bf1565a5f38b518ee63de6f6bf5bc5ba9d9a4ccc7c62dd9bd",
+      "state": {
+        "highWater": 8,
+        "trial": false,
+        "starting": false,
+        "attempt": 12,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          },
+          {
+            "attempt": 11,
+            "snapshotId": "local:84bcabae-a981-4c57-8ddf-358410d0894c",
+            "reason": "interrupted",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "next",
+      "expected": "B",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 98,
+            "x": 36,
+            "width": 330,
+            "height": 32
+          }
+        },
+        {
+          "label": "B",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 36,
+            "width": 330,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 162,
+            "x": 36,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "018fee1990ce31e7760dd1c1d5dab2d70edf0a4d21c8928541e220e8df0d66b3",
+      "state": {
+        "highWater": 9,
+        "trial": true,
+        "starting": true,
+        "attempt": 13,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          },
+          {
+            "attempt": 11,
+            "snapshotId": "local:84bcabae-a981-4c57-8ddf-358410d0894c",
+            "reason": "interrupted",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "next-tap",
+      "expected": "B+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 98,
+            "x": 36,
+            "width": 330,
+            "height": 32
+          }
+        },
+        {
+          "label": "B+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 130,
+            "x": 36,
+            "width": 330,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 162,
+            "x": 36,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "3b9a8a023b7dfb93c255e1f2c521f3569bbed46b34528fa68163eab2fb1f9e26",
+      "state": {
+        "highWater": 9,
+        "trial": false,
+        "starting": false,
+        "attempt": 13,
+        "reports": [
+          {
+            "attempt": 7,
+            "snapshotId": "local:813257e6-772b-433f-9ef7-58d1623c6e9d",
+            "reason": "javascript",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 4
+          },
+          {
+            "attempt": 9,
+            "snapshotId": "local:88295226-85f9-4d30-aa36-12aa77cbb8ac",
+            "reason": "timeout",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 6
+          },
+          {
+            "attempt": 11,
+            "snapshotId": "local:84bcabae-a981-4c57-8ddf-358410d0894c",
+            "reason": "interrupted",
+            "fallback": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+            "highWater": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "corrupt",
+      "expected": "A",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "759e2769461e787f920cb6da74b89fab488de6262dff1549204c3c1e87d2ee3e",
+      "state": null
+    },
+    {
+      "name": "corrupt-tap",
+      "expected": "A+",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "출석 기록",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 90,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "A+",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 122,
+            "x": 28,
+            "width": 346,
+            "height": 32
+          }
+        },
+        {
+          "label": "열기",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 154,
+            "x": 28,
+            "width": 264,
+            "height": 52
+          }
+        }
+      ],
+      "png": "353e67f907a2310d7687664ea8b48a3fda4d7b67ed113750b730f8c5569554d8",
+      "state": null
+    }
+  ],
+  "size": {
+    "limit": 131072,
+    "header": 2840,
+    "normal": {
+      "fetchedBytes": 458896,
+      "fetchedObjects": 3,
+      "gzipObjects": 2,
+      "reusedObjects": 3,
+      "snapshotId": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+      "wireBytes": 119527
+    },
+    "raw": {
+      "fetchedBytes": 458896,
+      "fetchedObjects": 3,
+      "gzipObjects": 0,
+      "reusedObjects": 3,
+      "snapshotId": "local:7bca5286-7465-42a4-a39d-6187cc972584",
+      "wireBytes": 461751
+    },
+    "encodedDigest": "80810a911c5d0422357134883b031ce4d2fddaac160fb998b3b82b5deff63bdf",
+    "rawDigest": "47f8675179caf3bf1d0944e6b2b771a4792e93f82d060622046a2e0a66b8f226",
+    "removed": true
+  }
+}

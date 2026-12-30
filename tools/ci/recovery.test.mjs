@@ -7,6 +7,8 @@ import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {parse} from './devices.mjs';
 import {collectRecovery,recoveryReport} from './recovery.mjs';
+import {recoveryPixels,verifyScreens} from './recovery-screens.mjs';
+import screens from './recovery-screens.json' with {type:'json'};
 
 const cli=fileURLToPath(new URL('devices.mjs',import.meta.url));
 const evidence=fileURLToPath(new URL('../../spec/internal/evidence/',import.meta.url));
@@ -37,6 +39,15 @@ function capture({work,records},fail=''){
       seen.push(profile+'-'+bundler);
       if(fail===profile)throw Error('수집 실패');
       cpSync(join(sources[profile],bundler),dest,{recursive:true});
+      if(profile==='limit')for(const platform of ['android','ios']){
+        const folder=join(dest,platform);
+        const data=JSON.parse(read(join(folder,'result.json')));
+        const id=fail==='identity'&&platform==='ios'?'dev.spinon.preview.p0000000000000000':data.device.app;
+        mkdirSync(join(folder,'A'));
+        writeFileSync(join(folder,'A','preview.json'),JSON.stringify({
+          id,app:platform==='ios'?'Spinon.app':'Spinon.apk',dev:false
+        }));
+      }
       writeFileSync(join(dest,'android','policy.json'),'보관 금지');
       writeFileSync(join(dest,'ios','B.spu'),'보관 금지');
     }else if(script==='verify-ota-limit.mjs'){
@@ -69,16 +80,78 @@ test('복구 수집은 전용 기기만 받고 재검사는 기기 인자를 거
     args.with(4,' '),['--verify-recovery','saved','emulator-5584']])assert.throws(()=>parse(invalid));
 });
 
-for(const failure of ['limit','binary','staging','record']){
+for(const failure of ['limit','binary','identity','staging','record']){
   test('복구 수집 실패 시 독립된 다른 시험 기록 유지 · '+failure,t=>{
     const paths=folders(t);
     const seen=capture(paths,failure);
-    const other=['limit','binary'].includes(failure)?'staging':'limit';
+    const other=['limit','binary','identity'].includes(failure)?'staging':'limit';
     assert.ok(seen.includes(other+'-rspack'));
     assert.ok(existsSync(join(paths.records,other,'rspack','ios','result.json')));
     assert.ok(!existsSync(join(paths.dir,'summary.json')));
   });
 }
+
+test('기준은 이전 전송 한도 시험에서 서로 다른 화면 일곱 종류를 구분한다',()=>{
+  const names=['builtin','builtin-tap','signed','signed-tap','pending','next','next-tap'];
+  for(const platform of ['android','ios']){
+    const folder=join(sources.limit,'vite',platform);
+    const expected=Object.fromEntries(names.map(name=>
+      [name,recoveryPixels(readFileSync(join(folder,name+'.png')),platform)]));
+    assert.equal(new Set(Object.values(expected)).size,names.length);
+    assert.deepEqual(screens[platform],expected);
+  }
+});
+
+test('이전 두 화면은 원래 설치와 단계에서만 사용한다',()=>{
+  const folder=join(sources.staging,'vite','android');
+  const data=JSON.parse(read(join(folder,'result.json')));
+  data.observations=data.observations.slice(0,2);
+  verifyScreens(folder,'staging',data);
+  assert.throws(()=>verifyScreens(folder,'limit',data),/화면 불일치/);
+  const copy={...data,device:{...data.device,app:'dev.spinon.preview.p0000000000000000'}};
+  assert.throws(()=>verifyScreens(folder,'staging',copy),/화면 불일치/);
+  assert.throws(()=>verifyScreens(folder,'staging',{...data,platform:'ios'}),/복구 화면 크기/);
+  assert.throws(()=>verifyScreens(folder,'staging',{...data,observations:[{name:'other'}]}),/알 수 없는 복구 단계/);
+});
+
+test('같은 설치를 다른 번들러의 실행으로 반복해서 쓰지 않는다',t=>{
+  const paths=folders(t);
+  capture(paths);
+  const folder=join(paths.records,'limit');
+  const source=JSON.parse(read(join(folder,'vite/android/result.json')));
+  const file=join(folder,'rspack/android/result.json');
+  const changed=JSON.parse(read(file));
+  changed.device.app=source.device.app;
+  writeFileSync(file,JSON.stringify(changed));
+  assert.throws(()=>recoveryReport(paths.records,()=>{}),/앱 식별자 중복/);
+});
+
+test('상태가 맞아도 탭 전후나 다음 업데이트 화면과 그 지문을 함께 바꾼 기록은 거절한다',t=>{
+  const paths=folders(t);
+  capture(paths);
+  const folder=join(paths.records,'limit','vite','android');
+  const file=join(folder,'result.json');
+  const source=read(file);
+  for(const [name,other] of [['builtin','builtin-tap'],['signed','next'],['pending','signed'],['recover','builtin']]){
+    const data=JSON.parse(source);
+    const image=join(folder,name+'.png');
+    const original=readFileSync(image);
+    const replacement=readFileSync(join(folder,other+'.png'));
+    const row=data.observations.find(item=>item.name===name);
+    row.png=data.observations.find(item=>item.name===other).png;
+    writeFileSync(image,replacement);
+    writeFileSync(file,JSON.stringify(data));
+    try{
+      assert.throws(()=>recoveryReport(paths.records,(script,args)=>{
+        const cli=fileURLToPath(new URL('../../packages/cli/scripts/'+script,import.meta.url));
+        execFileSync(process.execPath,[cli,...args],{stdio:'pipe'});
+      }),new RegExp('화면 불일치.*'+name));
+    }finally{
+      writeFileSync(image,original);
+      writeFileSync(file,source);
+    }
+  }
+});
 
 test('기기 없이 두 한도의 원본 209개와 화면 192개를 대조하고 바뀐 자료를 거절한다',t=>{
   const paths=folders(t);
