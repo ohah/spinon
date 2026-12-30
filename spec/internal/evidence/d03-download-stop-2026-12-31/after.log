@@ -1,0 +1,19 @@
+ℹ {"mode":"during","action":"during","code":3,"details":{"reason":"Timeout"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"during","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"after","action":"after","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"after","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"size","action":"size","code":3,"details":{"reason":"Size","source":"body","maxWireBytes":1,"observedBytes":2},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"size","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"disconnect","action":"disconnect","code":3,"details":{"reason":"Interrupted"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"disconnect","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"reject","action":"reject","code":3,"details":{"reason":"Signature"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"reject","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"early","action":"early","code":3,"details":{"reason":"Interrupted"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"early","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"parse","action":"parse","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof","parse"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"parse","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"unavailable","action":"unavailable","code":4,"details":{"reason":"Unavailable"},"marks":[],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"unavailable","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0

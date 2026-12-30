@@ -8,7 +8,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import {openPublisher} from './publisher-tool.mjs';
 import { demand, Diagnostic, toolOutputLimit } from './common.mjs';
-import { failed } from './publisher-report.mjs';
+import { checkExecution, failed } from './publisher-report.mjs';
 import { readReport, wireBudget } from './publisher.mjs';
 
 const networkError = reason => new Diagnostic('PROJECT','OTA 전송을 완료하지 못했습니다.', {reason});
@@ -26,6 +26,7 @@ function response(url,signal) {
 }
 
 async function receive(binary,url,options,path,timeout,maxBytes) {
+  const deadline = performance.now()+timeout;
   const signal = AbortSignal.timeout(timeout);
   const reply = await response(url,signal).catch(error=>{
     if (signal.aborted) throw networkError('Timeout');
@@ -44,8 +45,47 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
     if (Number.isSafeInteger(declared)) details.declaredBytes = declared;
     throw new Diagnostic('PROJECT','서버가 알린 OTA 본문 크기가 전송량 한도를 넘습니다.',details);
   }
-  const child = spawn(binary,['unpack-stdin',String(timeout),resolve(options.config),resolve(options.base),path],
-    {stdio:['pipe','pipe','ignore'],signal});
+  if (signal.aborted || performance.now()>=deadline) {
+    reply.destroy();
+    throw networkError('Timeout');
+  }
+  let child;
+  try {
+    child = spawn(binary,['unpack-stdin',String(timeout),resolve(options.config),resolve(options.base),path],
+      {stdio:['pipe','pipe','ignore']});
+  } catch (error) {
+    reply.destroy();
+    checkExecution(error.code ?? 'EXECUTION');
+  }
+  const closed = new Promise(resolve=>{
+    let failure;
+    child.on('error',error=>{ failure = error.code || 'EXECUTION'; });
+    child.on('close',(code,signal)=>resolve(failure ?? (signal ? 'INTERRUPTED' : code)));
+  });
+  if (!child.pid) {
+    reply.destroy();
+    checkExecution(await closed);
+    failed('Execution');
+  }
+  return verifyResponse(child,closed,reply,signal,deadline,maxBytes);
+}
+
+async function verifyResponse(child,closed,reply,signal,deadline,maxBytes) {
+  // 한 요청에 전용으로 띄운 검증기다. 종료를 기다리는 사이에 최초 중단 사유를 바꾸지 않는다.
+  let stopped;
+  function stop(reason) {
+    if (stopped) return;
+    stopped = reason;
+    reply.destroy();
+    child.stdout.destroy();
+    if (child.exitCode===null && child.signalCode===null) child.kill('SIGKILL');
+  }
+  const expire = ()=>stop(networkError('Timeout'));
+  signal.addEventListener('abort',expire,{once:true});
+  reply.once('error',()=>{
+    // 검증기가 먼저 입력을 닫았다면 파이프가 응답도 닫는다. 이때는 도구 진단이 우선이다.
+    if (!reply.complete && !signal.aborted && !child.stdin.destroyed) stop(networkError('Interrupted'));
+  });
   // HTTP 본문과 별개로 검증기가 보낸 원본 바이트를 센다. UTF-8은 출력이 끝난 뒤 한 번만 푼다.
   const chunks = [];
   let reportBytes = 0;
@@ -56,14 +96,7 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
       return;
     }
     chunks.length = 0;
-    child.stdout.destroy();
-    reply.destroy();
-    child.kill('SIGKILL');
-  });
-  const closed = new Promise(resolve=>{
-    let failure;
-    child.on('error',error=>{ failure = error.code || 'EXECUTION'; });
-    child.on('close',(code,signal)=>resolve(failure ?? (signal ? 'INTERRUPTED' : code)));
+    stop('OutputLimit');
   });
   let count = 0;
   const limit = new Transform({
@@ -71,24 +104,30 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
       count += chunk.length;
       if (count > maxBytes) {
         // 이 조각은 검증기로 보내지 않는다. 아직 도착하지 않은 본문 길이는 알 수 없다.
-        return next(new Diagnostic('PROJECT','OTA 본문을 받는 중 전송량 한도를 넘었습니다.',
-          {reason:'Size',source:'body',maxWireBytes:maxBytes,observedBytes:count}));
+        const error = new Diagnostic('PROJECT','OTA 본문을 받는 중 전송량 한도를 넘었습니다.',
+          {reason:'Size',source:'body',maxWireBytes:maxBytes,observedBytes:count});
+        stop(error);
+        return next(error);
       }
       next(null,chunk);
     },
   });
   // 검증기가 실패해 입력을 일찍 닫은 경우에도 진단을 먼저 회수한다.
-  const error = await pipeline(reply,limit,child.stdin,{signal}).then(()=>null,reason=>reason);
-  const status = await closed;
-  if (signal.aborted) throw networkError('Timeout');
-  if (error instanceof Diagnostic) throw error;
-  if (reportBytes > toolOutputLimit) failed('OutputLimit');
+  const [error,status] = await Promise.all([
+    pipeline(reply,limit,child.stdin,{signal}).then(()=>null,reason=>reason),closed,
+  ]);
+  signal.removeEventListener('abort',expire);
+  if (stopped==='OutputLimit') failed('OutputLimit');
+  if (stopped) throw stopped;
+  checkExecution(status);
   const out = Buffer.concat(chunks,reportBytes).toString('utf8');
   const ok = status === 0;
   const result = {ok,out,error:status};
   if (!ok && out) return readReport(result,'unpack-stdin');
   if (error || !reply.complete) throw networkError('Interrupted');
   const report = readReport(result,'unpack-stdin');
+  // 큰 보고서를 동기로 검사하는 동안에는 시간 초과 이벤트가 실행될 수 없다.
+  if (performance.now()>=deadline) throw networkError('Timeout');
   if (report.wireBytes !== count) throw networkError('Size');
   return report;
 }

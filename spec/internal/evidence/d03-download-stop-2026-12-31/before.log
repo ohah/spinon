@@ -1,0 +1,13 @@
+ℹ {"mode":"during","action":"during","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","term","eof","fallback"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"after","action":"after","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof","term","fallback"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"size","action":"size","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof","term","fallback"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"disconnect","action":"disconnect","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof","term","fallback"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"reject","action":"reject","code":3,"details":{"reason":"Signature"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"reject","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"early","action":"early","code":3,"details":{"reason":"Interrupted"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"early","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ {"mode":"parse","action":"parse","code":0,"marks":["started","read1","eof","parse"],"calls":1,"closed":1,"leftovers":0,"published":true}
+ℹ {"mode":"unavailable","action":"unavailable","code":3,"details":{"reason":"Interrupted"},"marks":[],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ tests 8
+ℹ pass 2
+ℹ fail 6

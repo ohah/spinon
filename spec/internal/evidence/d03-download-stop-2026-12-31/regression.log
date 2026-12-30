@@ -1,0 +1,14 @@
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.52s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (18297.265084ms)
+ℹ {"stopped":[{"reason":"Size","source":"content-length","maxWireBytes":7,"declaredBytes":99285},{"reason":"Size","source":"content-length","maxWireBytes":7},{"reason":"Size","source":"body","maxWireBytes":7,"observedBytes":8}]}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (13270.803208ms)
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (13101.401459ms)
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (13135.569625ms)
+ℹ tests 120
+ℹ pass 120
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
