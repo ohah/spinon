@@ -1,0 +1,160 @@
+[
+  {
+    "css": ".box :global(.tag){height:32px}:local(.ink):global(.active){color:green}",
+    "vite": {
+      "classes": {
+        "box": "spm_4_card_box",
+        "ink": "spm_4_card_ink"
+      },
+      "css": ".spm_4_card_box .tag{height:32px}.spm_4_card_ink.active{color:green}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "box": "spm_4_card_box",
+        "ink": "spm_4_card_ink"
+      },
+      "css": ".spm_4_card_box .tag{height:32px}.spm_4_card_ink.active{color:green}"
+    }
+  },
+  {
+    "css": ":global(.frame) > :local(.tag){width:28px}",
+    "vite": {
+      "classes": {
+        "tag": "spm_4_card_tag"
+      },
+      "css": ".frame > .spm_4_card_tag{width:28px}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "tag": "spm_4_card_tag"
+      },
+      "css": ".frame > .spm_4_card_tag{width:28px}"
+    }
+  },
+  {
+    "css": ".tag:global(.z),:local(.tag):global(.a){color:green}",
+    "vite": {
+      "classes": {
+        "tag": "spm_4_card_tag"
+      },
+      "css": ".spm_4_card_tag.z,.spm_4_card_tag.a{color:green}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "tag": "spm_4_card_tag"
+      },
+      "css": ".spm_4_card_tag.z,.spm_4_card_tag.a{color:green}"
+    }
+  },
+  {
+    "css": ":global(.tag){color:red}",
+    "vite": {
+      "classes": {},
+      "css": ".tag{color:red}"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ":global(.tag){color:red}.box{color:blue}",
+    "vite": {
+      "classes": {
+        "box": "spm_4_card_box"
+      },
+      "css": ".tag{color:red}.spm_4_card_box{color:blue}"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ":local(.a){composes:b}.b{}",
+    "vite": {
+      "error": "referenced class name \"b\" in composes not found"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ".a{}:local(.b){composes:a}",
+    "vite": {
+      "classes": {
+        "a": "spm_4_card_a",
+        "b": "spm_4_card_b spm_4_card_a"
+      },
+      "css": ".spm_4_card_a{}.spm_4_card_b{}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "a": "spm_4_card_a",
+        "b": "spm_4_card_b spm_4_card_a"
+      },
+      "css": ".spm_4_card_a{}.spm_4_card_b{}"
+    }
+  },
+  {
+    "css": ".a:global(.b){composes:a}",
+    "vite": {
+      "error": "[postcss] composition is only allowed when selector is single :local class name not in \":local(.a).b\""
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ":global .tag{}",
+    "vite": {
+      "classes": {},
+      "css": ".tag{}"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ":global(.a .b){}",
+    "vite": {
+      "classes": {},
+      "css": ".a .b{}"
+    },
+    "before": "BUILD",
+    "after": "BUILD"
+  },
+  {
+    "css": ":global(.a).b, .c :local(.d){}",
+    "vite": {
+      "classes": {
+        "b": "spm_4_card_b",
+        "c": "spm_4_card_c",
+        "d": "spm_4_card_d"
+      },
+      "css": ".a.spm_4_card_b, .spm_4_card_c .spm_4_card_d{}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "b": "spm_4_card_b",
+        "c": "spm_4_card_c",
+        "d": "spm_4_card_d"
+      },
+      "css": ".a.spm_4_card_b, .spm_4_card_c .spm_4_card_d{}"
+    }
+  },
+  {
+    "css": ":local(.left) + :global(.right){}",
+    "vite": {
+      "classes": {
+        "left": "spm_4_card_left"
+      },
+      "css": ".spm_4_card_left + .right{}"
+    },
+    "before": "BUILD",
+    "after": {
+      "classes": {
+        "left": "spm_4_card_left"
+      },
+      "css": ".spm_4_card_left + .right{}"
+    }
+  }
+]

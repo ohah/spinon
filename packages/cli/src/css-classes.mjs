@@ -4,8 +4,9 @@ import {Diagnostic,demand} from './common.mjs';
 import {maskLocalPng} from './graph-background.mjs';
 import {readStylesheet,unsupportedStyleIndex} from './graph-import.mjs';
 
-const className=/\.([a-zA-Z_][\w-]*)/g;
-const selector=/^(?:\.[a-zA-Z_][\w-]*|:(?:active|focus|hover|disabled|checked|first-child|last-child)|[\t\n\r\f ,>+~])+$/;
+// 로컬 표기는 규칙을 읽을 때 벗긴다. 전역 이름은 내보내기와 클래스 조합에서 제외한다.
+const className=/:global\(\.([a-zA-Z_][\w-]*)\)|\.([a-zA-Z_][\w-]*)/g;
+const selector=/^(?:\.[a-zA-Z_][\w-]*|:(?:local|global)\(\.[a-zA-Z_][\w-]*\)|:(?:active|focus|hover|disabled|checked|first-child|last-child)|[\t\n\r\f ,>+~])+$/;
 
 function rulesOf(source,file) {
   // 이름을 변환하기 전 원래 행과 열에서 외부 참조를 검사한다.
@@ -26,6 +27,11 @@ function rulesOf(source,file) {
     demand(rule.type==='rule' && selector.test(rule.selector) && !rule.raws.selector &&
       rule.nodes.every(n=>n.type==='comment' || n.type==='decl' && !/^compose-with$/i.test(n.prop)),
       'BUILD','CSS Modules에는 로컬 클래스 선택자와 일반 선언만 사용할 수 있습니다.',{file,line,column});
+    rule.selector=rule.selector.replace(/:local\((\.[a-zA-Z_][\w-]*)\)/g,'$1');
+    for (const branch of rule.selector.split(',')) {
+      demand(branch.replace(/:global\(\.[a-zA-Z_][\w-]*\)/g,'').includes('.'),
+        'BUILD','각 선택자에는 로컬 클래스가 필요합니다.',{file,line,column});
+    }
   }
   return {rules,sheet};
 }
@@ -84,8 +90,8 @@ function compose(rules,file,names,available) {
       added.push(decl);
     }
     for (const decl of added) decl.remove();
-    for (const [,key] of selector.matchAll(className)) {
-      if (!expanded.has(key)) expanded.set(key,names[key].name);
+    for (const [,,key] of selector.matchAll(className)) {
+      if (key && !expanded.has(key)) expanded.set(key,names[key].name);
     }
   }
   return {expanded,bytes};
@@ -102,7 +108,8 @@ export function classModule(root,file,available,compositionBudget=1048576,output
   const selectors=[];
   for (const rule of rules) {
     const {line,column}=rule.source.start;
-    selectors.push(rule.selector.replace(className,(_,key)=>{
+    selectors.push(rule.selector.replace(className,(_,global,key)=>{
+      if (global) return '.'+global;
       demand(key!=='default' && key!=='__proto__' && Object.hasOwn(names,key) &&
         !names[key].composes.length && names[key].name===pattern.replace('[local]',key),
         'BUILD','CSS Modules에서 내보낼 수 없는 클래스입니다.',{file,line,column});

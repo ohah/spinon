@@ -200,3 +200,57 @@ test('두 모듈에서 펼친 이름과 composes 제거 전 입력을 각각 합
   save('row.module.css',one);
   await assert.rejects(run(),e=>e.code==='BUILD' && e.message.includes('1 MiB'));
 });
+
+test('괄호 안의 전역 이름은 그대로 두고 로컬 클래스만 내보낸다',async t=>{
+  const {root,save}=setup(t);
+  const file='card.module.css';
+  const config=await resolveConfig({configFile:false,root,css:{modules:{generateScopedName:'spm_4_card_[local]'}}},'build');
+  for (const css of [
+    '.box :global(.tag){height:32px}:local(.ink):global(.active){color:green}',
+    ':global(.frame) > :local(.tag){width:28px}',
+    '.tag:global(.z),:local(.tag):global(.a){color:green}',
+    '.a{}:local(.b){composes:a}',
+    ':global(.a).b, .c :local(.d){}',
+    ':local(.left) + :global(.right){}',
+    ':global(.tag) :local(.tag):hover{content:":global(.raw)"}/* :local(.x) */',
+  ]) {
+    save(file,css);
+    const vite=await preprocessCSS(css,join(root,file),config);
+    const out=classModule(root,file,1048576);
+    assert.deepEqual(out.classes,{...vite.modules});
+    assert.equal(out.source,vite.code);
+  }
+  for (const bad of [':global(.a){}',':global(.a),.b{}','.b,:global(.a){}','.b :global .a{}',
+    '.b :global(.a .c){}','.b :global(:local(.a)){}','.b :local(.a:hover){}',
+    '.b:global(.a){composes:a}', '.b :global(.other){}.c{composes:other}',
+    ':local(.default){}',':local(.__proto__){}',':local(.a .b){}']) {
+    save(file,'.a{}\n'+bad);
+    assert.throws(()=>classModule(root,file,1048576),at(file,2),bad);
+  }
+});
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 전역 이름과 같은 키의 모듈 바인딩을 구분하고 선택자를 같은 CSS로 보낸다',async t=>{
+    const {root,save}=setup(t);
+    save('App.jsx',"import s,{tag} from './card.module.css';export default function App(){"+
+      "return <div className='tag'><div className={tag+' '+s.label}/></div>}");
+    save('card.module.css',':global(.tag) > :local(.tag){color:red}.label:global(.open){width:32px}');
+    const expected='.tag > .spm_4_card_tag{color:red}.spm_4_card_label.open{width:32px}';
+    for (const platform of ['web','ios','android']) {
+      const result=await compile(root,platform,'production',bundler,true,'document');
+      const [{resourceId,classes}]=result.styleImports;
+      assert.deepEqual(classes,{tag:'spm_4_card_tag',label:'spm_4_card_label'});
+      if (platform==='web') {
+        await webChunks(result);
+        assert.equal(result.files[resourceId],expected);
+      } else {
+        const {css,files,font,images,sheets}=result;
+        const graph=snapshot(files,platform,'dev.test','runtime:1',images,css,font,sheets);
+        const item=graph.manifest.resources.find(r=>r.id===resourceId);
+        assert.equal(graph.files.get(item.objectId).toString(),expected);
+      }
+    }
+    save('App.jsx',"import {open} from './card.module.css';export default function App(){return <div className={open}/>}");
+    await assert.rejects(compile(root,'web','production',bundler,true,'document'),at('App.jsx',1));
+  });
+}

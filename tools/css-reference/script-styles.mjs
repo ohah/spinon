@@ -43,6 +43,11 @@ async function observe({page,browserVersion}) {
     const rows=await observePng({dir,page,publish,measure,packet:process.argv.includes('--packet')});
     return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
   }
+  if (process.argv.includes('--scope')) {
+    const {observeScope}=await import('./class-scope.mjs');
+    const rows=await observeScope({dir,page,publish,measure});
+    return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
+  }
   if (process.argv.includes('--classes')) {
     const {observeClasses}=await import('./class-modules.mjs');
     const rows=await observeClasses({dir,page,publish,measure,packet:process.argv.includes('--packet'),

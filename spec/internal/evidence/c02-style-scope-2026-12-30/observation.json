@@ -1,0 +1,610 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "viewport": [
+    320,
+    480
+  ],
+  "scale": 1,
+  "rows": {
+    "reference": [
+      {
+        "parent": false,
+        "child": false,
+        "elements": [
+          {
+            "x": 8,
+            "width": 304,
+            "height": 32,
+            "color": "rgb(255, 0, 0)",
+            "text": "Box"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 21,
+            "color": "rgb(0, 0, 255)",
+            "text": "Row"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 14,
+            "color": "rgb(128, 0, 128)",
+            "text": "Other"
+          }
+        ]
+      },
+      {
+        "parent": true,
+        "child": false,
+        "elements": [
+          {
+            "x": 17,
+            "width": 295,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Box"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 21,
+            "color": "rgb(0, 0, 255)",
+            "text": "Row"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 14,
+            "color": "rgb(128, 0, 128)",
+            "text": "Other"
+          }
+        ]
+      },
+      {
+        "parent": true,
+        "child": true,
+        "elements": [
+          {
+            "x": 17,
+            "width": 295,
+            "height": 32,
+            "color": "rgb(0, 128, 0)",
+            "text": "Box"
+          },
+          {
+            "x": 28,
+            "width": 284,
+            "height": 21,
+            "color": "rgb(0, 0, 255)",
+            "text": "Row"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 14,
+            "color": "rgb(128, 0, 128)",
+            "text": "Other"
+          }
+        ]
+      },
+      {
+        "parent": false,
+        "child": true,
+        "elements": [
+          {
+            "x": 8,
+            "width": 304,
+            "height": 32,
+            "color": "rgb(255, 0, 0)",
+            "text": "Box"
+          },
+          {
+            "x": 28,
+            "width": 284,
+            "height": 21,
+            "color": "rgb(0, 0, 255)",
+            "text": "Row"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 14,
+            "color": "rgb(128, 0, 128)",
+            "text": "Other"
+          }
+        ]
+      },
+      {
+        "parent": false,
+        "child": false,
+        "elements": [
+          {
+            "x": 8,
+            "width": 304,
+            "height": 32,
+            "color": "rgb(255, 0, 0)",
+            "text": "Box"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 21,
+            "color": "rgb(0, 0, 255)",
+            "text": "Row"
+          },
+          {
+            "x": 8,
+            "width": 304,
+            "height": 14,
+            "color": "rgb(128, 0, 128)",
+            "text": "Other"
+          }
+        ]
+      }
+    ],
+    "builds": [
+      {
+        "bundler": "vite",
+        "styleImports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 15,
+            "specifier": "./card.module.css",
+            "resourceId": "spm-card.css",
+            "classes": {
+              "tag": "spm_4_card_tag"
+            }
+          },
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 53,
+            "specifier": "./list.module.css",
+            "resourceId": "spm-list.css",
+            "classes": {
+              "tag": "spm_4_list_tag"
+            }
+          }
+        ],
+        "rendered": [
+          {
+            "parent": false,
+            "child": false,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": true,
+            "child": false,
+            "elements": [
+              {
+                "x": 17,
+                "width": 295,
+                "height": 32,
+                "color": "rgb(0, 128, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": true,
+            "child": true,
+            "elements": [
+              {
+                "x": 17,
+                "width": 295,
+                "height": 32,
+                "color": "rgb(0, 128, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 28,
+                "width": 284,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": false,
+            "child": true,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 28,
+                "width": 284,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": false,
+            "child": false,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          }
+        ],
+        "mobile": [
+          {
+            "platform": "android",
+            "styles": [
+              {
+                "id": "app.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:4d20d514011df024f0560d19d02ceffa3fac451fadd75c1a9d9206b9a064d070",
+                "references": [
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-card.css"
+                  },
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-list.css"
+                  }
+                ]
+              },
+              {
+                "id": "spm-card.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:7fb99ee389b06e62bb8fcc056a05f136e5f438d2b8c5399e7817896a1367f887"
+              },
+              {
+                "id": "spm-list.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:f2e4c34889e79c11004486ff7517ff2a6fb6a9e2d4f7a0884d274404fc03f782"
+              }
+            ]
+          },
+          {
+            "platform": "ios",
+            "styles": [
+              {
+                "id": "app.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:4d20d514011df024f0560d19d02ceffa3fac451fadd75c1a9d9206b9a064d070",
+                "references": [
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-card.css"
+                  },
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-list.css"
+                  }
+                ]
+              },
+              {
+                "id": "spm-card.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:7fb99ee389b06e62bb8fcc056a05f136e5f438d2b8c5399e7817896a1367f887"
+              },
+              {
+                "id": "spm-list.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:f2e4c34889e79c11004486ff7517ff2a6fb6a9e2d4f7a0884d274404fc03f782"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "styleImports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 15,
+            "specifier": "./card.module.css",
+            "resourceId": "spm-card.css",
+            "classes": {
+              "tag": "spm_4_card_tag"
+            }
+          },
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 53,
+            "specifier": "./list.module.css",
+            "resourceId": "spm-list.css",
+            "classes": {
+              "tag": "spm_4_list_tag"
+            }
+          }
+        ],
+        "rendered": [
+          {
+            "parent": false,
+            "child": false,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": true,
+            "child": false,
+            "elements": [
+              {
+                "x": 17,
+                "width": 295,
+                "height": 32,
+                "color": "rgb(0, 128, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": true,
+            "child": true,
+            "elements": [
+              {
+                "x": 17,
+                "width": 295,
+                "height": 32,
+                "color": "rgb(0, 128, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 28,
+                "width": 284,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": false,
+            "child": true,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 28,
+                "width": 284,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          },
+          {
+            "parent": false,
+            "child": false,
+            "elements": [
+              {
+                "x": 8,
+                "width": 304,
+                "height": 32,
+                "color": "rgb(255, 0, 0)",
+                "text": "Box"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 21,
+                "color": "rgb(0, 0, 255)",
+                "text": "Row"
+              },
+              {
+                "x": 8,
+                "width": 304,
+                "height": 14,
+                "color": "rgb(128, 0, 128)",
+                "text": "Other"
+              }
+            ]
+          }
+        ],
+        "mobile": [
+          {
+            "platform": "android",
+            "styles": [
+              {
+                "id": "app.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:4d20d514011df024f0560d19d02ceffa3fac451fadd75c1a9d9206b9a064d070",
+                "references": [
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-card.css"
+                  },
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-list.css"
+                  }
+                ]
+              },
+              {
+                "id": "spm-card.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:7fb99ee389b06e62bb8fcc056a05f136e5f438d2b8c5399e7817896a1367f887"
+              },
+              {
+                "id": "spm-list.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:f2e4c34889e79c11004486ff7517ff2a6fb6a9e2d4f7a0884d274404fc03f782"
+              }
+            ]
+          },
+          {
+            "platform": "ios",
+            "styles": [
+              {
+                "id": "app.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:4d20d514011df024f0560d19d02ceffa3fac451fadd75c1a9d9206b9a064d070",
+                "references": [
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-card.css"
+                  },
+                  {
+                    "kind": "stylesheet-import",
+                    "resourceId": "spm-list.css"
+                  }
+                ]
+              },
+              {
+                "id": "spm-card.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:7fb99ee389b06e62bb8fcc056a05f136e5f438d2b8c5399e7817896a1367f887"
+              },
+              {
+                "id": "spm-list.css",
+                "kind": "stylesheet",
+                "mediaType": "text/css",
+                "objectId": "sha256:f2e4c34889e79c11004486ff7517ff2a6fb6a9e2d4f7a0884d274404fc03f782"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
