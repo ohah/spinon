@@ -54,6 +54,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const save=()=>writeFileSync(app+'.json',JSON.stringify({platform,bundler,...(chunks?{mode}:{}),steps,
     events:events.filter(e=>e.type!=='document-frame').map(({type,generation,code,file,line,column})=>
       ({type,generation,code,...(chunks?{file,line,column}:{})}))},null,2)+'\n');
+  const failures=[];
   try {
     const {url,app:appId,session}=await wait('ready',1);
     const host=web?null:mobileInput(platform,appId,id,socket);
@@ -169,10 +170,18 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     assert.equal(steps[6].instance,steps[5].instance);
     assert.equal(events.filter(e=>e.type==='refresh-fallback').length,1);
     assert.ok(!events.some(e=>e.type==='runtime-error'||e.type==='build-error'));
+  } catch (error) {
+    failures.push(error);
   } finally {
-    save();
-    if (child.exitCode===null && !child.signalCode) child.kill('SIGINT');
-    if (open) agent('close');
-    await exit;
+    // 기록 저장과 서버 종료 중 하나가 실패해도 이 검사에서 연 세션은 닫는다.
+    const stop=async()=>{
+      if (child.exitCode===null && !child.signalCode) child.kill('SIGINT');
+      await exit;
+    };
+    const close=()=>{if (open) agent('close');};
+    const results=await Promise.allSettled([save,stop,close].map(async task=>task()));
+    for (const result of results) if (result.status==='rejected') failures.push(result.reason);
+    if (failures.length===1) throw failures[0];
+    if (failures.length>1) throw new AggregateError(failures,'모듈 교체 검사와 종료 중 오류가 발생했습니다.');
   }
 }

@@ -1,0 +1,4 @@
+{"bundler": "vite", "mode": "hot", "version": "Chrome/159.0.0.0", "active": true, "steps": ["open", "wait", "eval", "close"], "exit": 1, "writeError": true, "observed": [true, false, false], "left": false, "server": false, "fallback": false}
+{"bundler": "rspack", "mode": "hot", "version": "Chrome/159.0.0.0", "active": true, "steps": ["open", "wait", "eval", "close"], "exit": 1, "writeError": true, "observed": [true, false, false], "left": false, "server": false, "fallback": false}
+{"bundler": "vite", "mode": "chunks", "version": "Chrome/159.0.0.0", "active": true, "steps": ["open", "wait", "eval", "close"], "exit": 1, "writeError": true, "observed": [true, false, false], "left": false, "server": false, "fallback": false}
+{"bundler": "rspack", "mode": "chunks", "version": "Chrome/159.0.0.0", "active": true, "steps": ["open", "wait", "eval", "close"], "exit": 1, "writeError": true, "observed": [true, false, false], "left": false, "server": false, "fallback": false}

@@ -1,0 +1,1 @@
+{"bundler": "vite", "mode": "hot", "version": "Chrome/159.0.0.0", "active": true, "steps": ["open", "wait", "eval", "close"], "exit": 1, "writeError": true, "left": true, "server": false, "fallback": false}

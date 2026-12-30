@@ -1,0 +1,8 @@
+ℹ {"kind":"before","stopped":"before","commands":[],"exit":1,"writeError":false}
+ℹ {"kind":"open","stopped":"SIGINT","commands":["open","close"],"exit":1,"writeError":false}
+ℹ {"kind":"wait","stopped":"SIGINT","commands":["open","wait","close"],"exit":1,"writeError":false}
+ℹ {"kind":"save","stopped":"SIGINT","commands":["open","wait","close"],"exit":1,"writeError":true}
+ℹ {"kind":"close","stopped":"SIGINT","commands":["open","wait","close"],"exit":1,"writeError":false}
+ℹ {"kind":"both","stopped":"SIGINT","commands":["open","wait","close"],"exit":1,"writeError":true}
+ℹ pass 6
+ℹ fail 0
