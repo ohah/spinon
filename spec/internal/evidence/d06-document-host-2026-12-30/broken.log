@@ -1,0 +1,95 @@
+   Compiling spinon-runtime v0.1.0 ($RUN/hrwork/crates/spinon-runtime)
+    Finished `test` profile [unoptimized] target(s) in 8.90s
+     Running unittests src/lib.rs ($RUN/hrgate/debug/build/spinon-runtime/03198bd26f0ca261/out/spinon_runtime-03198bd26f0ca261)
+error: test failed, to rerun pass `-p spinon-runtime --lib`
+
+running 73 tests
+test host::document::callback_tests::ffi_error_message_truncation_keeps_utf8_and_nul_termination ... ok
+test host::document::callback_tests::ffi_rejects_nonzero_string_length_with_a_null_pointer ... ok
+test host::document::callback_tests::invalid_writer_cannot_select_a_document_owner ... ok
+test host::document::callback_tests::namespace_and_attribute_names_reject_unpaired_utf16_before_commit ... ok
+test host::document::callback_tests::ffi_callback_decodes_utf16_and_writes_a_complete_receipt ... ok
+test host::document::callback_tests::operation_kinds_without_values_do_not_require_non_null_utf16_pointers ... ok
+test host::document::callback_tests::selection_can_target_renderer_input_but_cannot_mix_in_a_dom_write ... ok
+test host::document::callback_tests::ffi_aggregate_utf16_limit_rejects_before_document_commit ... ok
+test host::document::collection::repeat_tests::cached_results_do_not_bypass_output_capacity_or_bad_roots ... ok
+test host::document::collection::repeat_tests::only_an_identical_verified_root_slice_can_skip_a_full_traversal ... ok
+test host::document::collection_tests::batch_cannot_issue_a_lower_facade_id_after_a_higher_one ... ok
+test host::document::collection::repeat_tests::owner_generation_revisions_and_rejected_changes_break_reuse ... ok
+test host::document::collection_tests::collection_rejects_bad_roots_and_broken_bridge_accounting_before_mutation ... ok
+test host::document::collection_tests::collection_rejects_broken_reverse_indexes_before_removing_core_nodes ... ok
+test host::document::collection_tests::exhausted_facade_id_space_stays_closed_after_collection ... ok
+test host::document::collection_tests::failed_creation_burns_reserved_id_and_pending_reservation_is_bounded ... ok
+test host::document::collection_tests::ffi_collection_callback_fails_closed_then_returns_reclaimed_facade_ids ... ok
+test host::document::collection_tests::ffi_collection_callback_rejects_invalid_pointers_without_mutating_document ... ok
+test host::document::collection_tests::ffi_collection_callback_reports_capacity_before_rejecting_null_output ... ok
+test host::document::collection_tests::product_collector_matches_fixed_lifecycle_fixture_and_frees_string_accounting ... ok
+test host::document::collection_tests::stale_handle_after_collection_fails_closed_and_facade_ids_keep_advancing ... ok
+test host::document::lifecycle_contract_tests::s032_resource_budgets_match_the_s033_contract_fixture ... ok
+test host::document::limit_tests::aggregate_utf16_limit_rejects_before_reserving_any_node ... ok
+test host::document::limit_tests::exact_name_limit_is_accepted ... ok
+test host::document::collection_tests::reclaimed_node_and_string_quota_can_be_used_again ... ok
+test host::document::limit_tests::exact_operation_limit_is_accepted ... ok
+test host::document::limit_tests::exact_utf16_value_limit_is_accepted ... ok
+test host::document::limit_tests::oversized_batches_fail_before_allocating_handles ... ok
+test host::document::limit_tests::ffi_quota_failure_keeps_the_dom_exception_status_and_document_unchanged ... ok
+test host::document::collection::repeat_tests::reuse_matches_full_sweep_across_1024_root_and_document_changes ... ok
+test host::document::query::tests::committed_document_queries_return_utf16_and_stable_external_ids ... ok
+test host::document::query::tests::dom_layout_distinguishes_detached_from_pending_without_mutation ... ok
+test host::document::query::tests::element_name_query_retains_namespace_and_case_without_partial_writes ... ok
+test host::document::limit_tests::replacement_reclaims_old_text_usage_and_document_budget_rolls_back ... ok
+test host::document::query::tests::invalid_query_does_not_read_or_write_unchecked_buffers ... ok
+test host::document::query::tests::next_id_query_reserves_ids_and_enforces_pending_limit ... ok
+test host::document::query::tests::inline_style_candidates_are_read_only_through_buffer_growth_and_rejection ... ok
+test host::document::query::tests::structure_tests::copy_candidates_do_not_reserve_or_reuse_issued_ids ... ok
+test host::document::query::tests::selector_query_uses_scope_and_returns_static_ids_without_committing ... ok
+test host::document::query::tests::structure_tests::ordered_attributes_rollback_and_equality ... ok
+test host::document::query::tests::structure_tests::structure_compares_code_units_and_reads_copy_names_without_publishing ... ok
+test host::document::query::tests::structure_tests::ordered_attributes_read_beyond_copy_budget ... ok
+test host::document::root_html::tests::imports_complete_html_document_tree_and_head_metadata_without_render_projection ... ok
+test host::document::root_html::tests::failed_late_initial_batch_cannot_escape_or_change_a_fresh_document ... ok
+test host::document::root_html::tests::rejects_html_parser_profiles_that_cannot_be_mirrored ... ok
+test host::document::root_html::tests::template_contents_do_not_become_visible_host_document_children ... ok
+test host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion ... FAILED
+test host::document::selection_tests::collapsed_direction_tracks_focus_and_rejects_stale_or_invalid_observations ... ok
+test host::document::selection_tests::edit_callback_keeps_the_actual_caret_until_a_different_value_is_accepted ... ok
+test host::document::selection_tests::editor_selection_commits_with_the_matching_value_and_survives_a_failed_batch ... ok
+test host::document::selection_tests::focus_survives_edits_but_ends_on_removal_and_collection ... ok
+test host::document::selection_tests::moving_a_selection_preserves_scene_and_cannot_cross_a_stale_target ... ok
+test host::document::selection_tests::notice_compares_editor_positions_with_the_committed_field_only ... ok
+test host::document::selection_tests::reports_keep_only_directions_the_editor_cannot_distinguish ... ok
+test host::document::selection_tests::transformed_abandoned_and_repeated_editor_values_keep_independent_requests ... ok
+test host::document::tests::detached_nodes_keep_their_identity_and_can_be_reinserted ... ok
+test host::document::tests::dom_and_renderer_read_one_snapshot_but_cannot_mutate_each_others_nodes ... ok
+test host::document::tests::failed_core_commit_cancels_every_new_reservation ... ok
+test host::document::tests::failed_renderer_commit_never_publishes_a_partial_root_or_reuses_ids ... ok
+test host::document::tests::independent_bridges_keep_identical_external_ids_isolated ... ok
+test host::document::tests::insert_move_remove_and_attribute_operations_keep_final_tree_order ... ok
+test host::document::tests::invalid_external_ids_and_forward_references_leave_every_document_unchanged ... ok
+test host::document::tests::no_op_and_empty_batches_do_not_advance_revisions ... ok
+test host::document::tests::ordinary_dom_nodes_never_dispatch_as_renderer_targets ... ok
+test host::document::tests::per_field_string_limits_fail_before_node_reservation ... ok
+test host::document::tests::presented_child_resolves_live_renderer_button_and_uses_external_key ... ok
+test host::document::tests::rejected_last_operation_rolls_back_nodes_handles_and_revisions ... ok
+test host::document::tests::successful_batch_matches_direct_host_document_commit ... ok
+test host::document::tests::text_edits_require_the_same_live_enabled_renderer_field ... ok
+test host::document::tests::utf16_text_values_preserve_unpaired_surrogates ... ok
+test host::document::root_html::tests::initial_batches_preserve_ids_owners_and_utf16_usage ... ok
+test host::document::limit_tests::runtime_document_grows_past_the_former_node_limit_and_collects_all ... ok
+test host::document::collection_tests::ffi_collection_callback_accepts_more_than_the_former_root_limit_and_retries_output ... ok
+
+failures:
+
+---- host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion stdout ----
+
+thread 'host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion' (51609355) panicked at crates/spinon-runtime/src/host/document/selection_tests.rs:457:9:
+assertion `left == right` failed
+  left: (0, 0, 0)
+ right: (0, 1, 14)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion
+
+test result: FAILED. 72 passed; 1 failed; 0 ignored; 0 measured; 733 filtered out; finished in 0.36s

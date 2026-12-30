@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized] target(s) in 0.08s
+     Running unittests src/lib.rs ($RUN/hrgate/debug/build/spinon-runtime/03198bd26f0ca261/out/spinon_runtime-03198bd26f0ca261)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 806 filtered out; finished in 0.00s
+활성 입력 조회 테스트의 성공 기록이 없습니다.

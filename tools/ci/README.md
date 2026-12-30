@@ -9,6 +9,8 @@ mise exec -- bun install --frozen-lockfile --ignore-scripts
 mise exec -- bun run test:ci
 ```
 
+이 명령에서 Rust 증분 빌드는 기본적으로 꺼진다. `CARGO_INCREMENTAL=1`을 지정하면 해당 설정을 유지한다. 이전 빌드의 캐시는 삭제하지 않는다. 다른 Cargo 명령에는 영향을 주지 않는다.
+
 문서 예제는 `bun run test:js`가 두 TypeScript 시험 파일을 Node 24.20.0의 독립 프로세스로 실행한다. [전역 객체 격리](../../spec/internal/evidence/d06-bootstrap-process-2026-12-29/README.md) 뒤에도 Linux에서 Bun이 개별 시험 통과 후 중단돼 [V8의 검사 수와 오류 전파](../../spec/internal/evidence/d06-bootstrap-v8-2026-12-29/README.md)를 대조했다. 신호 종료를 재시도하거나 무시하지 않는다.
 
 [GitHub Actions](../../.github/workflows/regression.yml)는 main 갱신, main 대상 PR과 수동 요청에서 같은 [명령](regression.sh)을 실행한다. 읽기 권한으로 체크아웃하며 배포 경로와 분리한다. 도구 버전이 다르거나 중간 명령이 실패하면 해당 단계에서 멈춘다. Rust와 JS의 빌드 의존성은 Cargo.lock과 bun.lock에 고정한다. 로컬 발행과 수신 검사는 일회용 임시 디렉터리와 개발 키, 루프백 HTTP 서버를 사용한다.
@@ -16,6 +18,7 @@ mise exec -- bun run test:ci
 | 단계 | 성공의 의미 |
 | --- | --- |
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
+| [런타임 문서와 편집기](../../spec/internal/evidence/d06-document-host-2026-12-30/README.md) | 현재 코드로 문서의 소유권·회수, 선택과 활성 입력을 직접 검사한다. 활성 입력 조회가 빠진 실행은 실패한다. 이 테스트 이름을 바꾸면 [실행 명령](runtime-document.sh)과 [명령 연결 검사](runtime-document.test.mjs)도 갱신한다. |
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [일반 요소 생성](../../spec/internal/evidence/j10-element-names-2026-12-29/README.md) | 유니코드 이름과 옵션, 이름공간 생성과의 차이를 두 번들러와 세 플랫폼의 기록에서 확인 |

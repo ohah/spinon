@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+
+const root = new URL('../../', import.meta.url);
+const probe = 'test host::document::selection_tests::active_input_query_follows_validated_focus_even_without_selection_motion ... ';
+const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
+
+// 실제 회귀 명령에서 Cargo의 출력과 종료 상태만 바꾸고 다음 단계에서 멈춘다.
+function run(t, output, status = 0, incremental) {
+  const dir = mkdtempSync(join(tmpdir(), 'spinon-document-ci-'));
+  t.after(() => rmSync(dir, {recursive: true, force: true}));
+  const mock = (name, body) => writeFileSync(join(dir, name), '#!/bin/sh\nset -eu\n' + body, {mode: 0o700});
+  mock('bun', `if [ "$1" = --version ]; then echo "${bun}"; exit 0; fi
+echo '후속 검사 진입'
+exit 79`);
+  mock('cargo', `echo "증분 $CARGO_INCREMENTAL" >&2
+case " $* " in
+  *' -p spinon-core '*) exit 0 ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: '*) printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *) exit 78 ;;
+esac`);
+  const env = {...process.env, PATH: dir + ':' + process.env.PATH, REPORT: output, STATUS: String(status)};
+  if (incremental === undefined) delete env.CARGO_INCREMENTAL;
+  else env.CARGO_INCREMENTAL = incremental;
+  const result = spawnSync('sh', ['tools/ci/regression.sh'], {cwd: root, encoding: 'utf8', env});
+  assert.ifError(result.error);
+  assert.deepEqual(result.stderr.match(/^증분 .*$/gm), Array(2).fill('증분 ' + (incremental ?? '0')), result.stderr);
+  return result;
+}
+
+test('활성 입력 조회가 통과해야 후속 검사에 진입하며 호출자의 증분 설정을 유지한다', t => {
+  for (const value of [undefined, '1']) {
+    const {status, stdout} = run(t, probe + 'ok', 0, value);
+    assert.equal(status, 79);
+    assert.match(stdout, /후속 검사 진입/);
+  }
+});
+
+test('빈 실행과 무시한 조회, 이름 일부가 같은 다른 검사를 거부한다', t => {
+  for (const line of ['running 0 tests', probe + 'ignored', 'prefix ' + probe + 'ok', probe + 'ok extra']) {
+    const {status, stdout, stderr} = run(t, line);
+    assert.equal(status, 1);
+    assert.doesNotMatch(stdout, /후속 검사 진입/);
+    assert.match(stderr, /활성 입력 조회 테스트의 성공 기록이 없습니다/);
+  }
+});
+
+test('조회가 성공해도 다른 검사가 실패하면 원래 오류와 종료값을 전달한다', t => {
+  const {status, stdout, stderr} = run(t, probe + 'ok\n다른 검사 실패', 101);
+  assert.equal(status, 101);
+  assert.match(stderr, /다른 검사 실패/);
+  assert.doesNotMatch(stdout, /후속 검사 진입/);
+});

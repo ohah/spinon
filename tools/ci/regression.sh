@@ -18,9 +18,15 @@ rust=$(rustc --version)
 rust=${rust#rustc }
 check_version rust "${rust%% *}"
 
+# 한 번 실행할 때는 증분 캐시를 남기지 않는다. 호출자가 선택한 값은 유지한다.
+export CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-0}
+
 printf '\n코어 문서 수명, 스타일, 그래프와 로컬 OTA 설치·복구 검사\n'
 cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota \
     --features spinon-ota/local-publisher
+
+printf '\n런타임 문서의 회수, 편집기 입력과 포커스 검사\n'
+sh tools/ci/runtime-document.sh
 
 printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js
@@ -34,7 +40,7 @@ printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'
 node --test packages/docs/rust-inventory.test.mjs packages/cli/test/recorded-host.test.mjs
 node --test packages/cli/test/rspack.test.mjs packages/cli/test/rspack-vue-order.test.mjs
 node packages/cli/scripts/vue-order/verify.mjs spec/internal/evidence/x03-vue-module-order-2026-12-30
-node --test tools/ci/devices.test.mjs tools/conformance/check.test.mjs packages/cli/test/presentation.test.mjs
+node --test tools/ci/devices.test.mjs tools/ci/runtime-document.test.mjs tools/conformance/check.test.mjs packages/cli/test/presentation.test.mjs
 node tools/conformance/check.mjs
 node tools/css-reference/s08/font-default.mjs --verify spec/internal/evidence/s08-font-default-2026-12-29/observation.json
 node tools/css-reference/s08/standard-font.mjs spec/internal/evidence/s08-standard-font-2026-12-29 --verify
