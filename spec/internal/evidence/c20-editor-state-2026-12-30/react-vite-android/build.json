@@ -1,0 +1,42 @@
+{
+  "framework": "react",
+  "bundler": "vite",
+  "platform": "android",
+  "inputs": {
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432",
+    "App.jsx": "507d2e2c02303f4d7ef88cd86f286e75c969140d3d2cfec7429695ad026ce07c",
+    "trace.js": "72f9eaa93392b54cc30b35ccbdfb959da3386e180692334018ddbbcc7bcdfa5a",
+    "App.css": "4396d2e46f93ea2d22e74ddbde499348ce30471af3e1cbf8d5713815ce6f8e6d"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 385875,
+      "sha256": "d04ee71fa8e802844c1b9f0d12c1111b7030e194480c38a13942e89a9b0748de"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 658445,
+      "sha256": "f6dd5e9e81e408d742048890ca76ef48700e2f68a986a5e49a6dc74630330d54"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 914,
+      "sha256": "e980e7f1fd7b0ae07e9942ffce5ff408f355d4143ed84c60a954341034755454"
+    }
+  ],
+  "binary": "0c457d1c5e6b38623560748d2e84fa9d6ade6b5c24972da2fd277605397407b9",
+  "dex": "467fcc90fb7a7924544abfcaa267fbc4a2f3c57903f9a8a68cb1b30771b4e3b8",
+  "device": {
+    "version": "17",
+    "sdk": "37",
+    "nightMode": "Night mode: no",
+    "locale": "en-US",
+    "scale": 2.625,
+    "viewport": [
+      411.42857142857144,
+      914.2857142857143
+    ],
+    "app": "dev.spinon.preview.p2ba3234bebb965fa"
+  }
+}

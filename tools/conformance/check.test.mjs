@@ -77,9 +77,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,12);
-  assert.equal(keys.files,2960);
-  assert.equal(keys.checks,15);
+  assert.equal(keys.paths.length,13);
+  assert.equal(keys.files,3303);
+  assert.equal(keys.checks,16);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,88);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8624);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),117);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,89);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),8967);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),118);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -886,4 +886,43 @@ test('포커스 이동에서 두 편집기의 관계와 전파, 앱과 OS 상태
       ['payload',r=>Object.values(r)[0].fixture=true],
       ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
     ]);
+});
+
+test('포커스 표시와 공통 조상, 입력 전파 및 편집기 응답이 다르면 거부한다',t=>{
+  checkInputRecords(t,'spec/internal/evidence/c20-editor-state-2026-12-30',
+    'packages/cli/scripts/editor-state/verify.mjs',343,[
+      ['react-vite-web/ready',r=>r.active='a'],
+      ['react-vite-web/first',r=>r.tree.find(x=>x.label==='Ring -').frame.width-=16],
+      ['react-vite-web/back',label('State','-','6 1 0')],
+      ['react-vite-web/leave',label('Match','AA--BB','AABBBB')],
+      ['react-vite-android/first',r=>r.tree.find(x=>x.label==='First').focused=false],
+      ['react-vite-android/edit',r=>r.tree.find(x=>x.label==='First').value='7a'],
+      ['react-vite-android/leave',label('Within','YYYYYYYYYYnn','YYnnYYnnYYnn')],
+      ['react-vite-android/leave',label('Ring','BB','--')],
+      ['react-vite-ios/same',r=>r.tree.pop()],
+      ['react-vite-ios/leave',label('Within','nn','YY')],
+      ['react-vite-ios/leave',label('State','6 1 0','6 1 1')],
+      ['vue-rspack-web/build',r=>r.inputs['App.css']='0'.repeat(64)],
+      ['svelte-vite-android/second',r=>r.tree.find(x=>x.label==='Second').enabled=false],
+      ['svelte-rspack-ios/build',r=>r.binary='0'.repeat(64)],
+      ['before-react-vite-ios/leave',label('State','12','0')],
+    ]);
+});
+
+test('앱 상태와 화면 해시가 맞더라도 다른 입력의 CSS가 표시되면 거부한다',t=>{
+  const dir=workspace(t);
+  const path='spec/internal/evidence/c20-editor-state-2026-12-30';
+  cpSync(join(root,path),dir,{recursive:true});
+  const folder=join(dir,'react-vite-android');
+  const file=join(folder,'first.json');
+  const row=JSON.parse(readFileSync(file));
+  const other=JSON.parse(readFileSync(join(folder,'second.json')));
+  writeFileSync(join(folder,'first.png'),readFileSync(join(folder,'second.png')));
+  row.png=other.png;
+  writeFileSync(file,JSON.stringify(row));
+  const result=spawnSync(process.execPath,['packages/cli/scripts/editor-state/verify.mjs',dir],
+    {cwd:root,encoding:'utf8',timeout:30000});
+  assert.ifError(result.error);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/react-vite-android\/first 표시 영역 0/);
 });

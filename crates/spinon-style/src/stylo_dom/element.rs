@@ -153,6 +153,7 @@ impl StyloElementData {
                 HostElementState::Disabled => ElementState::DISABLED,
                 HostElementState::Focus => ElementState::FOCUS,
                 HostElementState::FocusVisible => ElementState::FOCUSRING,
+                HostElementState::FocusWithin => ElementState::FOCUS_WITHIN,
                 HostElementState::Hover => ElementState::HOVER,
             };
         }

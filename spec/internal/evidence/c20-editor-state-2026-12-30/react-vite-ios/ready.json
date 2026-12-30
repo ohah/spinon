@@ -1,0 +1,101 @@
+{
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Focus",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "First",
+      "value": "a",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Second",
+      "value": "b",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Match -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 254,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "Ring -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 290,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "Within -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 326,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "State -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 362,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    }
+  ],
+  "png": "ff0481e4836c747156606d98d6828ab415d197ebc0127d8a9213ff920c153f5b"
+}

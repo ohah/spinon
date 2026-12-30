@@ -82,6 +82,7 @@ pub(crate) struct HostDocumentBridge {
     reserved_external_ids: BTreeSet<i32>,
     verified_scan: Option<collection::VerifiedScan>,
     selections: selection::Selections,
+    pub(crate) departing_input: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -139,6 +140,7 @@ impl HostDocumentBridge {
             reserved_external_ids: BTreeSet::new(),
             verified_scan: None,
             selections: selection::Selections::default(),
+            departing_input: None,
         })
     }
 
@@ -316,7 +318,24 @@ impl HostDocumentBridge {
     }
 
     pub(crate) fn snapshot(&self) -> HostDocumentSnapshot {
-        self.document.snapshot()
+        self.focus_snapshot(false)
+    }
+
+    fn focus_snapshot(&self, leaving: bool) -> HostDocumentSnapshot {
+        let snapshot = self.document.snapshot();
+        let Some(next) = self.focused_input().and_then(|id| self.handle(id)) else {
+            return snapshot;
+        };
+        // blur 처리기가 노드를 분리했을 때 다음 입력을 미리 보여 주지 않는다.
+        let previous = if leaving {
+            let Some(handle) = self.departing_input.and_then(|id| self.handle(id)) else {
+                return snapshot;
+            };
+            Some(handle)
+        } else {
+            None
+        };
+        snapshot.with_editor_focus(next, previous)
     }
 
     pub(crate) fn document_revision(&self) -> u64 {

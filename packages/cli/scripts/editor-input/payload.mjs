@@ -7,7 +7,8 @@ import {digest} from '../../src/graph-files.mjs';
 
 const [record,...paths]=process.argv.slice(2);
 const notices=['--selection-events','--editor-focus'].includes(paths[0]),direction=paths[0]==='--selection-direction';
-if(notices||direction)paths.shift();
+const state=paths[0]==='--editor-state';
+if(notices||direction||state)paths.shift();
 const payload={};
 for(const root of paths){
   const name=readFileSync(join(root,'report.json'));
@@ -36,5 +37,5 @@ for(const root of paths){
   assert.equal(fixture,editor.includes('ime-step'));
   payload[id]={platform,files,binary,editor:digest(editor),fixture,diagnostic:editor.includes('SpinonEvt')};
 }
-assert.equal(paths.length,direction?14:notices?16:19);
+assert.equal(paths.length,direction||state?14:notices?16:19);
 writeFileSync(join(record,'payload.json'),JSON.stringify(payload,null,2)+'\n',{flag:'wx'});

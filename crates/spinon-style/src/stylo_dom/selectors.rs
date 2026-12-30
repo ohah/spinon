@@ -152,7 +152,9 @@ impl SelectorsElement for StyloElement<'_> {
             }
             NonTSPseudoClass::Focus => self.has_state(stylo_dom::ElementState::FOCUS),
             NonTSPseudoClass::FocusVisible => self.has_state(stylo_dom::ElementState::FOCUSRING),
-            NonTSPseudoClass::FocusWithin => self.subtree_has_focus(),
+            NonTSPseudoClass::FocusWithin => {
+                self.has_state(stylo_dom::ElementState::FOCUS_WITHIN) || self.subtree_has_focus()
+            }
             NonTSPseudoClass::Hover => self.has_state(stylo_dom::ElementState::HOVER),
             NonTSPseudoClass::AnyLink | NonTSPseudoClass::Link => self.is_link(),
             NonTSPseudoClass::Lang(language) => self.matches_language(language),

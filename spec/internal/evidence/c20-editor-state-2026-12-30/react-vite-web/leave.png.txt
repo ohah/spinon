@@ -1,0 +1,15 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Focus"
+  - textbox "First" [ref=e2]: a7
+    - StaticText "a7"
+  - textbox "Second" [ref=e3]: b
+    - StaticText "b"
+  - paragraph
+    - StaticText "Match AA--BB--AA--"
+  - paragraph
+    - StaticText "Ring AA--BB--AA--"
+  - paragraph
+    - StaticText "Within YYYYYYYYYYnn"
+  - paragraph
+    - StaticText "State 6 1 0"

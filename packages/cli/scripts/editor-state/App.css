@@ -1,0 +1,13 @@
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+.page { padding: 28px; }
+p { margin: 0; font-size: 18px; line-height: 36px; }
+input, button { display: block; width: 264px; height: 52px; box-sizing: border-box;
+  margin-bottom: 12px; border: none; border-radius: 12px; font-size: 18px; }
+input { padding: 0 12px; color: #162b49; background: #ffffff; }
+button { color: #ffffff; background: #244fca; }
+button:disabled { color: #354c73; background: #d6e0f1; }
+
+.subject, .ring, .inside { width: 276px; background: #d8d8d8; }
+#a:focus ~ .subject, #a:focus-visible ~ .ring { background: #00ff00; }
+#b:focus ~ .subject, #b:focus-visible ~ .ring { background: #00ffff; }
+.page:focus-within .inside { background: #ffff00; }

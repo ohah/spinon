@@ -43,6 +43,29 @@ document.addEventListener('focusin', event => {
 - 읽기 전용 입력도 포커스를 받을 수 있다. 비활성 입력, 제거된 입력에는 새 포커스를 보내지 않는다. 앱이 만든 FocusEvent를 dispatchEvent로 보내도 활성 입력은 바뀌지 않는다. relatedTarget은 EventTarget 또는 null이어야 하며 다른 값은 TypeError다.
 - 모바일의 범위는 OS가 관찰한 한 줄 텍스트 입력이다. 버튼·링크의 활성 상태, 스크립트의 focus()·blur(), 키보드 순회, 입력이 사라질 때의 이벤트 순서와 실기기 동작은 남아 있다.
 
+## 포커스 선택자
+
+2026-12-30 · 내부 0.1.0-draft · [동작 계약](../internal/0109-document-controls.md#포커스에-따른-스타일) · [웹과 모바일 앱](../internal/evidence/c20-editor-state-2026-12-30/README.md)
+
+편집 가능한 한 줄 입력과 읽기 전용 한 줄 입력에 포커스가 오면 `:focus`와 `:focus-visible`이 일치한다. 입력을 감싸는 요소를 강조하려면 `:focus-within`을 쓴다.
+
+```css
+.field:focus-within { background-color: #edf5ff; }
+input:focus ~ .hint { color: #16458a; }
+input:focus-visible ~ .marker { background-color: #2049bf; }
+```
+
+```js
+document.addEventListener('focusin', event => {
+  const field = event.target.closest('.field:focus-within')
+  if (field) console.log(field.querySelector('input:focus') === event.target)
+})
+```
+
+- 같은 영역의 두 입력 사이에서 blur와 focusout을 처리할 때는 어느 입력도 `:focus`에 일치하지 않는다. 공통 조상은 계속 `:focus-within`에 일치한다. 두 입력의 바깥을 누르면 공통 조상의 표시도 사라진다.
+- `querySelectorAll()`로 저장한 결과의 항목은 이동 전 상태를 유지한다. 현재 상태는 다시 검색하거나 `matches()`로 확인한다. 잘못된 문법은 [선택자 조회 규칙](../internal/0140-selectors.md)에 따라 거부한다.
+- 한 줄 입력에서 관찰한 결과다. 버튼의 포커스 표시, 하드웨어 키보드의 이동 순서, 실기기에서 기본 강조선이 같은지는 확인하지 않았다.
+
 ## 편집 중인 입력과 이벤트
 
 2026-12-30 · 내부 0.1.0-draft · [한 줄 입력 계약](../internal/0109-document-controls.md#편집-이벤트-전달) · [플랫폼별 기록](../internal/evidence/j12-editor-input-2026-12-30/README.md)

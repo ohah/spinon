@@ -30,6 +30,47 @@ impl HostDocument {
 }
 
 impl HostDocumentSnapshot {
+    /// 편집기가 확인한 한 줄 입력의 상태를 이 사본에만 반영합니다.
+    /// 이탈 알림 중에는 이전 입력과 다음 입력이 공유하는 조상만 :focus-within에 일치합니다.
+    pub fn with_editor_focus(
+        mut self,
+        input: HostNodeHandle,
+        departing: Option<HostNodeHandle>,
+    ) -> Self {
+        use super::ElementState;
+
+        if !self.is_connected(input) {
+            return self;
+        }
+        if let Some(previous) = departing {
+            if !self.is_connected(previous) {
+                return self;
+            }
+            let mut ancestors = std::collections::BTreeSet::new();
+            let mut node = previous;
+            while let Some(HostParent::Node(parent)) = self.parent(node) {
+                ancestors.insert(parent);
+                node = parent;
+            }
+            node = input;
+            while let Some(HostParent::Node(parent)) = self.parent(node) {
+                if ancestors.contains(&parent)
+                    && let Some(target) = self.nodes.get_mut(&parent.id())
+                    && let HostNodeKind::Element(el) = &mut target.kind
+                {
+                    el.states.insert(ElementState::FocusWithin);
+                }
+                node = parent;
+            }
+        } else if let Some(target) = self.nodes.get_mut(&input.id())
+            && let HostNodeKind::Element(el) = &mut target.kind
+        {
+            el.states.insert(ElementState::Focus);
+            el.states.insert(ElementState::FocusVisible);
+        }
+        self
+    }
+
     /// 같은 렌더 장면의 요소 번호를 이 문서에 연결된 핸들로 변환합니다.
     /// 호출자는 먼저 장면과 문서의 세대와 변경 번호가 일치하는지 검사해야 합니다.
     pub fn connected_handle(&self, node: NodeId) -> Option<HostNodeHandle> {

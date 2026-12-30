@@ -1,7 +1,7 @@
 use super::*;
 use crate::host::document::{DocumentBatchOperation, MAX_PENDING_EXTERNAL_IDS};
 
-fn query(
+pub(super) fn query(
     bridge: &mut HostDocumentBridge,
     kind: i32,
     node_id: i32,

@@ -190,6 +190,7 @@ pub enum ElementState {
     Active,
     Focus,
     FocusVisible,
+    FocusWithin,
     Disabled,
     Checked,
 }

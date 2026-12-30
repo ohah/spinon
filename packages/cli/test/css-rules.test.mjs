@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ruleTable, explainRules, inheritedRules } from '../src/css-rules.mjs';
+import { ruleTable, explainRules, inheritedRules, specificity } from '../src/css-rules.mjs';
 import { parseWebTree } from '../src/tree.mjs';
 import { publish, query } from '../src/session.mjs';
+
+test('포커스 상태는 의사 클래스 한 개의 명시도를 사용하며 잘못된 확장 이름은 거부한다',()=>{
+  for(const state of [':focus', ':focus-visible', ':focus-within', ':FOCUS-WITHIN']){
+    assert.equal(specificity('input'+state),257);
+    assert.equal(specificity('.page'+state+' .inside'),768);
+    assert.equal(specificity('#a'+state+' ~ .marker'),65536+512);
+    assert.equal(specificity(':where('+state+')'),0);
+    for(const suffix of ['-extra','()','0','_'])assert.equal(specificity(state+suffix),null);
+  }
+});
 
 const node = {computed:{color:[1,1,1,1],fontSize:24,opacity:1}};
 const resolve = (css,count,mask) => explainRules(ruleTable(css),[count,mask],node);

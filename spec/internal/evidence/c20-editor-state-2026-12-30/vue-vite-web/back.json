@@ -1,0 +1,105 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 364,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "FocusMatch -Ring -Within -State -",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Focus",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "First",
+      "parent": "div",
+      "tag": "input",
+      "value": "a7"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Second",
+      "parent": "div",
+      "tag": "input",
+      "value": "b"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 192
+      },
+      "label": "Match -",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 228
+      },
+      "label": "Ring -",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 264
+      },
+      "label": "Within -",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 300
+      },
+      "label": "State -",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "active": "a",
+  "png": "0974690fb83be0956c98fc3313e3be9e38f330da8574d0358bc1d5d2c0ce6d0f",
+  "snapshot": "de68bcd766d6e32280dd435eec2f71851f4b08b130a5c26b4ef6b55eba7af069"
+}

@@ -1,0 +1,105 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 364,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "Focus   Match AA--BB--AA--Ring AA--BB--AA-- Within YYYYYYYYYYnnState 6 1 0",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 28
+      },
+      "label": "Focus",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 64
+      },
+      "label": "First",
+      "parent": "div",
+      "tag": "input",
+      "value": "a7"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 52,
+        "width": 264,
+        "x": 28,
+        "y": 128
+      },
+      "label": "Second",
+      "parent": "div",
+      "tag": "input",
+      "value": "b"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 192
+      },
+      "label": "Match AA--BB--AA--",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 228
+      },
+      "label": "Ring AA--BB--AA--",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 276,
+        "x": 28,
+        "y": 264
+      },
+      "label": "Within YYYYYYYYYYnn",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 36,
+        "width": 1224,
+        "x": 28,
+        "y": 300
+      },
+      "label": "State 6 1 0",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "active": "body",
+  "png": "cff3cfa40557c756e86fed452ea9f6f38925ec24c475d7d9a2ebe31a667b3027",
+  "snapshot": "c7ecd78cff622c68e84a4416aed550e0c9da065100dacebf86ad4be60192548e"
+}

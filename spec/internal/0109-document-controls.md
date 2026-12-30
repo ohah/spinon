@@ -113,6 +113,15 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [공통 렌더러](../../packages/renderer/src/document.mjs)는 한 줄 입력의 onFocus와 onBlur에 함수나 빈 값을 받는다. 다른 타입은 TypeError다. 읽기 전용에서도 등록하고 disabled이면 해제한다. [전파](../../native/v8/src/spinon_abort_facade.inc) 중 대상의 처리기에서 네 번째 인자로 이벤트를 전달한다. 다른 이벤트와 구분하며 처리기 교체만으로 문서를 변경하지 않는다.
 - 서로 다른 UI 차례에 포커스가 따로 빠지고 다시 들어오면 두 전환의 상대는 null이다. OS가 알려 주지 않은 이동 대상을 추정하지 않는다. 키보드·보조 기술의 포커스 이동, 강제 제거 시 알림과 모든 입력 종류의 동작은 검증 범위에 포함하지 않는다.
 
+## 포커스에 따른 스타일
+
+2026-12-30 · 0.1.0-draft · C20·U06 · [사용 예](../api/html-observations.md#포커스-선택자) · [비교 방법](../../plan/c20-editor-state.md) · [앱 화면](evidence/c20-editor-state-2026-12-30/README.md)
+
+- [현재 문서의 사본](../../crates/spinon-core/src/document/snapshot.rs)에 검증된 편집기의 Focus와 FocusVisible을 반영한다. 입력 속성과 선택 요청은 덮어쓰지 않는다. [Stylo 일치 검사](../../crates/spinon-style/src/stylo_dom/selectors.rs)는 자신과 자손의 포커스를 확인한다. 이탈 처리기 안에서는 이전 입력과 다음 입력이 연결된 동안 공통 조상에만 FocusWithin을 표시한 [검색용 사본](0140-selectors.md)을 사용한다. 다음 입력이 없으면 일치하는 요소도 없다.
+- [문서 스레드](../../crates/spinon-runtime/src/session/actor.rs)는 동기 이벤트 전파가 끝나면 이전 키를 지운다. 처리기에서 노드를 제거하거나 비활성화할 수 있으므로 최종 문서의 활성 입력을 다시 읽는다. 편집기 포커스 전환과 처리기의 동기 변경은 함께 제출한다. 진단의 editor_focus_changed=true는 포커스 이동을, host_document_changed는 문서 번호 변경 여부를 나타낸다.
+- [스타일 계산](../../crates/spinon-runtime/src/session/ua_cascade.rs)은 포커스 전환마다 스타일 번호를 하나 올리고 조상과 형제까지 다시 계산한다. 이전 스타일 번호로 완성한 장면은 최신 문서의 결과로 쓰지 않는다. 스타일 사본을 접수하면 세션 잠금을 놓고 기존 호스트의 문서 갱신 함수를 깨운다. 포커스만으로 문서·렌더 트리 번호는 바뀌지 않는다. 선택 위치만 바뀌거나 동일한 포커스가 다시 오면 이 재계산을 요청하지 않는다.
+- [레이아웃 회귀 검사](../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/editor_focus.rs)는 일반 입력, 읽기 전용 입력, 복귀와 이탈에서 형제의 너비와 높이를 확인한다. 포커스 규칙이 없는 앱에서도 실제 이동은 스타일 계산을 요청한다. 스타일 의존성에 따른 생략, 다른 컨트롤과 키보드 탐색의 표시 규칙, OS의 포커스 표시 모양과 실기기 성능은 미검증이다.
+
 ## 선택 위치의 관측
 
 2026-12-30 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#한-줄-선택-읽기) · [판정 기준](../../plan/u06-selection-read.md) · [원본](evidence/u06-selection-read-2026-12-30/README.md)
@@ -120,7 +129,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 [편집기 연결부](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls/selection.rs)는 한 줄 입력의 controls에 실린 selectionSequence와 편집기 값, UTF-16 기준점과 커서를 사용한다.
 
 - [모바일 호스트](../../packages/cli/native/app.h)는 글자를 바꾸면 위치와 조합 여부를 [함께 전달한다](#편집-이벤트-전달). 위치를 얻지 못한 경우 입력 직후의 새 위치를 보장하지 않는다. 이전 호출 spinon_runtime_gpu_host_edit_selected와 spinon_runtime_gpu_host_edit_text는 조합 여부를 거짓으로 전달한다.
-- 모바일에서 선택이나 포커스가 바뀌면 spinon_runtime_gpu_host_observe_editor_selection을 사용한다. 마지막 인수 flags는 포커스가 있으면 1, 양끝을 문서 순서로만 전송하면 2를 비트 OR로 합친다. 예를 들어 포커스가 있는 iOS 필드는 3이다. 다른 비트가 있거나 문서 순서로 표시한 쌍이 역전된 경우, 위치가 값의 길이를 넘은 경우에는 ERR_ARGUMENT를 반환하고 기존 관찰을 유지한다. 기존 spinon_runtime_gpu_host_observe_selection은 포커스를 갱신하지 않고 위치 쌍만으로 방향을 판정한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 관측만으로 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다.
+- 모바일에서 선택이나 포커스가 바뀌면 spinon_runtime_gpu_host_observe_editor_selection을 사용한다. 마지막 인수 flags는 포커스가 있으면 1, 양끝을 문서 순서로만 전송하면 2를 비트 OR로 합친다. 예를 들어 포커스가 있는 iOS 필드는 3이다. 다른 비트가 있거나 문서 순서로 표시한 쌍이 역전된 경우, 위치가 값의 길이를 넘은 경우에는 ERR_ARGUMENT를 반환하고 기존 관찰을 유지한다. 기존 spinon_runtime_gpu_host_observe_selection은 포커스를 갱신하지 않고 위치 쌍만으로 방향을 판정한다. 렌더 큐에서 화면의 제출 여부와 순번, 상자를 대조한 다음 잠금을 놓고 문서 소유 스레드에 보낸다. 장면이 바뀌면 이전 요청은 폐기한다. 입력과 선택은 같은 text 작업 출처에 속한다. 위치만 관측하면 표시 순번, 문서 번호, 앱의 편집 횟수는 변하지 않는다. 포커스 변경은 [스타일 계산](#포커스에-따른-스타일)을 예약하므로 새 화면을 제출할 수 있다.
 - [문서 소유 스레드](../../crates/spinon-runtime/src/host/document/selection.rs)는 문서 세대·번호, 연결 상태, 소유자, 입력 종류와 disabled, 값의 UTF-16 원문을 검사한다. 읽기 전용일 때도 선택을 관찰한다. 다른 노드나 이전 값에서 넘어온 범위는 쓰지 않는다. 입력 중인 위치는 해당 이벤트에서만 우선하고, 앱이 그 값을 받아들이면 커서를 유지한다. 앱이 다른 값으로 바꾸면 끝으로 옮긴다. 노드가 회수되면 저장한 범위를 버린다.
 - [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 때 저장한 방향과 포커스에 따라 앱이 읽는 방향을 구분한다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
 - [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. 같은 값의 같은 범위에서 오름차순 응답만으로 forward와 none을 구별할 수 없으면 저장한 방향을 유지한다. Android는 실제 기준점 순서가 바뀌면 이를 우선한다. iOS는 같은 범위의 backward도 유지한다. 새 범위로 이동하면 기준점이 커서 뒤에 있는 경우에만 backward이고 그 밖에는 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.

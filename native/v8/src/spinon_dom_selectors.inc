@@ -4,7 +4,7 @@ R"SPINONJS(
     requireArguments(count, 1, ["querySelector", "querySelectorAll", "matches", "closest"][mode]);
     const selector = toDOMString(value);
     if (selector.length > 1024) fail("QuotaExceededError", "선택자 길이 한도를 넘었습니다");
-    const result = read(query.selector, nodeId(node), mode, selector.toWellFormed());
+    const result = read(query.selector, nodeId(node), leavingInput ? mode + 4 : mode, selector.toWellFormed());
     if (mode === 2) return result.exists;
     if (mode !== 1) return result.exists ? wrap(result.value) : null;
 

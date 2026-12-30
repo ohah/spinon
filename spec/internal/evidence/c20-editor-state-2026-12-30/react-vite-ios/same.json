@@ -1,0 +1,149 @@
+{
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Focus",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 90,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": "First",
+      "value": "a",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 126,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Second",
+      "value": "b",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 190,
+        "x": 28,
+        "width": 264,
+        "height": 52
+      }
+    },
+    {
+      "label": "Match -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 254,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "Ring -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 290,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "Within -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 326,
+        "x": 28,
+        "width": 276,
+        "height": 36
+      }
+    },
+    {
+      "label": "State -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 362,
+        "x": 28,
+        "width": 346,
+        "height": 36
+      }
+    },
+    {
+      "label": null,
+      "value": null,
+      "enabled": true,
+      "role": "AXGroup",
+      "frame": {
+        "y": 178,
+        "x": 16,
+        "width": 262.66666666666663,
+        "height": 44
+      }
+    },
+    {
+      "label": "Select",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 178,
+        "x": 20,
+        "width": 75.33333333333333,
+        "height": 44
+      }
+    },
+    {
+      "label": "Select All",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 178,
+        "x": 95.33333333333334,
+        "width": 96.33333333333334,
+        "height": 44
+      }
+    },
+    {
+      "label": "AutoFill",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 178,
+        "x": 191.66666666666666,
+        "width": 82.99999999999997,
+        "height": 44
+      }
+    }
+  ],
+  "png": "1ed9d739b0332eff98b31d780174d28670d6381ad94b9f7c29d8cf65dfc5d68b"
+}

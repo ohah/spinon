@@ -239,7 +239,12 @@ fn read_query(
         }
         QUERY_SELECTOR => {
             let selector = unsafe { query_name(query)? };
-            let mode = match query.index {
+            // 비트 2는 blur와 focusout 전파 중인 선택자 조회다.
+            let leaving = query.index & 4 != 0;
+            if leaving && bridge.departing_input.is_none() {
+                return Err("포커스 이탈 중에만 이전 입력을 조회할 수 있습니다".to_owned());
+            }
+            let mode = match query.index & !4 {
                 0 => spinon_style::DomQuery::First,
                 1 => spinon_style::DomQuery::All,
                 2 => spinon_style::DomQuery::Matches,
@@ -255,14 +260,17 @@ fn read_query(
                         .ok_or_else(|| "알 수 없는 노드 연결 키입니다".to_owned())?,
                 )
             };
-            let nodes = spinon_style::query_dom(bridge.snapshot(), scope, mode, &selector)
-                .map_err(|error| match error {
-                    spinon_style::DomQueryError::Syntax => "SyntaxError: 잘못된 선택자입니다",
-                    spinon_style::DomQueryError::Limit => {
-                        "QuotaExceededError: 선택자 한도를 넘었습니다"
-                    }
-                    spinon_style::DomQueryError::InvalidTree => "선택자 조회 기준이 잘못되었습니다",
-                })?;
+            let nodes =
+                spinon_style::query_dom(bridge.focus_snapshot(leaving), scope, mode, &selector)
+                    .map_err(|error| match error {
+                        spinon_style::DomQueryError::Syntax => "SyntaxError: 잘못된 선택자입니다",
+                        spinon_style::DomQueryError::Limit => {
+                            "QuotaExceededError: 선택자 한도를 넘었습니다"
+                        }
+                        spinon_style::DomQueryError::InvalidTree => {
+                            "선택자 조회 기준이 잘못되었습니다"
+                        }
+                    })?;
             if let Some(first) = nodes.first() {
                 result.exists = 1;
                 result.value = node_id(bridge, *first)?;
@@ -470,6 +478,8 @@ pub(crate) unsafe extern "C" fn query_callback(
     }
 }
 
+#[cfg(test)]
+mod focus_tests;
 #[cfg(test)]
 #[path = "query_tests.rs"]
 mod tests;

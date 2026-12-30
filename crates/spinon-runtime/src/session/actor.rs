@@ -253,14 +253,7 @@ pub(super) fn actor_loop(
                 let terminated = unsafe { spinon_v8_runtime_was_terminated(runtime) != 0 };
                 let cancelled = finish_execution(&control, runtime, generation);
                 if changed {
-                    // 종료나 취소와 경합해도 호스트 함수 호출 중에는 세션 잠금을 잡지 않는다.
-                    let wake = {
-                        let state = lock(&control);
-                        state.document_wakeup.clone().filter(|_| !state.closing)
-                    };
-                    if let Some(wake) = wake {
-                        wake();
-                    }
+                    wake_document(&control);
                 }
                 if result < 0 {
                     let status = if cancelled && terminated {
@@ -485,6 +478,7 @@ pub(super) fn actor_loop(
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
                 let started_at = Instant::now();
+                let focus_changed = matches!(event, Event::Focus { .. });
                 let v8_result = match event {
                     Event::Viewport(top, height) => unsafe {
                         crate::v8::spinon_v8_runtime_dispatch_viewport(runtime, top, height)
@@ -511,15 +505,21 @@ pub(super) fn actor_loop(
                         from,
                         to,
                         selection,
-                    } => unsafe {
-                        crate::v8::spinon_v8_runtime_editor_focus(
-                            runtime,
-                            id,
-                            from,
-                            to,
-                            selection.map_or(-1, i32::from),
-                        )
-                    },
+                    } => {
+                        callbacks.document.departing_input = (from != 0).then_some(from);
+                        // 같은 문서 소유 스레드에서 동기 전파하는 동안만 이전 입력을 노출한다.
+                        let result = unsafe {
+                            crate::v8::spinon_v8_runtime_editor_focus(
+                                runtime,
+                                id,
+                                from,
+                                to,
+                                selection.map_or(-1, i32::from),
+                            )
+                        };
+                        callbacks.document.departing_input = None;
+                        result
+                    }
                     // 직접 처리기를 실행하지 않고 주어진 입력의 선택 이벤트만 예약한다.
                     Event::Selection(node_id, expanded) => unsafe {
                         crate::v8::spinon_v8_runtime_selection(
@@ -537,8 +537,12 @@ pub(super) fn actor_loop(
                     },
                 };
                 let v8_call_us = started_at.elapsed().as_micros();
-                let snapshot_submission =
-                    publish_document_change(&callbacks, &ua_cascade, document_revision_before);
+                let snapshot_submission = publish_snapshot(
+                    &callbacks,
+                    &ua_cascade,
+                    document_revision_before,
+                    focus_changed,
+                );
                 let post_v8_started_at = Instant::now();
                 let collection_error = v8_collection_error(runtime);
                 let collection_stats = v8_collection_stats(runtime);
@@ -549,6 +553,9 @@ pub(super) fn actor_loop(
                     v8_error(runtime)
                 };
                 let cancel_requested = finish_execution(&control, runtime, generation);
+                if focus_changed && snapshot_submission.is_some_and(|(_, _, submitted)| submitted) {
+                    wake_document(&control);
+                }
                 let status = if v8_result == 0 {
                     OK
                 } else if cancel_requested && v8_was_terminated {
@@ -588,7 +595,14 @@ pub(super) fn actor_loop(
                 #[cfg(feature = "settings-host")]
                 settings_failures.append_to("settings", &mut report);
                 append_task_diagnostics(runtime, &mut report);
-                append_snapshot_submission_report(&mut report, snapshot_submission);
+                if focus_changed {
+                    let changed =
+                        callbacks.document.document_revision() != document_revision_before;
+                    report.push_str(" editor_focus_changed=true");
+                    append_snapshot_report(&mut report, snapshot_submission, changed);
+                } else {
+                    append_snapshot_submission_report(&mut report, snapshot_submission);
+                }
                 let report_finalize_us = report_finalize_started_at.elapsed().as_micros();
                 let actor_before_reply_us = actor_started_at.elapsed().as_micros();
                 report.push_str(&format!(
@@ -640,17 +654,39 @@ fn append_task_diagnostics(runtime: *mut SpinonV8Runtime, report: &mut String) {
     }
 }
 
+fn wake_document(control: &Mutex<RuntimeControl>) {
+    // 종료나 취소와 경합해도 호스트 함수 호출 중에는 세션 잠금을 잡지 않는다.
+    let wake = {
+        let state = lock(control);
+        state.document_wakeup.clone().filter(|_| !state.closing)
+    };
+    if let Some(wake) = wake {
+        wake();
+    }
+}
+
 pub(super) fn publish_document_change(
     callbacks: &CallbackState,
     ua_cascade: &RuntimeUaCascadeHandle,
     previous_revision: u64,
 ) -> Option<(u128, u128, bool)> {
-    if callbacks.document.document_revision() != previous_revision {
+    publish_snapshot(callbacks, ua_cascade, previous_revision, false)
+}
+
+fn publish_snapshot(
+    callbacks: &CallbackState,
+    ua_cascade: &RuntimeUaCascadeHandle,
+    previous_revision: u64,
+    focus_changed: bool,
+) -> Option<(u128, u128, bool)> {
+    if focus_changed || callbacks.document.document_revision() != previous_revision {
         let clone_started = Instant::now();
         let snapshot = Arc::new(callbacks.document.snapshot());
         let snapshot_clone_us = super::ua_cascade::elapsed_microseconds(clone_started);
         let submit_started = Instant::now();
-        let submitted = ua_cascade.register_document_snapshot(snapshot).is_ok();
+        let submitted = ua_cascade
+            .register_snapshot(snapshot, focus_changed)
+            .is_ok();
         let submit_us = super::ua_cascade::elapsed_microseconds(submit_started);
         Some((snapshot_clone_us, submit_us, submitted))
     } else {
@@ -659,9 +695,17 @@ pub(super) fn publish_document_change(
 }
 
 fn append_snapshot_submission_report(report: &mut String, submission: Option<(u128, u128, bool)>) {
+    append_snapshot_report(report, submission, submission.is_some());
+}
+
+fn append_snapshot_report(
+    report: &mut String,
+    submission: Option<(u128, u128, bool)>,
+    changed: bool,
+) {
     match submission {
         Some((clone_us, submit_us, submitted)) => report.push_str(&format!(
-            " host_document_changed=true ua_snapshot_clone_us={clone_us} ua_snapshot_submit_us={submit_us} ua_snapshot_submitted={submitted}"
+            " host_document_changed={changed} ua_snapshot_clone_us={clone_us} ua_snapshot_submit_us={submit_us} ua_snapshot_submitted={submitted}"
         )),
         None => report.push_str(" host_document_changed=false"),
     }

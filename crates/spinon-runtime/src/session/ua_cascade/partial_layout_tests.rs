@@ -2,6 +2,7 @@ use super::*;
 use crate::host::{DocumentBatchOperation, HostDocumentBridge};
 use spinon_layout::PartialLayoutStats;
 
+mod editor_focus;
 mod grid_implicit;
 mod grid_repeat;
 
