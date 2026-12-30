@@ -94,6 +94,8 @@ struct SpinonV8Runtime {
   spinon_module::Worker extension;
 #endif
   std::vector<SpinonModuleRecord> modules;
+  SpinonModuleActivation activate_module = nullptr;
+  std::vector<std::pair<uint32_t, v8::Global<v8::Promise::Resolver>>> waiting_modules;
   SpinonDecoderHost decoder_host{};
   SpinonUrlCallback url = nullptr;
   bool fetch_objects_enabled = false;
@@ -975,12 +977,12 @@ int32_t CollectDocumentAtSafePoint(SpinonV8Runtime *runtime) {
 #include "spinon_encoding.inc"
 #include "spinon_random.inc"
 #include "spinon_tasks.inc"
-#include "spinon_frames.inc"
 #include "spinon_url.inc"
 #include "spinon_network.inc"
 #include "spinon_settings.inc"
 #include "spinon_fetch.inc"
 #include "spinon_modules.inc"
+#include "spinon_frames.inc"
 
 #ifdef SPINON_NATIVE_MODULE
 #include "spinon_module_binding.inc"
@@ -1352,6 +1354,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->event_handler.Reset();
     runtime->install_dom_events.Reset();
     runtime->activate_control.Reset();
+    runtime->waiting_modules.clear();
     runtime->modules.clear();
     runtime->context.Reset();
   }

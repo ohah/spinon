@@ -164,6 +164,14 @@ typedef struct SpinonModuleGraph {
 } SpinonModuleGraph;
 int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
                                      const SpinonModuleGraph *graph);
+/* 모듈이 연결된 뒤 첫 평가 직전에 세션 소유 스레드에서 호출한다.
+   user_data는 런타임 생성 때 받은 포인터다. 콜백은 런타임 해제까지 유효해야 하며
+   V8에 재진입하지 않는다. 0은 준비 완료, 음수는 실패다. 지연 모듈의 1은
+   다음 프레임에서 재확인한다. 진입 모듈은 대기할 수 없다. */
+typedef int32_t (*SpinonModuleActivation)(void *user_data, size_t module_index);
+int32_t spinon_v8_runtime_eval_styled_graph(SpinonV8Runtime *runtime,
+                                            const SpinonModuleGraph *graph,
+                                            SpinonModuleActivation activate);
 int32_t spinon_v8_runtime_dispatch(SpinonV8Runtime *runtime, int32_t node_id);
 /* 내부 전용. 실행 소유 스레드에서 현재 제출 장면과 같은 문서의 활성 렌더러 대상만 전달합니다. */
 int32_t spinon_v8_runtime_activate(SpinonV8Runtime *runtime, int32_t node_id);

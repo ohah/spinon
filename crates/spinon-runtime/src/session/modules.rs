@@ -5,6 +5,9 @@ use std::collections::HashMap;
 use std::ffi::CString;
 use std::sync::Arc;
 
+#[cfg(feature = "cli-document-style")]
+pub(super) mod styles;
+
 const IMAGE_PREFIX: &str = "spinon:///images/";
 
 const FONT_PREFIX: &str = "spinon:///fonts/";
@@ -53,6 +56,8 @@ pub(super) enum Input {
         entry: usize,
         #[cfg(feature = "cli-document-style")]
         style: Option<String>,
+        #[cfg(feature = "cli-document-style")]
+        deferred: Option<Box<styles::Styles>>,
     },
 }
 
@@ -102,6 +107,12 @@ struct Graph {
 
 unsafe extern "C" {
     fn spinon_v8_runtime_eval_graph(runtime: *mut SpinonV8Runtime, graph: *const Graph) -> i32;
+    #[cfg(feature = "cli-document-style")]
+    fn spinon_v8_runtime_eval_styled_graph(
+        runtime: *mut SpinonV8Runtime,
+        graph: *const Graph,
+        activate: unsafe extern "C" fn(*mut std::ffi::c_void, usize) -> i32,
+    ) -> i32;
 }
 
 impl RuntimeSession {
@@ -117,7 +128,7 @@ impl RuntimeSession {
             feature,
             priority,
             #[cfg(feature = "cli-document-style")]
-            None,
+            Default::default(),
         )
     }
 
@@ -131,7 +142,20 @@ impl RuntimeSession {
         priority: TaskPriority,
         style: Option<String>,
     ) -> OperationResponse {
-        self.submit_graph(graph, feature, priority, style)
+        self.eval_styled_graph(graph, feature, priority, style, HashMap::new())
+    }
+
+    /// 검증한 진입 스타일과 지연 청크별로 공유할 루트 CSS를 세션에 전달한다.
+    #[cfg(feature = "cli-document-style")]
+    pub fn eval_styled_graph(
+        &self,
+        graph: Snapshot,
+        feature: &str,
+        priority: TaskPriority,
+        initial: Option<String>,
+        deferred: HashMap<String, String>,
+    ) -> OperationResponse {
+        self.submit_graph(graph, feature, priority, (initial, deferred))
     }
 
     fn submit_graph(
@@ -139,7 +163,7 @@ impl RuntimeSession {
         graph: Snapshot,
         feature: &str,
         priority: TaskPriority,
-        #[cfg(feature = "cli-document-style")] style: Option<String>,
+        #[cfg(feature = "cli-document-style")] styles: (Option<String>, HashMap<String, String>),
     ) -> OperationResponse {
         let invalid = |message: &str| OperationResponse {
             status: ERR_ARGUMENT,
@@ -154,6 +178,16 @@ impl RuntimeSession {
         if graph.chunk_ids().count() > 1024 || graph.imports().count() > 16384 {
             return invalid("모듈 개수 한도 초과");
         }
+        #[cfg(feature = "cli-document-style")]
+        let (style, deferred) = match styles {
+            (initial, roots) if !roots.is_empty() => {
+                match styles::Styles::bind(&graph, entry, initial, roots) {
+                    Ok(ready) => (None, Some(Box::new(ready))),
+                    Err(error) => return invalid(error),
+                }
+            }
+            (initial, _) => (initial, None),
+        };
         let mut has_font = false;
         for (id, kind, mime, _) in graph.resources() {
             if id.starts_with(FONT_PREFIX) {
@@ -189,6 +223,8 @@ impl RuntimeSession {
                     entry,
                     #[cfg(feature = "cli-document-style")]
                     style,
+                    #[cfg(feature = "cli-document-style")]
+                    deferred,
                 },
                 caller_thread_id,
                 reply,
@@ -239,7 +275,11 @@ impl Input {
     }
 
     // 포인터는 세션 소유 스레드에서 만들고 동기 호출이 끝날 때까지 유효하다.
-    pub(super) unsafe fn evaluate(&self, runtime: *mut SpinonV8Runtime) -> i32 {
+    pub(super) unsafe fn evaluate(
+        &self,
+        runtime: *mut SpinonV8Runtime,
+        #[cfg(feature = "cli-document-style")] styled: bool,
+    ) -> i32 {
         let (snapshot, entry) = match self {
             Self::Script(text) => return unsafe { spinon_v8_runtime_eval(runtime, text.as_ptr()) },
             Self::Modules { graph, entry, .. } => (graph, *entry),
@@ -276,6 +316,12 @@ impl Input {
             import_count: imports.len(),
             entry,
         };
+        #[cfg(feature = "cli-document-style")]
+        if styled {
+            return unsafe {
+                spinon_v8_runtime_eval_styled_graph(runtime, &graph, styles::activate)
+            };
+        }
         unsafe { spinon_v8_runtime_eval_graph(runtime, &graph) }
     }
 }

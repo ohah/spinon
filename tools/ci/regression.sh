@@ -27,6 +27,8 @@ cargo test --locked -p spinon-core -p spinon-style -p spinon-graph -p spinon-ota
 
 printf '\n런타임 문서의 회수, 편집기 입력과 포커스 검사\n'
 sh tools/ci/runtime-document.sh
+cargo test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests::
+cargo test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests::
 node tools/css-reference/verify-filtered-position.mjs
 background=spec/internal/evidence/c02-background-png-2026-12-30
 node tools/css-reference/compare-graph-background.mjs "$background/chrome.json" "$background/render.txt" "$background/runtime.txt" | cmp - "$background/comparison.json"
@@ -51,6 +53,7 @@ node tools/conformance/check.mjs
 node tools/css-reference/s08/font-default.mjs --verify spec/internal/evidence/s08-font-default-2026-12-29/observation.json
 node tools/css-reference/s08/standard-font.mjs spec/internal/evidence/s08-standard-font-2026-12-29 --verify
 node spikes/js-compat/check-ota-commit.mjs spec/internal/evidence/d04-state-commit-2026-12-30
+node packages/cli/scripts/verify-mobile-styles.mjs spec/internal/evidence/c02-mobile-lazy-css-2026-12-30
 node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
 node packages/cli/scripts/verify-ota-staging.mjs spec/internal/evidence/d04-staging-limit-2026-12-30
 node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboard-2026-12-29

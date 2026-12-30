@@ -87,7 +87,8 @@ extern "C" int32_t spinon_v8_runtime_enable_frames(SpinonV8Runtime *runtime) {
 
 extern "C" int32_t spinon_v8_runtime_has_frames(SpinonV8Runtime *runtime) {
   return runtime && runtime->frames_enabled &&
-         (runtime->observation_requested || !runtime->frame_callbacks.empty());
+         (runtime->observation_requested || !runtime->waiting_modules.empty() ||
+          !runtime->frame_callbacks.empty());
 }
 
 extern "C" int32_t spinon_v8_runtime_observes_layout(SpinonV8Runtime *runtime) {
@@ -96,7 +97,8 @@ extern "C" int32_t spinon_v8_runtime_observes_layout(SpinonV8Runtime *runtime) {
 
 extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us) {
   if (!runtime || !runtime->frames_enabled || runtime->document_collection_poisoned) return -1;
-  if (runtime->frame_callbacks.empty() && !runtime->observing_layout) return 1;
+  if (runtime->frame_callbacks.empty() && !runtime->observing_layout &&
+      runtime->waiting_modules.empty()) return 1;
   auto *isolate = runtime->isolate;
   v8::Isolate::Scope entered(isolate);
   runtime->error.clear();
@@ -110,7 +112,16 @@ extern "C" int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_
     std::vector<uint32_t> ids;
     ids.reserve(runtime->frame_callbacks.size());
     for (const auto &entry : runtime->frame_callbacks) ids.push_back(entry.first);
+    if (!runtime->waiting_modules.empty()) {
+      if (!spinon_modules::ResumeStyles(runtime, context)) {
+        runtime->was_terminated = isolate->IsExecutionTerminating();
+        runtime->error = "지연 모듈의 실행 재개 실패";
+      } else {
+        isolate->PerformMicrotaskCheckpoint();
+      }
+    }
     for (const uint32_t id : ids) {
+      if (runtime->was_terminated) break;
       auto found = runtime->frame_callbacks.find(id);
       if (found == runtime->frame_callbacks.end()) continue;
       v8::HandleScope inner(isolate);

@@ -28,12 +28,18 @@ impl RuntimeUaCascadeHandle {
     }
 }
 
+struct Submission {
+    scene: Arc<RuntimeRenderSnapshot>,
+    layout: Arc<RuntimeLayoutCompleted>,
+    cascade: Arc<super::RuntimeUaCascadeCompleted>,
+}
+
 impl DomLayoutReader {
-    pub(crate) fn read(&self, node: HostNodeHandle, document: u64, tree: u64) -> Option<Value> {
+    fn submission(&self, generation: u64, document: u64, tree: u64) -> Option<Submission> {
         // 제출 장면을 잡은 뒤 스타일 잠금을 별도로 시도한다. JS가 같은 작업에서 바꾼 문서도 확인한다.
         let scene = self.0.scene.get()?()?;
         let key = scene.key();
-        if node.generation() != key.generation()
+        if generation != key.generation().get()
             || document != key.document_revision().get()
             || tree != key.render_tree_revision().get()
         {
@@ -57,6 +63,44 @@ impl DomLayoutReader {
             }
             (Arc::clone(layout), Arc::clone(cascade))
         };
+        Some(Submission {
+            scene,
+            layout,
+            cascade,
+        })
+    }
+
+    #[cfg(feature = "cli-document-style")]
+    pub(crate) fn styles_ready(
+        &self,
+        generation: u64,
+        document: u64,
+        tree: u64,
+    ) -> Result<bool, ()> {
+        if self.0.scene.get().is_none() || self.submission(generation, document, tree).is_some() {
+            return Ok(true);
+        }
+        if let Ok(state) = self.0.shared.state.try_lock()
+            && (state.closing
+                || !state.worker_available
+                || (state.layout_error.is_some()
+                    && state.requested.is_some_and(|key| {
+                        key.generation == generation
+                            && key.document_revision == document
+                            && key.render_tree_revision == tree
+                    })))
+        {
+            return Err(());
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn read(&self, node: HostNodeHandle, document: u64, tree: u64) -> Option<Value> {
+        let Submission {
+            scene,
+            layout,
+            cascade,
+        } = self.submission(node.generation().get(), document, tree)?;
         let style = cascade
             .roots
             .iter()

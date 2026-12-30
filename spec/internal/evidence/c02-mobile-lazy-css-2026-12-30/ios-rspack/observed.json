@@ -1,0 +1,162 @@
+{
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p2ad7fcef1b5af9ca"
+  },
+  "platform": "ios",
+  "bundler": "rspack",
+  "runtimeId": "runtime:0.1.0:chunk-styles",
+  "chunkId": "chunk-2.js",
+  "imports": [
+    {
+      "file": "first.js",
+      "line": 1,
+      "column": 8,
+      "specifier": "./first.css",
+      "resourceId": "first.css"
+    },
+    {
+      "file": "panel.js",
+      "line": 1,
+      "column": 40,
+      "specifier": "./panel.css",
+      "resourceId": "panel.css"
+    }
+  ],
+  "frames": [
+    {
+      "stage": "initial",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "Start",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 110,
+            "x": 32,
+            "width": 338,
+            "height": 52
+          }
+        },
+        {
+          "label": "Open",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 178,
+            "x": 32,
+            "width": 116,
+            "height": 40
+          }
+        }
+      ],
+      "sha256": "1b96ddd77bbfeffb62cafb674f26b016791ea8ed1298eea517ece99670231dc0"
+    },
+    {
+      "stage": "tap",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "Ready rgb(0, 128, 0) 1",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 110,
+            "x": 32,
+            "width": 338,
+            "height": 52
+          }
+        },
+        {
+          "label": "Open",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 178,
+            "x": 32,
+            "width": 84,
+            "height": 48
+          }
+        }
+      ],
+      "sha256": "c6daff268429ea69fa9660a59d1d715b98f0a9cd5c84358fdcffc8a068995151"
+    },
+    {
+      "stage": "repeat",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "Ready rgb(0, 128, 0) 1 again",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 110,
+            "x": 32,
+            "width": 338,
+            "height": 52
+          }
+        },
+        {
+          "label": "Open",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 178,
+            "x": 32,
+            "width": 84,
+            "height": 48
+          }
+        }
+      ],
+      "sha256": "34106d11782bf032e1597105c3ef62bc7396c8e7c48b6abd26c3f834cddceaee"
+    }
+  ]
+}

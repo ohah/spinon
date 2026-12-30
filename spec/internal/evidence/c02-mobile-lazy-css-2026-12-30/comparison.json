@@ -1,0 +1,406 @@
+{
+  "before": {
+    "viteReference": [
+      [
+        "assets/index-YRMgcN5X.js",
+        [
+          "assets/index-CP8tr9lv.css"
+        ]
+      ],
+      [
+        "assets/panel-BTS-suFf.js",
+        [
+          "assets/panel-B8suiSw_.css"
+        ]
+      ],
+      [
+        "assets/index-CP8tr9lv.css",
+        null
+      ],
+      [
+        "assets/panel-B8suiSw_.css",
+        null
+      ],
+      [
+        "index.html",
+        null
+      ]
+    ],
+    "builds": [
+      {
+        "bundler": "vite",
+        "platform": "web",
+        "files": [
+          "app.js",
+          "chunk-D3Xuk5qZ.js",
+          "app.js.map",
+          "chunk-D3Xuk5qZ.js.map",
+          "index.html",
+          "app.css",
+          "panel.css",
+          "base.css",
+          "spinon-styles.js",
+          "spinon-styles.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-D3Xuk5qZ.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "vite",
+        "platform": "android",
+        "code": "BUILD",
+        "details": {
+          "file": "panel.js",
+          "line": 1,
+          "column": 8,
+          "specifier": "./panel.css"
+        },
+        "message": "지연 모듈에서는 진입점에서 이미 가져온 CSS만 사용할 수 있습니다."
+      },
+      {
+        "bundler": "vite",
+        "platform": "ios",
+        "code": "BUILD",
+        "details": {
+          "file": "panel.js",
+          "line": 1,
+          "column": 8,
+          "specifier": "./panel.css"
+        },
+        "message": "지연 모듈에서는 진입점에서 이미 가져온 CSS만 사용할 수 있습니다."
+      },
+      {
+        "bundler": "rspack",
+        "platform": "web",
+        "files": [
+          "app.js.map",
+          "0.js",
+          "0.js.map",
+          "chunk-2.js.map",
+          "chunk-2.js",
+          "app.js",
+          "index.html",
+          "app.css",
+          "panel.css",
+          "base.css",
+          "spinon-styles.js",
+          "spinon-styles.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-2.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "platform": "android",
+        "code": "BUILD",
+        "details": {
+          "file": "panel.js",
+          "line": 1,
+          "column": 8,
+          "specifier": "./panel.css"
+        },
+        "message": "지연 모듈에서는 진입점에서 이미 가져온 CSS만 사용할 수 있습니다."
+      },
+      {
+        "bundler": "rspack",
+        "platform": "ios",
+        "code": "BUILD",
+        "details": {
+          "file": "panel.js",
+          "line": 1,
+          "column": 8,
+          "specifier": "./panel.css"
+        },
+        "message": "지연 모듈에서는 진입점에서 이미 가져온 CSS만 사용할 수 있습니다."
+      }
+    ]
+  },
+  "after": {
+    "viteReference": [
+      [
+        "assets/index-Bgj6STfK.js",
+        [
+          "assets/index-CP8tr9lv.css"
+        ]
+      ],
+      [
+        "assets/panel-CD29kKXv.js",
+        [
+          "assets/panel-B8suiSw_.css"
+        ]
+      ],
+      [
+        "assets/index-CP8tr9lv.css",
+        null
+      ],
+      [
+        "assets/panel-B8suiSw_.css",
+        null
+      ],
+      [
+        "index.html",
+        null
+      ]
+    ],
+    "builds": [
+      {
+        "bundler": "vite",
+        "platform": "web",
+        "files": [
+          "app.js",
+          "chunk-D3Xuk5qZ.js",
+          "app.js.map",
+          "chunk-D3Xuk5qZ.js.map",
+          "index.html",
+          "app.css",
+          "panel.css",
+          "base.css",
+          "spinon-styles.js",
+          "spinon-styles.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-D3Xuk5qZ.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "vite",
+        "platform": "android",
+        "files": [
+          "app.js",
+          "chunk-D3Xuk5qZ.js",
+          "app.js.map",
+          "chunk-D3Xuk5qZ.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-D3Xuk5qZ.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "vite",
+        "platform": "ios",
+        "files": [
+          "app.js",
+          "chunk-D3Xuk5qZ.js",
+          "app.js.map",
+          "chunk-D3Xuk5qZ.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-D3Xuk5qZ.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "platform": "web",
+        "files": [
+          "app.js.map",
+          "0.js",
+          "0.js.map",
+          "chunk-2.js.map",
+          "chunk-2.js",
+          "app.js",
+          "index.html",
+          "app.css",
+          "panel.css",
+          "base.css",
+          "spinon-styles.js",
+          "spinon-styles.js.map"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-2.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "platform": "android",
+        "files": [
+          "app.js.map",
+          "0.js",
+          "0.js.map",
+          "chunk-2.js.map",
+          "chunk-2.js",
+          "app.js"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-2.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      },
+      {
+        "bundler": "rspack",
+        "platform": "ios",
+        "files": [
+          "app.js.map",
+          "0.js",
+          "0.js.map",
+          "chunk-2.js.map",
+          "chunk-2.js",
+          "app.js"
+        ],
+        "deferred": [
+          {
+            "chunkId": "chunk-2.js",
+            "imports": [
+              {
+                "file": "panel.js",
+                "line": 1,
+                "column": 8,
+                "specifier": "./panel.css",
+                "resourceId": "panel.css"
+              }
+            ]
+          }
+        ],
+        "imports": [
+          {
+            "file": "App.jsx",
+            "line": 1,
+            "column": 8,
+            "specifier": "./base.css",
+            "resourceId": "base.css"
+          }
+        ]
+      }
+    ]
+  }
+}

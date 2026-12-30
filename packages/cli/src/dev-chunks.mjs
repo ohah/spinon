@@ -16,7 +16,7 @@ export async function developmentChunks(directory,platform,bundler,storageId,web
     report.files=(await webChunks(result,storageId)).files;
     bundle={html:files['index.html'],files,modules:report.files.filter(f=>f.name.endsWith('.js')).map(f=>f.name)};
   } else {
-    const graph=snapshot(files,platform,'dev.spinon.preview','preview:0.1.0',images,css,font,sheets);
+    const graph=snapshot(files,platform,'dev.spinon.preview','preview:0.1.0:chunk-styles',images,css,font,sheets,result.deferredStyles);
     const {payload,target}=embeddedSource(graph);
     for (const {id,kind,objectId} of graph.manifest.resources) {
       if (kind!=='javascript') report.files.push({name:id,bytes:graph.files.get(objectId).length,sha256:objectId.slice(7)});

@@ -54,7 +54,7 @@ export class SpinonRspackPlugin {
         this.result = compilation;
         this.files = Object.fromEntries(Object.entries(assets).map(([file,asset])=>[file,asset.source().toString()]));
         this.resources = Array.from(compilation.modules,m=>m.resource).filter(Boolean);
-        if (this.boundary.styles && !this.png) {
+        if (this.boundary.styles) {
           this.owners=new Map();
           for (const m of compilation.modules) {
             if (!m.resource || !m.resource.startsWith(compiler.context+'/') || m.resource.includes('/node_modules/')) continue;

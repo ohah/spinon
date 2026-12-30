@@ -43,7 +43,33 @@ function dependencies(file, code, names, images, assets, capture) {
   return Array.from(edges.values());
 }
 
-export function snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets) {
+// 지연 요청과 대상은 번들러의 원본 모듈 정보와 최종 ESM 양쪽에서 확인한다.
+function attachStyles(chunks,sheets,groups) {
+  const lazy=new Set(),eager=new Set(['app.js']);
+  const byId=new Map();
+  for (const chunk of chunks) {
+    byId.set(chunk.id,chunk);
+    for (const edge of chunk.dependencies) (edge.kind==='dynamic'?lazy:eager).add(edge.chunkId);
+  }
+  const linked=new Set();
+  const roots=new Set(['app.css']);
+  for (const {chunkId,imports} of groups) {
+    const ids=imports.map(s=>s.resourceId);
+    demand(lazy.has(chunkId) && !eager.has(chunkId) && !linked.has(chunkId) && ids.length &&
+      new Set(ids).size===ids.length && ids.every(id=>id!=='app.css' && sheets.has(id)),
+      'BUILD','지연 스타일의 청크 또는 자원이 잘못됐습니다.',imports[0]);
+    linked.add(chunkId);
+    byId.get(chunkId).resourceIds.unshift(...ids);
+    for (const id of ids) roots.add(id);
+  }
+  for (const sheet of sheets.values()) for (const id of sheet.imports) {
+    demand(!roots.has(id),'BUILD','직접 연결한 스타일과 자식 참조가 겹칩니다.');
+    roots.add(id);
+  }
+  demand(roots.size===sheets.size,'BUILD','소유 청크가 없는 스타일이 있습니다.');
+}
+
+export function snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,deferredStyles=[]) {
   demand(['ios','android'].includes(platform),'BUILD','모바일 대상이 필요합니다.');
   const keys = Object.keys(files);
   const names = new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)).sort());
@@ -99,9 +125,12 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
     objects.set(objectId,font.bytes);
     resources.push({id:font.id,kind:'font',mediaType:'font/ttf',objectId});
   }
+  demand(!deferredStyles.length || sheets,'BUILD','지연 스타일의 파일이 없습니다.');
   if (sheets) {
+    attachStyles(chunks,sheets,deferredStyles);
     demand((!font || sheets.has(font.owner)) && sheets.get('app.css')?.source===css,'BUILD','가져온 스타일의 진입점을 확인하세요.');
     for (const [id,{source,imports,pictures=[]}] of sheets) {
+      if (id==='app.css' && !css && deferredStyles.length) continue;
       const data=Buffer.from(source);
       const objectId='sha256:'+digest(data);
       objects.set(objectId,data);
@@ -110,7 +139,7 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
       if (font?.owner===id) references.push({kind:'asset-url',resourceId:font.id});
       resources.push({id,kind:'stylesheet',mediaType:'text/css',objectId,...(references.length?{references}:{})});
     }
-    entry.resourceIds.unshift('app.css');
+    if (css || !deferredStyles.length) entry.resourceIds.unshift('app.css');
   } else if (css!==undefined && css!=='') {
     demand(typeof css==='string' && css.isWellFormed() && Buffer.byteLength(css)<=1048576 &&
       !/<\/style|\0/i.test(css),'BUILD','내장 그래프의 스타일 크기 또는 내용이 잘못됐습니다.');
@@ -157,7 +186,7 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 export async function writeGraph(result,out,applicationId,runtimeId,embedded,start) {
   const {files,shell,images,css,font,sheets,...report}=result;
   const {platform}=report;
-  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets);
+  const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,report.deferredStyles);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {SourceMap} from 'node:module';
 import test from 'node:test';
 import {compile} from '../src/bundle.mjs';
-import {buildWebChunks,webChunks} from '../src/graph.mjs';
+import {buildWebChunks,webChunks,snapshot} from '../src/graph.mjs';
 import {developmentChunks,serveChunk} from '../src/dev-chunks.mjs';
 import {digest} from '../src/graph-files.mjs';
 
@@ -125,3 +125,43 @@ test('청크가 없거나 정적 경로로 먼저 실행되거나 지연 자원�
     await assert.rejects(webChunks(bundle),{code:'BUILD'});
   }
 });
+
+for (const bundler of ['vite','rspack']) for (const platform of ['android','ios']) {
+  test(bundler+' '+platform+'의 지연 청크는 필요한 스타일을 공유하고 진입 파일을 만들지 않는다',async t=>{
+    const {dir,save}=fixture(t,bundler);
+    save('panel.js',"import './shared.css';import './panel.css';export const open=()=>import('./next');");
+    save('next.js',"import './shared.css';import './next.css';globalThis.ready=true;");
+    save('shared.css','button{width:33px}');
+    save('panel.css','@import url(child.css);button{height:16px}');
+    save('child.css','button{color:green}');
+    save('next.css','button{height:32px}');
+    const runtime='runtime:0.1.0:chunk-styles';
+    const build=async()=>{
+      const {files,images,css,font,sheets,deferredStyles}=await compile(dir,platform,'production',bundler,true,'document');
+      const graph=groups=>snapshot(files,platform,'sample',runtime,images,css,font,sheets,groups);
+      const {manifest,files:objects}=graph(deferredStyles);
+      assert.deepEqual(manifest.chunks.find(c=>c.kind==='entry').resourceIds,[]);
+      assert.ok(!manifest.resources.some(r=>r.id==='app.css'));
+      assert.deepEqual(manifest.chunks.filter(c=>c.resourceIds.length).map(c=>c.resourceIds).sort(),
+        [['shared.css','next.css'],['shared.css','panel.css']]);
+      const panel=manifest.resources.find(r=>r.id==='panel.css');
+      assert.deepEqual(panel.references,[{kind:'stylesheet-import',resourceId:'child.css'}]);
+      assert.equal(objects.get(panel.objectId).toString(),'@import "./child.css";button{height:16px}');
+      const [one,two]=deferredStyles;
+      const replace=id=>[{...one,imports:[{resourceId:id}]},two];
+      for (const groups of [[],[one,one,two],replace('missing.css'),replace('child.css'),replace('app.css'),
+        [{...one,chunkId:'app.js'},two],[{...one,imports:[...one.imports,...one.imports]},two]]) {
+        assert.throws(()=>graph(groups),{code:'BUILD'});
+      }
+      return {manifest,deferredStyles,hashes:new Map(manifest.resources.map(r=>[r.id,r.objectId]))};
+    };
+    const first=await build();
+    const dev=await developmentChunks(dir,platform,bundler);
+    assert.deepEqual(dev.report.deferredStyles,first.deferredStyles);
+    assert.ok(!dev.report.files.some(f=>f.name==='app.css'));
+    save('child.css','button{color:blue}');
+    const next=await build();
+    assert.deepEqual(next.manifest.chunks,first.manifest.chunks);
+    assert.deepEqual([...next.hashes.keys()].filter(k=>next.hashes.get(k)!==first.hashes.get(k)),['child.css']);
+  });
+}

@@ -86,7 +86,7 @@ for (const bundler of ['vite','rspack']) {
       assert.deepEqual(second.report.files.filter((f,i)=>f.sha256!==first.report.files[i].sha256).map(f=>f.name),['spm-card.css']);
     }
   });
-  test(bundler+' 잘못된 클래스와 경로, 생성 이름 충돌, 모바일 지연 전용 스타일을 거부한다',async t=>{
+  test(bundler+' 클래스와 경로 오류를 거부하고 모바일의 지연 모듈 바인딩을 보존한다',async t=>{
     const {root,save}=setup(t);
     const run=()=>compile(root,'web','production',bundler,true,'document');
     symlinkSync(join(root,'card.module.css'),join(root,'link.module.css'));
@@ -97,9 +97,11 @@ for (const bundler of ['vite','rspack']) {
       save('App.jsx','\n'+source+';\nexport default function App(){return <p/>}');
       await assert.rejects(run(),at('App.jsx',2));
     }
-    save('App.jsx',"export const load=()=>import('./src/part');export default function App(){return <p/>}");
+    save('App.jsx',"export default function App(){return <button onClick={()=>import('./src/part')}/>}");
     for (const platform of ['android','ios']) {
-      await assert.rejects(compile(root,platform,'production',bundler,true,'document'),at('src/part.jsx'));
+      const {deferredStyles}=await compile(root,platform,'production',bundler,true,'document');
+      assert.deepEqual(deferredStyles[0].imports.map(s=>[s.file,s.resourceId]),
+        [['src/part.jsx','spm-row.css'],['src/part.jsx','spm-card.css']]);
     }
     save('App.jsx',app);
     save('card.module.css','.card{}\n.featured{background:url(x.png)}');

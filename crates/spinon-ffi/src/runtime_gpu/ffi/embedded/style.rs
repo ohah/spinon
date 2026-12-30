@@ -165,8 +165,14 @@ impl<'a> Imports<'a> {
     }
 }
 
-// 진입 청크는 루트만 한 번 참조한다. 나머지 파일은 해당 스타일의 순서 있는 참조로만 읽는다.
-pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static str> {
+pub(crate) struct DocumentStyles {
+    pub(crate) initial: Option<String>,
+    pub(crate) deferred: std::collections::HashMap<String, String>,
+}
+
+// JS에 직접 연결한 루트는 지연 청크끼리 공유할 수 있다. @import 자식은
+// 전체 스냅샷에서 한 번만 방문하고, 모든 묶음을 실행 전에 검사한다.
+pub(crate) fn document_styles(snapshot: &Snapshot) -> Result<DocumentStyles, &'static str> {
     let mut styles = HashSet::new();
     let mut font = None;
     for (id, kind, mime, _) in snapshot.resources() {
@@ -193,24 +199,49 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
             styles.insert(id);
         }
     }
+
+    let mut result = DocumentStyles {
+        initial: None,
+        deferred: Default::default(),
+    };
     if styles.is_empty() && font.is_none() {
-        return Ok(None);
-    }
-    if !styles.contains(ROOT) {
-        return Err("내장 스타일 진입점 누락");
+        return Ok(result);
     }
     let main = snapshot.entry("main").ok_or("main 기능이 없습니다")?;
-    for chunk in snapshot.chunk_ids() {
-        let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
-        if ids
-            .iter()
-            .any(|id| Some(id.as_str()) == font || (id != ROOT && styles.contains(id.as_str())))
-            || ids.iter().filter(|id| *id == ROOT).count() != usize::from(chunk == main)
-        {
-            return Err("내장 스타일의 진입 청크 연결 오류");
+    let has_root = styles.contains(ROOT);
+    let mut roots = Vec::new();
+    let mut seen = HashSet::new();
+    let mut eager: HashSet<_> = snapshot.entries().map(|(_, chunk)| chunk).collect();
+    let mut lazy = HashSet::new();
+    for (_, kind, _, to) in snapshot.imports() {
+        if kind == "dynamic" {
+            lazy.insert(to);
+        } else {
+            eager.insert(to);
         }
     }
-    if styles.len() == 1 {
+    for chunk in snapshot.chunk_ids() {
+        let ids = snapshot.chunk_resources(chunk).ok_or("청크 누락")?;
+        if ids.iter().filter(|id| *id == ROOT).count() != usize::from(chunk == main && has_root) {
+            return Err("내장 스타일의 진입 청크 연결 오류");
+        }
+        let mut local = HashSet::new();
+        for id in ids.iter().map(String::as_str) {
+            if Some(id) == font {
+                return Err("글꼴은 스타일에서 참조하세요");
+            }
+            if id == ROOT || !styles.contains(id) {
+                continue;
+            }
+            if eager.contains(chunk) || !lazy.contains(chunk) || !local.insert(id) {
+                return Err("지연 스타일의 청크 연결 오류");
+            }
+            if seen.insert(id) {
+                roots.push(id);
+            }
+        }
+    }
+    if has_root && styles.len() == 1 {
         if !snapshot
             .references(ROOT)
             .ok_or("내장 스타일 누락")?
@@ -223,7 +254,8 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
         if css.to_ascii_lowercase().contains("@import") {
             return Err("스타일 가져오기 참조 누락");
         }
-        return Ok(Some(css.to_owned()));
+        result.initial = Some(css.to_owned());
+        return Ok(result);
     }
     let mut imports = Imports {
         snapshot,
@@ -233,9 +265,18 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
         bytes: 0,
         output: String::new(),
     };
-    imports.append(ROOT)?;
+    if has_root {
+        imports.append(ROOT)?;
+        result.initial = Some(std::mem::take(&mut imports.output));
+    }
+    for id in roots {
+        imports.append(id)?;
+        result
+            .deferred
+            .insert(id.to_owned(), std::mem::take(&mut imports.output));
+    }
     if !imports.remaining.is_empty() || imports.font.is_some() {
         return Err("스타일 진입점 밖의 참조");
     }
-    Ok(Some(imports.output))
+    Ok(result)
 }

@@ -11,7 +11,7 @@ const prefix='spinon:sheet/';
 const alias='spinon-entry.css';
 
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
-export function scriptStyles(root,css,png,web=false) {
+export function scriptStyles(root,css,png) {
   const requests=new Map(),edges=new Map(),dynamic=new Map();
   const {modules,load:loadModule}=classModules(root);
   const load=name=>modules.get(name)?.js ?? 'export {};';
@@ -60,7 +60,7 @@ export function scriptStyles(root,css,png,web=false) {
 
   function viteModule({id,importedIds,dynamicallyImportedIds}) {
     if (!isProject(id)) return;
-    if (web && dynamicallyImportedIds?.length) dynamic.set(id,dynamicallyImportedIds);
+    if (dynamicallyImportedIds?.length) dynamic.set(id,dynamicallyImportedIds);
     edges.set(id,importedIds.map(child=>child.startsWith(prefix)?
       join(root,child.slice(prefix.length,-3)):child));
   }
@@ -77,7 +77,7 @@ export function scriptStyles(root,css,png,web=false) {
       }
       if (!requests.size || !isProject(m.resource)) continue;
       const connections=graph.getOutgoingConnectionsInOrder(m);
-      if (web) dynamic.set(m.resource,connections.filter(c=>c.dependency?.type==='import()')
+      dynamic.set(m.resource,connections.filter(c=>c.dependency?.type==='import()')
         .map(c=>c.module?.resource).filter(Boolean));
       const imports=connections
         .filter(c=>c.dependency?.type==='esm import' || c.dependency?.type==='esm export import')
@@ -90,7 +90,7 @@ export function scriptStyles(root,css,png,web=false) {
   // 독립 플러그인의 write 시점에는 원본 파일이 바뀌었을 수 있다.
   // 번들러가 모듈 순서를 확정했을 때 같은 빌드의 CSS와 글꼴도 고정한다.
   function capture(options,output) {
-    if (web && output) {
+    if (output) {
       // 독립 플러그인 호출자가 write 직전에 바꿀 수 있는 출력 객체를 다시 읽지 않는다.
       viteOwners=new Map();
       for (const chunk of Object.values(output)) {
@@ -114,7 +114,7 @@ export function scriptStyles(root,css,png,web=false) {
   function finish() {
     demand(!unknownStyle,'BUILD','원본에서 확인할 수 없는 CSS 참조입니다.');
     if (!requests.size) return {result:graphStyle(root,css,undefined,png),webCss:css};
-    const {initial:order,deferred,groups}=styleOrder({root,requests,edges,dynamic,modules,isProject,web});
+    const {initial:order,deferred,groups}=styleOrder({root,requests,edges,dynamic,modules,isProject});
     const names=[...order.keys()];
     const explicit=order.get('App.css');
     if (explicit) demand(css,'BUILD','App.css의 내용을 확인하세요.',explicit);

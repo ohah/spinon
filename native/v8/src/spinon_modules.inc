@@ -83,9 +83,64 @@ void EvaluateLater(const v8::FunctionCallbackInfo<Value> &args) {
     return;
   }
   auto module = modules[index].module.Get(isolate);
+  // 정적 자식 코드도 Evaluate 안에서 실행되므로 그 전에 묶음 전체를 적용한다.
+  auto *runtime = Owner(isolate);
+  if (module->GetStatus() == Module::kInstantiated && runtime->activate_module) {
+    for (const auto &pending : runtime->waiting_modules) {
+      if (pending.first == index) {
+        args.GetReturnValue().Set(pending.second.Get(isolate)->GetPromise());
+        return;
+      }
+    }
+    int32_t status = runtime->activate_module(runtime->user_data, index);
+    if (status == 1 && runtime->frames_enabled) {
+      Local<Promise::Resolver> resolver;
+      if (!Promise::Resolver::New(isolate->GetCurrentContext()).ToLocal(&resolver)) return;
+      runtime->waiting_modules.emplace_back(index, v8::Global<Promise::Resolver>(isolate, resolver));
+      args.GetReturnValue().Set(resolver->GetPromise());
+      return;
+    }
+    if (status != 0) {
+      isolate->ThrowException(v8::Exception::Error(String::NewFromUtf8Literal(
+          isolate, "지연 모듈의 스타일을 적용하지 못했습니다")));
+      return;
+    }
+  }
   if (Evaluate(isolate->GetCurrentContext(), module)) {
     args.GetReturnValue().Set(module->GetModuleNamespace());
   }
+}
+
+// 앱의 requestAnimationFrame 번호를 쓰지 않는다. 청크당 하나의 대기 항목을
+// 유지하고, 이번 프레임 도중 추가되는 요청은 다음 프레임으로 넘긴다.
+bool ResumeStyles(SpinonV8Runtime *runtime, Local<Context> context) {
+  auto *isolate = runtime->isolate;
+  auto pending = std::exchange(runtime->waiting_modules, {});
+  for (auto &[index, handle] : pending) {
+    v8::HandleScope inner(isolate);
+    int32_t status = runtime->activate_module(runtime->user_data, index);
+    if (status == 1) {
+      runtime->waiting_modules.emplace_back(index, std::move(handle));
+      continue;
+    }
+    auto resolver = handle.Get(isolate);
+    auto module = runtime->modules[index].module.Get(isolate);
+    Local<Value> failure;
+    if (status == 0) {
+      v8::TryCatch caught(isolate);
+      if (Evaluate(context, module)) {
+        if (resolver->Resolve(context, module->GetModuleNamespace()).IsNothing()) return false;
+        continue;
+      }
+      if (caught.HasTerminated() || !caught.HasCaught()) return false;
+      failure = caught.Exception();
+    } else {
+      failure = v8::Exception::Error(String::NewFromUtf8Literal(
+          isolate, "지연 모듈의 스타일을 표시하지 못했습니다"));
+    }
+    if (resolver->Reject(context, failure).IsNothing()) return false;
+  }
+  return true;
 }
 
 MaybeLocal<Promise> Import(Local<Context> context, Local<Data> options,
@@ -196,6 +251,12 @@ bool Prepare(SpinonV8Runtime *runtime, Local<Context> context, const SpinonModul
 
 extern "C" int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
                                                   const SpinonModuleGraph *graph) {
+  return spinon_v8_runtime_eval_styled_graph(runtime, graph, nullptr);
+}
+
+extern "C" int32_t spinon_v8_runtime_eval_styled_graph(SpinonV8Runtime *runtime,
+                                                       const SpinonModuleGraph *graph,
+                                                       SpinonModuleActivation activate) {
   if (!runtime || !graph || !graph->modules || !graph->count || graph->count > 1024 ||
       graph->entry >= graph->count || graph->import_count > 16384 ||
       (graph->import_count && !graph->imports)) return -1;
@@ -226,6 +287,11 @@ extern "C" int32_t spinon_v8_runtime_eval_graph(SpinonV8Runtime *runtime,
     if (!spinon_modules::Prepare(runtime, context, *graph)) {
       runtime->modules.clear();
       return failure();
+    }
+    runtime->activate_module = activate;
+    if (activate && activate(runtime->user_data, graph->entry) != 0) {
+      runtime->error = "진입 모듈의 스타일을 적용하지 못했습니다";
+      return false;
     }
     isolate->SetHostInitializeImportMetaObjectCallback(spinon_modules::Meta);
     isolate->SetHostImportModuleDynamicallyCallback(spinon_modules::Import);

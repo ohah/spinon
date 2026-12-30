@@ -15,11 +15,12 @@ import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
 const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
-assert.ok(['plain','styles','font','limit','staging'].includes(profile));
+assert.ok(['plain','styles','font','limit','staging','deferred'].includes(profile));
 const font=profile==='font';
 const limited=profile==='limit';
 const bounded=profile==='staging';
-const styles=profile==='styles'||font||limited||bounded;
+const deferred=profile==='deferred';
+const styles=profile==='styles'||font||limited||bounded||deferred;
 const fontId='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
 const sample='.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }';
@@ -33,7 +34,7 @@ mkdirSync(output,{mode:0o700});
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const run=(...args)=>JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],
   {stdio:['ignore','pipe','inherit'],encoding:'utf8'})).data;
-const applicationId='dev.spinon.notes',runtimeId='runtime:0.1.0';
+const applicationId='dev.spinon.notes',runtimeId=deferred?'runtime:0.1.0:chunk-styles':'runtime:0.1.0';
 const config={feature:'main',keyId:'dev',channel:'stable',dataVersion:'db-1'};
 const sheet=readFileSync(join(root,'packages/cli/examples/record/App.css'),'utf8');
 
@@ -52,12 +53,13 @@ async function prepare(dir,platform) {
     const out=join(dir,key);
     const padding=key==='A'?28:key==='F'?36:44;
     if (styles) {
-      writeFileSync(join(project,'App.css'),'@import "./theme.css";\n'+sheet.replace('.page { padding: 28px; }',''));
+      writeFileSync(join(project,'App.css'),deferred?sheet.replace('padding: 28px','padding: 16px'):
+        '@import "./theme.css";\n'+sheet.replace('.page { padding: 28px; }',''));
       writeFileSync(join(project,'theme.css'),'@import "./spacing.css";\n.title { color: #162b49; }'+
         (font?'\n'+face+'\n'+sample:''));
       writeFileSync(join(project,'spacing.css'),'.page { padding: '+padding+'px; }');
     } else writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
-    const records=bounded&&label(key)==='B'?moduleBody():'';
+    const records=deferred?"import './theme.css';":bounded&&label(key)==='B'?moduleBody():'';
     writeFileSync(join(project,'record.js'),records+"globalThis.loads=(globalThis.loads||0)+1;export const name='"+label(key)+"+';");
     const failure=key==='C'?"if (!globalThis.loads) throw Error('failed candidate')":
       key==='D'?'if (!globalThis.loads) { for(;;){} }':'';
@@ -96,7 +98,15 @@ export default function App(){
         writeFileSync(join(dir,key+'-manifest.json'),readFileSync(join(out,'manifest.json')),{flag:'wx'});
       }
       const refs=graph.resources.filter(r=>r.kind==='stylesheet').map(r=>[r.id,(r.references??[]).map(c=>c.resourceId)]);
-      assert.deepEqual(refs,[['app.css',['theme.css']],['theme.css',font?['spacing.css',fontId]:['spacing.css']],['spacing.css',[]]]);
+      assert.deepEqual(refs,[['app.css',deferred?[]:['theme.css']],['theme.css',font?['spacing.css',fontId]:['spacing.css']],['spacing.css',[]]]);
+      if (deferred) {
+        const [entry]=graph.chunks.filter(c=>c.kind==='entry');
+        const [owner]=graph.chunks.filter(c=>c.resourceIds.includes('theme.css'));
+        assert.deepEqual(entry.resourceIds,['app.css']);
+        assert.ok(entry.dependencies.some(d=>d.kind==='dynamic' && d.chunkId===owner.id));
+        graphs[key].owner=owner.id;
+        writeFileSync(join(dir,key+'-manifest.json'),readFileSync(join(out,'manifest.json')),{flag:'wx'});
+      }
     }
     if (!failure) assert.ok(build.chunks>=2);
     if (key==='A') continue;
@@ -183,7 +193,7 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
         assert.ok(button?.enabled && rows.some(row=>row.label===expected),platform+' '+name+' '+expected);
         if (font)assert.ok(rows.some(item=>item.label===(tapped?'XXXXXX':'XXXX')));
         const x=button.frame.x;
-        assert.ok(Math.abs(x/scale-(key==='A'?28:key==='F'?36:44))<=1);
+        assert.ok(Math.abs(x/scale-(deferred&&!tapped?16:key==='A'?28:key==='F'?36:44))<=1);
         if (record) {
           assert.equal(record.highWater,highWater);
           assert.equal(record.trial,trial&&!tapped);

@@ -42,8 +42,8 @@ import {btn} from '../box.module.css'
 export {btn}
 ```
 
-- [정적 의존성의 첫 적용](../../packages/cli/src/script-styles.mjs)에서 두 파일이 이미 들어갔다. 지연 모듈의 정적 import도 같은 루트 파일로 해석될 때만 이를 공유한다. 진입 JS의 CSS Modules가 composes로 가져온 모듈도 포함한다. 스타일 적용 순서와 첫 위치는 유지한다. 모바일에서 스타일은 계속 진입 청크가 소유한다.
-- 자동으로 읽은 App.css나 CSS 안의 @import만으로는 JS의 첫 참조가 성립하지 않는다. 내용이 같아도 경로가 다르면 별도 파일이다. 모바일에서 지연 모듈이 처음 가져오는 스타일은 BUILD(6)다. CSS 자체의 동적 import와 CSS 파일에서 직접 export하는 구문은 세 플랫폼에서 모두 BUILD(6)다.
+- [정적 의존성의 첫 적용](../../packages/cli/src/script-styles.mjs)에서 두 파일이 이미 들어갔다. 지연 모듈의 정적 import도 같은 루트 파일로 해석될 때만 이를 공유한다. 진입 JS의 CSS Modules가 composes로 가져온 모듈도 포함한다. 스타일 적용 순서와 첫 위치는 유지한다. 모바일에서 이렇게 공유한 스타일은 진입 청크가 소유한다.
+- 자동으로 읽은 App.css나 CSS 안의 @import만으로는 JS의 첫 참조가 성립하지 않는다. 내용이 같아도 경로가 다르면 별도 파일이다. CSS 자체의 동적 import와 CSS 파일에서 직접 export하는 구문은 세 플랫폼에서 모두 BUILD(6)다.
 - 기존 JS 바인딩을 다른 JS에서 가져갈 수 있다. Vite의 소스맵은 `spinon/sheet/box.module.css.js`, Rspack은 `box.module.css`에 생성한 JS를 기록한다. Vite의 내부 주소는 앱에서 직접 참조할 수 없다. [두 번들러와 기준 HTML](evidence/c02-shared-styles-2026-12-30/README.md)에서 버튼을 두 번 누르는 동안 적용 순서를 대조했다.
 
 ## 웹 지연 모듈의 전용 스타일
@@ -63,7 +63,17 @@ export const color = getComputedStyle(document.querySelector('button')).color
 - [의존성 순회](../../packages/cli/src/style-order.mjs)는 지연 진입점의 정적 연결과 클래스 조합을 따라가고 이미 진입점에 있는 파일을 제외한다. 모든 CSS를 합쳐 기존 한도를 지킨다. 생성한 가져오기 지시문과 진입 파일 한 자리도 포함한다. 최종 JS에서 지연 요청을 확인할 수 없거나 정적 경로가 먼저 같은 청크를 실행할 수 있으면 BUILD(6)다.
 - [웹 로더](../../packages/cli/src/web-style-loader.mjs)는 같은 출력 폴더에서 처음 요청한 순서로 link를 두고 해당 묶음의 CSS가 모두 준비된 뒤 적용한다. 그 다음 JS를 가져온다. 동시 요청은 같은 파일을 공유한다. 이미 적용한 스타일은 페이지에 남으며 다음 요청에서 순서를 바꾸지 않는다.
 - 스타일을 읽지 못하면 해당 import의 Promise를 거부한다. 성공한 파일은 재사용하고 다음 호출에서 실패한 link만 같은 자리에 교체한다. 이미 적용한 다른 묶음의 스타일은 유지한다. 스타일 적용 뒤 JS 실행 자체가 실패한 경우의 스타일 취소나 이미지·글꼴의 디코드 완료는 보장하지 않는다.
-- [브라우저 확인](evidence/c02-web-lazy-css-2026-12-30/README.md)에서 두 번들러의 대기, 실패, 재시도와 모듈 평가 시점을 비교했다. 모바일에서 진입점과 공유하지 않는 panel.css는 panel.js의 가져오기 위치에서 거부한다.
+- [브라우저 확인](evidence/c02-web-lazy-css-2026-12-30/README.md)에서 두 번들러의 대기, 실패, 재시도와 모듈 평가 시점을 비교했다.
+
+## 모바일 지연 모듈의 전용 스타일
+
+0.1.0-draft · C02 · [계획과 실패 사례](../../plan/c02-mobile-lazy-css.md) · [모바일 실행과 서명 앱](evidence/c02-mobile-lazy-css-2026-12-30/README.md)
+
+위의 panel.js를 Vite 또는 Rspack으로 빌드하면 [그래프 작성기](../../packages/cli/src/graph.mjs)가 동적 요청 대상의 resourceIds에 panel.css를 넣는다. 이 파일이 가져온 자식은 stylesheet-import로만 연결한다. 번들러에서 확인한 정적 자식의 CSS도 같은 묶음에 첫 참조 순서대로 둔다. 지연 모듈만 CSS를 쓰면 app.css를 생략한다.
+
+- 소유 청크는 최종 ESM에서 동적 요청의 대상이어야 한다. 기능 진입점과 정적 요청의 대상은 제외한다. 같은 루트는 여러 지연 청크가 공유할 수 있다. 한 청크에서 중복되거나 CSS 안의 가져오기와 겹치면 허용하지 않는다. 조건이 맞지 않는 빌드는 BUILD(6)다. 앱은 모든 스타일의 연결과 원문, 32개와 1 MiB 합계를 JS 실행 전에 다시 검사한다. 묶음을 합칠 때 넣는 줄바꿈을 포함한 문서 본문에도 1 MiB 한도를 적용한다.
+- [런타임](../../crates/spinon-runtime/src/session/modules/styles.rs)은 처음 쓰는 루트만 기존 본문 뒤에 순서대로 한 번에 붙인다. 문서 변경이 실패하면 적용 목록을 바꾸지 않는다. [V8](0106-v8-modules.md)은 동적 모듈과 그 정적 자식의 평가를 [현재 장면 제출](0142-layout-read.md)까지 미룬다. 같은 청크의 동시 요청은 평가를 공유한다. 이후 모듈이 예외를 던져도 적용된 스타일은 유지한다. 개발 시 지연 스타일이 있으면 전체 청크를 다시 로드한다.
+- 지연하는 동작은 스타일 적용과 JS 평가다. [서명 앱](0133-ota-gpu.md)에서도 실행 중 서버로부터 파일을 추가로 받지 않는다. 그래프 형식은 숫자 1로 유지한다. 이전 바이너리는 이 연결을 해석하지 못하므로 빌드와 배포 시 [새 runtimeId](0013-r15-ota-chunk-compatibility.md#runtimeid-호환-규칙)를 함께 사용한다. 예제의 runtime:0.1.0:chunk-styles는 시험용이다.
 
 ## CSS Modules의 로컬 클래스
 
@@ -137,7 +147,7 @@ export const color = getComputedStyle(document.querySelector('button')).color
 ## 실행
 
 - [웹 출력](../../packages/cli/src/graph.mjs)은 HTML의 link로 app.css를 연결한다. 외부 HTTP 서버가 출력 폴더를 제공하면 브라우저가 하위 CSS 상대 주소를 해석한다. 개발 청크에서는 같은 세대의 파일만 제공한다.
-- 모바일의 형식 1은 파일별 이름, stylesheet, text/css, SHA-256 객체와 원문 순서의 stylesheet-import 참조를 기록한다. main의 진입 청크만 app.css를 한 번 직접 참조한다. 다른 스타일은 청크에 직접 연결할 수 없다.
+- 모바일의 형식 1은 파일별 이름, stylesheet, text/css, SHA-256 객체와 원문 순서의 stylesheet-import 참조를 기록한다. app.css가 있으면 main의 진입 청크만 이 파일을 한 번 직접 참조한다. 지연 전용 루트는 위의 동적 청크에 직접 연결한다.
 - [가져오기와 글꼴](../../plan/c02-import-font.md)을 함께 쓰면 웹은 TTF와 CSS 원문을 사용한다. 모바일은 선언이 있는 파일에만 가져오기와 이미지 참조 뒤에 글꼴 asset-url 하나를 넣고 원문의 선언 범위만 글꼴 주소 주석으로 바꾼다. 변환 후의 CSS 합계도 1 MiB 이하여야 한다. 같은 주석이 이미 있으면 BUILD(6)다. 모바일은 이 주석이 참조한 파일에 한 번만 있는지 대조한다.
-- [모바일 해석기](../../crates/spinon-ffi/src/runtime_gpu/ffi/embedded/style.rs)는 검증된 스냅샷에서 지시문과 그래프가 일치하는지 다시 확인한다. 자식 파일을 순서대로 방문하고 각 본문 사이에 줄바꿈을 넣은 후 부모 본문을 붙인다. 모든 스타일을 한 번씩 방문한 경우에만 첫 JS 실행 전에 문서에 적용한다. 기기에서 경로를 열거나 추가 네트워크 요청을 보내지 않는다.
+- [모바일 해석기](../../crates/spinon-ffi/src/runtime_gpu/ffi/embedded/style.rs)는 검증된 스냅샷에서 지시문과 그래프가 일치하는지 다시 확인한다. 자식 파일을 순서대로 방문하고 각 본문 사이에 줄바꿈을 넣은 후 부모 본문을 붙인다. 모든 스타일을 한 번씩 방문한 경우에만 진입 스타일을 첫 JS 실행 전에 문서에 적용한다. 기기에서 경로를 열거나 추가 네트워크 요청을 보내지 않는다.
 - [서명 앱](0133-ota-gpu.md)도 이 해석기를 사용한다. 잘못된 스타일 참조는 후보 실행을 중단한다. 재사용 단위는 파일의 내용 해시다. 자식 변경으로 이미 전달한 부모 파일을 다시 보내지 않는다. 다른 런타임이 이 기능을 제공하는지는 앱의 runtimeId 관리자가 확인한다.

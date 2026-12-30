@@ -342,6 +342,18 @@ impl HostDocumentBridge {
         snapshot.with_editor_focus(next, previous)
     }
 
+    #[cfg(feature = "cli-document-style")]
+    pub(crate) fn styles_ready(&self) -> Result<bool, ()> {
+        let Some(reader) = &self.layout else {
+            return Ok(true);
+        };
+        reader.styles_ready(
+            self.document.generation().get(),
+            self.document_revision(),
+            self.render_tree_revision(),
+        )
+    }
+
     pub(crate) fn document_revision(&self) -> u64 {
         self.document.document_revision().get()
     }

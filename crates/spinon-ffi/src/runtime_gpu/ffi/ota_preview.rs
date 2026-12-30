@@ -136,17 +136,18 @@ fn launch(
             5000,
         )
         .map_err(|(_, message)| message)?;
-        let result = embedded::app_style(&boot.snapshot)
+        let result = embedded::document_styles(&boot.snapshot)
             .map_err(|_| Failure::InvalidFiles)
             .and_then(|style| {
                 let mut reason = Failure::Unhealthy;
                 let response = watched(&host.session, Duration::from_secs(4), || {
                     host.evaluate_and_publish(5000, false, || {
-                        let result = host.session.eval_document_graph(
+                        let result = host.session.eval_styled_graph(
                             boot.snapshot,
                             "main",
                             TaskPriority::UserVisible,
-                            style,
+                            style.initial,
+                            style.deferred,
                         );
                         if result.status != 0 && result.status != super::ERR_ARGUMENT {
                             reason = Failure::Javascript;

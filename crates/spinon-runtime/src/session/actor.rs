@@ -27,6 +27,8 @@ pub(super) struct CallbackState {
     pub(super) last_node_id: i32,
     pub(super) callback_thread_id: u64,
     pub(super) document: HostDocumentBridge,
+    #[cfg(feature = "cli-document-style")]
+    pub(super) graph_styles: Option<Box<super::modules::styles::Styles>>,
 }
 
 impl CallbackState {
@@ -36,6 +38,8 @@ impl CallbackState {
             created_nodes: 0,
             last_node_id: 0,
             callback_thread_id: 0,
+            #[cfg(feature = "cli-document-style")]
+            graph_styles: None,
             document: match root_html {
                 Some(InitialDocument::Dom(parsed)) => {
                     HostDocumentBridge::new_with_parsed_root_html(parsed, false)?
@@ -46,6 +50,23 @@ impl CallbackState {
                 None => HostDocumentBridge::new()?,
             },
         })
+    }
+
+    #[cfg(feature = "cli-document-style")]
+    fn prepare_styles(&mut self, input: &mut super::modules::Input) -> Result<(), String> {
+        if let super::modules::Input::Modules {
+            style, deferred, ..
+        } = input
+        {
+            if self.graph_styles.is_some() {
+                return Err("이미 지연 스타일을 가진 그래프가 있습니다".into());
+            }
+            if let Some(css) = style {
+                self.document.replace_app_style(css)?;
+            }
+            self.graph_styles = deferred.take();
+        }
+        Ok(())
     }
 
     pub(super) fn reset_operation(&mut self) {
@@ -312,11 +333,9 @@ pub(super) fn actor_loop(
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
                 #[cfg(feature = "cli-document-style")]
-                if let super::modules::Input::Modules {
-                    style: Some(css), ..
-                } = &source
-                    && let Err(report) = callbacks.document.replace_app_style(css)
-                {
+                let mut source = source;
+                #[cfg(feature = "cli-document-style")]
+                if let Err(report) = callbacks.prepare_styles(&mut source) {
                     finish_execution(&control, runtime, generation);
                     let mut response = OperationResponse {
                         status: super::ERR_ARGUMENT,
@@ -334,7 +353,13 @@ pub(super) fn actor_loop(
                     continue;
                 }
                 let started_at = Instant::now();
-                let v8_result = unsafe { source.evaluate(runtime) };
+                let v8_result = unsafe {
+                    source.evaluate(
+                        runtime,
+                        #[cfg(feature = "cli-document-style")]
+                        callbacks.graph_styles.is_some(),
+                    )
+                };
                 let v8_call_us = started_at.elapsed().as_micros();
                 if v8_result == 0 {
                     source.publish_resources(&ua_cascade);
@@ -410,8 +435,12 @@ pub(super) fn actor_loop(
                     #[cfg(feature = "cli-document-style")]
                     DispatchTarget::AppStyle(css) => {
                         let before = callbacks.document.document_revision();
-                        let (status, mut report) = match callbacks.document.replace_app_style(&css)
-                        {
+                        let replaced = if callbacks.graph_styles.is_some() {
+                            Err("지연 스타일이 있는 그래프는 전체 청크를 다시 로드하세요".into())
+                        } else {
+                            callbacks.document.replace_app_style(&css)
+                        };
+                        let (status, mut report) = match replaced {
                             Ok(()) => (OK, String::new()),
                             Err(error) => (super::ERR_ARGUMENT, error),
                         };

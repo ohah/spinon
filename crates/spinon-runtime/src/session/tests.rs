@@ -168,6 +168,16 @@ pub extern "C" fn spinon_v8_runtime_new(
     .cast::<super::SpinonV8Runtime>()
 }
 
+#[cfg(feature = "cli-document-style")]
+#[unsafe(no_mangle)]
+extern "C" fn spinon_v8_runtime_eval_styled_graph(
+    _runtime: *mut super::SpinonV8Runtime,
+    _graph: *const c_void,
+    _activate: unsafe extern "C" fn(*mut c_void, usize) -> i32,
+) -> i32 {
+    -1
+}
+
 #[unsafe(no_mangle)]
 extern "C" fn spinon_v8_runtime_eval_graph(
     runtime: *mut super::SpinonV8Runtime,
@@ -1282,6 +1292,8 @@ fn report_exposes_caller_owner_callback_threads_and_timings() {
         created_nodes: 1,
         last_node_id: 7,
         callback_thread_id: 42,
+        #[cfg(feature = "cli-document-style")]
+        graph_styles: None,
         document: HostDocumentBridge::new().unwrap(),
     };
     let report = operation_report(OperationReport {

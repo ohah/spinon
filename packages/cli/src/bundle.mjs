@@ -130,7 +130,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   directory = projectRoot(directory);
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
   const png=graph && platform!=='web' && renderer==='document' ? pngModules(directory) : undefined;
-  const styles=graph && renderer ? scriptStyles(directory,css,png,platform==='web') : undefined;
+  const styles=graph && renderer ? scriptStyles(directory,css,png) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
