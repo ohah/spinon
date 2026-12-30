@@ -1,5 +1,6 @@
 import {transform} from 'lightningcss';
 import postcss from 'postcss';
+import {relativeStyle,styleId,validModule} from './style-assets.mjs';
 import {Diagnostic,demand} from './common.mjs';
 import {maskLocalPng} from './graph-background.mjs';
 import {readStylesheet,unsupportedStyleIndex} from './graph-import.mjs';
@@ -66,7 +67,7 @@ function compose(rules,file,names,budget,load) {
       if (decl.type!=='decl' || !/^composes$/i.test(decl.prop)) continue;
       const {line,column}=decl.source.start;
       const at={file,line,column};
-      const from=/^([a-zA-Z_][\w-]*(?:[\t\n\r\f ]+[a-zA-Z_][\w-]*)*)[\t\n\r\f ]+from[\t\n\r\f ]+(['"])\.\/([a-z0-9_-]{1,60}\.module\.css)\2$/.exec(decl.value);
+      const from=/^([a-zA-Z_][\w-]*(?:[\t\n\r\f ]+[a-zA-Z_][\w-]*)*)[\t\n\r\f ]+from[\t\n\r\f ]+(['"])(\.\.?\/[./a-z0-9_-]+\.module\.css)\2$/.exec(decl.value);
       const list=from?from[1]:decl.value;
       const targets=selector.split(',').map(s=>s.trim());
       const unique=new Set(targets);
@@ -77,7 +78,8 @@ function compose(rules,file,names,budget,load) {
       const keys=list.split(/[\t\n\r\f ]+/);
       let imported;
       if (from) {
-        const name=from[3],specifier='./'+name;
+        const specifier=from[3],name=relativeStyle(file,specifier);
+        demand(validModule(name),'BUILD','조합할 CSS 모듈의 프로젝트 경로를 확인하세요.',at);
         if (!dependencies.has(name)) {
           const index=decl.prop.length+decl.raws.between.length+decl.value.length-specifier.length-2;
           const {line,column}=decl.positionBy({index});
@@ -116,13 +118,13 @@ export function classModules(root,available=1048576,compositionBudget=1048576) {
   const modules=new Map(),reading=new Set();
   const budget={input:available,output:available,additions:compositionBudget};
   function load(file,at={file}) {
-    demand(/^[a-z0-9_-]{1,60}\.module\.css$/.test(file),'BUILD','프로젝트 루트의 CSS 모듈만 사용하세요.',at);
+    demand(validModule(file),'BUILD','프로젝트 안의 CSS 모듈을 지정하세요.',at);
     if (modules.has(file)) return modules.get(file);
     demand(!reading.has(file),'BUILD','CSS Modules 조합에 순환 참조가 있습니다.',at);
     demand(reading.size+modules.size<31,'BUILD','진입점과 스타일 전체는 최대 32개입니다.',at);
     let source;
     try { source=readStylesheet(root,file,budget.input); }
-    catch { throw new Diagnostic('BUILD','같은 루트의 일반 CSS 모듈과 전체 1 MiB 한도를 확인하세요.',at); }
+    catch { throw new Diagnostic('BUILD','프로젝트 안의 일반 CSS 모듈과 전체 1 MiB 한도를 확인하세요.',at); }
     budget.input-=Buffer.byteLength(source);
     reading.add(file);
     const sheet=convert(source,file,budget,load);
@@ -153,9 +155,9 @@ function serialize(sheet,source) {
 
 function convert(source,file,budget,load) {
   const stem=file.slice(0,-'.module.css'.length);
-  const id='spm-'+stem+'.css';
+  const id=styleId(file);
   const {rules,sheet}=rulesOf(source,file);
-  const pattern='spm_'+stem.length+'_'+stem+'_[local]';
+  const pattern=file.includes('/') ? 'spm_nested_'+id.slice(4,-4)+'_[local]' : 'spm_'+stem.length+'_'+stem+'_[local]';
   const names=localNames(rules,file,pattern);
   const seen=new Set();
   const selectors=[];

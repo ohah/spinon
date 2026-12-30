@@ -9,19 +9,16 @@ import {digest} from '../../src/graph-files.mjs';
 import {snapshot,webChunks} from '../../src/graph.mjs';
 import {measurePacket} from '../../../../tools/css-reference/script-style-packet.mjs';
 import {findChromiumExecutable,runChromiumPage,sha256File} from '../../../../tools/css-reference/chromium-session.mjs';
-import {changed,face,font,image,imageId,project,save,tile} from './fixture.mjs';
+import {face,image} from './fixture.mjs';
 
-const [out,mode]=process.argv.slice(2);
+const [out,mode,scene]=process.argv.slice(2);
+assert.ok(!scene || scene==='folders');
+const {reference,styles,edit,project,save,checkInputs}=scene?
+  await import('../style-folders/fixture.mjs'):await import('./fixture.mjs');
 assert.ok(out && ['before','after'].includes(mode));
 mkdirSync(out);
 const before=mode==='before';
 const dir=realpathSync(mkdtempSync(join(tmpdir(),'spinon-urls-')));
-const reference={
-  'index.html':'<!doctype html><div id="app"><div><button id="go">Open</button><div id="tile"></div><p id="sample">XXXX</p></div></div>'+
-    '<script>const go=document.querySelector("#go");go.onclick=()=>{const link=document.createElement("link");'+
-    'link.rel="stylesheet";link.href="theme.css";link.onload=()=>go.textContent="Ready";document.head.append(link)}</script>',
-  'theme.css':project['theme.css'],'type.css':project['type.css'],[image]:tile,[face]:font,
-};
 const runs=new Map();
 const server=createServer((req,res)=>{
   const [,key,...parts]=req.url.split('/');
@@ -63,15 +60,19 @@ async function inspect(page,key,files){
       path:new URL(getComputedStyle(document.querySelector('#tile')).backgroundImage.slice(5,-2)).pathname.split('/').slice(2).join('/')};
   }).toString()+')()');
   assert.deepEqual(measure,{title:'Ready',width:80,path:image});
-  for(const name of [image,face,'theme.css','type.css'])assert.equal(requests.filter(k=>k===name).length,1,name);
+  for(const name of [image,face,...(key==='reference'?styles.slice(0,2):styles)])assert.equal(requests.filter(k=>k===name).length,1,name);
   const {data}=await page.send('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:240,height:190,scale:1}});
   const png=Buffer.from(data,'base64');
   writeFileSync(join(out,key+'.png'),png);
   return {key,initial,requests,measure,sha256:digest(png)};
 }
 
-async function build(bundler,platform){
-  const result=await compile(dir,platform,'production',bundler,true,'document');
+async function build(bundler,platform,record,root=dir){
+  const result=await compile(root,platform,'production',bundler,true,'document');
+  if(record && scene) {
+    record.sources=result.styleSources;
+    record.owners=result.deferredStyles;
+  }
   if(platform==='web'){
     await webChunks(result);
     return result.files;
@@ -87,14 +88,10 @@ async function observe({page,browserVersion}){
     const row={platform,bundler};
     builds.push(row);
     if(before){
-      for(const [id,changes] of [
-        ['both',{}],
-        ['image',{'type.css':'p{color:red}'}],
-        ['font',{'theme.css':'@import "./type.css";'}],
-        ['lazyRoot',{'theme.css':'@import "./type.css";','type.css':'@font-face{font-family:"Ahem";src:url("./face.ttf") format("truetype")}','face.ttf':font}],
-      ]){
-        save(dir,{...project,...changes});
-        try{await build(bundler,platform);row[id]='ok';}
+      for(const [id,changes] of checkInputs){
+        const root=join(dir,bundler+'-'+platform+'-'+id);
+        save(root,{...project,...changes});
+        try{await build(bundler,platform,undefined,root);row[id]='ok';}
         catch(error){
           assert.equal(error.code,'BUILD');
           row[id]={code:error.code,message:error.message,details:error.details};
@@ -103,19 +100,19 @@ async function observe({page,browserVersion}){
       continue;
     }
     save(dir);
-    const first=await build(bundler,platform);
+    const first=await build(bundler,platform,row);
     if(platform==='web'){
       rows.push(await inspect(page,bundler,first));
       row.files=Object.keys(first).sort();
       continue;
     }
-    writeFileSync(join(dir,image),changed);
+    writeFileSync(join(dir,edit.file),edit.bytes);
     const next=await build(bundler,platform);
     const objects=g=>Object.fromEntries(g.manifest.resources.map(r=>[r.id,r.objectId]));
     const prior=objects(first),candidate=objects(next);
     assert.deepEqual(Object.keys(prior),Object.keys(candidate));
-    assert.deepEqual(Object.keys(prior).filter(k=>prior[k]!==candidate[k]),[imageId]);
-    const packet=await measurePacket(dir,bundler+'-'+platform,first,next,imageId);
+    assert.deepEqual(Object.keys(prior).filter(k=>prior[k]!==candidate[k]),[edit.id]);
+    const packet=await measurePacket(dir,bundler+'-'+platform,first,next,edit.id);
     Object.assign(row,{manifest:first.manifest,candidate,packet});
   }
   return {product:browserVersion.product,rows,builds};

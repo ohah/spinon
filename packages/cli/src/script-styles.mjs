@@ -1,5 +1,6 @@
 import {lstatSync} from 'node:fs';
 import {join,relative,sep} from 'node:path';
+import {relativeStyle,styleFile,styleId,validModule,validStyle} from './style-assets.mjs';
 import {Diagnostic,demand} from './common.mjs';
 import {classModules} from './css-classes.mjs';
 import {graphStyle} from './graph-font.mjs';
@@ -11,8 +12,8 @@ const prefix='spinon:sheet/';
 const alias='spinon-entry.css';
 
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
-export function scriptStyles(root,css,png) {
-  const requests=new Map(),edges=new Map(),dynamic=new Map();
+export function scriptStyles(root,css,png,web=false) {
+  const requests=new Map(),resolved=new Map(),edges=new Map(),dynamic=new Map();
   const {modules,load:loadModule}=classModules(root);
   const load=name=>modules.get(name)?.js ?? 'export {};';
   let unknownStyle=false,captured,failure,viteOwners;
@@ -25,13 +26,13 @@ export function scriptStyles(root,css,png) {
     const local=value.endsWith('.module.css');
     demand(parent.type==='ImportDeclaration' && (local || !parent.specifiers.length),
       'BUILD','전역 CSS는 값 바인딩 없는 정적 import로 가져오세요.',location);
-    const depth=file.split('/').length-1;
-    const start=depth?'../'.repeat(depth):'./';
-    const name=value.slice(start.length);
-    demand(value.startsWith(start) && (local ? /^[a-z0-9_-]{1,60}\.module\.css$/.test(name) : name==='App.css' ||
-      (/^[a-z0-9_-]{1,64}\.css$/.test(name) && name!=='app.css')),
-      'BUILD','프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.',location);
-    const stat=lstatSync(join(root,name),{throwIfNoEntry:false});
+    const name=relativeStyle(file,value);
+    demand((value.startsWith('./') || value.startsWith('../')) &&
+      (local ? validModule(name) : name==='App.css' || (validStyle(name) && name!=='app.css')),
+      'BUILD','프로젝트 안의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.',location);
+    let stat;
+    try { stat=lstatSync(styleFile(root,name)); }
+    catch { throw new Diagnostic('BUILD','CSS 파일의 경로와 실제 이름을 확인하세요.',location); }
     demand(stat?.isFile() && stat.size>0 && stat.size<=1048576,
       'BUILD','CSS 파일이 없거나 비어 있거나 1 MiB 이하의 일반 파일이 아닙니다.',location);
     if (local) {
@@ -45,6 +46,8 @@ export function scriptStyles(root,css,png) {
     }
     const id=join(root,file);
     if (!requests.has(id)) requests.set(id,new Map());
+    if (!resolved.has(id)) resolved.set(id,new Map());
+    resolved.get(id).set(value,name);
     const records=requests.get(id);
     if (!records.has(name)) records.set(name,{...location,specifier:value});
   }
@@ -52,8 +55,8 @@ export function scriptStyles(root,css,png) {
   function viteResolve(id,importer) {
     demand(!id.startsWith(prefix),'BUILD','스타일의 내부 모듈 주소를 직접 가져올 수 없습니다.');
     if (!style.test(id)) return;
-    const name=id.split('/').at(-1);
-    demand(requests.get(importer)?.get(name)?.specifier===id,
+    const name=resolved.get(importer)?.get(id);
+    demand(name,
       'BUILD','해석할 수 없는 CSS 참조입니다.');
     return viteId(name);
   }
@@ -72,7 +75,7 @@ export function scriptStyles(root,css,png) {
         const owners=graph.getIncomingConnections(m);
         const name=relative(root,m.resource);
         if (!owners.length || owners.some(c=>!['esm import','esm import specifier','esm export import specifier'].includes(c.dependency?.type) ||
-          requests.get(c.originModule?.resource)?.get(name)?.specifier!==c.dependency.request)) unknownStyle=true;
+          resolved.get(c.originModule?.resource)?.get(c.dependency.request)!==name)) unknownStyle=true;
         continue;
       }
       if (!requests.size || !isProject(m.resource)) continue;
@@ -113,7 +116,7 @@ export function scriptStyles(root,css,png) {
 
   function finish() {
     demand(!unknownStyle,'BUILD','원본에서 확인할 수 없는 CSS 참조입니다.');
-    if (!requests.size) return {result:graphStyle(root,css,undefined,png),webCss:css};
+    if (!requests.size) return {result:graphStyle(root,css,undefined,png,web),webCss:css};
     const {initial:order,deferred,groups}=styleOrder({root,requests,edges,dynamic,modules,isProject});
     const names=[...order.keys()];
     const explicit=order.get('App.css');
@@ -122,11 +125,16 @@ export function scriptStyles(root,css,png) {
     if (separate) demand(!order.has(alias) && !deferred.has(alias),'BUILD','App.css를 중간에 배치하면 '+alias+' 이름은 예약됩니다.',order.get(alias));
     const generated=new Map();
     if (separate) generated.set(alias,{file:'App.css',source:css});
-    for (const sheet of modules.values()) {
-      demand(!order.has(sheet.id) && !deferred.has(sheet.id),'BUILD','생성된 CSS Modules 자원과 이름이 겹칩니다.',order.get(sheet.id)??deferred.get(sheet.id));
-      generated.set(sheet.id,sheet);
+    const resource=name=>name==='App.css'?(separate?alias:'app.css'):styleId(name,web);
+    // JS가 연결한 경로를 합성 지시문에서만 원본으로 되돌린다. 자식의 주소는
+    // 실제 선언한 파일을 기준으로 읽고, 출력 이름 충돌은 파일을 쓰기 전에 거부한다.
+    const owners=new Set();
+    for (const [file,at] of [...order,...deferred]) {
+      const id=resource(file);
+      demand(!owners.has(id),'BUILD','생성된 스타일 자원과 이름이 겹칩니다.',at);
+      owners.add(id);
+      if (file!=='App.css' && id!==file) generated.set(id,modules.get(file)??{file});
     }
-    const resource=name=>name==='App.css'?(separate?alias:'app.css'):modules.get(name)?.id??name;
     const record=([name,origin])=>({...origin,resourceId:resource(name),
       ...(modules.has(name) && {classes:modules.get(name).classes})});
     const resources=names.map(resource);
@@ -139,7 +147,7 @@ export function scriptStyles(root,css,png) {
     // 전체 파일 수와 바이트는 함께 검사하고 지연된 연결은 첫 화면에서 제외한다.
     const pending=links(later.map(item=>item.resourceId));
     try {
-      const result=graphStyle(root,pending+webCss,generated,png);
+      const result=graphStyle(root,pending+webCss,generated,png,web);
       if (pending) {
         const sheet=result.sheets.get('app.css');
         sheet.imports.splice(0,later.length);
@@ -149,11 +157,18 @@ export function scriptStyles(root,css,png) {
       return {result,styleImports,webCss,groups};
     } catch(error) {
       // 생성한 가져오기 행을 원래 App.css의 행 번호에 포함하지 않는다.
-      if (!separate && error instanceof Diagnostic && error.details.file==='App.css' && error.details.line) {
-        const all=[...later,...styleImports];
-        const count=later.length+children.length;
-        if (error.details.line>count) error.details.line-=count;
-        else error.details=all[error.details.line-1];
+      if (!separate && error instanceof Diagnostic) {
+        const {importer}=error.details;
+        const at=importer??error.details;
+        if (at.file==='App.css' && at.line) {
+          const count=later.length+children.length;
+          if (at.line>count) at.line-=count;
+          else {
+            const origin=[...later,...styleImports][at.line-1];
+            if (importer) error.details.importer=origin;
+            else error.details=origin;
+          }
+        }
       }
       throw error;
     }

@@ -1,5 +1,5 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
-import {fontName,styleAsset} from './style-assets.mjs';
+import {fontName,relativeStyle,styleFile} from './style-assets.mjs';
 import postcss from 'postcss';
 import { importedStyles } from './graph-import.mjs';
 import { hasLocalPng } from './graph-background.mjs';
@@ -37,7 +37,7 @@ function matches(bytes,family) {
 function readFont(root,name,family,location) {
   let fd;
   try {
-    fd=openSync(styleAsset(root,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+    fd=openSync(styleFile(root,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
     const stat=fstatSync(fd);
     if (stat.isFile() && stat.size<=1048576) {
       const bytes=readFileSync(fd);
@@ -48,7 +48,7 @@ function readFont(root,name,family,location) {
 }
 
 // CSS 공백만 건너뛴다. 서명과 내부 이름을 확인하는 TTF만 형식 힌트를 생략할 수 있다.
-const srcPattern=new RegExp(String.raw`^[uU][rR][lL]\([\t\n\f\r ]*(['"]?)(?:\.\/)?(${fontName})\1[\t\n\f\r ]*\)`+
+const srcPattern=new RegExp(String.raw`^[uU][rR][lL]\([\t\n\f\r ]*(['"]?)(${fontName})\1[\t\n\f\r ]*\)`+
   String.raw`(?:[\t\n\f\r ]+[fF][oO][rR][mM][aA][tT]\([\t\n\f\r ]*(['"]?)truetype\3[\t\n\f\r ]*\))?$`);
 
 function extractFont(root,sheet,file,allowImports=false) {
@@ -68,7 +68,8 @@ function extractFont(root,sheet,file,allowImports=false) {
     const start=src.source.start.offset+src.prop.length+src.raws.between.length;
     const lines=src.source.input.css.slice(0,start).split(/\r\n?|\n/);
     const location={file,line:lines.length,column:lines.at(-1).length+1};
-    const name=srcPattern.exec(src.raws.value?.raw??src.value)?.[2];
+    const address=srcPattern.exec(src.raws.value?.raw??src.value)?.[2];
+    const name=address && relativeStyle(file,address);
     demand(name,'BUILD','글꼴의 로컬 TTF 주소와 형식 힌트를 확인하세요.',location);
     const id='spinon:///fonts/'+Buffer.from(family).toString('hex')+'.ttf';
     font={id,name,bytes:readFont(root,name,family,location)};
@@ -79,10 +80,10 @@ function extractFont(root,sheet,file,allowImports=false) {
   return font && {font,range};
 }
 
-export function graphStyle(root,css,generated,png) {
+export function graphStyle(root,css,generated,png,web=false) {
   if (!css) return {css};
   if (/@import/i.test(css) || hasLocalPng(css)) {
-    return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated,png);
+    return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated,png,web);
   }
   let sheet;
   try { sheet=postcss.parse(css,{from:'App.css'}); }

@@ -40,7 +40,7 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs \
     packages/cli/test/graph-import.test.mjs packages/cli/test/graph-font.test.mjs \
     packages/cli/test/graph-background.test.mjs packages/cli/test/graph-style-assets.test.mjs \
-    packages/cli/test/css-classes.test.mjs packages/cli/test/css-compose-files.test.mjs \
+    packages/cli/test/graph-style-folders.test.mjs packages/cli/test/css-classes.test.mjs packages/cli/test/css-compose-files.test.mjs \
     packages/cli/test/script-styles.test.mjs packages/cli/test/deferred-styles.test.mjs packages/cli/test/plugins.test.mjs \
     packages/cli/test/module-contract.test.mjs packages/cli/test/volume-paths.test.mjs \
     packages/cli/test/touch.test.mjs packages/cli/test/custom-event.test.mjs packages/cli/test/resize-batches.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
@@ -56,6 +56,7 @@ node tools/css-reference/s08/standard-font.mjs spec/internal/evidence/s08-standa
 node spikes/js-compat/check-ota-commit.mjs spec/internal/evidence/d04-state-commit-2026-12-30
 node packages/cli/scripts/verify-mobile-styles.mjs spec/internal/evidence/c02-mobile-lazy-css-2026-12-30
 node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-asset-paths-2026-12-30
+node packages/cli/scripts/asset-urls/verify.mjs spec/internal/evidence/c02-style-folders-2026-12-30 folders
 node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
 node packages/cli/scripts/verify-ota-staging.mjs spec/internal/evidence/d04-staging-limit-2026-12-30
 node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboard-2026-12-29

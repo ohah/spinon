@@ -31,3 +31,18 @@ export function save(dir,files=project){
     writeFileSync(join(dir,file),data);
   }
 }
+
+export const reference={
+  'index.html':'<!doctype html><div id="app"><div><button id="go">Open</button><div id="tile"></div><p id="sample">XXXX</p></div></div>'+
+    '<script>const go=document.querySelector("#go");go.onclick=()=>{const link=document.createElement("link");'+
+    'link.rel="stylesheet";link.href="theme.css";link.onload=()=>go.textContent="Ready";document.head.append(link)}</script>',
+  'theme.css':project['theme.css'],'type.css':project['type.css'],[image]:tile,[face]:font,
+};
+export const styles=['theme.css','type.css'];
+export const edit={file:image,bytes:changed,id:imageId};
+export const checkInputs=[
+  ['both',{}],
+  ['image',{'type.css':'p{color:red}'}],
+  ['font',{'theme.css':'@import "./type.css";'}],
+  ['lazyRoot',{'theme.css':'@import "./type.css";','type.css':'@font-face{font-family:"Ahem";src:url("./face.ttf") format("truetype")}','face.ttf':font}],
+];

@@ -13,10 +13,36 @@ p { color: #162b49; }
 ```
 
 - [빌드 시 검사](../../packages/cli/src/graph-import.mjs)는 파일의 첫 부분에서 공백, 탭과 CSS 줄바꿈을 건너뛰고 지시문을 순서대로 읽는다. 소문자 `@import` 뒤에 공백 문자를 하나 이상 넣고 주소와 세미콜론을 쓴다. 주소와 세미콜론 사이에도 공백 문자를 둘 수 있다.
-- `@import 'theme.css';`, `@import url(./theme.css);`, `@import URL( "theme.css" );`도 같은 파일을 가리킨다. 문자열은 작은따옴표나 큰따옴표로 감싼다. url 함수 이름은 ASCII 대소문자를 구분하지 않으며 괄호 안에 공백 문자를 넣거나 따옴표를 생략할 수 있다. 경로는 선택적인 ./, 소문자 ASCII·숫자·하이픈·밑줄 1~64자, .css로 구성한다. app.css는 진입점 전용이다.
+- `@import 'theme.css';`, `@import url(./theme.css);`, `@import URL( "theme.css" );`도 같은 파일을 가리킨다. 문자열은 작은따옴표나 큰따옴표로 감싼다. url 함수 이름은 ASCII 대소문자를 구분하지 않으며 괄호 안에 공백 문자를 넣거나 따옴표를 생략할 수 있다. 파일 이름은 소문자 ASCII 영문·숫자·하이픈·밑줄 1~64자 뒤에 .css를 붙인다. 루트의 app.css는 진입점 전용이다. [하위 폴더](#하위-폴더의-스타일)도 참조할 수 있다.
 - 웹은 주소 표기를 유지한다. 모바일은 각 지시문을 `@import "./theme.css";` 형태로 바꾼 뒤 해시를 계산한다. 원문에서 위치를 검사하므로 변환 길이가 달라도 뒤의 그림과 글꼴 위치가 밀리지 않는다. [브라우저와 네 가지 모바일 출력](evidence/c02-import-addresses-2026-12-30/README.md)을 대조했다.
 - 자식도 같은 규칙으로 가져올 수 있다. 루트를 포함해 최대 32개이고 원본과 웹·모바일 변환본마다 합계 최대 1 MiB로 제한한다. 중복과 순환을 허용하지 않는다. 경로 이탈, 심볼릭 링크, 읽을 수 없는 파일, 잘못된 UTF-8, 빈 자식과 잘못된 지시문은 BUILD(6)다. 파일의 BOM은 제외한다. App.css 자체의 기본 파일 검사는 기존 PROJECT(3) 규칙을 따른다.
 - 그래프의 CSS는 단일 파일인 경우에도 허용한 가져오기, TTF 참조와 배경 PNG를 분리한 뒤 역슬래시, url·image·image-set·src 함수 표기를 허용하지 않는다. 가져오기 뒤에는 루트와 자식 전체에서 [최상위 @font-face](0132-graph-fonts.md)를 한 번만 선언할 수 있다. 조건부 가져오기와 나머지 @ 지시문은 거절한다. 문자열이나 주석 속 표기도 거절할 수 있다. PostCSS로 구조를 읽고 원문과 지시문 수와 순서를 대조한다. 이 검사가 모든 CSS 속성의 구현을 보장하지 않는다.
+
+## 하위 폴더의 스타일
+
+```js
+// ui/panel/show.js
+import './theme.css'
+import { icon } from './card.module.css'
+export const view = { title: 'Ready', icon }
+```
+
+```css
+/* ui/panel/theme.css */
+@import url("parts/theme.css");
+```
+
+```css
+/* ui/panel/card.module.css */
+.icon { composes: icon from "../shared/card.module.css"; height: 48px }
+```
+
+- [주소 해석](../../packages/cli/src/style-assets.mjs)은 요청을 작성한 파일의 폴더에서 시작한다. JS의 정적 import와 클래스 조합은 ./ 또는 하나 이상의 ../로 시작한다. CSS 가져오기, 그림과 글꼴 주소는 ./를 생략할 수 있다. 위 예에서 가져온 전역 스타일은 ui/panel/parts/theme.css이고 조합한 모듈은 ui/shared/card.module.css다.
+- 각 폴더에는 소문자 ASCII 영문, 숫자, 하이픈과 밑줄만 쓴다. ../는 시작 부분에서만 쓴다. 프로젝트 밖으로 나가는 이동, 중간의 점 구간, 빈 구간, node_modules, 인코딩, 링크와 실제 이름의 대소문자 불일치는 BUILD(6)다. CSS에서 가져온 파일을 읽지 못하면 details.file에 대상 경로를, details.importer에 참조 원본의 file, line과 column을 기록한다. 합성한 행은 빼고 원본 위치를 1부터 센다.
+- 웹은 폴더와 전역 스타일 이름을 유지한다. 모듈은 원래 폴더에 `spm-이름.css`로 저장한다. 모바일은 형식 1의 단일 파일명 규칙을 지킨다. 루트 아래 폴더에 있는 CSS는 원본의 프로젝트 상대 경로를 슬래시로 연결한 UTF-8 바이트의 SHA-256에서 앞 60개의 소문자 16진수를 취해 `sps-접두값.css`로 만든다. 모바일 가져오기와 청크 소유권에는 이 이름을 쓴다. 파일 내용의 해시는 별도로 계산한다.
+- 하위 모듈은 웹과 모바일 모두 `spm_nested_접두값_키`를 내보낸다. 루트 파일의 기존 이름은 유지한다. 다른 파일의 출력 이름과 겹치면 거부한다. JS가 다른 경로 표기로 같은 파일을 다시 요청하면 첫 참조를 유지한다. CSS 가져오기 경로가 중복되거나 순환하면 거부한다.
+- 하위 폴더에 있는 스타일이 하나라도 있으면 빌드와 개발 청크 보고서에 선택 필드 `styleSources`를 넣는다. 각 항목의 file은 하위 원본 경로, resourceId는 대상별 출력 이름이다. CSS 지시문으로만 가져온 파일도 포함한다. 실제 적용 순서는 참조와 청크 목록을 따른다.
+- [웹·모바일과 업데이트 비교](evidence/c02-style-folders-2026-12-30/README.md)에서 같은 이름의 스타일과 조합한 두 클래스, 다른 폴더의 그림과 글꼴, 한 선언을 바꾼 전송량을 확인했다.
 
 ## JS에서 가져오는 전역 스타일
 
@@ -79,10 +105,10 @@ export const color = getComputedStyle(document.querySelector('button')).color
 
 같은 정적 경로에서 `import styles, { featured } from './card.module.css'`와 `import { card as row } from './row.module.css'`를 지원한다. JSX에서는 `styles.card`, `featured`, `row`로 사용한다. 두 번들러에 공통 ESM 바인딩을 제공하므로 번들러 기본 설정의 내보내기 방식에 의존하지 않는다.
 
-- 입력은 프로젝트 루트의 `이름.module.css`다. 이름은 소문자 ASCII, 숫자, 하이픈과 밑줄 1~60자다. 생성 자원은 `spm-이름.css`다. 같은 ID를 다른 스타일에서 쓰면 거부한다. 기존 스타일 파일 수와 합계 제한을 함께 적용한다.
+- 입력은 프로젝트 안의 `이름.module.css`다. 이름은 소문자 ASCII, 숫자, 하이픈과 밑줄 1~60자다. 루트 파일의 생성 자원은 `spm-이름.css`다. 같은 ID를 다른 스타일에서 쓰면 거부한다. 기존 스타일 파일 수와 합계 제한을 함께 적용한다.
 - 클래스 이름은 ASCII 영문 또는 밑줄로 시작하고 뒤에 영문·숫자·하이픈·밑줄을 쓴다. `default`와 `__proto__`는 사용할 수 없다. 같은 파일의 키는 기본 객체와 이름별 내보내기에서 같은 값을 갖는다. styleImports에는 해당 파일의 원래 키에서 생성 이름으로 가는 classes 객체도 담긴다.
 - [클래스 변환](../../packages/cli/src/css-classes.mjs)은 일반 선언을 가진 최상위 클래스 규칙과 빈 규칙을 처리한다. 클래스 조합과 목록, 자손·자식·인접·후속 형제 결합자 및 active, focus, hover, disabled, checked, first-child, last-child 의사 클래스를 허용한다. 선택자를 인식하는 것과 각 런타임에서 상태 변화를 제공하는 범위는 별개다.
-- Lightning CSS로 선택자별 내보내기를 추출해 `spm_이름길이_이름_키`를 확인하고 선택자의 로컬 클래스를 치환한다. 아래 조합 지시문을 제외한 선언은 원문을 따른다. 이름으로 가져온 키가 없거나 외부 참조, 가져오기 지시문, 이스케이프, 중첩 규칙, 가져온 전역 클래스의 조합, 괄호가 없는 global·local 전환을 쓰면 BUILD(6)다. 기본 객체의 속성 접근은 JS에서 평가한다.
+- Lightning CSS로 선택자별 내보내기를 추출해 루트에서는 `spm_이름길이_이름_키`를 확인하고 선택자의 로컬 클래스를 치환한다. 아래 조합 지시문을 제외한 선언은 원문을 따른다. 이름으로 가져온 키가 없거나 외부 참조, 가져오기 지시문, 이스케이프, 중첩 규칙, 가져온 전역 클래스의 조합, 괄호가 없는 global·local 전환을 쓰면 BUILD(6)다. 기본 객체의 속성 접근은 JS에서 평가한다.
 - [같은 이름을 쓰는 두 파일](evidence/c02-style-modules-2026-12-30/README.md)의 Chrome 결과, Android·iOS 그래프와 서명 파일을 대조했다. 선언 값만 수정하면 나머지 파일의 해시는 바뀌지 않는다.
 
 ## 선택자 안의 전역 클래스
@@ -122,9 +148,9 @@ export const color = getComputedStyle(document.querySelector('button')).color
 .card { composes: box ink from "./base.module.css"; margin-left: 9px }
 ```
 
-- card의 내보내기는 `spm_4_card_card spm_4_base_box spm_4_base_ink`다. box와 ink는 base의 내보내기로 남는다. from 뒤에 작은따옴표 또는 큰따옴표로 감싼 프로젝트 루트의 `./이름.module.css`를 쓴다. 같은 파일의 조합과 같은 선택자와 이름 규칙을 따른다.
+- card의 내보내기는 `spm_4_card_card spm_4_base_box spm_4_base_ink`다. box와 ink는 base의 내보내기로 남는다. from 뒤에 작은따옴표 또는 큰따옴표로 감싼 `./이름.module.css` 같은 상대 주소를 쓴다. 같은 파일의 조합과 같은 선택자와 이름 규칙을 따른다.
 - [정적 의존성 순회](../../packages/cli/src/script-styles.mjs)에서 조합할 파일을 선언 순서로 먼저 방문하고 해당 파일을 한 번만 추가한다. 여러 경로의 중복 이름은 JS에 남긴다. styleImports의 첫 참조는 JS 또는 CSS에 나타날 수 있다. CSS에서 처음 만난 경로도 해당 파일의 여는 따옴표 위치를 기록한다.
-- 두 파일의 키 이름이 같아도 파일별로 구분한다. 없는 파일과 키, 링크, 순환, 다른 디렉터리, 패키지 이름, URL과 생성 자원 이름 충돌은 BUILD(6)다. 간접 파일도 기존 파일 개수와 전체 크기 한도를 공유한다.
+- 두 파일의 키 이름이 같아도 파일별로 구분한다. 없는 파일과 키, 링크, 순환, 프로젝트 이탈, 패키지 이름, URL과 생성 자원 이름 충돌은 BUILD(6)다. 간접 파일도 기존 파일 개수와 전체 크기 한도를 공유한다.
 - [두 번들러와 Chrome 대조](evidence/c02-compose-files-2026-12-30/README.md)에서 theme과 card가 함께 base를 가져오면 base, theme, card 순서로 적용했다. Vite 8.3.1의 개별 CSS 전처리와 순서가 달라질 수 있다. 같은 우선순위의 선언이 겹치면 나중에 적용한 파일의 값이 남는다.
 
 ## 로컬 PNG 배경
@@ -151,7 +177,7 @@ export const color = getComputedStyle(document.querySelector('button')).color
 #tile { background-image: URL( ./images/panel/tile.png ); }
 ```
 
-- 프로젝트 루트에 있는 CSS에서 그림과 [글꼴](0132-graph-fonts.md)을 가리킨다. [경로 검사](../../packages/cli/src/style-assets.mjs)는 각 폴더 이름에 소문자 ASCII 영문, 숫자, 밑줄과 하이픈을 허용한다. 폴더 구분은 슬래시를 쓴다. 빈 구간, 중간의 점 또는 두 점, node_modules, 인코딩한 이름과 심볼릭 링크는 BUILD(6)다. 디스크상의 대소문자와 일치해야 한다. CSS 자체의 가져오기와 클래스 조합 경로는 그대로 둔다.
+- 원본 CSS가 있는 폴더를 기준으로 그림과 [글꼴](0132-graph-fonts.md)을 가리킨다. [경로 검사](../../packages/cli/src/style-assets.mjs)는 각 폴더 이름에 소문자 ASCII 영문, 숫자, 밑줄과 하이픈을 허용한다. 폴더 구분은 슬래시를 쓴다. 빈 구간, 중간의 점 또는 두 점, node_modules, 인코딩한 이름과 심볼릭 링크는 BUILD(6)다. 디스크상의 대소문자와 일치해야 한다. [선두의 상위 이동](#하위-폴더의-스타일)은 프로젝트 안에서만 허용한다.
 - 웹은 하위 폴더를 유지하고, 개발 서버는 해당 세대의 목록에 있는 주소만 제공한다. 모바일의 PNG 주소에는 폴더까지 포함한 상대 경로를 사용한다. 같은 이름의 두 그림도 폴더가 다르면 다른 주소다. JS와 배경이 같은 그림을 쓰면 주소가 같다. 글꼴 주소는 기존 계열명 기준을 유지한다.
 - [기준 HTML·청크·전송량·모바일 화면](evidence/c02-asset-paths-2026-12-30/README.md)에서 진입 CSS가 없는 지연 스타일의 동작을 비교했다.
 

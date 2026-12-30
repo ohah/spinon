@@ -1,0 +1,219 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "key": "reference",
+      "initial": [
+        "index.html"
+      ],
+      "requests": [
+        "index.html",
+        "ui/panel/theme.css",
+        "ui/panel/parts/theme.css",
+        "images/panel/tile.png",
+        "assets/fonts/face.ttf"
+      ],
+      "measure": {
+        "title": "Ready",
+        "width": 80,
+        "path": "images/panel/tile.png"
+      },
+      "sha256": "026f272f9a72cb199cb499b742ad82cf862f90fb8421abe71e048bd01637cb18"
+    }
+  ],
+  "builds": [
+    {
+      "platform": "web",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    },
+    {
+      "platform": "android",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    },
+    {
+      "platform": "ios",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    },
+    {
+      "platform": "web",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    },
+    {
+      "platform": "android",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    },
+    {
+      "platform": "ios",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 8
+        }
+      },
+      "module": {
+        "code": "BUILD",
+        "message": "프로젝트 루트의 App.css 또는 소문자 CSS 파일을 직접 지정하세요.",
+        "details": {
+          "file": "ui/panel/show.js",
+          "line": 1,
+          "column": 20
+        }
+      },
+      "import": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "App.css",
+          "line": 1,
+          "column": 1
+        }
+      },
+      "root": "ok"
+    }
+  ],
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468"
+}

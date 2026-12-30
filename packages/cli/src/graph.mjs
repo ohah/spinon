@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
-import { validAsset } from './style-assets.mjs';
+import { validAsset,validStyle } from './style-assets.mjs';
 import { compile } from './bundle.mjs';
 import { installDeferredStyles } from './deferred-styles.mjs';
 import { saveGraphAnalysis,saveWebAnalysis } from './analysis.mjs';
@@ -237,7 +237,7 @@ export async function webChunks(result,storageId) {
           files[picture.name]=picture.bytes;
           keys.push(picture.name);
         }
-        demand(/^[a-z0-9_-]{1,64}\.css$/.test(name),'BUILD','웹 스타일 파일 이름이 잘못됐습니다.');
+        demand(validStyle(name),'BUILD','웹 스타일 파일 이름이 잘못됐습니다.');
         files[name]=webSource??source;
         keys.push(name);
       }

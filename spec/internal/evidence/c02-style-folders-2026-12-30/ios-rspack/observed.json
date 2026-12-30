@@ -1,0 +1,102 @@
+{
+  "platform": "ios",
+  "bundler": "rspack",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pbbea50384275109f"
+  },
+  "frames": [
+    {
+      "label": "Open",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "Open",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 70,
+            "x": 8,
+            "width": 48.619791666666664,
+            "height": 19.333332061767578
+          }
+        },
+        {
+          "label": "XXXX",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 105.33333333333334,
+            "x": 8,
+            "width": 386,
+            "height": 16
+          }
+        }
+      ],
+      "sha256": "ee4480533f6a7c02832e09d7d809dac24fcdb605a7d680bf6104854dac5c200b"
+    },
+    {
+      "label": "Ready",
+      "rows": [
+        {
+          "label": "스피논",
+          "value": null,
+          "enabled": true,
+          "role": "AXApplication",
+          "frame": {
+            "y": 0,
+            "x": 0,
+            "width": 402,
+            "height": 874
+          }
+        },
+        {
+          "label": "Ready",
+          "value": null,
+          "enabled": true,
+          "role": "AXButton",
+          "frame": {
+            "y": 86,
+            "x": 24,
+            "width": 120,
+            "height": 44
+          }
+        },
+        {
+          "label": "XXXX",
+          "value": null,
+          "enabled": true,
+          "role": "AXStaticText",
+          "frame": {
+            "y": 178,
+            "x": 24,
+            "width": 354,
+            "height": 40
+          }
+        }
+      ],
+      "sha256": "2981f13da8ff78bcfe08c0b79508656a354e423be3a70617e309277f9924dc62"
+    }
+  ]
+}

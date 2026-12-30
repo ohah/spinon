@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import MagicString from 'magic-string';
+import {validStyle} from './style-assets.mjs';
 import {demand} from './common.mjs';
 
 const loader='spinon-styles.js';
@@ -37,7 +38,7 @@ export function installDeferredStyles(files,names,groups,dependencies) {
     demand(names.has(chunkId) && chunkId!=='app.js' && !pending.has(chunkId) && imports.length,
       'BUILD','지연 스타일의 소유 청크가 잘못되었습니다.');
     const ids=imports.map(item=>item.resourceId);
-    demand(ids.every(id=>/^[a-z0-9_-]{1,64}\.css$/.test(id) && id!=='app.css' && Object.hasOwn(files,id)) &&
+    demand(ids.every(id=>validStyle(id) && id!=='app.css' && Object.hasOwn(files,id)) &&
       new Set(ids).size===ids.length,'BUILD','지연 스타일 목록이 출력 파일과 다릅니다.');
     pending.set(chunkId,ids);
   }

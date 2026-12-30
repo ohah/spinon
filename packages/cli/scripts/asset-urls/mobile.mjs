@@ -5,9 +5,10 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {buildGraph} from '../../src/graph.mjs';
 import {digest} from '../../src/graph-files.mjs';
 import {mobile} from '../record-host.mjs';
-import {save} from './fixture.mjs';
 
-const [dest,platform,bundler,id,socket]=process.argv.slice(2);
+const [dest,platform,bundler,id,socket,scene]=process.argv.slice(2);
+assert.ok(!scene || scene==='folders');
+const {save}=scene?await import('../style-folders/fixture.mjs'):await import('./fixture.mjs');
 assert.ok(dest && ['vite','rspack'].includes(bundler));
 assert.ok(platform==='android'?/^emulator-\d+$/.test(id):
   platform==='ios' && /^[a-f0-9-]{36}$/i.test(id) && socket && process.env.SPINON_SIM_DEVICE_SET);

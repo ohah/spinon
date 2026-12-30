@@ -8,7 +8,11 @@ import {changed,face,font,fontId,image,imageId,tile} from './fixture.mjs';
 const load=(key,file)=>readFileSync(join(process.argv[2],key,file));
 const read=(key,file)=>JSON.parse(load(key,file+'.json'));
 const before=read('before','result'),after=read('after','result');
-const assets=['theme.css','type.css',image,face];
+const scene=process.argv[3];
+assert.ok(!scene || scene==='folders');
+const folders=scene && await import('../style-folders/checks.mjs');
+const styles=folders?folders.styles:['theme.css','type.css'];
+const assets=[...styles,image,face];
 const sha=bytes=>'sha256:'+digest(bytes);
 
 function checkBrowser(key,rows) {
@@ -17,10 +21,11 @@ function checkBrowser(key,rows) {
     assert.ok(row.initial.includes('index.html'));
     assert.deepEqual(row.initial,row.requests.slice(0,row.initial.length));
     for(const file of assets) {
+      if(row.key==='reference' && styles.slice(2).includes(file)) continue;
       assert.ok(!row.initial.includes(file));
       assert.equal(row.requests.filter(x=>x===file).length,1);
     }
-    assert.ok(row.requests.indexOf('theme.css')<row.requests.indexOf('type.css'));
+    assert.ok(row.requests.indexOf(styles[0])<row.requests.indexOf(styles[1]));
     assert.deepEqual(row.measure,{title:'Ready',width:80,path:image});
     assert.equal(row.sha256,digest(load(key,row.key+'.png')));
     assert.equal(row.sha256,before.rows[0].sha256);
@@ -35,21 +40,24 @@ function checkGraph({manifest:m,packet,candidate,platform},app) {
   const entry=m.chunks.find(c=>c.kind==='entry'),lazy=m.chunks.filter(c=>c.kind==='dynamic');
   assert.deepEqual(entry.resourceIds,[]);
   assert.equal(lazy.length,1);
-  assert.deepEqual(lazy[0].resourceIds,['theme.css']);
   const resource=id=>m.resources.find(r=>r.id===id);
   assert.equal(resource('app.css'),undefined);
-  assert.deepEqual(resource('theme.css').references,[
-    {kind:'stylesheet-import',resourceId:'type.css'},{kind:'asset-url',resourceId:imageId},
-  ]);
-  assert.deepEqual(resource('type.css').references,[{kind:'asset-url',resourceId:fontId}]);
+  if(!folders) {
+    assert.deepEqual(lazy[0].resourceIds,['theme.css']);
+    assert.deepEqual(resource('theme.css').references,[
+      {kind:'stylesheet-import',resourceId:'type.css'},{kind:'asset-url',resourceId:imageId},
+    ]);
+    assert.deepEqual(resource('type.css').references,[{kind:'asset-url',resourceId:fontId}]);
+  }
   assert.equal(resource(imageId).objectId,sha(tile));
   assert.equal(resource(fontId).objectId,sha(font));
   const prior=Object.fromEntries(m.resources.map(r=>[r.id,r.objectId]));
-  assert.notEqual(sha(tile),sha(changed));
-  assert.deepEqual(candidate,{...prior,[imageId]:sha(changed)});
-  assert.equal(packet.payloadBytes,changed.length);
-  assert.equal(packet.targetBytes,m.objects.reduce((sum,o)=>sum+o.sizeBytes,0)-tile.length+changed.length);
-  assert.equal(packet.reusedBytes+changed.length,packet.targetBytes);
+  const edit=folders?folders.checkStyles(m,lazy[0],resource):{id:imageId,before:tile,after:changed};
+  assert.notEqual(sha(edit.before),sha(edit.after));
+  assert.deepEqual(candidate,{...prior,[edit.id]:sha(edit.after)});
+  assert.equal(packet.payloadBytes,edit.after.length);
+  assert.equal(packet.targetBytes,m.objects.reduce((sum,o)=>sum+o.sizeBytes,0)-edit.before.length+edit.after.length);
+  assert.equal(packet.reusedBytes+edit.after.length,packet.targetBytes);
   assert.ok(packet.metadataBytes>0);
   assert.equal(packet.wireBytes,packet.payloadBytes+packet.metadataBytes);
   assert.equal(packet.oneByteBelow,'Size');
@@ -116,17 +124,18 @@ for(const group of [before,after])assert.equal(group.builds.length,6);
 for(const bundler of ['vite','rspack'])for(const platform of ['web','android','ios']){
   const find=group=>group.builds.find(b=>b.platform===platform && b.bundler===bundler);
   const old=find(before),row=find(after);
-  for(const id of ['both','image','font']) {
-    assert.equal(old[id].code,'BUILD');
-    assert.equal(old[id].details.file,id==='image'?'theme.css':'type.css');
+  if(folders) folders.checkSources(old,row);
+  else {
+    for(const id of ['both','image','font']) {
+      assert.equal(old[id].code,'BUILD');
+      assert.equal(old[id].details.file,id==='image'?'theme.css':'type.css');
+    }
+    if(platform==='web') assert.equal(old.lazyRoot,'ok');
+    else assert.equal(old.lazyRoot.code,'BUILD');
   }
   if(platform==='web') {
-    assert.equal(old.lazyRoot,'ok');
     assert.ok(!row.files.includes('app.css'));
     for(const name of assets)assert.ok(row.files.includes(name));
-  } else {
-    assert.equal(old.lazyRoot.code,'BUILD');
-    checkMobile(row);
-  }
+  } else checkMobile(row);
 }
 console.log('C02 하위 폴더의 PNG·TTF, 웹 요청과 화면, 모바일 네 묶음의 참조·변경량·표시 확인');
