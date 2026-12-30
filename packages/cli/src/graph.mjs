@@ -69,6 +69,10 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
     chunks.push({id,kind:'dynamic',moduleFormat:'esm',javascriptResourceId:id,
       dependencies:refs,resourceIds:Array.from(assets).sort()});
   }
+  for (const {pictures=[]} of sheets?.values()??[]) for (const {id,bytes} of pictures) {
+    demand(images?.get(id)?.equals(bytes),'BUILD','스타일과 PNG 원본이 다릅니다.');
+    used.add(id);
+  }
   for (const id of Array.from(used).sort()) {
     const data=images.get(id);
     const objectId='sha256:'+digest(data);
@@ -94,11 +98,12 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
   }
   if (sheets) {
     demand((!font || sheets.has(font.owner)) && sheets.get('app.css')?.source===css,'BUILD','가져온 스타일의 진입점을 확인하세요.');
-    for (const [id,{source,imports}] of sheets) {
+    for (const [id,{source,imports,pictures=[]}] of sheets) {
       const data=Buffer.from(source);
       const objectId='sha256:'+digest(data);
       objects.set(objectId,data);
       const references=imports.map(resourceId=>({kind:'stylesheet-import',resourceId}));
+      for (const picture of pictures) references.push({kind:'asset-url',resourceId:picture.id});
       if (font?.owner===id) references.push({kind:'asset-url',resourceId:font.id});
       resources.push({id,kind:'stylesheet',mediaType:'text/css',objectId,...(references.length?{references}:{})});
     }
@@ -187,7 +192,15 @@ export async function webChunks(result,storageId) {
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
   if (font || sheets) {
     if (sheets) {
-      for (const [name,{source,webSource}] of sheets) {
+      for (const [name,{source,webSource,pictures=[]}] of sheets) {
+        for (const picture of pictures) {
+          if (Object.hasOwn(files,picture.name)) {
+            demand(picture.bytes.equals(files[picture.name]),'BUILD','웹 PNG의 내용이 다릅니다.');
+            continue;
+          }
+          files[picture.name]=picture.bytes;
+          keys.push(picture.name);
+        }
         files[name]=webSource??source;
         keys.push(name);
       }

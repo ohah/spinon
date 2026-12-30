@@ -29,7 +29,17 @@ pub(super) fn layers(
     let mut layers = Vec::with_capacity(backgrounds.layers.len() + 1);
     for layer in &backgrounds.layers {
         layers.push(RuntimeBackgroundLayer {
-            gradient: gradient(&layer.gradient)?,
+            image: match &layer.image {
+                spinon_style::ComputedBackgroundImage::Gradient(value) => {
+                    spinon_render::RuntimeBackgroundImage::Gradient(gradient(value)?)
+                }
+                spinon_style::ComputedBackgroundImage::Png { url, cover } => {
+                    spinon_render::RuntimeBackgroundImage::GraphPng {
+                        url: url.clone(),
+                        cover: *cover,
+                    }
+                }
+            },
             position: layer.position.map(length),
             size: layer.size.map(|size| size.map(length)),
             repeat: layer.repeat.map(|repeat| match repeat {

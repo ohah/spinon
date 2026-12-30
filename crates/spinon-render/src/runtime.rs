@@ -37,8 +37,9 @@ mod turned;
 mod viewport;
 
 pub use background::{
-    RuntimeBackgroundBox, RuntimeBackgroundEdges, RuntimeBackgroundFill, RuntimeBackgroundLayer,
-    RuntimeBackgroundPaint, RuntimeBackgroundPlace, RuntimeBackgroundRepeat, RuntimeBackgroundTile,
+    RuntimeBackgroundBitmap, RuntimeBackgroundBox, RuntimeBackgroundBrush, RuntimeBackgroundEdges,
+    RuntimeBackgroundFill, RuntimeBackgroundImage, RuntimeBackgroundLayer, RuntimeBackgroundPaint,
+    RuntimeBackgroundPlace, RuntimeBackgroundRepeat, RuntimeBackgroundTile,
 };
 pub use border::{
     RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimePixelRect, snap_edges,

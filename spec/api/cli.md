@@ -368,13 +368,15 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 모바일에서 `import icon from './icon.png'`로 가져와 `<img src={icon} />`에 쓰면 [프로젝트 내 PNG](../internal/0125-graph-png.md)는 별도 객체가 된다. 파일마다 1 MiB까지 받는다. 크기 초과, 잘못된 PNG 서명과 외부 파일 링크, 쿼리와 조각이 붙은 요청은 BUILD(6)다. 웹에서는 계속 인라인으로 묶는다.
 
-모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. App.css가 없거나 비어 있고 JS에서도 스타일을 가져오지 않으면 생략한다. 글꼴 선언과 하위 스타일이 없는 웹 앱은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
+모바일 graph --embed의 [App.css](../internal/0131-graph-css.md)는 진입 청크에 연결된 app.css 객체다. App.css가 없거나 비어 있고 JS에서도 스타일을 가져오지 않으면 생략한다. 글꼴 선언, 배경 PNG와 하위 스타일이 없는 웹 앱은 HTML 안에 스타일을 넣는다. 두 번들러의 [여백 변경 결과](../internal/evidence/x01-css-2026-12-28/README.md)를 확인할 수 있다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈에서 프로젝트 루트 파일까지의 직접 상대 경로다. 전역 CSS의 값 바인딩과 지연 모듈만의 CSS는 지원하지 않는다.
 
+[로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. 웹에서는 app.css와 PNG도 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 상위 디렉터리, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
+
 [CSS Modules](../internal/0134-style-import.md#css-modules의-로컬-클래스)는 프로젝트 루트에 card.module.css 파일을 만들고 `.card { color: green }`을 적는다. App.jsx에서 `import styles, { card } from './card.module.css'`로 가져오면 `<p className={styles.card}>`와 `<p className={card}>`가 같은 클래스를 가리킨다. 별도 파일의 card에는 다른 이름이 붙는다.
 
-[로컬 스타일 가져오기](../internal/0134-style-import.md)를 쓰려면 App.css의 첫 줄에 `@import "./theme.css";`를 넣고 같은 폴더에 theme.css를 둔다. 웹에서는 app.css와 자식 파일을 함께 배포한다. 모바일에서는 같은 스냅샷에서 읽는다. 최대 32개, 합계 1 MiB로 제한한다. App.css 또는 자식 파일 한 곳에서 마지막 가져오기 뒤에 [로컬 TTF](../internal/0132-graph-fonts.md)를 한 번 선언할 수 있다. 웹 배포에는 글꼴 파일도 포함한다. 조건부 참조, 외부 주소, 순환과 중복, 글꼴 선언 두 개 이상은 BUILD(6)다. 단일 파일도 그래프에서는 지원하는 글꼴 선언 이외의 URL 함수 및 역슬래시 표기를 거절한다. [여백과 로딩 순서](../internal/evidence/x01-import-2026-12-28/README.md)를 확인했다.
+[로컬 스타일 가져오기](../internal/0134-style-import.md)를 쓰려면 App.css의 첫 줄에 `@import "./theme.css";`를 넣고 같은 폴더에 theme.css를 둔다. 웹에서는 app.css와 자식 파일을 함께 배포한다. 모바일에서는 같은 스냅샷에서 읽는다. 최대 32개, 합계 1 MiB로 제한한다. App.css 또는 자식 파일 한 곳에서 마지막 가져오기 뒤에 [로컬 TTF](../internal/0132-graph-fonts.md)를 한 번 선언할 수 있다. 웹 배포에는 글꼴 파일도 포함한다. 조건부 참조, 외부 주소, 순환과 중복, 글꼴 선언 두 개 이상은 BUILD(6)다. 그래프의 단일 파일도 지원하는 글꼴·배경 이외의 URL 함수와 역슬래시 표기를 거절한다. [여백과 로딩 순서](../internal/evidence/x01-import-2026-12-28/README.md)를 확인했다.
 
 모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 

@@ -621,6 +621,8 @@ X08·J15 [C++ 확장 모듈](../plan/j15-native-module.md)은 바인딩과 바�
 
 J14 [카메라 권한과 촉각 버튼](../plan/j14-platform-actions.md)은 등록 여부별 설치 파일, 실제 버튼 탭과 OS 응답, 비활성·해제·거절·복귀 경로를 대조한다.
 
+C02·C18·C22 [로컬 PNG 배경](../plan/c02-background-png.md)은 같은 2×2 원본에서 웹 참조와 두 모바일 그래프의 자원 연결 및 변경 단위를 검사한다. 고유 크기, 반복·위치와 반투명 합성의 독립 기준은 Chrome의 픽셀이다. 그래프 생성과 GPU의 실제 픽셀은 따로 판정한다.
+
 C02 [정적 JS와 전역 CSS](../plan/c02-js-style.md)는 실제 모듈 연결의 순서와 첫 원본 위치를 검사한다. 같은 선언이 충돌하는 세 파일을 직접 연결한 Chrome 화면과 두 웹 빌드의 색·좌표·크기를 대조한다. 모바일은 두 대상의 파일별 해시와 참조 순서를 확인한다. [비교 결과](internal/evidence/c02-js-style-2026-12-30/README.md)는 모바일 화면, CSS Modules와 동적 스타일의 적합성까지 보장하지 않는다.
 
 C02 [CSS Modules의 기본 객체와 이름별 내보내기](../plan/c02-style-modules.md)는 두 파일의 같은 키를 별도 요소에 적용한다. 한 파일의 여백만 고쳐 두 번째 요소의 위치와 크기·색이 유지되는지, [서명 묶음](internal/evidence/c02-style-modules-2026-12-30/README.md)에 해당 CSS 본문만 포함되는지 확인한다.

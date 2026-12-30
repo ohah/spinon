@@ -142,18 +142,13 @@ fn launch(
                 let mut reason = Failure::Unhealthy;
                 let response = watched(&host.session, Duration::from_secs(4), || {
                     host.evaluate_and_publish(5000, false, || {
-                        if let Some(css) = style {
-                            let outcome = host.session.replace_app_style(css);
-                            if outcome.status != 0 {
-                                return outcome;
-                            }
-                        }
-                        let result = host.session.eval_graph(
+                        let result = host.session.eval_document_graph(
                             boot.snapshot,
                             "main",
                             TaskPriority::UserVisible,
+                            style,
                         );
-                        if result.status != 0 {
+                        if result.status != 0 && result.status != super::ERR_ARGUMENT {
                             reason = Failure::Javascript;
                         }
                         result

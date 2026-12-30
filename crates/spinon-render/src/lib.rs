@@ -12,11 +12,11 @@ pub use color_filter::color_matrix;
 pub use spinon_core::ColorFilter;
 mod runtime;
 pub use runtime::{
-    CssAxisClip, CssClip, RuntimeBackgroundBox, RuntimeBackgroundEdges, RuntimeBackgroundFill,
-    RuntimeBackgroundLayer, RuntimeBackgroundPaint, RuntimeBackgroundPlace,
-    RuntimeBackgroundRepeat, RuntimeBackgroundTile, RuntimeBlankArea, RuntimeBorder,
-    RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow, RuntimeButtonClick,
-    RuntimeButtonInputError, RuntimeButtonSession, RuntimeConfirmedFrame,
+    CssAxisClip, CssClip, RuntimeBackgroundBitmap, RuntimeBackgroundBox, RuntimeBackgroundBrush,
+    RuntimeBackgroundEdges, RuntimeBackgroundFill, RuntimeBackgroundImage, RuntimeBackgroundLayer,
+    RuntimeBackgroundPaint, RuntimeBackgroundPlace, RuntimeBackgroundRepeat, RuntimeBackgroundTile,
+    RuntimeBlankArea, RuntimeBorder, RuntimeBorderSide, RuntimeBorderStyle, RuntimeBoxShadow,
+    RuntimeButtonClick, RuntimeButtonInputError, RuntimeButtonSession, RuntimeConfirmedFrame,
     RuntimeConfirmedFrameError, RuntimeConfirmedFrameRegistry, RuntimeCornerRadii, RuntimeCursor,
     RuntimeFrameId, RuntimeGestureAxes, RuntimeGlyphBitmap, RuntimeGradient,
     RuntimeGradientDirection, RuntimeGradientField, RuntimeGradientShape, RuntimeGradientStop,

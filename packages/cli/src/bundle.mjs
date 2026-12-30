@@ -129,7 +129,8 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   // 번들러가 해석한 중첩 모듈과 경계 검사·소스맵의 루트를 일치시킨다.
   directory = projectRoot(directory);
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
-  const styles=graph && renderer ? scriptStyles(directory,css) : undefined;
+  const png=graph && platform!=='web' && renderer==='document' ? pngModules(directory) : undefined;
+  const styles=graph && renderer ? scriptStyles(directory,css,png) : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
@@ -158,7 +159,6 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
     };
   }
   const plugin = spinonPlugin(directory,mobile,renderer,part);
-  const png=graph && mobile && renderer==='document' ? pngModules(directory) : undefined;
   // 모듈 진입점은 별도의 호스트 스크립트가 없어도 첫 렌더링을 시작한다.
   const virtual = '\0spinon:entry.jsx';
   const entry = part?.host ? bootstrap(mobile) : part?.key

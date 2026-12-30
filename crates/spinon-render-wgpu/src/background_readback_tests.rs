@@ -1,4 +1,7 @@
-//! 셰이더가 칠한 그러데이션을 spinon-render의 식과 비교합니다.
+//! 셰이더가 칠한 배경을 spinon-render의 식과 비교합니다.
+
+#[path = "background_png_tests.rs"]
+mod png;
 
 use spinon_core::{EnvironmentRevision, HostDocument, NodeId, StyleRevision};
 use spinon_render::{
@@ -40,7 +43,7 @@ fn gradient(
 
 fn layer(gradient: RuntimeGradient) -> RuntimeBackgroundLayer {
     RuntimeBackgroundLayer {
-        gradient,
+        image: spinon_render::RuntimeBackgroundImage::Gradient(gradient),
         position: Default::default(),
         size: [None; 2],
         repeat: Default::default(),

@@ -100,10 +100,6 @@ impl InlineImages {
             };
             objects.insert(id, paint);
         }
-        if objects.is_empty() {
-            cache.clear();
-            return Ok(None);
-        }
         // 데이터 URL은 문서에 속합니다. 같은 문서 안에서 별도 로딩 완료가 없습니다.
         let resources = cache
             .snapshot(
@@ -124,7 +120,7 @@ impl InlineImages {
                 };
                 layout_failure(code, node, Some(error.to_string()))
             })?;
-        Ok(Some(Self { resources, objects }))
+        Ok((!objects.is_empty()).then_some(Self { resources, objects }))
     }
 
     pub(super) fn attach(
@@ -211,4 +207,43 @@ impl InlineImages {
             layout_failure("root_html_image_attach_failed", None, Some(err.to_string()))
         })
     }
+}
+
+pub(super) fn backgrounds(
+    visible: &BTreeSet<NodeId>,
+    styles: &BTreeMap<NodeId, &ComputedElementStyle>,
+    inline: Option<&InlineImages>,
+    cache: &mut spinon_image::InlinePngCache,
+) -> Result<BTreeMap<String, spinon_render::RuntimeBackgroundBitmap>, RuntimeLayoutFailure> {
+    let requests = visible.iter().flat_map(|id| {
+        styles[id]
+            .backgrounds
+            .layers
+            .iter()
+            .filter_map(move |layer| match &layer.image {
+                spinon_style::ComputedBackgroundImage::Png { url, .. } => Some((*id, url.as_str())),
+                _ => None,
+            })
+    });
+    let pixels = cache
+        .background_snapshot(inline.map(|images| &images.resources), requests)
+        .map_err(|error| {
+            layout_failure(
+                "invalid_root_html_background_png",
+                None,
+                Some(error.to_string()),
+            )
+        })?;
+    pixels
+        .into_iter()
+        .map(|(key, image)| {
+            let dims = image.dimensions();
+            let bitmap = spinon_render::RuntimeBackgroundBitmap::new(
+                [dims.width(), dims.height()],
+                image.shared_rgba8(),
+            )
+            .ok_or_else(|| layout_failure("invalid_root_html_background_size", None, None))?;
+            Ok((key, bitmap))
+        })
+        .collect()
 }

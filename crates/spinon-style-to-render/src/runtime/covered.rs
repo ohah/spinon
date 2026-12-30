@@ -215,7 +215,7 @@ fn opaque_part(style: &ComputedElementStyle) -> Option<ComputedBackgroundBox> {
     );
     let color = is_solid.then_some(backgrounds.color_clip);
     let images = backgrounds.layers.iter().filter(|layer| {
-        layer.repeat == [ComputedBackgroundRepeat::Repeat; 2] && is_opaque_gradient(&layer.gradient)
+        layer.repeat == [ComputedBackgroundRepeat::Repeat; 2] && matches!(&layer.image, spinon_style::ComputedBackgroundImage::Gradient(gradient) if is_opaque_gradient(gradient))
     });
     let parts = images.map(|layer| layer.clip).chain(color);
     let parts = parts.filter(|part| *part != ComputedBackgroundBox::Text);

@@ -48,7 +48,12 @@ fn valid_font(id: &str, kind: &str, mime: &str, bytes: Option<&[u8]>) -> bool {
 
 pub(super) enum Input {
     Script(CString),
-    Modules(Box<Snapshot>, usize),
+    Modules {
+        graph: Box<Snapshot>,
+        entry: usize,
+        #[cfg(feature = "cli-document-style")]
+        style: Option<String>,
+    },
 }
 
 impl From<CString> for Input {
@@ -107,6 +112,35 @@ impl RuntimeSession {
         feature: &str,
         priority: TaskPriority,
     ) -> OperationResponse {
+        self.submit_graph(
+            graph,
+            feature,
+            priority,
+            #[cfg(feature = "cli-document-style")]
+            None,
+        )
+    }
+
+    /// 스타일을 먼저 문서에 적용하고, JS가 성공해 PNG와 글꼴을 등록한 뒤
+    /// 하나의 문서 스냅샷으로 배치에 제출합니다.
+    #[cfg(feature = "cli-document-style")]
+    pub fn eval_document_graph(
+        &self,
+        graph: Snapshot,
+        feature: &str,
+        priority: TaskPriority,
+        style: Option<String>,
+    ) -> OperationResponse {
+        self.submit_graph(graph, feature, priority, style)
+    }
+
+    fn submit_graph(
+        &self,
+        graph: Snapshot,
+        feature: &str,
+        priority: TaskPriority,
+        #[cfg(feature = "cli-document-style")] style: Option<String>,
+    ) -> OperationResponse {
         let invalid = |message: &str| OperationResponse {
             status: ERR_ARGUMENT,
             report: message.to_owned(),
@@ -150,7 +184,12 @@ impl RuntimeSession {
             |sequence, caller_thread_id, trace_cookie, reply| Command::Eval {
                 sequence,
                 trace_cookie,
-                source: Input::Modules(Box::new(graph), entry),
+                source: Input::Modules {
+                    graph: Box::new(graph),
+                    entry,
+                    #[cfg(feature = "cli-document-style")]
+                    style,
+                },
                 caller_thread_id,
                 reply,
             },
@@ -160,7 +199,7 @@ impl RuntimeSession {
 
 impl Input {
     pub(super) fn publish_resources(self, worker: &super::ua_cascade::RuntimeUaCascadeHandle) {
-        let Self::Modules(graph, _) = self else {
+        let Self::Modules { graph, .. } = self else {
             return;
         };
         if let Some((id, ..)) = graph
@@ -203,7 +242,7 @@ impl Input {
     pub(super) unsafe fn evaluate(&self, runtime: *mut SpinonV8Runtime) -> i32 {
         let (snapshot, entry) = match self {
             Self::Script(text) => return unsafe { spinon_v8_runtime_eval(runtime, text.as_ptr()) },
-            Self::Modules(snapshot, entry) => (snapshot, *entry),
+            Self::Modules { graph, entry, .. } => (graph, *entry),
         };
         let mut ids = HashMap::new();
         let modules: Vec<_> = snapshot

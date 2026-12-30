@@ -5,7 +5,7 @@ use crate::runtime::{
 };
 
 impl RuntimeRenderSnapshot {
-    /// 상자가 자리로 가리키는 배경의 그러데이션을 정합니다. 한 상자의 것은 위에 있는 것부터 놓습니다.
+    /// 상자가 자리로 가리키는 배경 그림을 정합니다. 한 상자의 것은 위에 있는 것부터 놓습니다.
     pub fn with_backgrounds(
         mut self,
         layers: Vec<RuntimeBackgroundLayer>,
@@ -18,11 +18,28 @@ impl RuntimeRenderSnapshot {
         Ok(self)
     }
 
+    /// 이 문서의 배경에서 참조하는 PNG를 그리기 전에 연결합니다.
+    pub fn bind_background_bitmaps(
+        &mut self,
+        images: &std::collections::BTreeMap<String, crate::RuntimeBackgroundBitmap>,
+    ) -> Result<(), String> {
+        if self
+            .backgrounds
+            .iter()
+            .any(|layer| matches!(layer.image, crate::RuntimeBackgroundImage::GraphPng { .. }))
+        {
+            for layer in std::sync::Arc::make_mut(&mut self.backgrounds) {
+                layer.bind_bitmap(images)?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn has_backgrounds(&self) -> bool {
         !self.backgrounds.is_empty() || self.texts.iter().any(|text| !text.backgrounds().is_empty())
     }
 
-    /// 상자의 배경에 놓은 그러데이션을 아래에 있는 것부터 구합니다. `bounds`는 조상과 화면이 자른 범위이고
+    /// 상자의 배경에 놓은 그림을 아래에 있는 것부터 구합니다. `bounds`는 조상과 화면이 자른 범위이고
     /// `scale`은 CSS 1px이 차지하는 가로와 세로 픽셀 수입니다.
     pub fn background_paints(
         &self,

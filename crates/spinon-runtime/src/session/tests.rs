@@ -170,9 +170,20 @@ pub extern "C" fn spinon_v8_runtime_new(
 
 #[unsafe(no_mangle)]
 extern "C" fn spinon_v8_runtime_eval_graph(
-    _runtime: *mut super::SpinonV8Runtime,
+    runtime: *mut super::SpinonV8Runtime,
     _graph: *const c_void,
 ) -> i32 {
+    // 이 세션에서만 문서를 바꾸지 않는 그래프의 성공을 흉내 낸다.
+    let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
+    if runtime
+        .operation_order
+        .lock()
+        .unwrap()
+        .last()
+        .is_some_and(|last| last == "eval:allow-empty-graph")
+    {
+        return 0;
+    }
     -1
 }
 

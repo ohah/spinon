@@ -49,7 +49,7 @@ impl Command {
             Self::Button(_) => Source::Button,
             Self::Eval { source, .. } => match source {
                 Input::Script(_) => Source::Script,
-                Input::Modules(..) => Source::Modules,
+                Input::Modules { .. } => Source::Modules,
             },
             Self::Dispatch { target, .. } => match target {
                 DispatchTarget::External(_) => Source::External,

@@ -4,6 +4,73 @@ use std::collections::HashSet;
 const ROOT: &str = "app.css";
 const MAX_BYTES: usize = 1_048_576;
 const MAX_SHEETS: usize = 32;
+const IMAGES: &str = "spinon:///images/";
+
+fn image_edge(kind: &str, id: &str) -> bool {
+    kind == "asset-url" && id.starts_with(IMAGES)
+}
+
+// CSS 원문에 처음 등장한 주소 순서와 참조 목록이 일치해야 한다.
+// 상대 주소, 외부 URL, 숨은 참조와 빈 참조는 실행 전에 거부한다.
+fn check_images(snapshot: &Snapshot, id: &str, css: &str, lower: &str) -> Result<(), &'static str> {
+    let mut edges = snapshot
+        .references(id)
+        .ok_or("스타일 참조 누락")?
+        .filter(|(kind, id)| image_edge(kind, id))
+        .map(|(_, id)| id);
+    let mut seen = HashSet::new();
+    let mut cursor = 0;
+    for (at, _) in lower.match_indices("url") {
+        if !lower[at + 3..].trim_start().starts_with('(') {
+            continue;
+        }
+        // 빌드에서 주소로 바꾸지 않는 문자열이나 주석을 참조로 위장할 수 없다.
+        // 역슬래시는 source에서 거부하므로 여는 따옴표의 다음 같은 문자가 끝이다.
+        let before = &css[cursor..at];
+        let mut rest = before;
+        while let Some(index) = rest.find(['\'', '"', '/']) {
+            rest = &rest[index..];
+            let close = match rest.as_bytes()[0] {
+                b'\'' => "'",
+                b'"' => "\"",
+                _ if rest.starts_with("/*") => "*/",
+                _ => {
+                    rest = &rest[1..];
+                    continue;
+                }
+            };
+            rest = rest[if close == "*/" { 2 } else { 1 }..]
+                .split_once(close)
+                .ok_or("문자열 또는 주석 안의 PNG 참조")?
+                .1;
+        }
+        if before.ends_with(|c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_')) {
+            return Err("배경 PNG의 함수 이름 오류");
+        }
+        let path = css[at..]
+            .strip_prefix("url(\"")
+            .and_then(|s| s.split_once("\")"))
+            .map(|(path, _)| path)
+            .ok_or("배경 PNG의 주소 표기 오류")?;
+        cursor = at + "url(\"\")".len() + path.len();
+        let valid = path
+            .strip_prefix(IMAGES)
+            .and_then(|s| s.strip_suffix(".png"))
+            .is_some_and(|key| {
+                key.len() == 64
+                    && key
+                        .bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            });
+        if !valid || (seen.insert(path) && edges.next() != Some(path)) {
+            return Err("스타일의 배경 PNG 주소와 참조가 다릅니다");
+        }
+    }
+    if edges.next().is_some() {
+        return Err("스타일에 없는 배경 PNG 참조");
+    }
+    Ok(())
+}
 
 fn source<'a>(snapshot: &'a Snapshot, id: &str) -> Result<&'a str, &'static str> {
     let bytes = snapshot.resource(id).ok_or("내장 스타일 누락")?;
@@ -18,7 +85,8 @@ fn source<'a>(snapshot: &'a Snapshot, id: &str) -> Result<&'a str, &'static str>
         return Err("그래프 스타일의 이스케이프는 지원하지 않습니다");
     }
     let lower = css.to_ascii_lowercase();
-    for name in ["url", "image-set", "image", "src"] {
+    check_images(snapshot, id, css, &lower)?;
+    for name in ["image-set", "image", "src"] {
         if lower
             .match_indices(name)
             .any(|(i, _)| lower[i + name.len()..].trim_start().starts_with('('))
@@ -59,13 +127,18 @@ impl<'a> Imports<'a> {
             return Err("내장 스타일 전체 크기 초과");
         }
         let mut declares_font = false;
+        let mut has_image = false;
         for (kind, child) in self.snapshot.references(id).ok_or("스타일 참조 누락")? {
             if kind == "asset-url" && self.font == Some(child) {
                 self.font = None;
                 declares_font = true;
                 continue;
             }
-            if declares_font || kind != "stylesheet-import" {
+            if !declares_font && image_edge(kind, child) {
+                has_image = true;
+                continue;
+            }
+            if declares_font || has_image || kind != "stylesheet-import" {
                 return Err("가져온 스타일의 자원 참조 오류");
             }
             let prefix = format!("@import \"./{child}\";");
@@ -105,6 +178,10 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
             {
                 return Err("내장 글꼴의 이름 또는 형식 오류");
             }
+        } else if id.starts_with(IMAGES) {
+            if kind != "image" || mime != "image/png" {
+                return Err("배경 PNG 자원 형식 오류");
+            }
         } else if id == ROOT || kind == "stylesheet" {
             if kind != "stylesheet"
                 || mime != "text/css"
@@ -137,6 +214,7 @@ pub(crate) fn app_style(snapshot: &Snapshot) -> Result<Option<String>, &'static 
         if !snapshot
             .references(ROOT)
             .ok_or("내장 스타일 누락")?
+            .skip_while(|(kind, id)| image_edge(kind, id))
             .eq(font.map(|id| ("asset-url", id)))
         {
             return Err("내장 스타일의 중복 또는 미지원 참조");

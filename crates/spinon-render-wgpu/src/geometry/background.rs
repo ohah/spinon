@@ -1,7 +1,7 @@
 use bytemuck::{Pod, Zeroable};
 use spinon_render::{
-    RuntimeBackgroundFill, RuntimeGradientField, RuntimeInk, RuntimeInkMask, RuntimeMaskedRect,
-    RuntimeRenderSnapshot, snap_text_origin,
+    RuntimeBackgroundBrush, RuntimeBackgroundFill, RuntimeGradientField, RuntimeInk,
+    RuntimeInkMask, RuntimeMaskedRect, RuntimeRenderSnapshot, snap_text_origin,
 };
 use std::ops::Range;
 
@@ -19,11 +19,13 @@ pub(crate) struct BackgroundVertex {
     fills: [u32; 2],
 }
 
-/// 상자의 배경에 놓은 그러데이션입니다.
+/// 상자의 배경에 놓은 그러데이션과 PNG입니다.
 pub(crate) struct BackgroundGeometry {
     pub(crate) vertices: Vec<BackgroundVertex>,
     /// 층과 색을 담은 값. `background.wgsl`이 읽는 차례로 놓는다.
     pub(crate) values: Vec<[f32; 4]>,
+    // 장면이 소유한 RGBA 원본은 여러 상자와 인라인 조각에서 한 번만 올린다.
+    bitmap_starts: std::collections::HashMap<usize, u32>,
     /// 상자마다 정점의 범위
     boxes: Vec<Range<u32>>,
     /// 문단마다, 글자 사이에 놓은 그러데이션의 정점 범위
@@ -54,6 +56,7 @@ impl BackgroundGeometry {
         let mut geometry = Self {
             vertices: Vec::new(),
             values: Vec::new(),
+            bitmap_starts: Default::default(),
             boxes: Vec::with_capacity(scene.boxes().len()),
             texts: Vec::with_capacity(scene.texts().len()),
         };
@@ -121,19 +124,31 @@ impl BackgroundGeometry {
         let number = |value: usize| {
             u32::try_from(value).map_err(|_| "배경의 값 번호가 범위를 넘었습니다".to_owned())
         };
+        for fill in fills {
+            if let RuntimeBackgroundBrush::Bitmap { image, .. } = &fill.brush {
+                let bytes = image.rgba();
+                let key = bytes.as_ptr() as usize;
+                if let std::collections::hash_map::Entry::Vacant(slot) =
+                    self.bitmap_starts.entry(key)
+                {
+                    slot.insert(number(self.values.len())?);
+                    self.values.extend(bytes.chunks(INK_PIXELS).map(packed));
+                }
+            }
+        }
         let first = self.values.len();
         let mut stops = first + FILL_VALUES * fills.len();
         let mut inks = stops
             + fills
                 .iter()
-                .map(|fill| 2 * fill.gradient.stops.len())
+                .map(|fill| 2 * stops_of(fill).len())
                 .sum::<usize>();
         for fill in fills {
             self.push_fill(fill, [left, top], number(stops)?, number(inks)?);
-            stops += 2 * fill.gradient.stops.len();
+            stops += 2 * stops_of(fill).len();
             inks += ink_of(fill).map_or(0, |ink| ink.coverage.len().div_ceil(INK_PIXELS));
         }
-        for (offset, color) in fills.iter().flat_map(|fill| &fill.gradient.stops) {
+        for (offset, color) in fills.iter().flat_map(stops_of) {
             self.values.push([*offset as f32, 0.0, 0.0, 0.0]);
             self.values.push(color.map(|channel| channel as f32));
         }
@@ -183,14 +198,28 @@ impl BackgroundGeometry {
         let area = fill.area;
         let single = |value: f64| value as f32;
         let [across, down] = fill.tiles;
-        let (kind, field) = match fill.gradient.field {
-            RuntimeGradientField::Linear([across, down, start]) => {
-                (0.0, [across, down, start, 0.0])
+        let (kind, field, repeats, first_stop) = match &fill.brush {
+            RuntimeBackgroundBrush::Bitmap { image, size } => {
+                let [w, h] = image.dimensions().map(f64::from);
+                let start = self.bitmap_starts[&(image.rgba().as_ptr() as usize)];
+                (3.0, [w, h, w / size[0], h / size[1]], 0.0, start)
             }
-            RuntimeGradientField::Radial(field) => (1.0, field),
-            RuntimeGradientField::Conic([x, y, from]) => (2.0, [x, y, from, 0.0]),
+            RuntimeBackgroundBrush::Gradient(gradient) => {
+                let (kind, field) = match gradient.field {
+                    RuntimeGradientField::Linear([across, down, start]) => {
+                        (0.0, [across, down, start, 0.0])
+                    }
+                    RuntimeGradientField::Radial(field) => (1.0, field),
+                    RuntimeGradientField::Conic([x, y, from]) => (2.0, [x, y, from, 0.0]),
+                };
+                (
+                    kind,
+                    field,
+                    if gradient.repeats { 1.0 } else { 0.0 },
+                    first_stop,
+                )
+            }
         };
-        let repeats = if fill.gradient.repeats { 1.0 } else { 0.0 };
         // 돌리거나 기울인 층의 그림은 변환하기 전의 자리에서 잰다.
         let start = [0, 1].map(|axis| match fill.back {
             Some(_) => fill.tiles[axis].start,
@@ -208,7 +237,7 @@ impl BackgroundGeometry {
             field.map(single),
             [
                 first_stop as f32,
-                fill.gradient.stops.len() as f32,
+                stops_of(fill).len() as f32,
                 ink_height,
                 0.0,
             ],
@@ -219,6 +248,13 @@ impl BackgroundGeometry {
     }
 }
 
+fn stops_of(fill: &RuntimeBackgroundFill) -> &[(f64, [f64; 4])] {
+    match &fill.brush {
+        RuntimeBackgroundBrush::Gradient(g) => &g.stops,
+        RuntimeBackgroundBrush::Bitmap { .. } => &[],
+    }
+}
+
 fn ink_of(fill: &RuntimeBackgroundFill) -> Option<&RuntimeInkMask> {
     match &fill.ink {
         Some(RuntimeInk::Mask(mask)) => Some(mask),
@@ -226,7 +262,7 @@ fn ink_of(fill: &RuntimeBackgroundFill) -> Option<&RuntimeInkMask> {
     }
 }
 
-/// 픽셀 열두 개의 비율을 성분마다 셋씩 담습니다. 실수는 2의 24제곱까지의 정수를 정확히 담습니다.
+/// 마스크나 PNG의 12바이트를 성분마다 셋씩 담습니다. 실수는 2의 24제곱까지의 정수를 정확히 담습니다.
 fn packed(coverage: &[u8]) -> [f32; 4] {
     let mut value = [0.0; 4];
     for (channel, coverage) in value.iter_mut().zip(coverage.chunks(3)) {

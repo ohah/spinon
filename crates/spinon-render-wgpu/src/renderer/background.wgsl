@@ -1,4 +1,4 @@
-// 상자의 배경에 놓은 그러데이션. 픽셀마다 층을 모두 합친 색을 구한다.
+// 상자의 배경에 놓은 그러데이션과 PNG. 픽셀마다 층을 모두 합친 색을 구한다.
 // spinon-render의 RuntimeBackgroundPaint::color_at과 같은 식을 쓴다.
 
 // 층과 색을 차례로 담은 값
@@ -151,8 +151,12 @@ fn ink_coverage(first: u32, pixel: vec2<f32>) -> f32 {
         return 0.0;
     }
     let index = u32(at.y) * u32(mask.w) + u32(at.x);
+    return packed_byte(u32(mask.z), index);
+}
+
+fn packed_byte(first: u32, index: u32) -> f32 {
     let part = index % INK_PIXELS;
-    let packed = u32(value_at(u32(mask.z) + index / INK_PIXELS)[part / 3u]);
+    let packed = u32(value_at(first + index / INK_PIXELS)[part / 3u]);
     return f32((packed >> (8u * (part % 3u))) & 255u) / 255.0;
 }
 
@@ -165,6 +169,42 @@ fn local_point(first: u32, pixel: vec2<f32>) -> vec2<f32> {
     }
     let back = value_at(first + 7u);
     return back.xy * center.x + back.zw * center.y + base.xy;
+}
+
+// RGBA8의 원본 픽셀에서 불투명도를 먼저 곱하고 이웃 네 점을 섞는다.
+fn png_pixel(first: u32, width: u32, pos: vec2<u32>) -> vec4<f32> {
+    let i = (pos.y * width + pos.x) * 4u;
+    let a = packed_byte(first, i + 3u);
+    let rgb = vec3<f32>(packed_byte(first, i), packed_byte(first, i + 1u), packed_byte(first, i + 2u));
+    return vec4<f32>(rgb * a, a);
+}
+
+fn image_color(layer: Gradient, at: vec2<f32>, base: u32) -> vec4<f32> {
+    if layer.kind < 2.5 {
+        return gradient_color(layer, at);
+    }
+    let far = layer.field.xy - 1.0;
+    var pos = at * layer.field.zw - 0.5;
+    let across = value_at(base + 1u);
+    let down = value_at(base + 2u);
+    if across.y == 0.0 && down.y == 0.0 {
+        // 한 장을 자른 경우 잘린 원본 안으로 보간 범위를 좁힌다.
+        let area = value_at(base);
+        let origin = vec2<f32>(across.x, down.x);
+        let lo = max((area.xy - origin) * layer.field.zw, vec2<f32>(0.0));
+        let hi = min((area.zw - origin) * layer.field.zw, layer.field.xy) - 1.0;
+        let mid = (lo + hi) * 0.5;
+        pos = clamp(pos, min(lo, mid), max(hi, mid));
+    }
+    let texel = clamp(pos, vec2<f32>(0.0), far);
+    let p = vec2<u32>(texel);
+    let q = vec2<u32>(min(floor(texel) + 1.0, far));
+    let first = layer.first_stop;
+    let width = u32(layer.field.x);
+    let part = fract(texel);
+    let top = mix(png_pixel(first, width, p), png_pixel(first, width, vec2<u32>(q.x,p.y)), part.x);
+    let bottom = mix(png_pixel(first, width, vec2<u32>(p.x,q.y)), png_pixel(first, width,q), part.x);
+    return mix(top, bottom, part.y);
 }
 
 fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
@@ -193,7 +233,7 @@ fn fill_color(first: u32, pixel: vec2<f32>) -> vec4<f32> {
             let weight = across.weight[column] * down.weight[row] * inside;
             if weight > 0.0 {
                 let at = vec2<f32>(across.at[column], down.at[row]);
-                color += gradient_color(gradient, at) * weight;
+                color += image_color(gradient, at, first) * weight;
             }
         }
     }

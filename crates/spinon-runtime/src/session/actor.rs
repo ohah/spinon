@@ -311,6 +311,28 @@ pub(super) fn actor_loop(
                 };
                 callbacks.reset_operation();
                 let document_revision_before = callbacks.document.document_revision();
+                #[cfg(feature = "cli-document-style")]
+                if let super::modules::Input::Modules {
+                    style: Some(css), ..
+                } = &source
+                    && let Err(report) = callbacks.document.replace_app_style(css)
+                {
+                    finish_execution(&control, runtime, generation);
+                    let mut response = OperationResponse {
+                        status: super::ERR_ARGUMENT,
+                        report,
+                    };
+                    append_early_error_context(
+                        &mut response,
+                        sequence,
+                        trace_cookie,
+                        "eval",
+                        caller_thread_id,
+                        Some(owner_thread_id),
+                    );
+                    send_reply(reply, response, trace_cookie);
+                    continue;
+                }
                 let started_at = Instant::now();
                 let v8_result = unsafe { source.evaluate(runtime) };
                 let v8_call_us = started_at.elapsed().as_micros();

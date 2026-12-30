@@ -2,6 +2,8 @@
 mod absolute;
 #[path = "flex_tests/auto_margins.rs"]
 mod auto_margins;
+#[path = "flex_tests/background_png.rs"]
+mod background_png;
 #[path = "flex_tests/bidi_text.rs"]
 mod bidi_text;
 #[path = "flex_tests/block_intrinsic.rs"]

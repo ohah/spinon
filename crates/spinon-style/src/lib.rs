@@ -45,9 +45,9 @@ mod wcag_contrast;
 mod webkit_box_css;
 
 pub use computed_background::{
-    ComputedBackgroundBox, ComputedBackgroundLayer, ComputedBackgroundLayers,
-    ComputedBackgroundRepeat, ComputedGradient, ComputedGradientShape, ComputedGradientStop,
-    ComputedLength, ComputedRadialSize,
+    ComputedBackgroundBox, ComputedBackgroundImage, ComputedBackgroundLayer,
+    ComputedBackgroundLayers, ComputedBackgroundRepeat, ComputedGradient, ComputedGradientShape,
+    ComputedGradientStop, ComputedLength, ComputedRadialSize,
 };
 pub use computed_box_shadow::ComputedBoxShadow;
 pub use computed_clip_path::{ComputedClipPath, ResolvedClipPath};

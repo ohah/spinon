@@ -1,5 +1,7 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import {backgroundUrls} from './graph-background.mjs';
+import {pngModules} from './graph-png.mjs';
 import postcss from 'postcss';
 import { Diagnostic, demand } from './common.mjs';
 
@@ -20,7 +22,7 @@ export function readStylesheet(directory,file,available) {
 }
 
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
-export function importedStyles(directory,css,extractFont,generated) {
+export function importedStyles(directory,css,extractFont,generated,png=pngModules(directory)) {
   const sheets=new Map();
   let remaining=limit,mobileBytes=0,font;
   function visit(id,source,file=id==='app.css'?'App.css':id) {
@@ -48,21 +50,29 @@ export function importedStyles(directory,css,extractFont,generated) {
     const offset=source.length-body.length;
     const validate=(start,end)=>{
       const bad=unsupportedStyleIndex(source.slice(start,end));
-      if (bad>=0) fail('가져오기와 로컬 글꼴 하나 외의 지시문과 URL은 지원하지 않습니다.',start+bad);
+      if (bad>=0) fail('가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.',start+bad);
     };
+    const {edits,pictures}=backgroundUrls(directory,source,sheet,png,fail);
     const face=extractFont(sheet,file);
     if (face) {
       const {start,end}=face.range;
       if (font) fail('스타일 전체에 하나의 로컬 글꼴만 선언할 수 있습니다.',start.offset);
       if (start.offset<offset) fail('글꼴 선언은 가져오기 뒤에 두세요.',start.offset);
-      validate(offset,start.offset);
-      validate(end.offset);
       font={...face.font,owner:id};
-      // 선언 앞뒤를 재직렬화하지 않아 줄바꿈과 가져오기 구문을 그대로 보존한다.
-      const mobile=source.slice(0,start.offset)+'/* '+font.id+' */'+source.slice(end.offset);
-      sheets.set(id,{source:mobile,imports,webSource:source});
-    } else {
-      validate(offset);
+      edits.push({start:start.offset,end:end.offset,replacement:'/* '+font.id+' */'});
+    }
+    let cursor=offset;
+    const parts=[source.slice(0,offset)];
+    for (const {start,end,replacement} of edits.sort((a,b)=>a.start-b.start)) {
+      if (start<cursor) fail('스타일의 자원 선언 범위가 겹칩니다.',start);
+      validate(cursor,start);
+      parts.push(source.slice(cursor,start),replacement);
+      cursor=end;
+    }
+    validate(cursor);
+    if (edits.length) {
+      parts.push(source.slice(cursor));
+      sheets.set(id,{source:parts.join(''),imports,webSource:source,...(pictures.length && {pictures})});
     }
     mobileBytes+=Buffer.byteLength(sheets.get(id).source);
     if (mobileBytes>limit) fail('변환된 스타일이 전체 1 MiB 한도를 넘었습니다.');

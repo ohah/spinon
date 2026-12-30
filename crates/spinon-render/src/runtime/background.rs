@@ -1,4 +1,6 @@
+mod bitmap;
 mod place;
+pub use bitmap::{RuntimeBackgroundBitmap, RuntimeBackgroundBrush, RuntimeBackgroundImage};
 #[cfg(test)]
 mod tests;
 
@@ -21,12 +23,12 @@ pub enum RuntimeBackgroundRepeat {
     Round,
 }
 
-/// 상자의 배경에 놓는 그러데이션 한 층입니다. 단위는 CSS px입니다.
+/// 상자의 배경에 놓는 그림 한 층입니다. 단위는 CSS px입니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RuntimeBackgroundLayer {
-    pub gradient: RuntimeGradient,
+    pub image: RuntimeBackgroundImage,
     pub position: [RuntimeLength; 2],
-    /// 그림의 크기. 정하지 않은 축은 놓을 자리만큼 넓다.
+    /// 그림의 크기. 자동 크기는 PNG의 고유 크기와 비율 또는 그러데이션을 놓을 자리로 정한다.
     pub size: [Option<RuntimeLength>; 2],
     pub repeat: [RuntimeBackgroundRepeat; 2],
     /// 그림을 놓는 기준 상자
@@ -108,7 +110,7 @@ pub struct RuntimeBackgroundFill {
     /// 칠할 자리의 왼쪽, 위, 오른쪽, 아래 끝. 오른쪽과 아래는 픽셀 사이에 놓이기도 한다.
     pub area: [f64; 4],
     pub tiles: [RuntimeBackgroundTile; 2],
-    pub gradient: RuntimePlacedGradient,
+    pub brush: RuntimeBackgroundBrush,
     /// 층을 오려 낼 글. 없으면 모두 칠한다.
     pub ink: Option<RuntimeInk>,
     /// 돌리거나 기울인 층이면, 화면의 자리를 그림의 자리로 되돌리는 변환
@@ -158,7 +160,7 @@ impl RuntimeBackgroundFill {
                 area[3].ceil(),
             ],
             tiles,
-            gradient: self.gradient.scaled(map.scale()),
+            brush: self.brush.scaled(map.scale()),
             ink: self.ink,
             back: None,
         };
@@ -203,7 +205,7 @@ impl RuntimeBackgroundFill {
                 let inside = corner_coverage(across.covered, down.covered);
                 let weight = across.weight * down.weight * inside * covered;
                 if weight > 0.0 {
-                    let sample = self.gradient.color_at([across.at, down.at]);
+                    let sample = self.brush.color_at([across.at, down.at], self);
                     for (channel, value) in color.iter_mut().zip(sample) {
                         *channel += value * weight;
                     }
@@ -332,7 +334,7 @@ impl RuntimeBackgroundLayer {
         edges: RuntimeBackgroundEdges,
     ) -> Self {
         Self {
-            gradient: RuntimeGradient::solid(color),
+            image: RuntimeBackgroundImage::Gradient(RuntimeGradient::solid(color)),
             position: Default::default(),
             size: [None; 2],
             repeat: Default::default(),
@@ -357,10 +359,7 @@ impl RuntimeBackgroundLayer {
             let to = ((starts[axis] + lengths[axis]) * scale[axis] * 64.0).round() / 64.0;
             Areas::new(self, axis, [from, to], page[axis], scale)
         });
-        let mut tiles = [0, 1].map(|axis| {
-            let room = length(areas[axis].origin);
-            self.size[axis].map_or(room, |size| units(size.resolve(room, scale[axis])))
-        });
+        let mut tiles = self.tile_size([0, 1].map(|i| length(areas[i].origin)), scale);
         if tiles.iter().any(|tile| *tile <= 0.0) {
             return None;
         }
@@ -408,7 +407,7 @@ impl RuntimeBackgroundLayer {
         Some(RuntimeBackgroundFill {
             area: [across.area[0], down.area[0], across.area[1], down.area[1]].map(whole),
             tiles: [&across, &down].map(|placed| placed.tile_axis(is_single)),
-            gradient: self.gradient.place([across.tile, down.tile], scale[0]),
+            brush: self.image.place([across.tile, down.tile], scale[0])?,
             ink: None,
             back: None,
         })

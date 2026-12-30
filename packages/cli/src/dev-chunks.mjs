@@ -39,6 +39,7 @@ export function serveChunk(req,send,bundle,generation) {
   if (name.endsWith('.js')) return send(body+'\n//# sourceMappingURL='+name+'.map','text/javascript');
   if (name.endsWith('.map')) return send(body,'application/json');
   if (name.endsWith('.css')) return send(body,'text/css');
+  if (name.endsWith('.png')) return send(body,'image/png');
   if (name.endsWith('.ttf')) return send(body,'font/ttf');
   return send('',undefined,404);
 }

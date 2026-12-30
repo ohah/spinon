@@ -9,7 +9,7 @@ const prefix='\0spinon:sheet/';
 const alias='spinon-entry.css';
 
 // ESM에서 가져오기 순서와 클래스 바인딩을 유지하고 실제 스타일은 그래프에 연결한다.
-export function scriptStyles(root,css) {
+export function scriptStyles(root,css,png) {
   const requests=new Map(),edges=new Map();
   const modules=new Map();
   const load=name=>modules.get(name)?.js ?? 'export {};';
@@ -103,7 +103,7 @@ export function scriptStyles(root,css) {
 
   function finish() {
     demand(!unknownStyle,'BUILD','원본에서 확인할 수 없는 CSS 참조입니다.');
-    if (!requests.size) return {result:graphStyle(root,css),webCss:css};
+    if (!requests.size) return {result:graphStyle(root,css,undefined,png),webCss:css};
     // 변환이 끝난 시각과 모듈 목록의 열거 순서는 CSS 우선순위가 아니다.
     // 각 JS 모듈의 정적 연결을 첫 평가 순서로 방문한다. 지연 청크는 진입 경로에서 제외한다.
     const visited=new Set(),order=new Map(),reached=new Set();
@@ -145,7 +145,7 @@ export function scriptStyles(root,css) {
     const before=children.map(id=>'@import "./'+id+'";\n').join('');
     const webCss=before+(separate?'':css);
     try {
-      const result=graphStyle(root,webCss,generated);
+      const result=graphStyle(root,webCss,generated,png);
       return {result,styleImports,webCss};
     } catch(error) {
       // 생성한 가져오기 행을 원래 App.css의 행 번호에 포함하지 않는다.

@@ -226,3 +226,33 @@ fn same_url_is_bound_to_one_graph_after_clear_or_failure() {
         Err(ImageSnapshotError::InvalidPng(_))
     ));
 }
+
+#[test]
+fn background_pixels_share_the_inline_decode_but_pay_for_each_layer() {
+    let key = format!("spinon:///images/{}.png", "a".repeat(64));
+    let (doc, nodes) = fixture(1, &key);
+    let sources = GraphPngSources::from([(key.clone(), Arc::new(PNG.to_vec()))]);
+    let mut cache = InlinePngCache::with_graph(Arc::new(OnceLock::from(sources)));
+    let inline = cache
+        .snapshot(&doc.snapshot(), REV, nodes.iter().copied())
+        .unwrap();
+    let id = nodes[0].id();
+    let request = (id, key.as_str());
+    let pixels = cache
+        .background_snapshot(Some(&inline), [request, request])
+        .unwrap();
+    assert!(Arc::ptr_eq(&pixels[&key], &inline.images()[&id]));
+    let _ = cache.snapshot(&doc.snapshot(), REV, []).unwrap();
+    let second = cache.background_snapshot(None, [request]).unwrap();
+    assert!(Arc::ptr_eq(&pixels[&key], &second[&key]));
+    assert!(matches!(
+        cache.background_snapshot(Some(&inline), std::iter::repeat_n(request, 4096)),
+        Err(ImageSnapshotError::TooManyImages { .. })
+            | Err(ImageSnapshotError::SnapshotImageBytesExceeded { .. })
+    ));
+    assert!(cache.backgrounds.is_empty());
+    assert!(matches!(
+        cache.background_snapshot(None, [(id, "spinon:///images/missing.png")]),
+        Err(ImageSnapshotError::UnsupportedSource(_))
+    ));
+}

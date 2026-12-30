@@ -1,6 +1,7 @@
 import {transform} from 'lightningcss';
 import postcss from 'postcss';
 import {Diagnostic,demand} from './common.mjs';
+import {maskLocalPng} from './graph-background.mjs';
 import {readStylesheet,unsupportedStyleIndex} from './graph-import.mjs';
 
 const className=/\.([a-zA-Z_][\w-]*)/g;
@@ -8,10 +9,10 @@ const selector=/^(?:\.[a-zA-Z_][\w-]*|:(?:active|focus|hover|disabled|checked|fi
 
 function rulesOf(source,file) {
   // 이름을 변환하기 전 원래 행과 열에서 외부 참조를 검사한다.
-  const bad=unsupportedStyleIndex(source);
+  const bad=unsupportedStyleIndex(maskLocalPng(source));
   if (bad>=0) {
     const lines=source.slice(0,bad).split(/\r\n?|\n/);
-    throw new Diagnostic('BUILD','CSS Modules의 지시문, 이스케이프와 URL은 지원하지 않습니다.',
+    throw new Diagnostic('BUILD','CSS Modules에는 지시문, 이스케이프와 로컬 배경 PNG 외의 URL을 사용할 수 없습니다.',
       {file,line:lines.length,column:lines.at(-1).length+1});
   }
   let sheet;

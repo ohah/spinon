@@ -16,8 +16,8 @@ const pages=new Map();
 const server=createServer((req,res)=>{
   const body=pages.get(req.url);
   if (!body) return res.writeHead(404).end();
-  const type=req.url.endsWith('.css')?'text/css':req.url.endsWith('.js')?'text/javascript':'text/html';
-  res.writeHead(200,{'Content-Type':type+';charset=utf-8','Cache-Control':'no-store'}).end(body);
+  const type=req.url.endsWith('.png')?'image/png':req.url.endsWith('.css')?'text/css':req.url.endsWith('.js')?'text/javascript':'text/html';
+  res.writeHead(200,{'Content-Type':type==='image/png'?type:type+';charset=utf-8','Cache-Control':'no-store'}).end(body);
 });
 function publish(base,files) {
   for (const [id,body] of Object.entries(files)) pages.set('/'+base+'/'+id,body);
@@ -38,6 +38,11 @@ async function measure(page,base,selector='.tag') {
 async function observe({page,browserVersion}) {
   await page.send('Page.enable');
   await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:480,deviceScaleFactor:1,mobile:true});
+  if (process.argv.includes('--png')) {
+    const {observePng}=await import('./graph-background.mjs');
+    const rows=await observePng({dir,page,publish,measure,packet:process.argv.includes('--packet')});
+    return {product:browserVersion.product,sha256,viewport:[320,480],scale:1,rows};
+  }
   if (process.argv.includes('--classes')) {
     const {observeClasses}=await import('./class-modules.mjs');
     const rows=await observeClasses({dir,page,publish,measure,packet:process.argv.includes('--packet')});

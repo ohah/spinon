@@ -19,6 +19,7 @@ pub struct InlinePngCache {
     sources: Arc<OnceLock<GraphPngSources>>,
     generation: Option<DocumentGeneration>,
     images: HashMap<Vec<u16>, Arc<DecodedImage>>,
+    backgrounds: BTreeMap<String, Arc<DecodedImage>>,
 }
 
 impl InlinePngCache {
@@ -31,6 +32,7 @@ impl InlinePngCache {
 
     pub fn clear(&mut self) {
         self.images.clear();
+        self.backgrounds.clear();
         self.generation = None;
     }
 
@@ -60,6 +62,55 @@ impl InlinePngCache {
         })
     }
 
+    /// 같은 문서의 img 계산 직후 배경을 읽습니다. 같은 주소는 픽셀을 공유하지만
+    /// 요소와 배경 층마다 디코드된 바이트와 개수를 따로 셉니다.
+    pub fn background_snapshot<'a>(
+        &mut self,
+        inline: Option<&ImageResourceSnapshot>,
+        requests: impl IntoIterator<Item = (NodeId, &'a str)>,
+    ) -> Result<BTreeMap<String, Arc<DecodedImage>>, ImageSnapshotError> {
+        let mut previous = std::mem::take(&mut self.backgrounds);
+        let mut current: BTreeMap<String, Arc<DecodedImage>> = BTreeMap::new();
+        let (mut count, mut bytes) = inline.map_or((0, 0), |items| {
+            (
+                items.images().len(),
+                items.images().values().map(|v| v.byte_len()).sum(),
+            )
+        });
+        for (node, url) in requests {
+            next_snapshot_budget(count, bytes, 0)?;
+            let source = self
+                .sources
+                .get()
+                .and_then(|sources| sources.get(url))
+                .filter(|_| url.starts_with("spinon:///images/"))
+                .ok_or(ImageSnapshotError::UnsupportedSource(node))?;
+            let image = if let Some(found) = current.get(url) {
+                Arc::clone(found)
+            } else {
+                let key: Vec<_> = url.encode_utf16().collect();
+                let decoded = match self
+                    .images
+                    .get(&key)
+                    .cloned()
+                    .or_else(|| previous.remove(url))
+                {
+                    Some(cached) => cached,
+                    None => Arc::new(
+                        PngDecoder
+                            .decode(source)
+                            .map_err(|_| ImageSnapshotError::InvalidPng(node))?,
+                    ),
+                };
+                current.insert(url.to_owned(), Arc::clone(&decoded));
+                decoded
+            };
+            (count, bytes) = next_snapshot_budget(count, bytes, image.byte_len())?;
+        }
+        self.backgrounds = current.clone();
+        Ok(current)
+    }
+
     fn load(
         &mut self,
         document: &HostDocumentSnapshot,
@@ -71,6 +122,7 @@ impl InlinePngCache {
         let mut previous = std::mem::take(&mut self.images);
         if self.generation.take() != Some(document.generation()) {
             previous.clear();
+            self.backgrounds.clear();
         }
         let mut unique: HashMap<&[u16], Arc<DecodedImage>> = HashMap::new();
         // 보관할 키는 문서 순회 순서대로 고른다. 해시맵의 순회 순서에 의존하지 않는다.

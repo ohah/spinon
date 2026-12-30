@@ -141,14 +141,8 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_eval_embedded(
             let style =
                 app_style(&snapshot).map_err(|message| (ERR_ARGUMENT, message.to_owned()))?;
             host.evaluate_and_publish(timeout, host.include_node_frame_report, || {
-                if let Some(css) = style {
-                    let result = host.session.replace_app_style(css);
-                    if result.status != 0 {
-                        return result;
-                    }
-                }
                 host.session
-                    .eval_graph(snapshot, "main", TaskPriority::UserVisible)
+                    .eval_document_graph(snapshot, "main", TaskPriority::UserVisible, style)
             })
         });
     write_host_coded_result(result, output, capacity)
@@ -207,13 +201,22 @@ mod tests {
                 "id":FONT, "kind":"font", "mediaType":"font/ttf", "objectId":object
             }));
         }
+        let mut pngs = std::collections::HashSet::new();
         for (id, css, children) in rows {
+            for child in *children {
+                if child.starts_with("spinon:///images/") && pngs.insert(*child) {
+                    let object = model["objects"][0]["id"].clone();
+                    model["resources"].as_array_mut().unwrap().push(json!({
+                        "id":child,"kind":"image","mediaType":"image/png","objectId":object
+                    }));
+                }
+            }
             let hash = hex_digest(css.as_bytes());
             let key = format!("sha256:{hash}");
             let refs: Vec<_> = children
                 .iter()
                 .map(|child| {
-                    let kind = if *child == FONT {
+                    let kind = if *child == FONT || child.starts_with("spinon:///images/") {
                         "asset-url"
                     } else {
                         "stylesheet-import"
@@ -271,6 +274,52 @@ mod tests {
         ] {
             assert!(invalid.is_err());
         }
+    }
+
+    #[test]
+    fn png_urls_need_their_own_style_edges_in_first_use_order() {
+        let a = format!("spinon:///images/{}.png", "a".repeat(64));
+        let b = format!("spinon:///images/{}.png", "b".repeat(64));
+        let css = format!("p{{background-image:url(\"{a}\"),url(\"{b}\"),url(\"{a}\")}}");
+        let single = |ids: &[&str]| app_style(&imported(&[("app.css", &css, ids)], &["app.css"]));
+        assert_eq!(single(&[&a, &b]), Ok(Some(css.clone())));
+        for refs in [
+            &[b.as_str(), a.as_str()][..],
+            &[a.as_str()][..],
+            &[a.as_str(), b.as_str(), a.as_str()][..],
+            &[],
+        ] {
+            assert!(single(refs).is_err());
+        }
+        let font = "spinon:///fonts/4168656d.ttf";
+        let both = format!("/* {font} */{css}");
+        let mixed = |refs: &[&str]| app_style(&imported(&[("app.css", &both, refs)], &["app.css"]));
+        assert!(mixed(&[&a, &b, font]).is_ok());
+        assert!(mixed(&[&a, font, &b]).is_err());
+        for invalid in [
+            format!("/* {css} */"),
+            format!("p{{content:'{css}'}}"),
+            css.replace("url(", "xurl("),
+        ] {
+            assert!(
+                app_style(&imported(&[("app.css", &invalid, &[&a, &b])], &["app.css"])).is_err()
+            );
+        }
+        let top = "@import \"./base.css\";";
+        let nested = |base: &[&str], root: &[&str]| {
+            app_style(&imported(
+                &[("app.css", top, root), ("base.css", &css, base)],
+                &["app.css"],
+            ))
+        };
+        assert!(
+            nested(&[&a, &b], &["base.css"])
+                .unwrap()
+                .unwrap()
+                .contains(&css)
+        );
+        assert!(nested(&[&b], &["base.css", &a]).is_err());
+        assert!(nested(&[&a, &b], &["base.css", &a]).is_err());
     }
 
     #[test]

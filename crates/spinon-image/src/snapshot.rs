@@ -298,7 +298,10 @@ fn next_snapshot_budget(
 impl fmt::Display for ImageSnapshotError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::UnsupportedSource(id) => write!(f, "이미지 {id}에 PNG 데이터 URL이 필요합니다"),
+            Self::UnsupportedSource(id) => write!(
+                f,
+                "이미지 {id}의 PNG 원본을 찾을 수 없거나 지원하지 않습니다"
+            ),
             Self::InvalidPng(id) => write!(f, "이미지 {id}의 PNG 데이터를 읽을 수 없습니다"),
             Self::StaleRequest(node) => write!(f, "오래된 이미지 요청입니다: node {node}"),
             Self::InvalidRequest(node) => write!(

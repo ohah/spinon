@@ -97,10 +97,21 @@ pub enum ComputedBackgroundBox {
     Text,
 }
 
+/// 배경에 놓을 그림입니다. PNG는 실제 문서의 그래프에서만 찾습니다.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ComputedBackgroundImage {
+    Gradient(ComputedGradient),
+    Png {
+        url: String,
+        /// 비율을 보존하는 크기라면 덮기(true) 또는 맞추기(false)입니다.
+        cover: Option<bool>,
+    },
+}
+
 /// 배경 그림 한 층입니다.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedBackgroundLayer {
-    pub gradient: ComputedGradient,
+    pub image: ComputedBackgroundImage,
     pub position: [ComputedLength; 2],
     /// 정하지 않은 축은 놓을 자리만큼 넓다.
     pub size: [Option<ComputedLength>; 2],
@@ -148,10 +159,38 @@ impl ComputedBackgroundLayers {
         };
         let mut layers = Vec::new();
         for (index, image) in background.background_image.0.iter().enumerate() {
-            let gradient = match image {
+            let sizes = &background.background_size.0;
+            let sizing = &sizes[index % sizes.len()];
+            let image = match image {
                 Image::None => continue,
-                Image::Gradient(gradient) => gradient,
-                _ => return Err(("background-image", "그러데이션이 아닌 그림")),
+                Image::Gradient(gradient) => {
+                    ComputedBackgroundImage::Gradient(gradient_from(gradient, computed)?)
+                }
+                Image::Url(url) => {
+                    let url = url
+                        .url()
+                        .map(|url| url.as_str())
+                        .filter(|url| {
+                            url.strip_prefix("spinon:///images/")
+                                .and_then(|key| key.strip_suffix(".png"))
+                                .is_some_and(|key| {
+                                    key.len() == 64
+                                        && key.bytes().all(|b| {
+                                            b.is_ascii_digit() || (b'a'..=b'f').contains(&b)
+                                        })
+                                })
+                        })
+                        .ok_or(("background-image", "그래프 PNG 주소가 아닌 그림"))?;
+                    ComputedBackgroundImage::Png {
+                        url: url.to_owned(),
+                        cover: match sizing {
+                            BackgroundSize::Cover => Some(true),
+                            BackgroundSize::Contain => Some(false),
+                            _ => None,
+                        },
+                    }
+                }
+                _ => return Err(("background-image", "지원하지 않는 그림")),
             };
             let attachments = &background.background_attachment.0;
             if attachments[index % attachments.len()] == Attachment::Fixed {
@@ -159,17 +198,16 @@ impl ComputedBackgroundLayers {
             }
             let across = &background.background_position_x.0;
             let down = &background.background_position_y.0;
-            let sizes = &background.background_size.0;
             let repeats = &background.background_repeat.0;
             let origins = &background.background_origin.0;
             let BackgroundRepeat(repeat_x, repeat_y) = repeats[index % repeats.len()];
             layers.push(ComputedBackgroundLayer {
-                gradient: gradient_from(gradient, computed)?,
+                image,
                 position: [
                     length(&across[index % across.len()])?,
                     length(&down[index % down.len()])?,
                 ],
-                size: size(&sizes[index % sizes.len()])?,
+                size: size(sizing)?,
                 repeat: [repeat_x, repeat_y].map(repeat),
                 origin: match origins[index % origins.len()] {
                     Origin::BorderBox => ComputedBackgroundBox::Border,

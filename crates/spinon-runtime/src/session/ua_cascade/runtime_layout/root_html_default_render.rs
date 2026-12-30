@@ -75,6 +75,7 @@ type StyleColors = BTreeMap<NodeId, Option<RuntimeSrgbColor>>;
 
 pub(super) struct Input {
     images: Option<images::InlineImages>,
+    background_images: BTreeMap<String, spinon_render::RuntimeBackgroundBitmap>,
     pub(super) paragraph_styles: BTreeMap<NodeId, ParagraphStyle>,
     pub(super) inline_run_styles: BTreeMap<NodeId, InlineRunStyle>,
     inline_paints: BTreeMap<NodeId, inline_paint::InlinePaint>,
@@ -209,6 +210,12 @@ pub(super) fn prepare(
         &style_by_node,
         &mut resources.images,
     )?;
+    let background_images = images::backgrounds(
+        &visible_elements,
+        &style_by_node,
+        images.as_ref(),
+        &mut resources.images,
+    )?;
     let mut paragraph_styles = BTreeMap::new();
     let mut inline_run_styles = BTreeMap::new();
     let mut inline_paints = BTreeMap::new();
@@ -292,13 +299,22 @@ pub(super) fn prepare(
                     continue;
                 }
                 let paint = spinon_style_to_render::root_html_inline_paint(style);
-                let paint = paint.map_err(|error| {
+                let mut paint = paint.map_err(|error| {
                     layout_failure(
                         "unsupported_root_html_default_render_inline_paint",
                         Some(style.node_id.get()),
                         Some(error.to_string()),
                     )
                 })?;
+                for layer in &mut paint.layers {
+                    layer.bind_bitmap(&background_images).map_err(|message| {
+                        layout_failure(
+                            "invalid_inline_background_image",
+                            Some(style.node_id.get()),
+                            Some(message),
+                        )
+                    })?;
+                }
                 inline_paints.insert(
                     style.node_id,
                     inline_paint::InlinePaint {
@@ -359,6 +375,7 @@ pub(super) fn prepare(
     )?;
     Ok(Input {
         images,
+        background_images,
         paragraph_styles,
         inline_run_styles,
         inline_paints,
@@ -391,6 +408,9 @@ pub(super) fn attach(
     detached_frames: Option<&BTreeMap<NodeId, LayoutFrame>>,
     mut scene: RuntimeRenderSnapshot,
 ) -> Result<RuntimeRenderSnapshot, RuntimeLayoutFailure> {
+    scene
+        .bind_background_bitmaps(&input.background_images)
+        .map_err(|message| layout_failure("invalid_background_image", None, Some(message)))?;
     let expected_key = scene.key();
     let expected_source = spinon_layout::LayoutSourceRevision::HostDocument {
         generation: snapshot.generation(),
