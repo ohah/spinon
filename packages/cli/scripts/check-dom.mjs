@@ -15,11 +15,11 @@ import {simctl} from '../src/common.mjs';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,android,ios,socket,bundler,kind,control]=process.argv.slice(2);
-assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit'||control==='--before-declaration'&&kind==='rulestyle'||control==='--before-nested'&&kind==='nestedrules'||control==='--before-image-dimensions'&&kind==='imagedimensions'||control==='--before-group-fields'&&kind==='groupfields'||control==='--before-element-media'&&kind==='elementmedia'||control==='--before-constructed'&&kind==='constructed')&&bundler==='vite');
+assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit'||control==='--before-declaration'&&kind==='rulestyle'||control==='--before-nested'&&kind==='nestedrules'||control==='--before-image-boxes'&&kind==='imageboxes'||control==='--before-image-dimensions'&&kind==='imagedimensions'||control==='--before-group-fields'&&kind==='groupfields'||control==='--before-element-media'&&kind==='elementmedia'||control==='--before-constructed'&&kind==='constructed')&&bundler==='vite');
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','rulestyle','nestedrules','constructed','elementmedia','groupfields','imagedimensions','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','rulestyle','nestedrules','constructed','elementmedia','groupfields','imagedimensions','imageboxes','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -34,7 +34,7 @@ const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
 const names=kind==='names';
 const family=kind==='families';
-const image=kind==='imagedimensions';
+const image=kind==='imagedimensions'||kind==='imageboxes';
 const layout=image||kind==='groupfields'||kind==='elementmedia'||kind==='constructed'||kind==='nestedrules'||kind==='rulestyle'||kind==='ruleedit'||kind==='sheets'||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
 const css=readFileSync(new URL(image||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function checkNames(checks) {
@@ -122,7 +122,8 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     for(const n of [1,2]) {
       const {x,y,width,height}=button;
       host.tap(...[x+width/2,y+height/2].map(v=>String(Math.round(v))));
-      const expected=control==='--before-image-dimensions'&&!web?'실패 Error 이미지 크기 누락':
+      const expected=control==='--before-image-boxes'&&!web?'실패 Error 숨김 상자와 원본 누락':
+        control==='--before-image-dimensions'&&!web?'실패 Error 이미지 크기 누락':
         control==='--before-group-fields'&&!web?'실패 Error 그룹 세부 조회 누락':
         control==='--before-element-media'&&!web?'실패 Error 요소 매체 누락':
         control==='--before-constructed'&&!web?'실패 Error 생성 시트 누락':

@@ -97,6 +97,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-eleme
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
 image_size_dir=spec/internal/evidence/r01-image-dimensions-2026-12-31
 node packages/cli/scripts/check-html.mjs "$image_size_dir/record" --verify
+image_box_dir=spec/internal/evidence/r01-image-boxes-2026-12-31
+node packages/cli/scripts/dom/verify-image-boxes.mjs "$image_box_dir"
+node packages/cli/scripts/verify-dom.mjs "$image_box_dir" imageboxes
+for kind in imagedimensions layout; do
+  node packages/cli/scripts/verify-dom.mjs "$image_box_dir/$kind" "$kind"
+done
 node packages/cli/scripts/verify-dom.mjs "$image_size_dir" imagedimensions
 node packages/cli/scripts/dom/verify-image-dimensions.mjs "$image_size_dir"
 for kind in layout clone groupfields; do

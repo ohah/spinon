@@ -1,0 +1,110 @@
+[
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.LinearLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.widget.FrameLayout",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 0,
+      "width": 1080,
+      "height": 2400
+    }
+  },
+  {
+    "role": "android.view.SurfaceView",
+    "label": "",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 0,
+      "y": 128,
+      "width": 1080,
+      "height": 2209
+    }
+  },
+  {
+    "role": "android.widget.ImageView",
+    "label": "첫 그림",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 191,
+      "width": 189,
+      "height": 126
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "문서 확인",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 317,
+      "width": 954,
+      "height": 84
+    }
+  },
+  {
+    "role": "android.widget.TextView",
+    "label": "실패 NotSupportedError 변환했거나 단일 상자가 아닌 요소입니다",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 401,
+      "width": 954,
+      "height": 168
+    }
+  },
+  {
+    "role": "android.widget.Button",
+    "label": "검사",
+    "value": "",
+    "enabled": true,
+    "frame": {
+      "x": 63,
+      "y": 569,
+      "width": 578,
+      "height": 147
+    }
+  }
+]

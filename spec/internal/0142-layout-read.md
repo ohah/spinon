@@ -42,7 +42,7 @@ console.log(style.marginLeft, style.getPropertyValue('border-top-width'), style.
 
 [표면 호스트](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)가 약한 참조로 등록한 함수는 제출이 끝났고 현재 순번이 맞을 때만 장면 참조를 복사한다. 물리 패널에 표시된 시각까지 확인하지 않는다. [런타임](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)은 문서 세대·문서와 렌더 트리 변경 번호, 최신 요청과 두 작업의 완료 키, 장면 키를 대조한다. 스크롤은 제출 장면의 현재 값을 사용한다. 장면 잠금과 스타일 잠금을 겹치지 않고 각각 즉시 시도한다. 잠금을 풀고 나서 속성과 상자를 찾는다. 화면 제출이나 스타일 재계산을 강제하지 않는다.
 
-조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 0 크기에 한해 배치 프레임도 찾는다. 기존 여백·테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 번호 0은 UTF-16 2,048단위 안에서 크기와 복사를 한 번에 끝낸다. 글꼴 목록은 존재 여부만 담고 아래의 번호 1로 따로 읽는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.
+조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 면적이 없거나 visibility로 숨긴 블록 이미지 등 그리지 않은 상자도 배치 프레임에서 찾을 수 있다. 기존 여백·테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 번호 0은 UTF-16 2,048단위 안에서 크기와 복사를 한 번에 끝낸다. 글꼴 목록은 존재 여부만 담고 아래의 번호 1로 따로 읽는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.
 
 ## 이름과 번호 조회
 
@@ -111,6 +111,21 @@ console.log(img.getAttribute("width"), img.naturalWidth) // "42", 0
 - [HTMLImageElement](../../native/v8/src/spinon_dom_image.inc)는 HTML 이름공간에서 지역 이름이 img인 요소에 사용한다. createElement는 HTML 이름을 소문자로 바꾸며 createElementNS는 대소문자를 보존한다. 복제한 요소와 호스트에서 다시 찾은 요소도 이 인터페이스를 사용한다. 잘못된 수신자로 접근자를 호출하거나 HTMLImageElement를 직접 생성하면 TypeError다.
 - alt는 문자열 속성을 반영하며 없으면 빈 문자열이다. width와 height 대입은 부호 없는 32비트 정수 변환 뒤 2,147,483,647을 초과하면 0을 기록한다. Symbol과 BigInt는 TypeError다. 변환 도중 확정된 다른 변경은 남는다. 속성 쓰기는 기존 문서 소유권을 따른다.
 - 분리된 요소의 width와 height는 ASCII 공백과 선택적인 더하기 기호 다음의 십진 숫자열을 읽는다. 없거나 4,294,967,295를 넘으면 0이다. 예를 들어 `80%`의 읽기 값은 80이다. 연결한 문서의 [크기 힌트](0081-c04-12-root-html-default-runtime.md)는 별도로 CSS와 함께 계산한다.
-- 연결된 표시 대상의 width와 height는 테두리와 패딩을 제외한 내용 상자의 CSS 픽셀 길이를 반올림한다. 읽기 전용 naturalWidth와 naturalHeight는 그 장면에 실은 PNG의 원본 픽셀 크기다. object-fit으로 그린 영역이나 화면 배율을 곱한 크기와 구별한다. 원본이 없는 분리 요소의 자연 크기는 0이다.
-- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 10의 번호 2는 HTML img만 받는다. [제출 장면](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)에서 같은 노드의 상자와 이미지를 찾아 내용 너비·높이, 원본 너비·높이 순서의 배열을 반환한다. 현재 문서와 장면의 세대·버전이나 요청이 맞지 않으면 이전 값을 쓰지 않고 InvalidStateError로 알린다. 분리된 요소는 제출을 기다리지 않는다.
-- 이 비교는 화면에 그린 로컬 PNG를 대상으로 한다. 모바일에서 장면의 이미지 목록에 없는 노드는 네 값이 0이다. 숨긴 요소, 면적이 없는 요소나 분리된 요소에서 디코드한 원본의 치수를 계속 읽는 동작은 미지원이다. 외부 자원과 오류 처리, src URL 해석, Image 생성자와 decode는 이 계약에 포함하지 않는다.
+- 배치에 참여한 이미지의 width와 height는 테두리와 패딩을 제외한 내용 상자의 CSS 픽셀 길이를 반올림한다. 읽기 전용 naturalWidth와 naturalHeight는 제출된 배치에 사용한 PNG의 원본 픽셀 크기다. object-fit으로 그린 영역이나 화면 배율을 곱한 크기와 구별한다. 원본이 없는 분리 요소의 자연 크기는 0이다.
+- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 10의 번호 2는 HTML img만 받는다. [제출 장면](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)과 일치하는 배치에서 같은 노드의 프레임과 원본 치수를 찾아 내용 너비·높이, 원본 너비·높이 순서의 배열을 반환한다. 현재 문서와 장면의 세대·버전이나 요청이 맞지 않으면 이전 값을 쓰지 않고 InvalidStateError로 알린다. 분리된 요소는 제출을 기다리지 않는다.
+- 이 비교는 배치에서 디코딩한 로컬 PNG를 대상으로 한다. 모바일에서 해당 배치에 이미지 정보가 없는 연결 노드는 네 값이 0이다. display가 none인 요소와 분리한 요소에서 디코드한 원본의 치수를 유지하는 동작은 미지원이다. 외부 자원과 오류 처리, src URL 해석, Image 생성자와 decode는 이 계약에 포함하지 않는다.
+
+## 그리지 않은 이미지
+
+버전 `0.1.0-draft` · R01, C14.1 · [비교 기준](../../plan/r01-image-boxes.md) · [12행의 실행 기록](evidence/r01-image-boxes-2026-12-31/README.md)
+
+```js
+// 24×16 PNG에 display: block, visibility: hidden, width: 36px, height: 24px를 적용한 뒤 읽는다.
+const img = document.getElementById("box")
+const { x, y } = img.getBoundingClientRect()
+console.log(x, y, img.width, img.height, img.naturalWidth, img.naturalHeight)
+```
+
+- [기준 입력](../../packages/cli/scripts/dom/imageboxes.js)에서 첫 숨김 단계는 24, 24, 36, 24, 24, 16이다. 한 축이 0이면 다른 축은 그대로 읽는다. 패딩과 테두리가 있는 52×36 상자에서 내용 크기는 30×14다. 같은 노드의 원본을 10×10으로 바꾸고 다시 표시해도 30×14가 유지된다.
+- 모바일의 [배치 결과](../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout.rs)는 노드별 원본 너비와 높이를 정수로 남긴다. 전체 배치를 재사용할 때 프레임과 함께 공유한다. 원본 픽셀을 추가로 보관하지 않는다. 조회는 노드별 치수를 찾고 해당 배치의 프레임을 선형으로 찾는다. 아직 현재 장면을 제출하지 않았으면 InvalidStateError다.
+- [그리기 목록 검사](../../crates/spinon-runtime/src/session/ua_cascade/runtime_layout/root_html_default_render/flex_tests/inline_png_cache.rs)는 숨긴 이미지와 한 축이 0인 이미지에 그리기 명령이 없음을 확인한다. 상자의 위치와 크기를 조회할 때도 인라인 조각과 변환의 기존 제한을 유지한다. 이 결과는 임의의 가려진 자손이나 display가 none인 이미지에 적용하지 않는다.

@@ -97,6 +97,8 @@ pub struct RuntimeLayoutCompleted {
     /// 계산 스타일과 개발 화면에서 사방의 실제 사용값을 읽는다. 같은 배치의 캐시와만 공유한다.
     pub used_box_edges:
         Arc<std::collections::BTreeMap<spinon_core::NodeId, spinon_layout::LayoutUsedBoxEdges>>,
+    /// 이 배치에서 사용한 원본 치수다. 표시 여부와 관계없이 디코딩한 이미지의 숫자만 보관한다.
+    pub image_natural_sizes: Arc<std::collections::BTreeMap<spinon_core::NodeId, [u32; 2]>>,
     pub render_snapshot: Option<RuntimeRenderSnapshot>,
     pub projection_duration_us: u128,
     pub cache_hit: bool,
@@ -425,6 +427,7 @@ where
             key: request.key,
             frames: Vec::new().into(),
             used_box_edges: Arc::default(),
+            image_natural_sizes: Arc::default(),
             render_snapshot,
             projection_duration_us: 0,
             cache_hit: false,
@@ -1586,6 +1589,10 @@ where
         key: request.key,
         frames: frames.into(),
         used_box_edges: Arc::new(std::mem::take(&mut output.layout.used_box_edges)),
+        image_natural_sizes: root_html_default_render_input
+            .as_ref()
+            .map(|input| Arc::new(input.image_natural_sizes()))
+            .unwrap_or_default(),
         render_snapshot,
         projection_duration_us: elapsed_microseconds(projection_started),
         cache_hit: false,

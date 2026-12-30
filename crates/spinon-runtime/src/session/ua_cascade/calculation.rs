@@ -181,6 +181,7 @@ impl RuntimeCalculation {
             key: request.key,
             frames: Arc::clone(&previous_layout.frames),
             used_box_edges: Arc::clone(&previous_layout.used_box_edges),
+            image_natural_sizes: Arc::clone(&previous_layout.image_natural_sizes),
             render_snapshot,
             projection_duration_us: 0,
             cache_hit: true,

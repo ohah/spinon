@@ -104,6 +104,7 @@ pub(in crate::session::ua_cascade::runtime_layout) fn prepare_text_owners(
 
     Ok(Input {
         images: None,
+        background_images: BTreeMap::new(),
         paragraph_styles: BTreeMap::new(),
         inline_run_styles: BTreeMap::new(),
         inline_paints: BTreeMap::new(),

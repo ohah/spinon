@@ -1,0 +1,62 @@
+[
+  {
+    "label": "스피논",
+    "value": null,
+    "enabled": true,
+    "role": "AXApplication",
+    "frame": {
+      "y": 0,
+      "x": 0,
+      "width": 402,
+      "height": 874
+    }
+  },
+  {
+    "label": "첫 그림",
+    "value": null,
+    "enabled": true,
+    "role": "AXImage",
+    "frame": {
+      "y": 86,
+      "x": 24,
+      "width": 84,
+      "height": 60
+    }
+  },
+  {
+    "label": "문서 확인",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 146,
+      "x": 24,
+      "width": 354,
+      "height": 32
+    }
+  },
+  {
+    "label": "일치 39 · 1회",
+    "value": null,
+    "enabled": true,
+    "role": "AXStaticText",
+    "frame": {
+      "y": 178,
+      "x": 24,
+      "width": 354,
+      "height": 32
+    }
+  },
+  {
+    "label": "검사",
+    "value": null,
+    "enabled": true,
+    "role": "AXButton",
+    "frame": {
+      "y": 210,
+      "x": 24,
+      "width": 220,
+      "height": 56
+    }
+  }
+]

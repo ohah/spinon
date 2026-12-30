@@ -41,12 +41,15 @@ export const catalog=[
   make('A11Y',['pass','pass','pass'],'버튼 이름과 단일 활성화. Android 변경 전 처음 읽은 값의 불일치 15건, 변경 후 56단계 모두 일치',
     ['s08-button-name','j12-activation-names-2026-12-29','s08-android-accessibility-transitions-2026-12-29'],(d,current,changes)=>[
       ...both('button-name/check.mjs',d),...both('button-name/check.mjs',current),[cli+'button-name/transitions/verify.mjs',changes]]),
-  make('HTML',['pass','pass','pass'],'아홉 요소의 저장과 초기화 5단계, 이미지의 원본과 표시 크기, 교체와 복원',
-    ['x16-html-matrix','r01-image-dimensions-2026-12-31'],(d,images)=>[
+  make('HTML',['pass','pass','pass'],'아홉 요소의 저장과 초기화 5단계, 이미지의 원본과 표시 크기, 숨김과 빈 상자에서 교체와 복원',
+    ['x16-html-matrix','r01-image-dimensions-2026-12-31','r01-image-boxes-2026-12-31'],(d,images,boxes)=>[
       [cli+'check-html.mjs',d,'--verify'],
       [cli+'check-html.mjs',join(images,'record'),'--verify'],
       [cli+'verify-dom.mjs',images,'imagedimensions'],
       [cli+'dom/verify-image-dimensions.mjs',images],
+      [cli+'verify-dom.mjs',boxes,'imageboxes'],
+      [cli+'dom/verify-image-boxes.mjs',boxes],
+      ...['imagedimensions','layout'].map(k=>[cli+'verify-dom.mjs',join(boxes,k),k]),
       ...['layout','clone','groupfields'].map(k=>[cli+'verify-dom.mjs',join(images,k),k]),
     ]),
   make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기, 앱에서 직접 지정한 범위의 교체와 조합 뒤 적용 및 재요청, 커서 이동과 편집기 선택 조회, 앱 입력 이벤트의 대상·전파와 같은 조합 문자 재지정, 선택 범위와 커서 이동 알림, 편집기 응답 뒤 선택 방향과 반복 요청, 입력 사이의 포커스 이동과 활성 요소, 공통 조상과 입력의 포커스 선택자 및 CSS 표시, 편집 가능 여부와 안내 문구 전환',

@@ -122,6 +122,17 @@ impl Input {
         Ok(())
     }
 
+    pub(super) fn image_natural_sizes(&self) -> BTreeMap<NodeId, [u32; 2]> {
+        self.images
+            .iter()
+            .flat_map(|images| images.resources.images())
+            .map(|(&id, decoded)| {
+                let size = decoded.dimensions();
+                (id, [size.width(), size.height()])
+            })
+            .collect()
+    }
+
     pub(super) fn resources(
         &self,
     ) -> Result<

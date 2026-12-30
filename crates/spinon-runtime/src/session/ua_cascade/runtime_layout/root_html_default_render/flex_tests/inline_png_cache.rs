@@ -281,3 +281,61 @@ fn inline_png_cache_does_not_promote_an_outdated_computation() {
     assert_eq!(first(&obsolete), first(&current));
     assert!(!std::ptr::eq(first(&obsolete), first(&current)));
 }
+
+#[test]
+fn unpainted_image_keeps_layout_size_and_source_without_a_draw_command() {
+    let mut s = session();
+    let start = Arc::new(scene(&s));
+    let (_, photo) = s.first_image();
+    let node = s.doc.handle(photo).unwrap();
+    let handle = s.worker.handle();
+    let reader = handle.dom_layout_reader();
+    let current = Arc::new(std::sync::Mutex::new(Arc::clone(&start)));
+    let submitted = Arc::clone(&current);
+    assert!(handle.install_reader(Box::new(move || {
+        Some(Arc::clone(&submitted.lock().unwrap()))
+    })));
+    let dimensions = |scene: &RuntimeRenderSnapshot| {
+        let key = scene.key();
+        reader.image_dimensions(
+            node,
+            key.document_revision().get(),
+            key.render_tree_revision().get(),
+        )
+    };
+    assert_eq!(
+        dimensions(&start),
+        Some(serde_json::json!([60, 40, 24, 16]))
+    );
+    let encoded = REPLACEMENT
+        .iter()
+        .map(|b| format!("%{b:02X}"))
+        .collect::<String>();
+    let different = format!("data:image/png,{encoded}");
+    for (style, source, size) in [
+        (
+            "visibility:hidden;width:36px;height:24px",
+            None,
+            [36, 24, 24, 16],
+        ),
+        ("width:0;height:18px", None, [0, 18, 24, 16]),
+        (
+            "width:19px;height:0;padding:3px",
+            Some(different.as_str()),
+            [19, 0, 1, 4],
+        ),
+        ("display:none", None, [0, 0, 0, 0]),
+    ] {
+        let mut operations = vec![(photo, "style", style)];
+        if let Some(src) = source {
+            operations.push((photo, "src", src));
+        }
+        s.change(&operations);
+        let next = Arc::new(scene(&s));
+        assert!(next.images().iter().all(|i| i.node_id() != node.id()));
+        assert!(dimensions(&start).is_none());
+        assert!(dimensions(&next).is_none());
+        *current.lock().unwrap() = Arc::clone(&next);
+        assert_eq!(dimensions(&next), Some(serde_json::json!(size)), "{style}");
+    }
+}

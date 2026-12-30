@@ -102,22 +102,19 @@ impl DomLayoutReader {
         document: u64,
         tree: u64,
     ) -> Option<Value> {
-        let Submission { scene, .. } = self.submission(node.generation().get(), document, tree)?;
+        let Submission { layout, .. } = self.submission(node.generation().get(), document, tree)?;
         let id = node.id();
-        let Some(image) = scene.images().iter().find(|image| image.node_id() == id) else {
+        let Some([natural_width, natural_height]) = layout.image_natural_sizes.get(&id) else {
             return Some(json!([0, 0, 0, 0]));
         };
-        let frame = scene
-            .boxes()
-            .iter()
-            .find(|item| item.node_id() == id)?
-            .frame_css_px();
-        let rect = image.content_rect_css_px(frame).ok()?;
+        let frame = layout.frames.iter().find(|f| f.node_id == id.get())?;
+        let edges = layout.used_box_edges.get(&id)?;
+        let [width, height] = content_size(frame.width, frame.height, edges);
         Some(json!([
-            rect.width().round() as u32,
-            rect.height().round() as u32,
-            image.width(),
-            image.height(),
+            width.round() as u32,
+            height.round() as u32,
+            natural_width,
+            natural_height,
         ]))
     }
 
@@ -209,6 +206,15 @@ fn add_style_keywords(data: &mut Value, style: &ComputedElementStyle) {
     }
 }
 
+fn content_size(width: f32, height: f32, used: &spinon_layout::LayoutUsedBoxEdges) -> [f32; 2] {
+    let p = used.padding;
+    let b = used.border;
+    [
+        (width - p.left - p.right - b.left - b.right).max(0.),
+        (height - p.top - p.bottom - b.top - b.bottom).max(0.),
+    ]
+}
+
 fn values(
     scene: &RuntimeRenderSnapshot,
     layout: &RuntimeLayoutCompleted,
@@ -271,23 +277,27 @@ fn values(
         return data;
     }
     let place = scene.box_place(id);
-    let rect = if let Some(item) = item {
-        place.shown_box(item).frame_css_px()
-    } else {
-        // 면적이 없으면 칠할 상자 목록에서 빠진다. 레이아웃에는 유효한 원점이 남아 있다.
-        let Some(frame) = layout
-            .frames
-            .iter()
-            .find(|f| f.node_id == id.get() && (f.width == 0. || f.height == 0.))
-        else {
-            return data;
+    let rect =
+        if let Some(item) = item {
+            place.shown_box(item).frame_css_px()
+        } else {
+            // 빈 상자와 숨긴 블록 이미지는 그리지 않아도 배치에는 원점과 크기가 남는다.
+            let hidden_image = layout.image_natural_sizes.contains_key(&id)
+                && style
+                    .properties
+                    .get("visibility")
+                    .is_some_and(|v| v == "hidden");
+            let Some(frame) = layout.frames.iter().find(|f| {
+                f.node_id == id.get() && (hidden_image || f.width == 0. || f.height == 0.)
+            }) else {
+                return data;
+            };
+            let Ok(raw) = spinon_render::CssRect::new(frame.x, frame.y, frame.width, frame.height)
+            else {
+                return data;
+            };
+            place.shown_rect(raw)
         };
-        let Ok(raw) = spinon_render::CssRect::new(frame.x, frame.y, frame.width, frame.height)
-        else {
-            return data;
-        };
-        place.shown_rect(raw)
-    };
     if place.map().is_none() {
         let [dx, dy] = place.scroll_px();
         let own = item.map(|b| (place.shown_box(b).clip_css_px(), [dx, dy]));
@@ -309,8 +319,7 @@ fn values(
         data["margin"] = json!(sides(used.margin));
         data["padding"] = json!(sides(p));
         data["border-width"] = json!(sides(b));
-        let width = (rect.width() - p.left - p.right - b.left - b.right).max(0.);
-        let height = (rect.height() - p.top - p.bottom - b.top - b.bottom).max(0.);
+        let [width, height] = content_size(rect.width(), rect.height(), used);
         data["content"] = json!([p.left, p.top, width, height]);
         [width, height]
     });

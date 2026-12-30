@@ -92,17 +92,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const html=strict.rows.find(r=>r.id==='SC-HTML-001');
-  assert.equal(html.paths.length,2);
-  assert.equal(html.files,373);
-  assert.equal(html.checks,7);
+  assert.equal(html.paths.length,3);
+  assert.equal(html.files,545);
+  assert.equal(html.checks,11);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
   assert.equal(styles.paths.length,23);
   assert.equal(styles.files,3149);
   assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,100);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12324);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),179);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,101);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12496);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),183);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1341,5 +1341,26 @@ test('이미지 원본과 내용 크기, 원본 교체, 초기 렌더러와 조�
     [['before/vite/android-run1.json'],d=>{d.length=0;}],
     [['before/vite/ios-run2.json'],d=>{d.length=0;}],
     [['payload.json'],d=>{d.vite.ios['app.js']='0'.repeat(64);}],
+  ]);
+});
+
+test('숨긴 이미지의 상자와 원본 크기를 구분하고 빈 상태의 교체와 복원을 확인한다',t=>{
+  const dir='spec/internal/evidence/r01-image-boxes-2026-12-31';
+  const script='packages/cli/scripts/dom/verify-image-boxes.mjs';
+  const files=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(f=>prefix+'/'+f+'.json'));
+  const change=(key,index,value)=>[files,d=>{d.checks.find(r=>r[0]===key)[index]=value;}];
+  checkAppEvidence(t,'SC-HTML-001',dir,script,172,[
+    change('숨김',3,0),change('숨김',5,0),change('숨김',9,'visible'),
+    change('너비 없음',2,0),change('높이 없음',1,0),change('빈 상자',4,0),
+    change('빈 내용',1,22),change('빈 내용',7,0),change('숨긴 테두리',2,36),
+    change('숨긴 채로 교체',3,24),change('숨긴 채로 교체',11,false),
+    change('다시 표시',9,'hidden'),change('두 번째 빈 상자',4,16),
+    change('빈 상태에서 복원',3,10),change('복원',2,0),
+    [['first/android-run1.json'],d=>{d.length=0;}],
+    [['first/android-build.json'],d=>{d.device.scale=1;}],
+    [['before/vite/android-run2.json'],d=>{d.length=0;}],
+    [['before/vite/ios-run1.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.rspack.android['shell.html']='0'.repeat(64);}],
   ]);
 });
