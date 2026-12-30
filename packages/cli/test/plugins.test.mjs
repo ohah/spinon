@@ -48,6 +48,28 @@ for (const [bundler,create,run] of [['vite',spinonVite,build],['rspack',spinonRs
     assert.equal(readFileSync(join(out,'theme.css'),'utf8'),original);
     assert.deepEqual(report.styleImports.map(s=>s.resourceId),['theme.css']);
   });
+  test(bundler+' 지연 스타일과 소유 청크는 같은 빌드에서 수집한다',async t=>{
+    const {dir,project}=fixture(t);
+    writeFileSync(join(project,'App.jsx'),"export default function App(){return <button onClick={()=>import('./panel')}/>}");
+    writeFileSync(join(project,'panel.js'),"import './late.css';globalThis.loaded=1;");
+    const original='p { color: green }';
+    writeFileSync(join(project,'late.css'),original);
+    const plan=await create({project});
+    const result=await run(plan.config);
+    if (bundler==='vite') {
+      const panel=[result].flat().flatMap(r=>r.output).find(chunk=>chunk.facadeModuleId===join(project,'panel.js'));
+      assert.ok(panel);
+      Object.defineProperty(panel,'facadeModuleId',{value:null});
+    }
+    writeFileSync(join(project,'late.css'),'p { color: red }');
+    const out=join(dir,'out');
+    const report=await plan.write(result,out);
+    assert.equal(readFileSync(join(out,'late.css'),'utf8'),original);
+    const [{chunkId,imports}]=report.deferredStyles;
+    assert.deepEqual(imports.map(s=>s.resourceId),['late.css']);
+    assert.notEqual(chunkId,'app.js');
+    assert.match(readFileSync(join(out,chunkId),'utf8'),/loaded/);
+  });
   test(bundler+' 다른 빌드 결과와 계산된 경로를 거부한다',async t=>{
     const {dir,project}=fixture(t);
     const target={project,platform:'ios',applicationId:'example',runtimeId:'dev'};

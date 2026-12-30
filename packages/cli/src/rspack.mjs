@@ -54,6 +54,14 @@ export class SpinonRspackPlugin {
         this.result = compilation;
         this.files = Object.fromEntries(Object.entries(assets).map(([file,asset])=>[file,asset.source().toString()]));
         this.resources = Array.from(compilation.modules,m=>m.resource).filter(Boolean);
+        if (this.boundary.styles && !this.png) {
+          this.owners=new Map();
+          for (const m of compilation.modules) {
+            if (!m.resource || !m.resource.startsWith(compiler.context+'/') || m.resource.includes('/node_modules/')) continue;
+            const chunks=Array.from(compilation.chunkGraph.getModuleChunksIterable(m));
+            this.owners.set(m.resource,chunks.flatMap(c=>Array.from(c.files)).filter(id=>id.endsWith('.js')));
+          }
+        }
       });
     });
     // 유효성 검사를 마친 뒤 CLI만 새 출력 경로에 파일을 쓴다.
@@ -137,7 +145,7 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       });
     }
     const files=plugin.files;
-    if (graph) return {files,moduleIds:plugin.resources};
+    if (graph) return {files,moduleIds:plugin.resources,owners:plugin.owners};
     demand(files && Object.keys(files).length===2 && files['app.js'] && files['app.js.map'],
       'BUILD','Rspack은 단일 JS 번들과 소스맵만 허용합니다.');
     return {code:files['app.js'],map:files['app.js.map'],moduleIds:plugin.resources};

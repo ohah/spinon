@@ -103,7 +103,7 @@ for (const bundler of ['vite','rspack']) {
     save('last.css',face);
     await assert.rejects(build(),at('last.css'));
   });
-  test(bundler+' 지연 JS가 진입 시 적용한 스타일만 다시 쓸 수 있다',async t=>{
+  test(bundler+' 지연 JS의 공유 스타일과 웹에서 처음 적용할 스타일을 구분한다',async t=>{
     const {save,build}=setup(t,bundler);
     const entry=source=>save('App.jsx',source+';export default function App(){return <button onClick={open}>Open</button>}');
     const open="const open=()=>import('./src/labels')";
@@ -139,10 +139,17 @@ for (const bundler of ['vite','rspack']) {
     assert.ok(map.sourcesContent[map.sources.indexOf(source)].includes('spm_3_box_btn'));
     assert.ok(maps.every(m=>m.sources.every(s=>!s.startsWith('/') && !s.includes('..'))));
     entry("import './base.css';"+open);
-    await assert.rejects(build(),at('src/labels.js',2));
+    const partial=await build();
+    const pending=await webChunks(partial);
+    assert.deepEqual(pending.deferredStyles[0].imports.map(i=>[i.resourceId,i.file,i.line,i.column]),
+      [['spm-box.css','src/labels.js',2,19]]);
+    assert.equal(partial.files['app.css'],'@import "./base.css";\n');
+    for (const platform of ['android','ios']) await assert.rejects(build(platform),at('src/labels.js',2));
     save('identical.css',base);
     entry("import './identical.css';import './box.module.css';"+open);
-    await assert.rejects(build(),at('src/labels.js',1));
+    const different=await build();
+    assert.deepEqual((await webChunks(different)).deferredStyles[0].imports.map(s=>s.resourceId),['base.css']);
+    for (const platform of ['android','ios']) await assert.rejects(build(platform),at('src/labels.js',1));
     entry("import './base.css';import './box.module.css';"+open);
     save('src/labels.js',"export const load=()=>import('../base.css')");
     await assert.rejects(build(),at('src/labels.js',1));
@@ -162,7 +169,7 @@ for (const bundler of ['vite','rspack']) {
       await assert.rejects(build(),at('App.jsx',2));
     }
     entry("export const open=()=>import('./src/part')");
-    await assert.rejects(build(),at('src/part.jsx',1));
+    for (const platform of ['android','ios']) await assert.rejects(build(platform),at('src/part.jsx',1));
     entry("import './base.css'");
     for (const body of [Buffer.from([255]),' '.repeat(1048576),'@import "./base.css";', 'p{background:url(x)}']) {
       save('base.css',body);

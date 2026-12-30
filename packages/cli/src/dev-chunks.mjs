@@ -9,6 +9,7 @@ export async function developmentChunks(directory,platform,bundler,storageId,web
   const {files,shell,images,css,font,sheets,diagnostics,execution}=result;
   const report={renderer:'document',platform,bundler:result.bundler,diagnostics,execution,
     ...(result.styleImports && {styleImports:result.styleImports}),
+    ...(result.deferredStyles && {deferredStyles:result.deferredStyles}),
     files:Object.keys(files).sort().map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};
   let bundle;
   if (platform==='web') {

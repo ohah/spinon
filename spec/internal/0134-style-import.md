@@ -23,7 +23,7 @@ React 문서 앱의 프로덕션 청크와 같은 방식으로 다시 빌드하�
 - [정적 의존성 수집](../../packages/cli/src/script-styles.mjs)은 Vite의 모듈별 importedIds와 Rspack의 순서 있는 ESM 가져오기·재내보내기 연결을 따른다. App.jsx에서 시작해 깊이 우선으로 검사한다. 순환 모듈은 다시 방문하지 않는다. 같은 CSS의 JS 참조가 여럿이면 첫 위치에 한 번만 넣는다.
 - 출력 보고의 선택 필드 `styleImports`에 첫 참조의 프로젝트 상대 file, 1부터 센 line·column, specifier와 resourceId를 적용 순서대로 기록한다. 열은 경로 문자열의 여는 따옴표 위치다. 이 정보는 모바일 매니페스트의 스키마를 바꾸지 않는다.
 - 진입 스타일 app.css의 첫 부분에 자식 파일을 순서대로 가져오는 지시문을 만든다. 자동으로 읽는 App.css는 마지막에 적용한다. 명시적으로 가져오면 그 위치에만 적용하고, 뒤에 다른 JS 스타일이 있을 때만 App.css의 자원 이름으로 spinon-entry.css를 예약한다. App.css가 없어도 자식 참조가 있으면 진입 파일을 만든다.
-- 생성된 지시문도 기존 파일 수와 합계 한도에 포함한다. CSS 안의 중복·순환 참조는 계속 거부한다. 파일명은 위의 규칙과 App.css만 허용한다. 별칭이나 쿼리, 패키지에서 가져오는 CSS, 전역 CSS의 값 바인딩, 동적 CSS 요청과 지연 청크에서만 사용하는 스타일은 지원하지 않는다. 빌드 시 검증할 수 없는 스타일 연결은 BUILD(6)다.
+- 생성된 지시문도 기존 파일 수와 합계 한도에 포함한다. CSS 안의 중복·순환 참조는 계속 거부한다. 파일명은 위의 규칙과 App.css만 허용한다. 별칭이나 쿼리, 패키지에서 가져오는 CSS, 전역 CSS의 값 바인딩과 CSS 자체의 동적 요청은 지원하지 않는다. 빌드 시 검증할 수 없는 스타일 연결은 BUILD(6)다.
 - [기준 화면과 두 번들러](evidence/c02-js-style-2026-12-30/README.md)에서 같은 클래스의 마지막 색과 각 파일이 정한 크기·위치를 대조했다. 모바일은 그래프와 변경된 객체를 비교했다.
 
 ## 지연 JS에서 스타일을 재사용할 때
@@ -41,8 +41,27 @@ export {btn}
 ```
 
 - [정적 의존성의 첫 적용](../../packages/cli/src/script-styles.mjs)에서 두 파일이 이미 들어갔다. 지연 모듈의 정적 import도 같은 루트 파일로 해석될 때만 이를 공유한다. 진입 JS의 CSS Modules가 composes로 가져온 모듈도 포함한다. 스타일 적용 순서와 첫 위치는 유지한다. 모바일에서 스타일은 계속 진입 청크가 소유한다.
-- 자동으로 읽은 App.css나 CSS 안의 @import만으로는 JS의 첫 참조가 성립하지 않는다. 내용이 같아도 경로가 다른 파일, 지연 모듈에서 처음 가져오는 스타일, CSS 자체의 동적 import, CSS 파일에서 직접 export하는 구문은 BUILD(6)다.
+- 자동으로 읽은 App.css나 CSS 안의 @import만으로는 JS의 첫 참조가 성립하지 않는다. 내용이 같아도 경로가 다르면 별도 파일이다. 모바일에서 지연 모듈이 처음 가져오는 스타일은 BUILD(6)다. CSS 자체의 동적 import와 CSS 파일에서 직접 export하는 구문은 세 플랫폼에서 모두 BUILD(6)다.
 - 기존 JS 바인딩을 다른 JS에서 가져갈 수 있다. Vite의 소스맵은 `spinon/sheet/box.module.css.js`, Rspack은 `box.module.css`에 생성한 JS를 기록한다. Vite의 내부 주소는 앱에서 직접 참조할 수 없다. [두 번들러와 기준 HTML](evidence/c02-shared-styles-2026-12-30/README.md)에서 버튼을 두 번 누르는 동안 적용 순서를 대조했다.
+
+## 웹 지연 모듈의 전용 스타일
+
+```js
+// App.jsx
+import './base.css'
+const open = () => import('./panel.js')
+
+// panel.js
+import './base.css'
+import './panel.css'
+export const color = getComputedStyle(document.querySelector('button')).color
+```
+
+- 웹 문서 청크에서 base.css는 처음부터, panel.css는 open을 호출할 때만 요청한다. 보고서의 `styleImports`에는 base.css만 기록한다. 선택 필드 `deferredStyles`의 각 항목에는 출력 JS의 `chunkId`와 같은 형식의 참조 목록 `imports`를 기록한다. 진입 스타일이 없으면 app.css를 만들지 않는다.
+- [의존성 순회](../../packages/cli/src/style-order.mjs)는 지연 진입점의 정적 연결과 클래스 조합을 따라가고 이미 진입점에 있는 파일을 제외한다. 모든 CSS를 합쳐 기존 한도를 지킨다. 생성한 가져오기 지시문과 진입 파일 한 자리도 포함한다. 최종 JS에서 지연 요청을 확인할 수 없거나 정적 경로가 먼저 같은 청크를 실행할 수 있으면 BUILD(6)다.
+- [웹 로더](../../packages/cli/src/web-style-loader.mjs)는 같은 출력 폴더에서 처음 요청한 순서로 link를 두고 해당 묶음의 CSS가 모두 준비된 뒤 적용한다. 그 다음 JS를 가져온다. 동시 요청은 같은 파일을 공유한다. 이미 적용한 스타일은 페이지에 남으며 다음 요청에서 순서를 바꾸지 않는다.
+- 스타일을 읽지 못하면 해당 import의 Promise를 거부한다. 성공한 파일은 재사용하고 다음 호출에서 실패한 link만 같은 자리에 교체한다. 이미 적용한 다른 묶음의 스타일은 유지한다. 스타일 적용 뒤 JS 실행 자체가 실패한 경우의 스타일 취소나 이미지·글꼴의 디코드 완료는 보장하지 않는다.
+- [브라우저 확인](evidence/c02-web-lazy-css-2026-12-30/README.md)에서 두 번들러의 대기, 실패, 재시도와 모듈 평가 시점을 비교했다. 모바일에서 진입점과 공유하지 않는 panel.css는 panel.js의 가져오기 위치에서 거부한다.
 
 ## CSS Modules의 로컬 클래스
 

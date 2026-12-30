@@ -130,7 +130,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   directory = projectRoot(directory);
   const {shell,css} = renderer ? appShell(directory,graph && platform!=='web') : {};
   const png=graph && platform!=='web' && renderer==='document' ? pngModules(directory) : undefined;
-  const styles=graph && renderer ? scriptStyles(directory,css,png) : undefined;
+  const styles=graph && renderer ? scriptStyles(directory,css,png,platform==='web') : undefined;
   demand(['vite','rspack'].includes(bundler),'USAGE','번들러는 vite 또는 rspack입니다.');
   const mobile = platform !== 'web';
   const start = performance.now();
@@ -241,14 +241,14 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
     if (graph) {
-      const {result:style,styleImports,webCss}=styles?.read() ?? {};
+      const {result:style,styleImports,webCss,deferredStyles}=styles?.read(chunk.owners) ?? {};
       const page=styleImports && !mobile ?
         shell.replace('<style>'+css+'</style>',()=>'<style>'+webCss+'</style>') : shell;
       return {files:chunk.files,bundler,platform,
         ...(png ? {images:png.files,...style}:style?.font || style?.sheets ?
           {font:style.font,sheets:style.sheets,css:webCss}:{}),
         ...(renderer ? {shell:page} : {}),...(styleImports && {styleImports}),
-        ...boundary.result()};
+        ...(deferredStyles && {deferredStyles}),...boundary.result()};
     }
     if (part?.host) return {code:chunk.code, modules};
     if (part?.key && checked.size !== part.sources.size) return { refresh: null };

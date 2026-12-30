@@ -1,0 +1,423 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "key": "reference",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Start++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Start+++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 1,
+        "child.css": 1,
+        "panel.js": 1
+      }
+    },
+    {
+      "key": "vite",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Start++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Start+++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 1,
+        "child.css": 1,
+        "chunk-BTfRwN4d.js": 1
+      }
+    },
+    {
+      "key": "vite-retry-panel.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 2,
+        "child.css": 1,
+        "chunk-BTfRwN4d.js": 1
+      }
+    },
+    {
+      "key": "vite-retry-first.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 2,
+        "panel.css": 1,
+        "child.css": 1,
+        "chunk-BTfRwN4d.js": 1
+      }
+    },
+    {
+      "key": "vite-retry-child.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 2,
+        "child.css": 2,
+        "chunk-BTfRwN4d.js": 1
+      }
+    },
+    {
+      "key": "rspack",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Start++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Start+++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 1,
+        "child.css": 1,
+        "chunk-2.js": 1
+      }
+    },
+    {
+      "key": "rspack-retry-panel.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 2,
+        "child.css": 1,
+        "chunk-2.js": 1
+      }
+    },
+    {
+      "key": "rspack-retry-first.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 2,
+        "panel.css": 1,
+        "child.css": 1,
+        "chunk-2.js": 1
+      }
+    },
+    {
+      "key": "rspack-retry-child.css",
+      "before": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "waiting": {
+        "text": "Start",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "rejected": {
+        "text": "Failed",
+        "width": 116,
+        "height": 40,
+        "color": "rgb(255, 0, 0)",
+        "seen": null,
+        "count": 0
+      },
+      "active": {
+        "text": "Failed+",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "again": {
+        "text": "Failed++",
+        "width": 84,
+        "height": 48,
+        "color": "rgb(0, 128, 0)",
+        "seen": "rgb(0, 128, 0)",
+        "count": 1
+      },
+      "requests": {
+        "first.css": 1,
+        "panel.css": 2,
+        "child.css": 2,
+        "chunk-2.js": 1
+      }
+    }
+  ],
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468"
+}

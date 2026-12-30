@@ -5,12 +5,13 @@ import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
 import { compile } from './bundle.mjs';
+import { installDeferredStyles } from './deferred-styles.mjs';
 import { saveGraphAnalysis,saveWebAnalysis } from './analysis.mjs';
 import { Diagnostic, demand } from './common.mjs';
 import { digest, writeLocalGraph } from './graph-files.mjs';
 
 // 진입점과 모든 청크를 같은 디렉터리에 출력한다. 번들러가 남긴 지정자를 그대로 기록한다.
-function dependencies(file, code, names, images, assets) {
+function dependencies(file, code, names, images, assets, capture) {
   let ast;
   try { ast = parse(code,{sourceType:'module',createImportExpressions:true}); }
   catch { throw new Diagnostic('BUILD','최종 파일을 ESM으로 읽을 수 없습니다.',{file}); }
@@ -25,9 +26,11 @@ function dependencies(file, code, names, images, assets) {
     const specifier = node.source.value;
     if (node.phase || node.options || node.attributes?.length || node.source.type !== 'StringLiteral' ||
         !specifier.startsWith('./') || !names.has(specifier.slice(2))) reject(node);
+    capture?.request(kind,specifier.slice(2),node.start);
     edges.set(kind+':'+specifier, {kind,specifier,chunkId:specifier.slice(2)});
   }
   babel.default(ast,{
+    ...(capture && {Identifier({node}) { capture.identifiers.add(node.name); }}),
     ImportDeclaration:add,ExportAllDeclaration:add,ExportNamedDeclaration:add,ImportExpression:add,
     StringLiteral({node}) {
       if (!images || !node.value.startsWith(prefix)) return;
@@ -188,11 +191,12 @@ export async function webChunks(result,storageId) {
   demand(names.has('app.js') && keys.length===names.size*2 &&
     Array.from(names).every(k=>typeof files[k]==='string' && typeof files[k+'.map']==='string'),
     'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
-  for (const name of names) dependencies(name,files[name],names);
+  if (!report.deferredStyles) for (const name of names) dependencies(name,files[name],names);
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
   if (font || sheets) {
     if (sheets) {
       for (const [name,{source,webSource,pictures=[]}] of sheets) {
+        if (name==='app.css' && !css && report.deferredStyles) continue;
         for (const picture of pictures) {
           if (Object.hasOwn(files,picture.name)) {
             demand(picture.bytes.equals(files[picture.name]),'BUILD','웹 PNG의 내용이 다릅니다.');
@@ -212,7 +216,10 @@ export async function webChunks(result,storageId) {
       files[font.name]=font.bytes;
       keys.push(font.name);
     }
-    files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
+    if (css) files['index.html']=files['index.html'].replace('<style>'+css+'</style>','<link rel="stylesheet" href="./app.css">');
+  }
+  if (report.deferredStyles) {
+    keys.push(...installDeferredStyles(files,names,report.deferredStyles,dependencies));
   }
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
   const metadata={...report,analysis:'analysis.json',renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
