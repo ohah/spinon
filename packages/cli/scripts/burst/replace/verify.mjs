@@ -51,9 +51,23 @@ function inspect(folder,run,bundler,profile,platform){
   const pid=first.scene.pid;
   const detailed=replaced&&!prior;
   const sampled=(cancel&&platform==='android')||detailed;
+  // 이전 기록에는 누름 표시 복원 제출이 없다. 현재 Android 시험은 호출마다 복원 한 번을 검사한다.
+  const restores=platform==='android'&&(pan||cancel)&&!prior;
+  const ends=restores?[1,4,6,8]:[1,3,4,5];
+  const chosen=restores?[2,5,7]:[2,4,5];
   // 제출, 검사 파일 작성, 세션 관찰은 서로 다른 순번이다. 제어 순번까지 함께 대조한다.
   const skipped=Number(detailed&&platform==='android'&&changed.scene.frame===2);
-  if(sampled){
+  if(sampled&&restores){
+    // 도구는 중간 제출을 놓칠 수 있지만 각 입력이 끝난 장면은 관찰해야 한다.
+    let last=0;
+    for(const [index,row] of run.published.entries()){
+      const frame=row[2];
+      assert(positive(frame)&&frame>last&&frame<=8);
+      assert.deepEqual(row,[1,index+1,frame,frame+1]);
+      last=frame;
+    }
+    assert.equal(last,8);
+  }else if(sampled){
     // 개발 루프의 직전 관찰과 현재 관찰 사이에 타이머가 버튼을 바꾸면 두 번째 제출만 빠질 수 있다.
     assert(Array.isArray(run.published));
     const frames=run.published.length===4?[1,3,4,5]:[1,2,3,4,5];
@@ -62,7 +76,7 @@ function inspect(folder,run,bundler,profile,platform){
       1,i+1,n-(i?skipped:0),first.scene.sceneKey.sequence+n-1,
     ]));
   }
-  let previous=[];
+  let previous=[],observed=0;
   const events=['start'];
   for(const step of steps){
     const {action,labels,button,ui,scene,frames}=step;
@@ -101,7 +115,8 @@ function inspect(folder,run,bundler,profile,platform){
     assert.equal(frames.trace.length,!replaced||initial?3:4);
     const row=prior?[3,2,3]:[3,2-skipped,3-skipped,codes[profile]];
     assert.deepEqual(refused,!replaced||initial?undefined:[row]);
-    const frame=initial?1:action==='removed'?5:tapped?4:3;
+    const pressed=initial?0:action==='removed'?3:tapped?2:1;
+    const frame=ends[pressed];
     assert.equal(submissions.length,frame);
     assert(positive(scene.frame)&&scene.frame<=16);
     assert.deepEqual(submissions.slice(0,previous.length),previous);
@@ -113,7 +128,6 @@ function inspect(folder,run,bundler,profile,platform){
       assert.equal(row.length,9);
       selections.push(row);
     }
-    const pressed=initial?0:action==='removed'?3:tapped?2:1;
     const direct=pressed+Number(!initial&&replaced);
     const unavailable=cancel&&platform==='ios'&&action!=='start'?(initial?2:3):0;
     assert.deepEqual(ui,{pid,attempts:direct+unavailable,direct,queued:0,full:0,unavailable,
@@ -123,11 +137,17 @@ function inspect(folder,run,bundler,profile,platform){
     if(sampled){
       assert(positive(scene.revision));
       assert.deepEqual(run.published[scene.revision-1],[1,scene.revision,scene.frame,scene.sceneKey.sequence]);
+    }else if(restores){
+      // pan은 전체 관찰 기록을 남기지 않는다. 같은 화면과 다음 화면에서 가능한 관찰 횟수만 대조한다.
+      assert(positive(scene.revision));
+      const advance=scene.revision-observed;
+      assert(action==='pan'?advance===0:advance>0&&advance<=frame-(pressed?ends[pressed-1]:0));
+      observed=scene.revision;
     }else assert.equal(scene.revision,frame);
     const key=first.scene.sceneKey;
-    const delta=Math.min(frame-1,3);
+    const delta=[0,2,3,3][pressed];
     assert.deepEqual(scene.sceneKey,{...key,sequence:key.sequence+frame-1,
-      style:key.style+Number(profile==='resize'&&!initial),
+      style:key.style+(restores?2*pressed:Number(profile==='resize'&&!initial)),
       document:key.document+delta,render:key.render+delta});
     assert.equal(selections.length,pressed);
     if(!initial){
@@ -136,10 +156,17 @@ function inspect(folder,run,bundler,profile,platform){
       for(const [i,row] of selections.entries()){
         const {sceneKey}=expected[i];
         assert([sceneKey.sequence,sceneKey.generation,sceneKey.document,sceneKey.render].every(positive));
-        assert.equal(row[1],[2,4,5][i]);
+        assert.equal(row[1],chosen[i]);
         const control=pan?selections[0][2]:1;
         if(pan)assert(positive(control)&&control>1);
-        const current=control+(i===0?0:i+1+Number(replaced)-skipped);
+        // controls()가 조회 도중 문서를 한 번 더 제출할 수 있다. 제어 순번은 complete()마다 하나다.
+        let current=control;
+        if(restores&&i){
+          const advance=row[2]-selections[i-1][2];
+          const submissions=ends[i]-ends[i-1];
+          assert(positive(row[2])&&(advance===submissions||advance===submissions-1));
+          current=row[2];
+        }else if(i)current+=ends[i]-1+Number(replaced)-skipped;
         assert.deepEqual(row.slice(2,4),[current,current]);
         assert.deepEqual(row.slice(4),[sceneKey.sequence,sceneKey.generation,sceneKey.document,sceneKey.render,
           // 핸들러를 제거해도 버튼은 선택된다. 호출 수와 문서 버전은 그대로다.
@@ -171,6 +198,12 @@ export function verifyReplacement(folder,bundler,profile,platform){
     s=>{s[1].frames.trace.pop();},
     s=>{s[1].frames.trace[3].push([3,2,3]);},
     ...[0,1,2].map(index=>s=>{s[1].frames.trace[3][0][index]++;}),
+  );
+  if(platform==='android'&&['cancel','pan'].includes(profile)&&!recordedFrameSources(folder,platform))changes.push(
+    s=>{s.at(-1).frames.trace[2][6][3]++;},
+    s=>{s.at(-1).frames.trace[2][6].splice(2,2,1,1);},
+    s=>{s[2].scene.sceneKey.style--;},
+    s=>{s.at(-1).frames.trace[2].pop();},
   );
   if(reasonProfiles.includes(profile)&&!recordedFrameSources(folder,platform))changes.push(
     s=>{s[1].scene.revision++;},

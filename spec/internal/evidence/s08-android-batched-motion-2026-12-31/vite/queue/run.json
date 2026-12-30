@@ -1,0 +1,2037 @@
+{
+  "version": "0.1.0-draft",
+  "device": {
+    "release": "17",
+    "sdk": "37",
+    "abi": "arm64-v8a"
+  },
+  "bundler": "vite",
+  "suite": "queue",
+  "sources": {
+    "app.h": "3b79be8f8f0438090398c005f998b1eb6c272e1edd8191436f87e5c140304a2d",
+    "tap_frames.h": "e586afe2c946952ff637b8fdfed9181a9a7850c60e7470d8e6f72d58c461a1bb",
+    "tap_history.rs": "af14c6347e4ec9967930f79f6227004434d996273917bd62d904fecf3afe2098",
+    "controls.rs": "ee5f53d99cac215046f4ae296a6b583e3d70e52462c2769b1c8551d658edd5da",
+    "tap_probe.rs": "f1361b926887cbd96687c210dff900e3fdd21dfd47b662aa9a1244417afc57d2",
+    "../replace/spinon.json": "8de0419987676d7e6bd2a5a177a630935d67683cc40f0afc3fd1e6ace9650bcf",
+    "../replace/App.css": "153fc8584e3a45c648cc49a0911701fcdcff044925f4ca2bd5dd6c9a8c5ebe3e",
+    "App.jsx": "873273eb4bdcfb8e48ff2c0554a074968013462b11fe250948b128ca033b5ef5",
+    "capture.mjs": "2e421c0138c57efda72ebafcdd97d059d4b4858e959e617284177c20e75db2db",
+    "MotionTestSurface.java": "39f66178d6b92b36ed2a69ddbfe72495aec7411bba2004ea35da58095526c59e",
+    "../../../native/SpinonActivity.java": "1beb46a8ea593072d6fce79cbaed88c09e2097ccf56cffc3a3fd23831ceed4b0",
+    "../../../native/SpinonPendingTaps.java": "f76c7005898205a7739db93897811c848fd30bd2b9749a60b3d112b74d8be917",
+    "../../../../../spikes/js-compat/counter-app/build.sh": "f81794473c2b91c19c0add216d5fc7d8a2c0f80c872f14ea544a5d344c04aa16"
+  },
+  "steps": [
+    {
+      "action": "start",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 0"
+      ],
+      "ui": {
+        "attempts": 0,
+        "direct": 0,
+        "unavailable": 0,
+        "queued": 0,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 0,
+        "taken": 0,
+        "depth": 0,
+        "peak": 0
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 1,
+        "revision": 1,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 2,
+          "render": 2,
+          "style": 0,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 2
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 1
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": null,
+      "png": "390a3efbcf9d6c0f7a2ef9f9887984347fef8f4223523b78a491592984646c19"
+    },
+    {
+      "action": "cancel",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 0"
+      ],
+      "ui": {
+        "attempts": 0,
+        "direct": 0,
+        "unavailable": 0,
+        "queued": 0,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 0,
+        "taken": 0,
+        "depth": 0,
+        "peak": 0
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 1,
+        "revision": 1,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 2,
+          "render": 2,
+          "style": 0,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 2
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 1
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 1,
+        "name": "cancel",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 3,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": true,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "390a3efbcf9d6c0f7a2ef9f9887984347fef8f4223523b78a491592984646c19"
+    },
+    {
+      "action": "multi",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 0"
+      ],
+      "ui": {
+        "attempts": 0,
+        "direct": 0,
+        "unavailable": 0,
+        "queued": 0,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 0,
+        "taken": 0,
+        "depth": 0,
+        "peak": 0
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 1,
+        "revision": 1,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 2,
+          "render": 2,
+          "style": 0,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 2
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 1
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 2,
+        "name": "multi",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 5,
+            "index": 1,
+            "pointers": 2,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 6,
+            "index": 1,
+            "pointers": 2,
+            "cancelled": true,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "390a3efbcf9d6c0f7a2ef9f9887984347fef8f4223523b78a491592984646c19"
+    },
+    {
+      "action": "queue-pan",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 1"
+      ],
+      "ui": {
+        "attempts": 2,
+        "direct": 1,
+        "unavailable": 0,
+        "queued": 1,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 1,
+        "taken": 0,
+        "depth": 0,
+        "peak": 1
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 3,
+        "revision": 2,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 3,
+          "render": 3,
+          "style": 2,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 4
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 2
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 3,
+        "name": "queue-pan",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 2,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ],
+              [
+                22,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              1,
+              1,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "4bd8f1ec4843af4960384392fb62ef2ebc32bb1890d854bb8bf1e5980d1c1209"
+    },
+    {
+      "action": "queue-cancel",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 2"
+      ],
+      "ui": {
+        "attempts": 4,
+        "direct": 2,
+        "unavailable": 0,
+        "queued": 2,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 2,
+        "taken": 0,
+        "depth": 0,
+        "peak": 1
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 5,
+        "revision": 3,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 4,
+          "render": 4,
+          "style": 4,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 6
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 2,
+              "failed": 0,
+              "full": 0,
+              "removed": 2
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 3
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4,
+            3,
+            3,
+            4,
+            1,
+            3,
+            3,
+            12
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 4,
+        "name": "queue-cancel",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              1,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              0,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              0,
+              1
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              1,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 3,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": true,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              1,
+              1
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              3,
+              3,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "3fdd4bd3adb7d3e1c621bf3f255bd8178c9aa04a1817e06779e426426e9daa03"
+    },
+    {
+      "action": "queue-multi",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 3"
+      ],
+      "ui": {
+        "attempts": 6,
+        "direct": 3,
+        "unavailable": 0,
+        "queued": 3,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 3,
+        "taken": 0,
+        "depth": 0,
+        "peak": 1
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 7,
+        "revision": 4,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 5,
+          "render": 5,
+          "style": 6,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 8
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 3,
+              "failed": 0,
+              "full": 0,
+              "removed": 3
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 4
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4,
+            3,
+            3,
+            4,
+            1,
+            3,
+            3,
+            12
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6,
+            5,
+            5,
+            6,
+            1,
+            4,
+            4,
+            12
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 5,
+        "name": "queue-multi",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              3,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              0,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              0,
+              1
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              1,
+              1
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 5,
+            "index": 1,
+            "pointers": 2,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              1,
+              1
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 6,
+            "index": 1,
+            "pointers": 2,
+            "cancelled": true,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              5,
+              5,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "dbe0d3609e35ada50c135bbfcf6236f2874107954b9d6d2caff1723e298278b3"
+    },
+    {
+      "action": "fresh",
+      "frame": {
+        "x": 225,
+        "y": 800,
+        "width": 630,
+        "height": 252
+      },
+      "labels": [
+        "결과 4"
+      ],
+      "ui": {
+        "attempts": 7,
+        "direct": 4,
+        "unavailable": 0,
+        "queued": 3,
+        "full": 0,
+        "expired": 0,
+        "stale": 0,
+        "cleared": 3,
+        "taken": 0,
+        "depth": 0,
+        "peak": 1
+      },
+      "scene": {
+        "pid": "23226",
+        "frame": 9,
+        "revision": 5,
+        "source": "gpu-submit",
+        "sceneKey": {
+          "generation": 1,
+          "document": 6,
+          "render": 6,
+          "style": 8,
+          "environment": 0,
+          "intrinsicSize": 0,
+          "scroll": 0,
+          "sequence": 10
+        },
+        "scheduler": {
+          "version": "0.1.0-draft",
+          "policy": "strict-priority-fifo",
+          "capacity": 64,
+          "peak": 1,
+          "depth": [
+            0,
+            0,
+            0
+          ],
+          "stopped": false,
+          "commands": {
+            "button": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "external": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "modules": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "presented": {
+              "accepted": 4,
+              "failed": 0,
+              "full": 0,
+              "removed": 4
+            },
+            "script": {
+              "accepted": 1,
+              "failed": 0,
+              "full": 0,
+              "removed": 1
+            },
+            "snapshot": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "style": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "text": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            },
+            "viewport": {
+              "accepted": 0,
+              "failed": 0,
+              "full": 0,
+              "removed": 0
+            }
+          },
+          "selected": {
+            "frame": 0,
+            "network": 0,
+            "settings": 0,
+            "timer": 5
+          }
+        }
+      },
+      "trace": [
+        23226,
+        false,
+        [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2,
+            2,
+            12
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4,
+            3,
+            3,
+            4,
+            1,
+            3,
+            3,
+            12
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6,
+            5,
+            5,
+            6,
+            1,
+            4,
+            4,
+            12
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8,
+            7,
+            7,
+            8,
+            1,
+            5,
+            5,
+            12
+          ],
+          [
+            1,
+            9
+          ]
+        ]
+      ],
+      "buttons": [
+        12
+      ],
+      "gesture": {
+        "pid": "23226",
+        "step": 6,
+        "name": "fresh",
+        "limit": 21,
+        "events": [
+          {
+            "from": "os",
+            "action": 0,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              7,
+              5,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              7,
+              7,
+              1,
+              0
+            ]
+          },
+          {
+            "from": "os",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              7,
+              7,
+              1,
+              0
+            ],
+            "handled": true,
+            "after": [
+              7,
+              7,
+              0,
+              0
+            ]
+          },
+          {
+            "from": "fixture",
+            "action": 1,
+            "index": 0,
+            "pointers": 1,
+            "cancelled": false,
+            "samples": [
+              [
+                0,
+                0
+              ]
+            ],
+            "before": [
+              7,
+              7,
+              0,
+              0
+            ],
+            "handled": true,
+            "after": [
+              7,
+              7,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "png": "4481de7ef3f9c564fb229cf5199d4859707c72f779853997d2a3ccc2e9021130"
+    }
+  ],
+  "apk": {
+    "sha256": "db0f30c9017e08b17531180f058fefd1d1aa616fd14c86d4e956f56defec6f98",
+    "dex": "2334b51a551951798dfd1766648c34874f2aa73bacee325f2feb2aa2dec90c34",
+    "found": [
+      "Ldev/spinon/counter/SpinonActivity;",
+      "Ldev/spinon/counter/MotionTestSurface;",
+      "spinon-motion.json"
+    ]
+  },
+  "exit": 0,
+  "published": [
+    [
+      1,
+      1,
+      1,
+      2
+    ],
+    [
+      1,
+      2,
+      3,
+      4
+    ],
+    [
+      1,
+      3,
+      5,
+      6
+    ],
+    [
+      1,
+      4,
+      7,
+      8
+    ],
+    [
+      1,
+      5,
+      9,
+      10
+    ]
+  ]
+}

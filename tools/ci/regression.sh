@@ -81,6 +81,7 @@ node packages/cli/scripts/selection-events/verify.mjs spec/internal/evidence/u06
 node packages/cli/scripts/composition/verify.mjs spec/internal/evidence/u06-readonly-2026-12-30/composition --current
 node packages/cli/scripts/verify-import-font.mjs spec/internal/evidence/c02-import-font-2026-12-29
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/c29-computed-display-2026-12-29 displays
+node packages/cli/scripts/burst/motion/verify.mjs spec/internal/evidence/s08-android-batched-motion-2026-12-31
 node packages/cli/scripts/burst/cancel/verify.mjs spec/internal/evidence/s08-ios-cancel-2026-12-29
 node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29
 node packages/cli/scripts/burst/cancel/verify.mjs --android spec/internal/evidence/s08-android-cancel-2026-12-29/repeat

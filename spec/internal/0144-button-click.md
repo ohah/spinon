@@ -71,6 +71,14 @@ Android의 표면 리스너는 취소가 들어오면 대기 중인 탭을 지�
 
 [검증 기록](evidence/s08-android-cancel-2026-12-29/README.md)은 입력 계수, 제출 프레임과 앱의 JS 호출 수를 별도로 기록한다. 개발 도구는 최신 트리를 관찰할 때마다 세션 revision을 하나씩 늘린다. GPU가 다음 프레임까지 제출한 뒤 읽으면 앞선 제출은 세션 로그에 없을 수 있다. 이 경우에도 실제 선택을 판정할 때는 GPU 제출과 당시 노드·제어 순번을 대조한다. 중복 종료는 시험에서만 보낸다. 실제 OS가 중복 종료를 보낸 빈도, 다른 손가락과 대기 중인 탭이 겹친 경우는 이 입력으로 알 수 없다.
 
+## Android에서 중간에 이동 한계를 넘은 접촉
+
+0.1.0-draft · 2026-12-31 · [계획](../../plan/s08-android-batched-motion.md) · [AVD 기록](evidence/s08-android-batched-motion-2026-12-31/README.md)
+
+한 손가락의 `ACTION_MOVE`는 [Android가 모은 이전 좌표](https://developer.android.com/reference/android/view/MotionEvent#batching)도 확인한다. 시작점에서 현재 좌표 또는 이전 좌표까지의 거리가 기기의 `getScaledTouchSlop()`을 한 번이라도 넘으면 대기 탭을 비우고 남은 접촉에서 탭을 만들지 않는다. 이때 손가락이 이미 시작점으로 돌아와 이동량이 0이어도 취소는 유지한다. 이동과 속도는 원래 이벤트로 처리하며 이전 좌표마다 별도 스크롤을 합성하지 않는다. 새 `ACTION_DOWN`부터 독립적으로 판정한다.
+
+예를 들어 한계가 21px일 때 가로 21px 이동 후 복귀하면 다른 조건을 만족하는 탭을 한 번 호출한다. 22px까지 갔다가 복귀하거나 가로와 세로로 각각 15.75px 이동한 경우는 탭 시도와 호출이 모두 0이다. 취소한 접촉 뒤 중복 종료가 들어와도 호출을 추가하지 않는다. 이 규칙은 Android 단일 문서 앱에서 시험했다. 다른 플랫폼의 이동 한계나 실제 입력의 묶음 빈도는 이 값으로 정하지 않는다.
+
 ## 웹 입력과 표시 기록
 
 0.1.0-draft · [비교 계획](../../plan/s08-web-presentation.md) · [시나리오](../0009-conformance-scenarios.md#웹-입력과-브라우저-표시) · [관찰 자료](evidence/s08-web-presentation-2026-12-30/README.md)

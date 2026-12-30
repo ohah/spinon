@@ -155,10 +155,19 @@ if [[ "$mode" = document ]]; then sources+=("$src/SpinonEmoji.java" "$src/Spinon
 if [[ "$android_cancel" = 1 ]]; then
   # 시험용 빌드에서도 터치 리스너 코드는 그대로 쓴다. 표면의 생성 지점 한 곳만 교체한다.
   [[ "$(grep -Fc 'SurfaceView surface = new SurfaceView(this);' "${sources[0]}")" = 1 ]]
-  sed 's/SurfaceView surface = new SurfaceView(this);/SurfaceView surface = new CancelTestSurface(this);/' \
+  motion="${SPINON_ENABLE_S08_ANDROID_MOTION_FIXTURE_TEST:-0}"
+  if [[ "$motion" = 1 || "$motion" = 2 ]]; then
+    queue=false
+    if [[ "$motion" = 2 ]]; then queue=true; fi
+    factory="new MotionTestSurface(this, $queue, () -> new long[]{shownRevision, downRevision, tracking ? 1 : 0, waitingTaps.isEmpty() ? 0 : 1})"
+    sources+=("$root/packages/cli/scripts/burst/motion/MotionTestSurface.java")
+  else
+    factory='new CancelTestSurface(this)'
+    sources+=("$root/packages/cli/scripts/burst/cancel/CancelTestSurface.java")
+  fi
+  sed "s/SurfaceView surface = new SurfaceView(this);/SurfaceView surface = $factory;/" \
     "${sources[0]}" > "$out/SpinonActivity.java"
   sources[0]="$out/SpinonActivity.java"
-  sources+=("$root/packages/cli/scripts/burst/cancel/CancelTestSurface.java")
 fi
 javac --release 17 -classpath "$jar" -d "$out/classes" "${sources[@]}"
 "$bt/d8" --lib "$jar" --min-api 30 --output "$out" "$out"/classes/dev/spinon/counter/*.class

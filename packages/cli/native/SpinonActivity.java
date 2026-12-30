@@ -91,7 +91,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
     private long shownRevision, downRevision, pressing;
     // 메인 큐에서만 접근한다. 실행 중인 한 건과 별도로 짧은 연타 세 건을 보관한다.
     private final SpinonPendingTaps waitingTaps = new SpinonPendingTaps();
-    private boolean ready, tracking, dragging, syncing;
+    private boolean ready, tracking, passedSlop, dragging, syncing;
     private FrameLayout frame;
     private final HashMap<Long,View> elements = new HashMap<>();
     private float x, y;
@@ -120,6 +120,16 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             int result = platformState(host, active, top, right, bottom, left, keyboard, scale);
             if (result != 0) complete(token, result > 0, false);
         });
+    }
+
+    // 한 번에 도착한 이동이 시작점으로 돌아와도 중간에 경계를 넘었다면 탭을 취소한다.
+    private boolean movedPastSlop(MotionEvent event, int slop) {
+        if (Math.hypot(event.getX() - x, event.getY() - y) > slop) return true;
+        if (event.getActionMasked() != MotionEvent.ACTION_MOVE) return false;
+        for (int i = 0; i < event.getHistorySize(); i++) {
+            if (Math.hypot(event.getHistoricalX(i) - x, event.getHistoricalY(i) - y) > slop) return true;
+        }
+        return false;
     }
 
     @Override public void onCreate(Bundle state) {
@@ -158,6 +168,7 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
                 if (velocity != null) velocity.recycle();
                 velocity = tracking ? VelocityTracker.obtain() : null;
                 if (tracking) velocity.addMovement(e);
+                passedSlop = false;
                 dragging = false;
                 return tracking;
             }
@@ -169,8 +180,9 @@ public final class SpinonActivity extends Activity implements SurfaceHolder.Call
             }
             if (!tracking) return true;
             velocity.addMovement(e);
-            float px = e.getX(), py = e.getY();
-            if (dragging || Math.hypot(px - x, py - y) > slop) {
+            if (!passedSlop) passedSlop = movedPastSlop(e, slop);
+            if (passedSlop) {
+                float px = e.getX(), py = e.getY();
                 waitingTaps.clear();
                 int dx = Math.round(x - px), dy = Math.round(y - py);
                 if (dx != 0 || dy != 0) {

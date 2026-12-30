@@ -20,8 +20,8 @@ export const catalog=[
     [cli+'check-mixed.mjs',d+'/empty','--verify'],[cli+'verify-dom.mjs',d,'mixed']]),
   make('CSS',['pass','fail','fail'],'블록 9개의 엄격 비교에서 모바일 기본 글꼴 이름이 다름',['s08-block'],d=>[
     [css+'verify.mjs',d]]),
-  make('INPUT',['partial','partial','partial'],'기본 웹 문서 앱은 교체 중 호출 0회, 변경 전과 browser 설정은 1회. 웹의 취소와 다중 접촉, 중복 종료 요청과 콜백 주입을 분리해 확인. Chrome 입력 144건 중 133건은 장면의 시작·표시 순번 일치. 8건은 순번 차이, 3건은 추가 그리기. 내부 선택 번호와 실기기 표시는 미검증. 모바일 연속 탭과 교체 기각 및 제출 확인. iOS와 Android의 취소와 시험용 중복 종료 확인. 모든 취소의 프레임은 미검증. 앱 링크와 버튼의 클릭 취소와 라우터 이동 확인. 단일 터치의 활성 경로와 표시 복원 및 비활성 버튼의 클릭 차단 확인',
-    ['s08-touch','s08-web-touch','s08-button-taps-2026-12-29','e07-touch-2026-12-29','e07-burst-touch-2026-12-29','s08-tap-frames-2026-12-29','s08-replaced-frame-2026-12-29','s08-ios-cancel-2026-12-29','j12-routed-click-2026-12-29','s08-android-cancel-2026-12-29','s08-web-terminal-2026-12-30','s08-web-presentation-2026-12-30','c20-tap-state-2026-12-30'],(d,guard,buttons,first,latest,frames,replaced,cancellation,routed,androidCancel,webTerminal,webPresentation,tap)=>[
+  make('INPUT',['partial','partial','partial'],'기본 웹 문서 앱은 교체 중 호출 0회, 변경 전과 browser 설정은 1회. 웹의 취소와 다중 접촉, 중복 종료 요청과 콜백 주입을 분리해 확인. Chrome 입력 144건 중 133건은 장면의 시작·표시 순번 일치. 8건은 순번 차이, 3건은 추가 그리기. 내부 선택 번호와 실기기 표시는 미검증. 모바일 연속 탭과 교체 기각 및 제출 확인. iOS와 Android의 취소와 시험용 중복 종료 확인. Android AVD의 이동 이력과 대기 중 이동·취소·두 손가락 입력 및 후속 탭을 확인. 모든 취소의 프레임은 미검증. 앱 링크와 버튼의 클릭 취소와 라우터 이동 확인. 단일 터치의 활성 경로와 표시 복원 및 비활성 버튼의 클릭 차단 확인',
+    ['s08-touch','s08-web-touch','s08-button-taps-2026-12-29','e07-touch-2026-12-29','e07-burst-touch-2026-12-29','s08-tap-frames-2026-12-29','s08-replaced-frame-2026-12-29','s08-ios-cancel-2026-12-29','j12-routed-click-2026-12-29','s08-android-cancel-2026-12-29','s08-web-terminal-2026-12-30','s08-web-presentation-2026-12-30','s08-android-batched-motion-2026-12-31','c20-tap-state-2026-12-30'],(d,guard,buttons,first,latest,frames,replaced,cancellation,routed,androidCancel,webTerminal,webPresentation,motion,tap)=>[
       ...both('gesture/check.mjs',d),...both('gesture/check.mjs',first),...both('gesture/check.mjs',latest),[cli+'guard/check.mjs',guard,'--verify'],[cli+'guard/mobile.mjs',guard,'--verify'],
       [cli+'guard/document.mjs',buttons,'--verify'],
       [cli+'burst/verify-frames.mjs',frames],[cli+'burst/replace/verify.mjs',replaced],
@@ -29,7 +29,8 @@ export const catalog=[
       [cli+'burst/cancel/verify.mjs',cancellation],[cli+'burst/cancel/verify.mjs','--android',androidCancel],
       [cli+'burst/cancel/verify.mjs','--android',androidCancel+'/repeat'],
       [cli+'guard/terminal/verify.mjs',webTerminal],
-      [cli+'guard/presentation/verify.mjs',webPresentation],[cli+'tap-state/verify.mjs',tap]]),
+      [cli+'guard/presentation/verify.mjs',webPresentation],
+      [cli+'burst/motion/verify.mjs',motion],[cli+'tap-state/verify.mjs',tap]]),
   make('ASYNC',['blocked','blocked','blocked'],'동기 조회와 콜백 순서를 확인했으며 공개 완료 신호 계약은 미정',
     ['s08-async','u02-async','u04-async-2026-12-29','d01-async-2026-12-29','j11-data-async-2026-12-29','u06-input-async-2026-12-29','j10-names-async-2026-12-29','u06-enter-async-2026-12-29','j12-routed-async-2026-12-29','s08-terminal-async-2026-12-30'],(...runs)=>runs.flatMap((dir,i)=>
       i===runs.length-1?bundlers.map(b=>[cli+'async/verify.mjs',dir,b,'web']):

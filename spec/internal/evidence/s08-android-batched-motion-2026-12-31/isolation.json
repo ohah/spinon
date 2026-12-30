@@ -1,0 +1,55 @@
+{
+  "product": {
+    "dev": false,
+    "probe": "1",
+    "cancel": "1",
+    "motion": "1",
+    "apk": {
+      "sha256": "70bf283c6442d723275cc88bef6909fb91417229109a7970b6e3bfb4182c00aa",
+      "dex": "3745c58a3176227d71e2f26891fac53e5c8a0fcfa15d07fc3f0d36ee63bd06db",
+      "found": [
+        "Ldev/spinon/counter/SpinonActivity;"
+      ]
+    }
+  },
+  "preview": {
+    "dev": true,
+    "probe": "0",
+    "cancel": "1",
+    "motion": "2",
+    "apk": {
+      "sha256": "8b23b9f347da3962ddc1e0947f68148298d55c49f002a16087f647e2cad6a2fe",
+      "dex": "3745c58a3176227d71e2f26891fac53e5c8a0fcfa15d07fc3f0d36ee63bd06db",
+      "found": [
+        "Ldev/spinon/counter/SpinonActivity;"
+      ]
+    }
+  },
+  "probe": {
+    "dev": true,
+    "probe": "1",
+    "cancel": "0",
+    "motion": "1",
+    "apk": {
+      "sha256": "dcd706e65e16d7aec656b1c63fc269eb445b4eeeb21f65ab0eeb223b44abae2b",
+      "dex": "3745c58a3176227d71e2f26891fac53e5c8a0fcfa15d07fc3f0d36ee63bd06db",
+      "found": [
+        "Ldev/spinon/counter/SpinonActivity;"
+      ]
+    }
+  },
+  "cancel": {
+    "dev": true,
+    "probe": "1",
+    "cancel": "1",
+    "motion": "0",
+    "apk": {
+      "sha256": "08294c37d95df92075680056cc1f95d9f3bf7e42486e6bce8cbf1dfca3b1120e",
+      "dex": "33f7a8858f9581121e8a1b55390203a202d1731fe76327812caaeee4c2764769",
+      "found": [
+        "Ldev/spinon/counter/SpinonActivity;",
+        "Ldev/spinon/counter/CancelTestSurface;"
+      ]
+    }
+  }
+}

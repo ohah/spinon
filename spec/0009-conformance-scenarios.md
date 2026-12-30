@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-image-boxes-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-android-batched-motion-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -94,7 +94,7 @@ node --test tools/conformance/check.test.mjs
 - **기대:** accepted tap은 같은 target에서 activation 1회, canceled pan/second-pointer cancel은 click 0회다. 각 event에는 input이 선택한 frame/revision과 target identity가 보존되고 새 문서의 다른 node로 재-targeting하지 않는다.
 - **negative control:** handler 제거 후 재호출, duplicate terminal, stale frame target, cancel 뒤 추가 move는 모두 0 activation이어야 한다.
 - **웹 문서 앱의 기본 동작** — [터치 대상 비교](../plan/s08-button-taps.md)에서 버튼이 교체되면 그 터치로 새 버튼을 호출하지 않는다. [Chrome 159의 변경 전후](internal/evidence/s08-button-taps-2026-12-29/README.md)에서 React·Vue·Svelte 기본 앱은 교체 중 0회, 같은 자리의 새 버튼을 다시 탭하면 1회다. browser 설정과 과거 자료는 재지정 1회를 그대로 대조한다. [후속 검사](internal/evidence/s08-web-terminal-2026-12-30/README.md)에서 Chrome은 취소 뒤 이동과 종료 및 중복 종료 요청을 거부했다. 별도 시험에서 콜백에 직접 전달한 늦은 클릭과 중복 클릭은 차단했다. 아래의 표시 기록을 추가해도 브라우저가 입력을 선택할 때 내부적으로 사용한 번호와 다른 엔진의 취소 경로는 확인하지 못해 부분 판정이다.
-- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 변경 전 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. [iOS의 취소와 중복 종료](internal/evidence/s08-ios-cancel-2026-12-29/README.md)는 길게 누르기 인식기의 취소와 메서드의 재호출을 구분해 확인했다. [Android의 취소와 중복 종료](internal/evidence/s08-android-cancel-2026-12-29/README.md)는 실제 표면에 취소가 전달된 뒤 시험용 종료 두 건과 첫 정상 탭의 추가 종료 한 건을 구별했다. 여러 접촉이나 대기 중인 탭과 겹치는 취소, 모든 취소의 프레임 ID와 실기기 검사는 남아 있다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
+- **플랫폼 상태:** [고정 입력](../plan/s08-touch.md)을 세 플랫폼에서 실행했다. [교체 중 호출](internal/evidence/s08-touch-2026-12-28/README.md)은 Android AVD와 iOS Simulator에서 0회, Chrome 159에서 1회다. 변경 전 기본 웹은 재지정 금지 조건에 실패했다. [웹 터치 보호](api/platform.md#웹-터치-중-버튼-교체)를 설치한 경우에는 [같은 입력에서 0회](internal/evidence/s08-web-touch-2026-12-28/README.md)다. [연속 탭 수정 뒤](internal/evidence/e07-touch-2026-12-29/README.md)와 [Android 연타 보류 변경 뒤](internal/evidence/e07-burst-touch-2026-12-29/README.md)에도 교체와 취소를 대조했다. 한 번 교체한 버튼과 일반 탭의 선택·제출은 아래 실험에서 확인했다. [iOS의 취소와 중복 종료](internal/evidence/s08-ios-cancel-2026-12-29/README.md)는 길게 누르기 인식기의 취소와 메서드의 재호출을 구분해 확인했다. [Android의 취소와 중복 종료](internal/evidence/s08-android-cancel-2026-12-29/README.md)는 실제 표면에 취소가 전달된 뒤 시험용 종료 두 건과 첫 정상 탭의 추가 종료 한 건을 구별했다. [Android의 왕복 이동](internal/evidence/s08-android-batched-motion-2026-12-31/README.md)은 중간에 한계를 넘은 접촉의 호출을 차단한다. 두 포인터, 취소와 보류 중인 탭을 시험용 표면에서 겹쳐 재현했고 이동 시점의 대기 폐기와 다음 탭의 제출을 확인했다. 각 OS가 직접 묶은 입력과 모든 취소의 프레임 ID, 실기기 검사는 남아 있다. 공개 event 이름·인자·전파·기본 취소·키보드 활성화 순서는 [0002](0002-ui-tree-events.md)의 미정 항목이며, 정하기 전 event-order 판정은 차단된다.
 
 #### 웹 입력과 브라우저 표시
 
