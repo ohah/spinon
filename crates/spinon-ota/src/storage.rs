@@ -233,16 +233,12 @@ impl Store {
         Ok(())
     }
 
-    pub(crate) fn replace(&mut self, path: &Path, data: &[u8]) -> Result<()> {
-        self.replace_if(path, data, |_| Ok(()))
-    }
-
     // 잠금을 소유한 동안만 쓴다. 임시 파일 동기화가 오래 걸릴 수 있으므로 교체 직전에도 확인한다.
     pub(crate) fn replace_if(
         &mut self,
         path: &Path,
         data: &[u8],
-        confirm: impl Fn(&Self) -> Result<()>,
+        mut confirm: impl FnMut(&Self) -> Result<()>,
     ) -> Result<()> {
         self.require_owner()?;
         confirm(self)?;
@@ -279,10 +275,23 @@ impl Store {
     }
 
     pub fn save(&mut self, expected: Option<&State>, next: &State) -> Result<()> {
-        let data = Self::record(next)?;
-        self.replace_if(&self.root.join("state.json"), &data, |store| {
-            store.confirm_record(expected)
+        self.save_if(next, |store| store.confirm_record(expected))
+    }
+
+    pub(crate) fn save_install(
+        &mut self,
+        current: &State,
+        next: &State,
+        mut check: impl FnMut() -> Result<()>,
+    ) -> Result<()> {
+        self.save_if(next, |store| {
+            check()?;
+            store.require_current(current)
         })
+    }
+
+    fn save_if(&mut self, next: &State, confirm: impl FnMut(&Self) -> Result<()>) -> Result<()> {
+        self.replace_if(&self.root.join("state.json"), &Self::record(next)?, confirm)
     }
 
     fn record(state: &State) -> Result<Vec<u8>> {
@@ -312,7 +321,7 @@ impl Store {
 
     #[cfg(feature = "local-publisher")]
     pub fn persist(&mut self, graph: &Snapshot, body: &[u8]) -> Result<usize> {
-        self.write_missing(graph, body, None)
+        self.write_missing(graph, body, None, || Ok(()))
     }
 
     pub fn snapshot(&self, config: &Config, signed: &Signed) -> Result<Snapshot> {

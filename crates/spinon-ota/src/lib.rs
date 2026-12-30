@@ -1,5 +1,6 @@
 //! 앱 전용 저장소에서 서명된 업데이트의 시작과 복구를 관리한다.
 mod error;
+mod install;
 #[cfg(feature = "local-publisher")]
 pub mod publisher;
 mod release;
@@ -7,11 +8,11 @@ mod storage;
 pub mod transfer;
 
 pub use error::{Error, Result};
-use release::{Release, Signed, digest};
+use release::{Signed, digest};
 use serde::{Deserialize, Serialize};
 use spinon_graph::{Host, Snapshot};
 use std::collections::VecDeque;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 pub use storage::ReclaimStats;
 use storage::Store;
@@ -236,86 +237,6 @@ impl Recovery {
         }
         self.state = next;
         Ok(())
-    }
-
-    /// 승인과 이전 버전의 연결을 먼저 확인하고, 저장된 바이트까지 읽은 뒤에만 시험 실행을 예약한다.
-    pub fn install(&mut self, directory: &Path, now: u64) -> Result<()> {
-        self.installable()?;
-        let signed = storage::signed(directory)?;
-        let release = signed.verify(&self.config)?;
-        self.check_candidate(&release, now)?;
-        if let Some(active) = &self.state.active {
-            self.store.snapshot(&self.config, active)?;
-        }
-        let (body, snapshot) =
-            storage::load(directory, &self.config.host, Some(&release.graph_sha256))?;
-        self.activate(signed, &release, &body, snapshot, || Ok(now))
-    }
-
-    fn installable(&self) -> Result<()> {
-        if self.builtin_only {
-            return Err(Error::State);
-        }
-        if self.running.is_some() || self.state.starting || self.state.trial {
-            return Err(Error::Busy);
-        }
-        Ok(())
-    }
-
-    fn check_candidate(&self, release: &Release, now: u64) -> Result<()> {
-        self.installable()?;
-        if release.sequence <= self.state.high_water
-            || self.state.blocked.contains(&release.snapshot_id)
-        {
-            return Err(Error::Replay);
-        }
-        if release.rollback_expires_at <= now {
-            return Err(Error::Expired);
-        }
-        if self.state.blocked.len() >= 256 {
-            return Err(Error::State);
-        }
-        let base = match &self.state.active {
-            Some(active) => {
-                let previous = active.verify(&self.config)?;
-                if previous.snapshot_id == release.snapshot_id {
-                    return Err(Error::Replay);
-                }
-                previous.graph_sha256
-            }
-            None => self.builtin_hash.clone(),
-        };
-        if release.base_sha256 != base || release.snapshot_id == self.builtin_id {
-            return Err(Error::Incompatible);
-        }
-        Ok(())
-    }
-
-    fn activate(
-        &mut self,
-        signed: Signed,
-        release: &Release,
-        body: &[u8],
-        snapshot: Snapshot,
-        mut clock: impl FnMut() -> Result<u64>,
-    ) -> Result<()> {
-        self.check_candidate(release, clock()?)?;
-        if snapshot.id() != release.snapshot_id || snapshot.entry(&self.config.feature).is_none() {
-            return Err(Error::Incompatible);
-        }
-        let mut next = self.state.clone();
-        next.previous = next.active.replace(signed);
-        next.trial = true;
-        next.high_water = release.sequence;
-        self.store.require_current(&self.state)?;
-        self.store
-            .stage(&snapshot, body, &next, self.staging_limit)?;
-        drop(snapshot);
-        self.store
-            .snapshot(&self.config, next.active.as_ref().ok_or(Error::State)?)?;
-        self.check_candidate(release, clock()?)?;
-        self.store.require_current(&self.state)?;
-        self.commit(next)
     }
 
     /// 미완료 상태는 지난 프로세스가 첫 실행을 마치지 못한 흔적이다.

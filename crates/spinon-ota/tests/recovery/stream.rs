@@ -379,17 +379,23 @@ fn quota_and_newer_state_at_activation_leave_the_old_pointer_untouched() {
     let a = r.begin(11).unwrap();
     r.observe(a.attempt, true, true, 11).unwrap();
     let current = fs::read(&state).unwrap();
-    let mut calls = 0;
+    let mut replaced = false;
+    let graphs = app.config().root.join("graphs");
     assert_eq!(
         r.install_stream(&bytes[..], TIME, || {
-            calls += 1;
-            if calls == 3 {
+            if !replaced
+                && fs::read_dir(&graphs)
+                    .unwrap()
+                    .any(|f| f.unwrap().file_name() != ".pending")
+            {
+                replaced = true;
                 fs::write(&state, &original).unwrap();
             }
             Ok(11)
         }),
         Err(Error::State)
     );
+    assert!(replaced);
     assert_eq!(fs::read(&state).unwrap(), original);
     assert_eq!(r.high_water(), 0);
     assert_eq!(r.reclaim(true), Err(Error::State));
@@ -447,6 +453,8 @@ fn packaged_graph_pins_base_across_stream_reclaim_and_interrupted_trial() {
     assert_eq!(r.report().unwrap().reason, Failure::Interrupted);
 }
 
+#[path = "stream/commit.rs"]
+mod commit;
 #[path = "stream/limit.rs"]
 mod limit;
 #[cfg(unix)]

@@ -66,10 +66,11 @@ impl Store {
         body: &[u8],
         next: &State,
         limit: u64,
+        check: impl FnMut() -> Result<()>,
     ) -> Result<()> {
         let mut budget = Budget::read(&self.root, limit)?;
         budget.charge(Self::record(next)?.len())?;
-        self.write_missing(graph, body, Some(budget))?;
+        self.write_missing(graph, body, Some(budget), check)?;
         Ok(())
     }
 
@@ -78,6 +79,7 @@ impl Store {
         graph: &Snapshot,
         body: &[u8],
         mut budget: Option<Budget>,
+        mut check: impl FnMut() -> Result<()>,
     ) -> Result<usize> {
         let objects = self.root.join("objects");
         let graphs = self.root.join("graphs");
@@ -107,7 +109,10 @@ impl Store {
             written += usize::from(object);
         }
         for (path, data) in pending {
-            self.replace(&path, data)?;
+            self.replace_if(&path, data, |store| {
+                check()?;
+                store.require_owner()
+            })?;
         }
         Ok(written)
     }

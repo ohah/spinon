@@ -1,0 +1,3 @@
+assertion `left == right` failed: .pending seen=false
+  left: Ok(Summary { snapshot_id: "B", wire_bytes: 985, fetched_objects: 1, reused_objects: 0, gzip_objects: 0, fetched_bytes: 19 })
+ right: Err(Expired)

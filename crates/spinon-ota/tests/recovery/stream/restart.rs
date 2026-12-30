@@ -6,13 +6,29 @@ use std::time::Instant;
 
 const CHILD: &str = "SPINON_OTA_RESTART_TEST_CASE";
 
+fn pending(phase: &str) -> Option<&'static str> {
+    match phase {
+        "object-sync" => Some("local/objects/.pending"),
+        "graph-sync" => Some("local/graphs/.pending"),
+        "state-sync" => Some("local/.pending"),
+        _ => None,
+    }
+}
+
 // 이 프로세스는 임시 디렉터리를 소유하지 않는다. 부모가 종료 상태를 확인한 뒤 정리한다.
 fn trial(phase: &str) {
     let public_key = fs::read("test.pub").unwrap().try_into().unwrap();
     let mut recovery = Recovery::open(App::config_at(Path::new("."), public_key)).unwrap();
     for id in ["B", "C"] {
         let input = fs::File::open(format!("{id}.spu")).unwrap();
-        recovery.install_stream(input, TIME, || Ok(10)).unwrap();
+        recovery
+            .install_stream(input, TIME, || {
+                if id == "C" && pending(phase).is_some_and(|path| Path::new(path).exists()) {
+                    signal_and_wait(0);
+                }
+                Ok(10)
+            })
+            .unwrap();
         if id == "B" {
             let b = recovery.begin(10).unwrap();
             assert_eq!(b.snapshot.id(), "B");
@@ -43,6 +59,10 @@ fn trial(phase: &str) {
             _ => panic!("알 수 없는 종료 위치 {phase}"),
         }
     }
+    signal_and_wait(attempt);
+}
+
+fn signal_and_wait(attempt: u64) -> ! {
     // 목표 지점에 도착한 사실만 알린다. 저장소나 실행 핸들을 정상 해제하지 않는다.
     fs::write("entered.tmp", attempt.to_string()).unwrap();
     fs::rename("entered.tmp", "entered").unwrap();
@@ -50,7 +70,7 @@ fn trial(phase: &str) {
     panic!("부모 프로세스가 제한 시간 안에 종료하지 않았다");
 }
 
-fn interrupt(app: &App, phase: &str) -> u64 {
+fn interrupt(app: &App, phase: &str) -> (u64, Option<Vec<u8>>) {
     fs::write(app.dir.join("test.pub"), app.key.public_key().as_ref()).unwrap();
     for (id, base, sequence) in [("B", "A", 1), ("C", "B", 3)] {
         let (bytes, _) = bundle(app, base, &app.release(id, base, sequence));
@@ -80,11 +100,25 @@ fn interrupt(app: &App, phase: &str) -> u64 {
     let status = child.wait().unwrap();
     assert!(reached, "{phase} 진입 시간 초과");
     assert_eq!(status.signal(), Some(9));
+    let retry = pending(phase).map(|file| {
+        let synced = fs::read(app.dir.join(file)).unwrap();
+        match phase {
+            "object-sync" => assert_eq!(synced, b"globalThis.boot='C'"),
+            "graph-sync" => assert_eq!(synced, fs::read(app.dir.join("C/manifest.json")).unwrap()),
+            "state-sync" => {
+                let record: Value = serde_json::from_slice(&synced).unwrap();
+                assert_eq!(record["state"]["highWater"], 3);
+                assert_eq!(record["state"]["trial"], true);
+            }
+            _ => unreachable!(),
+        }
+        fs::read(app.dir.join("C.spu")).unwrap()
+    });
     for id in ["B", "C"] {
         fs::remove_dir_all(app.dir.join(id)).unwrap();
         fs::remove_file(app.dir.join(format!("{id}.spu"))).unwrap();
     }
-    fs::read_to_string(marker).unwrap().parse().unwrap()
+    (fs::read_to_string(marker).unwrap().parse().unwrap(), retry)
 }
 
 #[test]
@@ -94,6 +128,9 @@ fn process_restart_matrix() {
         return;
     }
     for (phase, now, source, id, high) in [
+        ("object-sync", 20, Source::Current, "B", 1),
+        ("graph-sync", 20, Source::Current, "B", 1),
+        ("state-sync", 20, Source::Current, "B", 1),
         ("installed", 20, Source::Trial, "C", 3),
         ("none", 20, Source::Restored, "B", 4),
         ("frame", 20, Source::Restored, "B", 4),
@@ -105,7 +142,7 @@ fn process_restart_matrix() {
         ("core", 500, Source::Builtin, "A", 3),
     ] {
         let app = App::new();
-        let old = interrupt(&app, phase);
+        let (old, retry) = interrupt(&app, phase);
         let mut r = app.open();
         let boot = r.begin(now).unwrap();
         assert_eq!(boot.source, source, "{phase}");
@@ -123,7 +160,7 @@ fn process_restart_matrix() {
             r.observe(boot.attempt, true, true, now),
             Ok(Progress::Ready)
         ));
-        let expected = (id != "C").then(|| spinon_ota::Report {
+        let expected = (old != 0 && id != "C").then(|| spinon_ota::Report {
             attempt: old,
             snapshot_id: "C".into(),
             reason: Failure::Interrupted,
@@ -142,7 +179,28 @@ fn process_restart_matrix() {
         let mut r = app.open();
         assert_eq!(r.report(), None);
         assert_eq!(r.high_water(), high);
-        assert_eq!(r.begin(now).unwrap().snapshot.id(), id);
+        if let Some(packet) = retry {
+            assert_eq!(old, 0);
+            r.install_stream(&packet[..], TIME, || Ok(now)).unwrap();
+            assert!(!app.dir.join(pending(phase).unwrap()).exists());
+            let c = r.begin(now).unwrap();
+            assert_eq!(c.source, Source::Trial);
+            assert_eq!(c.snapshot.id(), "C");
+            assert!(matches!(
+                r.observe(c.attempt, true, true, now),
+                Ok(Progress::Ready)
+            ));
+            drop(r);
+            let mut current = app.open();
+            assert_eq!(current.high_water(), 3);
+            assert_eq!(current.report(), None);
+            let boot = current.begin(now).unwrap();
+            assert_eq!(boot.source, Source::Current);
+            assert_eq!(boot.snapshot.id(), "C");
+            println!("retry={phase} snapshot=C high=3 source=Current");
+        } else {
+            assert_eq!(r.begin(now).unwrap().snapshot.id(), id);
+        }
         println!(
             "phase={phase} now={now} signal=9 source={source:?} snapshot={id} high={high} interrupted={}",
             expected.is_some()

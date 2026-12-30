@@ -225,7 +225,7 @@ pub unsafe extern "C" fn spinon_ota_install(ota: *mut SpinonOta, dir: *const c_c
     status((|| {
         let ota = unsafe { ota.as_mut() }.ok_or(Error::Format)?;
         ota.recovery
-            .install(Path::new(&unsafe { string(dir) }?), now()?)?;
+            .install_with_clock(Path::new(&unsafe { string(dir) }?), now)?;
         Ok(0)
     })())
 }

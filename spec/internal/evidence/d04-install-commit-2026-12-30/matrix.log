@@ -1,0 +1,26 @@
+clock=InvalidData,TimedOut high=0 retry=B
+expiry=.pending stream=true at=500 high=0 orphans=(1, 1) retry=B high=1
+expiry=graphs/.pending stream=true at=500 high=0 orphans=(0, 1) retry=B high=1
+expiry=objects/.pending stream=true at=500 high=0 orphans=(0, 0) retry=B high=1
+expiry=.pending stream=false at=500 high=0 orphans=(1, 1) retry=B high=1
+expiry=graphs/.pending stream=false at=500 high=0 orphans=(0, 1) retry=B high=1
+expiry=objects/.pending stream=false at=500 high=0 orphans=(0, 0) retry=B high=1
+replaced=update.lock result=State high=0
+replaced=state.json result=State high=0
+replaced=.pending result=State high=0
+retry=object-sync snapshot=C high=3 source=Current
+phase=object-sync now=20 signal=9 source=Current snapshot=B high=1 interrupted=false
+retry=graph-sync snapshot=C high=3 source=Current
+phase=graph-sync now=20 signal=9 source=Current snapshot=B high=1 interrupted=false
+retry=state-sync snapshot=C high=3 source=Current
+phase=state-sync now=20 signal=9 source=Current snapshot=B high=1 interrupted=false
+phase=installed now=20 signal=9 source=Trial snapshot=C high=3 interrupted=false
+phase=none now=20 signal=9 source=Restored snapshot=B high=4 interrupted=true
+phase=frame now=20 signal=9 source=Restored snapshot=B high=4 interrupted=true
+phase=core now=20 signal=9 source=Restored snapshot=B high=4 interrupted=true
+phase=both now=20 signal=9 source=Current snapshot=C high=3 interrupted=false
+phase=frame-core now=20 signal=9 source=Current snapshot=C high=3 interrupted=false
+phase=core-frame now=20 signal=9 source=Current snapshot=C high=3 interrupted=false
+phase=core now=499 signal=9 source=Restored snapshot=B high=4 interrupted=true
+phase=core now=500 signal=9 source=Builtin snapshot=A high=3 interrupted=true
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 6.32s
