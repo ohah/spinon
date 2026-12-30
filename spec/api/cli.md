@@ -382,7 +382,7 @@ App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타
 
 [다른 파일의 클래스 조합](../internal/0134-style-import.md#다른-파일의-클래스-조합)은 `.card { composes: box ink from "./base.module.css" }`처럼 쓴다. 프로젝트 루트의 base.module.css가 내보내는 두 이름을 card에 붙인다. 가져오는 파일을 먼저 한 번만 적용한다. 여러 경로에서 같은 파일을 참조하면 Vite의 전처리 결과와 선언 순서가 달라질 수 있다. 디렉터리를 넘는 경로와 심볼릭 링크는 BUILD(6)다.
 
-[로컬 스타일 가져오기](../internal/0134-style-import.md)를 쓰려면 App.css의 첫 줄에 `@import "./theme.css";`를 넣고 같은 폴더에 theme.css를 둔다. 웹에서는 app.css와 자식 파일을 함께 배포한다. 모바일에서는 같은 스냅샷에서 읽는다. 최대 32개, 합계 1 MiB로 제한한다. App.css 또는 자식 파일 한 곳에서 마지막 가져오기 뒤에 [로컬 TTF](../internal/0132-graph-fonts.md)를 한 번 선언할 수 있다. 웹 배포에는 글꼴 파일도 포함한다. 조건부 참조, 외부 주소, 순환과 중복, 글꼴 선언 두 개 이상은 BUILD(6)다. 그래프의 단일 파일도 지원하는 글꼴·배경 이외의 URL 함수와 역슬래시 표기를 거절한다. [여백과 로딩 순서](../internal/evidence/x01-import-2026-12-28/README.md)를 확인했다.
+[로컬 스타일 가져오기](../internal/0134-style-import.md)를 쓰려면 App.css의 첫 줄에 `@import "./theme.css";`를 넣고 같은 폴더에 theme.css를 둔다. `@import 'theme.css';`와 `@import url(theme.css);`도 가능하다. [주소 표기별 비교](../internal/evidence/c02-import-addresses-2026-12-30/README.md)에서 웹은 원문을 유지했고 모바일은 기존 표기와 같은 객체를 생성했다. 웹에서는 app.css와 자식 파일을 함께 배포한다. 모바일에서는 같은 스냅샷에서 읽는다. 최대 32개, 합계 1 MiB로 제한한다. App.css 또는 자식 파일 한 곳에서 마지막 가져오기 뒤에 [로컬 TTF](../internal/0132-graph-fonts.md)를 한 번 선언할 수 있다. 웹 배포에는 글꼴 파일도 포함한다. 조건부 참조, 외부 주소, 순환과 중복, 글꼴 선언 두 개 이상은 BUILD(6)다. 그래프에서는 가져오기·글꼴·배경에서 허용한 URL 함수 이외의 주소와 역슬래시 표기를 거절한다. [여백과 로딩 순서](../internal/evidence/x01-import-2026-12-28/README.md)를 확인했다.
 
 모바일 결과에는 native, renderer, embedded도 포함한다. 대상 플랫폼의 네이티브 도구가 필요하다. 설정 파일에 renderer가 document로 명시된 React 앱에서만 --embed를 받는다. 다른 대상과의 조합은 USAGE(2), 네이티브 도구 누락은 TOOLCHAIN(4), 직렬화한 그래프의 8 MiB 초과는 BUILD(6)다. 기본 단일 번들과 dev는 그대로 사용한다. 부팅에 사용한 그래프를 실행 중에 교체하거나 OTA 설치본으로 대체하는 동작은 포함하지 않는다.
 

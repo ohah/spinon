@@ -34,7 +34,7 @@ test('스타일 가져오기는 명시적 경로와 파일별 순서, 합산 바
     './app.css','./size.css?raw','./missing.css','./Base.css','./_/'+'a.css','./a\\62.css']) {
     assert.throws(()=>graphStyle(dir,'@import "'+path+'";'),{code:'BUILD'});
   }
-  for(const css of ['p {}'+entry,'@import "./size.css" screen;','@import url("./size.css");',entry+entry,
+  for(const css of ['p {}'+entry,'@import "./size.css" screen;','@import url("./size.css") screen;',entry+entry,
     '@IMPORT "./size.css";','@import "./base.css";@import "./size.css";',entry+'@font-face{}']) {
     assert.throws(()=>graphStyle(dir,css),{code:'BUILD'});
   }
@@ -71,5 +71,79 @@ for(const bundler of ['vite','rspack']) {
     writeFileSync(join(dir,'size.css'),size.replace('7px','32px'));
     const two=await developmentChunks(dir,'android',bundler);
     assert.deepEqual(two.report.files.filter((file,i)=>file.sha256!==one.report.files[i].sha256).map(f=>f.name),['size.css']);
+  });
+}
+
+test('같은 폴더의 문자열과 URL 표기는 웹 원문과 모바일 자식의 순서를 보존한다',t=>{
+  const dir=project(t);
+  const normal='@import "./size.css";';
+  const entries=[];
+  for (const path of ['size.css','./size.css']) for (const quote of ['',"'",'"']) {
+    const value=quote+path+quote;
+    if (quote) entries.push(value);
+    for (const fn of ['url','URL','uRl']) for (const gap of ['',' ','\r\n\f\t']) {
+      entries.push(fn+'('+gap+value+gap+')');
+    }
+  }
+  for (const value of entries) {
+    const source='\n @import \t'+value+' \t;\r\np{color:red}';
+    const {css,sheets}=graphStyle(dir,source);
+    assert.equal(css,'\n '+normal+'\r\np{color:red}');
+    assert.equal(sheets.get('app.css').webSource,source);
+    assert.deepEqual(sheets.get('app.css').imports,['size.css']);
+    assert.equal(sheets.get('size.css').source,size);
+  }
+  assert.equal(graphStyle(dir,normal).sheets.get('app.css').webSource,undefined);
+  for (const path of ['size.css','./size.css']) {
+    const bad='  @import url('+path+');p{background:url(absent.png)}';
+    assert.throws(()=>graphStyle(dir,bad),e=>e.code==='BUILD' && e.details.file==='App.css' &&
+      e.details.line===1 && e.details.column===bad.indexOf('url(absent')+1);
+  }
+});
+
+test('혼합 주소의 우회·중복과 변환 전후 합계 초과를 각각 거부한다',t=>{
+  const dir=project(t);
+  symlinkSync(join(dir,'size.css'),join(dir,'link.css'));
+  const refuse=text=>assert.throws(()=>graphStyle(dir,text),{code:'BUILD'});
+  for (const path of ['//host/size.css','file:///size.css','../size.css','%73ize.css','s\\69ze.css','size.css?x',
+    'size.css#x','././size.css','/size.css','link.css','app.css','size.css/**/','\u00a0size.css','Size.css','size.css\0']) {
+    for (const value of ["'"+path+"'","url('"+path+"')",'url('+path+')']) refuse('@import '+value+';');
+  }
+  for (const address of ['"size.css\'','url("size.css\')','url("size.css") layer','url(size.css) supports(display:grid)',
+    'url(size.css) print','url(size.css)/**/','url (size.css)','url(size.css','size.css','url(size.css))','url(/**/size.css)']) {
+    refuse('@import '+address+';');
+  }
+  refuse('@import url(size.css);@import "./size.css";');
+  refuse('@import "./base.css";@import url(size.css);');
+  writeFileSync(join(dir,'size.css'),"@import 'size.css';");
+  refuse('@import url(size.css);');
+  const neat='@import "./size.css";';
+  const child='p{}'.padEnd(1048576-neat.length);
+  writeFileSync(join(dir,'size.css'),child);
+  assert.equal(graphStyle(dir,"@import 'size.css';").css,neat);
+  refuse('@import url(  "size.css"  );');
+  writeFileSync(join(dir,'size.css'),child+' ');
+  assert.throws(()=>graphStyle(dir,"@import 'size.css';"),e=>e.code==='BUILD' && e.message.includes('변환된'));
+});
+
+for (const bundler of ['vite','rspack']) {
+  test(bundler+' 개발 청크에서 JS가 지정한 App.css 순서와 모바일 참조를 유지한다',async t=>{
+    const dir=project(t);
+    const script="import './App.css';import './more.css';export default function App(){return <p/>}";
+    writeFileSync(join(dir,'App.jsx'),script);
+    const style="@import 'base.css';p{color:pink}";
+    writeFileSync(join(dir,'App.css'),style);
+    writeFileSync(join(dir,'base.css'),'@import url(size.css);p{color:blue}');
+    const web=await developmentChunks(dir,'web',bundler);
+    assert.equal(web.files['app.css'],'@import "./spinon-entry.css";\n@import "./more.css";\n');
+    assert.equal(web.files['spinon-entry.css'],style);
+    assert.equal(web.files['base.css'],'@import url(size.css);p{color:blue}');
+    for (const platform of ['ios','android']) {
+      const device=await developmentChunks(dir,platform,bundler);
+      const styles=device.report.files.filter(item=>item.name.endsWith('.css'));
+      assert.deepEqual(styles.map(item=>item.name),['app.css','spinon-entry.css','base.css','size.css','more.css']);
+      assert.equal(styles[1].sha256,digest('@import "./base.css";p{color:pink}'));
+      assert.equal(styles[2].sha256,digest('@import "./size.css";p{color:blue}'));
+    }
   });
 }

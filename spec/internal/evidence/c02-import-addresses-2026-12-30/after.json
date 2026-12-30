@@ -1,0 +1,190 @@
+{
+  "inputs": {
+    "app.css": "@import url(first.css);\r\n@import './last.css';",
+    "first.css": "@import URL( \"./size.css\" );#box{color:red;height:44px}",
+    "size.css": "#box{width:118px;height:21px}",
+    "last.css": "#box{color:green}"
+  },
+  "canonical": {
+    "app.css": "@import \"./first.css\";\r\n@import \"./last.css\";",
+    "first.css": "@import \"./size.css\";#box{color:red;height:44px}",
+    "size.css": "#box{width:118px;height:21px}",
+    "last.css": "#box{color:green}"
+  },
+  "builds": [
+    {
+      "bundler": "vite",
+      "platform": "web",
+      "original": true
+    },
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "styles": [
+        {
+          "id": "app.css",
+          "objectId": "sha256:0122d4f6d9c2539c1b6fafb26c0e4d60c2ffb9e0b9c09c0a3de1a29ae26433eb",
+          "imports": [
+            "first.css",
+            "last.css"
+          ]
+        },
+        {
+          "id": "first.css",
+          "objectId": "sha256:dda0ab8b57eeaeaecbf6fb12b488980ec24f76328e7ad246198bbd1011bc1025",
+          "imports": [
+            "size.css"
+          ]
+        },
+        {
+          "id": "size.css",
+          "objectId": "sha256:ee2f717c9cf4b1c4e56deaf1d03064eaebd19b1f75b6a1f095d8bae5ce8fcc6f",
+          "imports": []
+        },
+        {
+          "id": "last.css",
+          "objectId": "sha256:d3c6423ae59b928dd6cb0d5224c5b530fc83742594e720e9d9d61de404cbcd11",
+          "imports": []
+        }
+      ]
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "styles": [
+        {
+          "id": "app.css",
+          "objectId": "sha256:0122d4f6d9c2539c1b6fafb26c0e4d60c2ffb9e0b9c09c0a3de1a29ae26433eb",
+          "imports": [
+            "first.css",
+            "last.css"
+          ]
+        },
+        {
+          "id": "first.css",
+          "objectId": "sha256:dda0ab8b57eeaeaecbf6fb12b488980ec24f76328e7ad246198bbd1011bc1025",
+          "imports": [
+            "size.css"
+          ]
+        },
+        {
+          "id": "size.css",
+          "objectId": "sha256:ee2f717c9cf4b1c4e56deaf1d03064eaebd19b1f75b6a1f095d8bae5ce8fcc6f",
+          "imports": []
+        },
+        {
+          "id": "last.css",
+          "objectId": "sha256:d3c6423ae59b928dd6cb0d5224c5b530fc83742594e720e9d9d61de404cbcd11",
+          "imports": []
+        }
+      ]
+    },
+    {
+      "bundler": "rspack",
+      "platform": "web",
+      "original": true
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "styles": [
+        {
+          "id": "app.css",
+          "objectId": "sha256:0122d4f6d9c2539c1b6fafb26c0e4d60c2ffb9e0b9c09c0a3de1a29ae26433eb",
+          "imports": [
+            "first.css",
+            "last.css"
+          ]
+        },
+        {
+          "id": "first.css",
+          "objectId": "sha256:dda0ab8b57eeaeaecbf6fb12b488980ec24f76328e7ad246198bbd1011bc1025",
+          "imports": [
+            "size.css"
+          ]
+        },
+        {
+          "id": "size.css",
+          "objectId": "sha256:ee2f717c9cf4b1c4e56deaf1d03064eaebd19b1f75b6a1f095d8bae5ce8fcc6f",
+          "imports": []
+        },
+        {
+          "id": "last.css",
+          "objectId": "sha256:d3c6423ae59b928dd6cb0d5224c5b530fc83742594e720e9d9d61de404cbcd11",
+          "imports": []
+        }
+      ]
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "styles": [
+        {
+          "id": "app.css",
+          "objectId": "sha256:0122d4f6d9c2539c1b6fafb26c0e4d60c2ffb9e0b9c09c0a3de1a29ae26433eb",
+          "imports": [
+            "first.css",
+            "last.css"
+          ]
+        },
+        {
+          "id": "first.css",
+          "objectId": "sha256:dda0ab8b57eeaeaecbf6fb12b488980ec24f76328e7ad246198bbd1011bc1025",
+          "imports": [
+            "size.css"
+          ]
+        },
+        {
+          "id": "size.css",
+          "objectId": "sha256:ee2f717c9cf4b1c4e56deaf1d03064eaebd19b1f75b6a1f095d8bae5ce8fcc6f",
+          "imports": []
+        },
+        {
+          "id": "last.css",
+          "objectId": "sha256:d3c6423ae59b928dd6cb0d5224c5b530fc83742594e720e9d9d61de404cbcd11",
+          "imports": []
+        }
+      ]
+    }
+  ],
+  "product": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "key": "reference",
+      "width": 118,
+      "height": 44,
+      "color": "rgb(0, 128, 0)",
+      "fetched": [
+        "app.css",
+        "first.css",
+        "last.css",
+        "size.css"
+      ]
+    },
+    {
+      "key": "vite",
+      "width": 118,
+      "height": 44,
+      "color": "rgb(0, 128, 0)",
+      "fetched": [
+        "app.css",
+        "first.css",
+        "last.css",
+        "size.css"
+      ]
+    },
+    {
+      "key": "rspack",
+      "width": 118,
+      "height": 44,
+      "color": "rgb(0, 128, 0)",
+      "fetched": [
+        "app.css",
+        "first.css",
+        "last.css",
+        "size.css"
+      ]
+    }
+  ],
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468"
+}

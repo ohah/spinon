@@ -76,3 +76,22 @@ for (const bundler of ['vite','rspack']) {
     }
   });
 }
+
+test('주소 길이가 바뀌어도 뒤의 글꼴과 그림은 원문 위치에서 변환한다',t=>{
+  const dir=project(t);
+  writeFileSync(join(dir,'theme.css'),'p{color:blue}');
+  const tail='\r\n'+css+'\np{background:url(icon.png)}';
+  const normal=graphStyle(dir,'@import "./theme.css";'+tail);
+  const {source,pictures}=normal.sheets.get('app.css');
+  assert.equal(pictures.length,1);
+  assert.ok(source.includes(normal.font.id) && source.includes(pictures[0].id));
+  for (const prefix of ["@import 'theme.css';",'@import URL( "./theme.css" );']) {
+    const data=graphStyle(dir,prefix+tail);
+    const sheet=data.sheets.get('app.css');
+    assert.equal(sheet.webSource,prefix+tail);
+    assert.equal(sheet.source,source);
+    assert.deepEqual(sheet.imports,['theme.css']);
+    assert.deepEqual(sheet.pictures,pictures);
+    assert.deepEqual(data.font,normal.font);
+  }
+});
