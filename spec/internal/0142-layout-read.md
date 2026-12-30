@@ -42,7 +42,7 @@ console.log(style.marginLeft, style.getPropertyValue('border-top-width'), style.
 
 [표면 호스트](../../crates/spinon-ffi/src/runtime_gpu/presentation.rs)가 약한 참조로 등록한 함수는 제출이 끝났고 현재 순번이 맞을 때만 장면 참조를 복사한다. 물리 패널에 표시된 시각까지 확인하지 않는다. [런타임](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)은 문서 세대·문서와 렌더 트리 변경 번호, 최신 요청과 두 작업의 완료 키, 장면 키를 대조한다. 스크롤은 제출 장면의 현재 값을 사용한다. 장면 잠금과 스타일 잠금을 겹치지 않고 각각 즉시 시도한다. 잠금을 풀고 나서 속성과 상자를 찾는다. 화면 제출이나 스타일 재계산을 강제하지 않는다.
 
-조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 0 크기에 한해 배치 프레임도 찾는다. 기존 여백·테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 문자열 버퍼는 UTF-16 2,048단위다. 크기와 복사를 따로 조회하지 않고 한 번만 읽는다. 원본 CSS와 임의의 속성 문자열은 넘기지 않는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.
+조회 1회마다 [문서 연결](../../crates/spinon-runtime/src/host/document/query.rs)을 조상 방향으로 따라가고 스타일·장면 상자를 선형으로 찾는다. 0 크기에 한해 배치 프레임도 찾는다. 기존 여백·테두리와 패딩 표를 완료 배치 수명 동안 노드 수에 비례해 보관한다. JS는 사각형의 숫자나 스타일 대상 객체를 보관한다. C++에서 종류 10의 번호 0은 UTF-16 2,048단위 안에서 크기와 복사를 한 번에 끝낸다. 글꼴 목록은 존재 여부만 담고 아래의 번호 1로 따로 읽는다. 프레임마다 긴 목록의 모든 속성을 읽는 비용은 측정하지 않았다.
 
 ## 이름과 번호 조회
 
@@ -81,3 +81,17 @@ console.log(style.borderStyle)
 0.1.0-draft · [지연 모듈](0106-v8-modules.md#지연-스타일과-모듈-평가) · [첫 실패와 재검사](evidence/c02-mobile-lazy-css-2026-12-30/README.md)
 
 문서 GPU 호스트는 지연 스타일을 적용한 모듈의 평가 전에 [같은 조회 경로](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)로 세대, 문서·표시 트리 버전과 배치·스타일 결과가 제출 장면과 일치하는지 확인한다. 아직 맞지 않거나 잠금을 얻지 못하면 다음 표시 프레임에 다시 시도한다. 종료, 작업자 부재 또는 해당 요청의 배치 실패가 확인되면 import를 거부한다. 이 처리는 동기 배치를 요청하지 않는다. JS가 이어서 문서를 바꾸거나 새 경합이 생긴 경우의 조회 오류는 기존과 같다.
+
+## 글꼴 목록
+
+2026-12-30 · 0.1.0-draft · [계획](../../plan/c29-font-family.md) · [화면과 비교 기록](evidence/c29-font-family-2026-12-30/README.md) · [인라인 변경](0153-inline-style.md#글꼴-목록)
+
+```js
+const style = getComputedStyle(box)
+console.log(style.fontFamily, style['font-family'], style.getPropertyValue('FONT-FAMILY'))
+```
+
+- 웹은 브라우저에서 읽는다. 모바일 문서에서 세 값은 제출 장면의 계산된 이름 목록이다. 예를 들어 부모에게서 `Arial, "Times New Roman", 한글, sans-serif`를 상속하면 자식의 인라인 선언이 비어도 계산값에는 이 목록이 나온다. 부모와 다른 목록을 지정하거나 다시 상속하면 제출 뒤 같은 객체에서 바뀐 값을 읽는다. 실제로 선택한 글꼴 이름과 글자별 대체 결과는 제공하지 않는다.
+- 일반 이름 `"serif"`는 일반 글꼴 키워드 `serif`와 구별한다. 한 식별자로 쓸 수 있는 일반 이름은 따옴표를 생략한다. 공백·쉼표가 든 이름은 큰따옴표로 감싸고 안의 큰따옴표와 역슬래시를 이스케이프한다. 번호와 순회에는 CSS 이름이 한 번 들어간다.
+- display가 none이어도 계산값이 있으면 읽는다. 분리한 요소에서는 빈 문자열을 반환한다. 계산값에 쓰면 NoModificationAllowedError다. 문서와 제출 장면이 아직 맞지 않으면 InvalidStateError다. 지정하지 않은 기본 글꼴은 환경에 따른다.
+- [조회 종류 10](../../crates/spinon-runtime/src/host/document/query.rs)의 번호 1은 글꼴 목록만 읽는다. 0과 1 외의 번호는 거부한다. [V8 연결](../../native/v8/src/spinon_v8.cc)에서 첫 응답의 JSON이 UTF-16 2,048단위를 넘으면 문서 조회 공통 한도인 16,777,216단위 안에서 한 번 다시 요청한다. 다시 제출 상태를 확인하고 두 번째 응답의 상태와 실제 길이만 쓴다. 한도를 넘거나 두 번째에도 버퍼가 부족하면 조회를 거부한다. 글꼴 이름의 길이는 위치·크기 조회에 영향을 주지 않는다.

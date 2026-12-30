@@ -81,6 +81,12 @@ export const catalog=[
         ' 및 HTML 속성 이름과 값 변환 순서, 사용자 데이터와 복제, 변경 전후 앱 비교');
       commands.push([cli+'dom/verify-attribute-names.mjs',proof(names)]);
     }
+    if(id==='SC-CSSOM-001'){
+      const families='c29-font-family-2026-12-30';
+      addRun(families,'families',['inline','indices','keywords'],
+        ' 및 글꼴 목록의 상속과 복원, 긴 이름, 인라인 선언과 열거·키워드 재검사');
+      commands.push([cli+'dom/verify-families.mjs',proof(families)]);
+    }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],
         ' 및 이름공간 검색과 복제·자식·자손 재검사');

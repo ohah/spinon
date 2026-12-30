@@ -2,10 +2,12 @@ use crate::stylo_dom::{acquire_standard_stylo_preferences, initialize_stylo_pref
 use style::{
     context::QuirksMode,
     properties::{
-        Importance, PropertyDeclarationBlock, PropertyId, SourcePropertyDeclaration,
-        SourcePropertyDeclarationUpdate, parse_one_declaration_into, parse_style_attribute,
+        Importance, PropertyDeclaration, PropertyDeclarationBlock, PropertyId,
+        SourcePropertyDeclaration, SourcePropertyDeclarationUpdate, parse_one_declaration_into,
+        parse_style_attribute,
     },
     stylesheets::{CssRuleType, Origin, UrlExtraData},
+    values::specified::FontFamily,
 };
 use style_traits::ParsingMode;
 use url::Url;
@@ -78,6 +80,26 @@ fn set_value(
     true
 }
 
+// 확정된 글꼴 이름만 정규화한다. 변수와 전역 키워드, 사용자 지정 속성은 원래 선언으로 둔다.
+fn normalize_families(block: &mut PropertyDeclarationBlock) {
+    if !block
+        .declarations()
+        .iter()
+        .any(|d| matches!(d, PropertyDeclaration::FontFamily(FontFamily::Values(_))))
+    {
+        return;
+    }
+    let mut normalized = PropertyDeclarationBlock::new();
+    for (declaration, priority) in block.declaration_importance_iter() {
+        let mut declaration = declaration.clone();
+        if let PropertyDeclaration::FontFamily(FontFamily::Values(list)) = &mut declaration {
+            crate::standard_font::normalize_family(list);
+        }
+        normalized.push(declaration, priority);
+    }
+    *block = normalized;
+}
+
 /// style 속성에서 읽은 선언과 CSSOM 변경 후보를 돌려줍니다. 입력 문서는 바꾸지 않습니다.
 pub fn inline_declaration(
     source: &str,
@@ -117,6 +139,7 @@ pub fn inline_declaration(
         }
         block = ordered;
     }
+    normalize_families(&mut block);
     let mut previous_value = String::new();
     let mut important = false;
     let mut write = matches!(operation, InlineOperation::Replace(_));
@@ -139,6 +162,9 @@ pub fn inline_declaration(
                 value, important, ..
             } => {
                 write = set_value(&mut block, id, value, important, &base);
+                if write {
+                    normalize_families(&mut block);
+                }
             }
             InlineOperation::Read(_) | InlineOperation::Replace(_) => {}
         }

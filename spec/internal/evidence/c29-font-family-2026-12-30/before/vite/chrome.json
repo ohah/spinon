@@ -1,0 +1,235 @@
+{
+  "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "checks": [
+    [
+      "처음 계산",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "처음 대문자",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      ""
+    ],
+    [
+      "처음 우선순위",
+      "",
+      "",
+      ""
+    ],
+    [
+      "처음 이름",
+      "font-family",
+      "font-size",
+      "font-style",
+      "font-weight"
+    ],
+    [
+      "처음 번호",
+      true,
+      "font-family",
+      "font-family",
+      true
+    ],
+    [
+      "처음 부모",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "처음 숨김",
+      "\"system-ui\", \"123\", serif"
+    ],
+    [
+      "처음 긴 이름",
+      2075,
+      true,
+      "0px",
+      0
+    ],
+    [
+      "처음 쓰기",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "변경 계산",
+      "\"A,B\", \"serif\", \"다른 글꼴\", Emoji😀, monospace",
+      "\"A,B\", \"serif\", \"다른 글꼴\", Emoji😀, monospace",
+      "\"A,B\", \"serif\", \"다른 글꼴\", Emoji😀, monospace"
+    ],
+    [
+      "변경 대문자",
+      "\"A,B\", \"serif\", \"다른 글꼴\", Emoji😀, monospace",
+      ""
+    ],
+    [
+      "변경 우선순위",
+      "",
+      "",
+      ""
+    ],
+    [
+      "변경 이름",
+      "font-family",
+      "font-size",
+      "font-style",
+      "font-weight"
+    ],
+    [
+      "변경 번호",
+      true,
+      "font-family",
+      "font-family",
+      true
+    ],
+    [
+      "변경 부모",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "변경 숨김",
+      "\"system-ui\", \"123\", serif"
+    ],
+    [
+      "변경 긴 이름",
+      2075,
+      true,
+      "0px",
+      0
+    ],
+    [
+      "변경 쓰기",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError",
+      "\"A,B\", \"serif\", \"다른 글꼴\", Emoji😀, monospace"
+    ],
+    [
+      "복원 계산",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "복원 대문자",
+      "Arial, \"Times New Roman\", 한글, sans-serif",
+      ""
+    ],
+    [
+      "복원 우선순위",
+      "",
+      "",
+      ""
+    ],
+    [
+      "복원 이름",
+      "font-family",
+      "font-size",
+      "font-style",
+      "font-weight"
+    ],
+    [
+      "복원 번호",
+      true,
+      "font-family",
+      "font-family",
+      true
+    ],
+    [
+      "복원 부모",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "복원 숨김",
+      "\"system-ui\", \"123\", serif"
+    ],
+    [
+      "복원 긴 이름",
+      2075,
+      true,
+      "0px",
+      0
+    ],
+    [
+      "복원 쓰기",
+      "NoModificationAllowedError",
+      "NoModificationAllowedError",
+      "Arial, \"Times New Roman\", 한글, sans-serif"
+    ],
+    [
+      "분리",
+      "",
+      "",
+      ""
+    ],
+    [
+      "이름 목록",
+      "Arial, \"Times New Roman\", sans-serif",
+      "Arial, \"Times New Roman\", sans-serif",
+      "Arial, \"Times New Roman\", sans-serif",
+      "",
+      "font-family: Arial, \"Times New Roman\", sans-serif;",
+      1,
+      "font-family"
+    ],
+    [
+      "인용",
+      "\"A,B\", \"two  spaces\", 한글, \"serif\", serif",
+      "\"A,B\", \"two  spaces\", 한글, \"serif\", serif",
+      "\"A,B\", \"two  spaces\", 한글, \"serif\", serif",
+      "",
+      "font-family: \"A,B\", \"two  spaces\", 한글, \"serif\", serif;",
+      1,
+      "font-family"
+    ],
+    [
+      "이스케이프",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "important",
+      "font-family: \"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui !important;",
+      1,
+      "font-family"
+    ],
+    [
+      "오류 뒤 유지",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "important",
+      "font-family: \"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui !important;",
+      1,
+      "font-family"
+    ],
+    [
+      "제거",
+      "\"a\\\"b\", \"c\\\\d\", \"123\", foo-bar, system-ui",
+      "",
+      "",
+      0
+    ],
+    [
+      "전체 선언",
+      "\"Courier New\", Georgia, monospace",
+      "\"Courier New\", Georgia, monospace",
+      "\"Courier New\", Georgia, monospace",
+      "",
+      "font-family: \"Courier New\", Georgia, monospace; color: red;",
+      2,
+      "font-family"
+    ],
+    [
+      "초기화",
+      "",
+      "",
+      "",
+      "",
+      "color: red;",
+      1,
+      "color"
+    ]
+  ],
+  "scale": 1
+}

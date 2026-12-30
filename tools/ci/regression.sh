@@ -95,6 +95,12 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+family_dir=spec/internal/evidence/c29-font-family-2026-12-30
+node packages/cli/scripts/verify-dom.mjs "$family_dir" families
+node packages/cli/scripts/dom/verify-families.mjs "$family_dir"
+for kind in inline indices keywords; do
+  node packages/cli/scripts/verify-dom.mjs "$family_dir/$kind" "$kind"
+done
 attr_dir=spec/internal/evidence/j10-attribute-names-2026-12-30
 node packages/cli/scripts/verify-dom.mjs "$attr_dir" attrnames
 node packages/cli/scripts/dom/verify-attribute-names.mjs "$attr_dir"

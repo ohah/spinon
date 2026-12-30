@@ -1,10 +1,16 @@
 //! 한 세션에서 기본값으로 쓸 글꼴 이름을 CSS 구문과 구별한다.
 
+use style::context::QuirksMode;
+use style::parser::{Parse, ParserContext};
 use style::properties::style_structs::Font;
+use style::stylesheets::{Origin, UrlExtraData};
 use style::values::computed::font::{
     FamilyName, FontFamily, FontFamilyList, FontFamilyNameSyntax, SingleFontFamily,
 };
+use style::values::specified::FontFamily as SpecifiedFamily;
 use style::{ArcSlice, Atom};
+use style_traits::{ParsingMode, ToCss};
+use url::Url;
 
 /// 호스트가 지정한 한 글꼴의 이름이다. 일반 글꼴 키워드와 같은 이름도 실제 이름으로 처리한다.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -63,7 +69,8 @@ impl CssStandardFont {
 fn syntax(name: &str) -> FontFamilyNameSyntax {
     let mut ident = String::new();
     cssparser::serialize_identifier(name, &mut ident).expect("문자열에 기록한다");
-    if ident != name
+    if name.is_empty()
+        || ident != name
         || matches!(
             name.to_ascii_lowercase().as_str(),
             "initial"
@@ -95,9 +102,55 @@ fn syntax(name: &str) -> FontFamilyNameSyntax {
     }
 }
 
+/// 작성자가 인용한 일반 이름과 실제 일반 글꼴 키워드를 구분한 채 표기만 바꾼다.
+pub(crate) fn normalize_family(list: &mut FontFamilyList) {
+    let families = ArcSlice::from_iter(list.list.iter().cloned().map(|mut entry| {
+        if let SingleFontFamily::FamilyName(family) = &mut entry {
+            family.syntax = syntax(family.name.as_ref());
+        }
+        entry
+    }));
+    list.list = families;
+}
+
+/// 제출한 스타일의 직렬화된 목록을 인라인 선언과 같은 규칙으로 읽는다.
+pub(crate) fn cssom_family(value: &str) -> Option<String> {
+    let base = UrlExtraData::from(Url::parse("about:blank").ok()?);
+    let context = ParserContext::new(
+        Origin::Author,
+        &base,
+        None,
+        ParsingMode::DEFAULT,
+        QuirksMode::NoQuirks,
+        Default::default(),
+        None,
+        None,
+        Default::default(),
+    );
+    let mut input = cssparser::Parser::new(value);
+    let mut family = input
+        .parse_entirely(|p| SpecifiedFamily::parse(&context, p))
+        .ok()?;
+    let SpecifiedFamily::Values(list) = &mut family else {
+        return None;
+    };
+    normalize_family(list);
+    Some(family.to_css_string())
+}
+
 #[cfg(test)]
 mod tests {
-    use super::CssStandardFont;
+    use super::{CssStandardFont, cssom_family};
+
+    #[test]
+    fn cssom_font_family_reads_full_list() {
+        let input = r#""Arial", Times New Roman, "serif", serif, "한글", "two  spaces", "123", "a\"b", "c\\d", """#;
+        let expected = r#"Arial, "Times New Roman", "serif", serif, 한글, "two  spaces", "123", "a\"b", "c\\d", """#;
+        assert_eq!(cssom_family(input).as_deref(), Some(expected));
+        assert_eq!(cssom_family(expected).as_deref(), Some(expected));
+        assert_eq!(cssom_family("A, , B"), None);
+        assert_eq!(cssom_family("A; color: red"), None);
+    }
 
     #[test]
     fn standard_font_rejects_ambiguous_or_overlong_input() {

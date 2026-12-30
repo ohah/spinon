@@ -207,6 +207,11 @@ fn read_query(
             result.exists = 1;
         }
         QUERY_LAYOUT => {
+            let font_family = match query.index {
+                0 => false,
+                1 => true,
+                _ => return Err("지원하지 않는 장면 조회 번호입니다".to_owned()),
+            };
             let handle = bridge
                 .handle(query.node_id)
                 .ok_or("알 수 없는 노드 연결 키입니다")?;
@@ -229,6 +234,7 @@ fn read_query(
                     handle,
                     bridge.document_revision(),
                     bridge.render_tree_revision(),
+                    font_family,
                 )
             }) {
                 result.exists = 1;

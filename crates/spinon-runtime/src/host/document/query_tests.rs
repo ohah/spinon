@@ -294,13 +294,16 @@ fn dom_layout_distinguishes_detached_from_pending_without_mutation() {
             },
         ])
         .unwrap();
-    let lookup = |doc: &mut HostDocumentBridge, id| {
-        let (status, result) = query(doc, QUERY_LAYOUT, id, 0, &[], &mut []);
+    let lookup = |doc: &mut HostDocumentBridge, id, index| {
+        let (status, result) = query(doc, QUERY_LAYOUT, id, index, &[], &mut []);
         (status, result.exists, result.value, result.output_length)
     };
-    assert_eq!(lookup(&mut bridge, 10), (CALLBACK_OK, 0, 0, 0));
-    assert_eq!(lookup(&mut bridge, 11).0, CALLBACK_REJECTED);
-    assert_eq!(lookup(&mut bridge, 12).0, CALLBACK_REJECTED);
+    for index in [0, 1] {
+        assert_eq!(lookup(&mut bridge, 10, index), (CALLBACK_OK, 0, 0, 0));
+        assert_eq!(lookup(&mut bridge, 11, index).0, CALLBACK_REJECTED);
+        assert_eq!(lookup(&mut bridge, 12, index).0, CALLBACK_REJECTED);
+    }
+    assert_eq!(lookup(&mut bridge, 10, 2).0, CALLBACK_REJECTED);
     bridge
         .commit(&[DocumentBatchOperation::Append {
             parent: 0,
@@ -308,7 +311,9 @@ fn dom_layout_distinguishes_detached_from_pending_without_mutation() {
         }])
         .unwrap();
     let before = bridge.snapshot();
-    assert_eq!(lookup(&mut bridge, 10), (CALLBACK_OK, 0, 1, 0));
+    for index in [0, 1] {
+        assert_eq!(lookup(&mut bridge, 10, index), (CALLBACK_OK, 0, 1, 0));
+    }
     assert_eq!(before, bridge.snapshot());
 }
 

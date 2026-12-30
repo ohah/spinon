@@ -13,7 +13,8 @@ fn dom_layout_requires_the_same_document_and_environment() {
     let coordinator = RuntimeUaCascadeCoordinator::new_runtime_gpu().unwrap();
     let handle = coordinator.handle();
     let reader = handle.dom_layout_reader();
-    let read = |revision| reader.read(root, revision, doc.render_tree_revision().get());
+    let read = |revision| reader.read(root, revision, doc.render_tree_revision().get(), false);
+    let family = |revision| reader.read(root, revision, doc.render_tree_revision().get(), true);
     let revision = doc.document_revision().get();
     handle.register_document_snapshot(Arc::clone(&doc)).unwrap();
     environment(&handle, CssMediaEnvironment::MOBILE);
@@ -40,16 +41,19 @@ fn dom_layout_requires_the_same_document_and_environment() {
     }
     assert!(result.to_string().encode_utf16().count() < 2048);
     assert!(read(revision + 1).is_none());
+    assert!(family(revision + 1).is_none());
     assert!(
         reader
-            .read(root, revision, doc.render_tree_revision().get() + 1)
+            .read(root, revision, doc.render_tree_revision().get() + 1, false)
             .is_none()
     );
     {
         let _state = lock(&handle.shared.state);
         assert!(read(revision).is_none());
+        assert!(family(revision).is_none());
     }
     environment(&handle, CssMediaEnvironment::DESKTOP);
+    assert!(family(revision).is_none());
     assert!(read(revision).is_none());
     wait_for_layout_state(&handle, RuntimeLayoutState::Ready);
     assert!(read(revision).is_none());
@@ -60,7 +64,7 @@ fn dom_layout_requires_the_same_document_and_environment() {
 fn dom_layout_retains_transparent_channels_and_physical_edges() {
     let bridge = crate::host::HostDocumentBridge::new_with_root_html(
         r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-body {margin:0}
+body {margin:0; font-family:"Arial", Times New Roman, "serif", serif;}
 div {display:block; width:80px; height:46px; background:rgba(255,0,0,0); padding:1px 2px 3px 4px;
 margin:5px 6px; border:2px solid blue; opacity:0.75; overflow:hidden;}
 </style></head><body><div></div></body></html>"#,
@@ -81,14 +85,23 @@ margin:5px 6px; border:2px solid blue; opacity:0.75; overflow:hidden;}
     assert!(state.error.is_none(), "{:?}", state.error);
     let scene = Arc::new(state.completed.unwrap().render_snapshot.clone().unwrap());
     assert!(handle.install_reader(Box::new(move || Some(Arc::clone(&scene)))));
-    let result = handle
-        .dom_layout_reader()
-        .read(
-            node,
-            doc.document_revision().get(),
-            doc.render_tree_revision().get(),
-        )
-        .unwrap();
+    let reader = handle.dom_layout_reader();
+    let read = |family| {
+        reader
+            .read(
+                node,
+                doc.document_revision().get(),
+                doc.render_tree_revision().get(),
+                family,
+            )
+            .unwrap()
+    };
+    let result = read(false);
+    assert_eq!(result["font-family"], true);
+    assert_eq!(
+        read(true),
+        serde_json::json!({"font-family": r#"Arial, "Times New Roman", "serif", serif"#})
+    );
     assert_eq!(
         result["background-color"],
         serde_json::json!([1., 0., 0., 0.])
@@ -169,6 +182,7 @@ p {{display:flow-root}} .item {{display:list-item;list-style-type:none}}
                     node,
                     doc.document_revision().get(),
                     doc.render_tree_revision().get(),
+                    false,
                 )
                 .unwrap();
             if parent == "block" && values.len() < 3 {

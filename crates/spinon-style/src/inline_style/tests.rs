@@ -94,3 +94,27 @@ fn replacement_drops_invalid_values_and_removes_all_prior_properties() {
     let empty = inline_declaration("height: 2px", InlineOperation::Replace("bad")).unwrap();
     assert!(empty.css_text.is_empty() && empty.write);
 }
+
+#[test]
+fn cssom_font_family_preserves_names_keywords_and_priority() {
+    let name = "font-family";
+    let value = r#""Georgia", Times New Roman, "serif", serif, "A,B", "한글", "a\"b", "c\\d", """#;
+    let expected = r#"Georgia, "Times New Roman", "serif", serif, "A,B", 한글, "a\"b", "c\\d", """#;
+    let set = set("color: red", name, value, true);
+    assert_eq!(
+        set.css_text,
+        format!("color: red; font-family: {expected} !important;")
+    );
+    let raw = format!("font-family: {value} !important; color: red;");
+    let read = inline_declaration(&raw, InlineOperation::Read(name)).unwrap();
+    assert_eq!(read.previous_value, expected);
+    assert!(read.important);
+    assert_eq!(read.css_text, set.css_text);
+    let removed = inline_declaration(&raw, InlineOperation::Remove(name)).unwrap();
+    assert_eq!(removed.previous_value, expected);
+    assert_eq!(removed.css_text, "color: red;");
+    let custom = r#"--family: "Georgia"; font-family: var(--family);"#;
+    let read = inline_declaration(custom, InlineOperation::Read(name)).unwrap();
+    assert_eq!(read.previous_value, "var(--family)");
+    assert!(read.css_text.contains(r#""Georgia""#));
+}

@@ -91,9 +91,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,91);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),9621);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),120);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,92);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),9838);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),125);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1006,4 +1006,54 @@ test('앱 상태와 화면 해시가 맞더라도 다른 입력의 CSS가 표시
   assert.ifError(result.error);
   assert.equal(result.status,1);
   assert.match(result.stderr,/react-vite-android\/first 표시 영역 0/);
+});
+
+test('글꼴 목록의 인용과 복원, 긴 이름 및 변경 전 실패를 별도로 확인한다',t=>{
+  const item=catalog.find(row=>row.id==='SC-CSSOM-001');
+  const extra='spec/internal/evidence/c29-font-family-2026-12-30';
+  const script='packages/cli/scripts/dom/verify-families.mjs';
+  assert.ok(item.paths.includes(extra));
+  assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
+  const dir=workspace(t);
+  cpSync(join(root,extra),dir,{recursive:true});
+  const expected=fingerprint(dir);
+  assert.equal(expected.files,217);
+  const run=code=>{
+    const result=spawnSync(process.execPath,[script,dir],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(result.error);
+    assert.equal(result.status,code,result.stderr);
+    if(code)assert.match(result.stderr,/AssertionError/);
+  };
+  run(0);
+  // 모든 배율과 번들러의 비교 기준이 같은 방식으로 바뀌어도 잘못된 기대값을 검출해야 한다.
+  for(const [label,wrong] of [['변경 계산','serif'],['복원 긴 이름',2048],['인용','A,B']]){
+    const saved=new Map();
+    for(const key of ['before/vite','vite','rspack']){
+      for(const file of ['chrome','chrome-2.625','chrome-3']){
+        const path=join(dir,key,file+'.json');
+        const raw=readFileSync(path);
+        saved.set(path,raw);
+        const data=JSON.parse(raw);
+        data.checks.find(row=>row[0]===label)[1]=wrong;
+        writeFileSync(path,JSON.stringify(data));
+      }
+    }
+    run(1);
+    for(const [path,raw] of saved)writeFileSync(path,raw);
+  }
+  for(const [name,change] of [
+    ['before/vite/android-run2.json',data=>{data.length=0;}],
+    ['before/vite/ios-build.json',data=>{data.input='0'.repeat(64);}],
+    ['payload.json',data=>{data.rspack.ios['shell.html']='1'.repeat(64);}],
+  ]){
+    const file=join(dir,name);
+    const raw=readFileSync(file);
+    const data=JSON.parse(raw);
+    change(data);
+    writeFileSync(file,JSON.stringify(data));
+    run(1);
+    writeFileSync(file,raw);
+  }
+  assert.deepEqual(fingerprint(dir),expected);
+  run(0);
 });

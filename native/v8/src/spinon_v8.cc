@@ -655,7 +655,11 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
                        false);
     return;
   }
-  if (query.kind == kLayoutQuery &&
+  // 글꼴 목록만 작성자가 정한 길이다. 첫 응답이 넘치면 같은 문서와 장면의 유효성을 다시 확인한다.
+  const bool retry_family = query.kind == kLayoutQuery && query.index == 1 &&
+                            status == SPINON_DOCUMENT_CALLBACK_BUFFER_TOO_SMALL &&
+                            result.output_length > query.output_capacity;
+  if (query.kind == kLayoutQuery && !retry_family &&
       (status != SPINON_DOCUMENT_CALLBACK_OK || result.output_length > query.output_capacity)) {
     ThrowDocumentError(isolate, "레이아웃 조회 결과가 허용 길이를 초과했습니다", false);
     return;
@@ -671,20 +675,22 @@ void ReadDocument(const v8::FunctionCallbackInfo<v8::Value> &args) {
     ThrowDocumentError(isolate, "문서 조회 문자열 버퍼를 확보하지 못했습니다", false);
     return;
   }
-  if (query.kind == kLayoutQuery) {
+  if (query.kind == kLayoutQuery && !retry_family) {
     std::copy_n(layout, result.output_length, output.begin());
   } else if (!output.empty()) {
     query.output_utf16 = output.data();
     query.output_capacity = output.size();
     status = runtime->document_query_callback(
         runtime->document_user_data, &query, &result, error, sizeof(error));
-    if (status != SPINON_DOCUMENT_CALLBACK_OK) {
+    if (status != SPINON_DOCUMENT_CALLBACK_OK || result.output_length > output.size()) {
       ThrowDocumentError(isolate,
                          error[0] == '\0' ? "문서 조회 결과를 읽지 못했습니다"
                                           : std::string(error),
                          false);
       return;
     }
+    // 다시 읽는 동안 장면이 바뀌면 새 응답의 길이와 상태만 사용한다.
+    output.resize(result.output_length);
   }
 
   auto text = output.empty()

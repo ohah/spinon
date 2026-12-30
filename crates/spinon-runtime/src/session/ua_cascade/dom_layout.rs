@@ -95,7 +95,13 @@ impl DomLayoutReader {
         Ok(false)
     }
 
-    pub(crate) fn read(&self, node: HostNodeHandle, document: u64, tree: u64) -> Option<Value> {
+    pub(crate) fn read(
+        &self,
+        node: HostNodeHandle,
+        document: u64,
+        tree: u64,
+        font_family: bool,
+    ) -> Option<Value> {
         let Submission {
             scene,
             layout,
@@ -106,7 +112,13 @@ impl DomLayoutReader {
             .iter()
             .flat_map(|root| root.styles.elements.iter())
             .find(|s| s.node_id == node.id());
-        Some(style.map_or(Value::Null, |s| values(&scene, &layout, s)))
+        Some(style.map_or(Value::Null, |s| {
+            if font_family {
+                json!({"font-family": s.cssom_font_family()})
+            } else {
+                values(&scene, &layout, s)
+            }
+        }))
     }
 }
 
@@ -210,6 +222,8 @@ fn values(
         "display": display,
         "box-sizing": sizing.filter(|v| matches!(*v,"border-box"|"content-box")),
         "position": position,
+        // 번호 목록에는 존재 여부만 보낸다. 작성자가 지정한 긴 문자열은 별도로 읽는다.
+        "font-family": style.properties.contains_key("font-family").then_some(true),
         "font-size": style.font_size_css_px,
         "color": style.computed_color.map(|c| c.gamut_mapped_srgb),
         "background-color": style.computed_background_color.map(|c| c.gamut_mapped_srgb),

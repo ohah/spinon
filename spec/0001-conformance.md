@@ -157,6 +157,8 @@ J12 [특정 요소에 대한 교차 관찰](../plan/j12-observer-root.md)은 지
 
 J12 [내용 영역의 기기 픽셀 수](../plan/j12-device-pixels.md)는 CSS 크기와 모서리별 반올림, 관찰 기준별 변경 횟수를 Chrome과 비교한다.
 
+C29 [글꼴 목록의 조회와 변경](../plan/c29-font-family.md)은 브라우저의 이름 직렬화와 상속, 글꼴 목록을 바꿨다가 되돌린 값, 긴 이름과 다른 배치 조회의 독립성을 비교한다.
+
 C29 [계산 스타일 이름과 번호](../plan/c29-computed-indices.md)는 Chrome의 longhand 열거 순서와 번호별 조회·오류를 비교한다.
 
 C21·C06.6b [세로로 배분한 Flex 항목](../plan/c21-column-containers.md)은 항목에 배분한 높이와 자손의 조건 및 상대 길이를 비교한다.

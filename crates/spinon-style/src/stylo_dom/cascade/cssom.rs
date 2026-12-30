@@ -4,6 +4,11 @@ const BORDER: &[&str] = &[
     "none", "hidden", "solid", "dotted", "dashed", "double", "groove", "ridge", "inset", "outset",
 ];
 impl ComputedElementStyle {
+    /// 제출한 계산 스타일에서 글꼴의 우선순위와 이름을 CSSOM 표기로 읽는다.
+    pub fn cssom_font_family(&self) -> Option<String> {
+        crate::standard_font::cssom_family(self.properties.get("font-family")?)
+    }
+
     pub(super) fn display_keyword(value: &str) -> Option<&'static str> {
         [
             "none",

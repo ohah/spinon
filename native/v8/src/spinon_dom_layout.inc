@@ -1,6 +1,6 @@
 R"SPINONJS(
-  function layoutFor(element) {
-    const result = read(query.layout, nodeId(element));
+  function layoutFor(element, index = 0) {
+    const result = read(query.layout, nodeId(element), index);
     if (!result.exists) {
       if (result.value) fail("InvalidStateError", "현재 문서의 제출 장면이 준비되지 않았습니다");
       return { rect: [0, 0, 0, 0] };
@@ -56,7 +56,7 @@ R"SPINONJS(
   const styleOwner = new WeakMap();
   const propertyNames = new Map([
     ["display", "display"], ["position", "position"], ["boxSizing", "box-sizing"],
-    ["width", "width"], ["height", "height"], ["fontSize", "font-size"], ["color", "color"],
+    ["width", "width"], ["height", "height"], ["fontFamily", "font-family"], ["fontSize", "font-size"], ["color", "color"],
     ["backgroundColor","background-color"], ["opacity","opacity"], ["visibility","visibility"],
     ["overflow","overflow"], ["overflowX","overflow-x"], ["overflowY","overflow-y"],
   ]);
@@ -109,7 +109,7 @@ R"SPINONJS(
   }
   function computedValue(element, name) {
     if (!knownProperties.has(name)) return "";
-    const data = layoutFor(element);
+    const data = layoutFor(element, name === "font-family" ? 1 : 0);
     // 사방과 두 축의 축약은 같은 장면을 한 번 읽은 값만 쓴다.
     if (boxEdges.has(name)) {
       const [key, index] = boxEdges.get(name);
