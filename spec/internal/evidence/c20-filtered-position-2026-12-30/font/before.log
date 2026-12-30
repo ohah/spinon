@@ -1,0 +1,2 @@
+Some(RuntimeLayoutFailure { code: "layout_failed", node_id: None, property: Some("Taffy 입력 또는 계산에 실패했습니다: paragraph 7의 shaping glyph, font metrics 또는 line geometry가 유효하지 않습니다") })
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 813 filtered out; finished in 0.02s

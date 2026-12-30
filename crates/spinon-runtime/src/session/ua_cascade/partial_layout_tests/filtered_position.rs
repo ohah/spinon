@@ -1,7 +1,7 @@
 use super::*;
 
 const PAGE: &str = r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-body { margin:0 }
+body { margin:0; font-family:Ahem }
 div { display:block; width:40px; height:18px }
 div:nth-child(2 of .pick, #absent) { width:72px }
 #b, #c, #d { width:40px }
@@ -9,12 +9,19 @@ div:nth-last-child(2 of .pick) { height:28px }
 div:nth-child(odd of :where(.pick)) { margin-left:6px }
 </style></head><body><div id="a" class="pick"></div>text<span></span><div id="b"></div><div id="c" class="pick"></div><div id="d" class="pick"></div><div id="e" class="pick"></div></body></html>"#;
 
+const AHEM: &[u8] = include_bytes!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/fixtures/resources/c15/Ahem.ttf"
+));
+
 #[test]
 fn filtered_child_positions_follow_sibling_changes_in_queries_and_layout() {
     let mut doc = HostDocumentBridge::new_with_root_html(PAGE).unwrap();
     let cells = divs(&doc);
     assert_eq!(cells.len(), 5);
     let (warm, _observed) = worker(false);
+    warm.handle()
+        .install_graph_font("Ahem".into(), AHEM.to_vec());
     let mut previous = "acde";
     for (picks, first, last, odd) in [
         ("acde", "c", "d", "ad"),
@@ -62,6 +69,9 @@ fn filtered_child_positions_follow_sibling_changes_in_queries_and_layout() {
         assert_eq!(query("div:nth-child(odd of :where(.pick))"), odd);
         let result = publish(&warm, &doc, 320.);
         let (fresh, _stats) = worker(true);
+        fresh
+            .handle()
+            .install_graph_font("Ahem".into(), AHEM.to_vec());
         assert_eq!(result.frames, publish(&fresh, &doc, 320.).frames);
         let boxes: Vec<_> = cells
             .iter()

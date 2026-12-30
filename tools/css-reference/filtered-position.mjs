@@ -5,6 +5,8 @@ import {findChromiumExecutable,runChromiumPage,sha256File} from './chromium-sess
 
 const source=readFileSync(new URL('../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/filtered_position.rs',import.meta.url),'utf8');
 const html=source.match(/const PAGE: &str = r#"([\s\S]+?)"#;/)[1];
+const font=new URL('../../tests/fixtures/resources/c15/Ahem.ttf',import.meta.url);
+const fontSha256=await sha256File(font);
 const chromiumPath=await findChromiumExecutable();
 const sha256=await sha256File(chromiumPath);
 const {captureResult}=await runChromiumPage({chromiumPath,onPage:async({page,browserVersion})=>{
@@ -14,6 +16,12 @@ const {captureResult}=await runChromiumPage({chromiumPath,onPage:async({page,bro
   const {result,exceptionDetails}=await page.send('Runtime.evaluate',{awaitPromise:true,returnByValue:true,
     expression:`(async()=>{
       for(let i=0;i<100&&!document.getElementById('e');i++)await new Promise(r=>setTimeout(r,15));
+      const ahem=new FontFace('Ahem','url(data:font/ttf;base64,${readFileSync(font).toString('base64')})');
+      document.fonts.add(await ahem.load());
+      await document.fonts.ready;
+      const probe=document.createElement('canvas').getContext('2d');
+      probe.font='16px Ahem';
+      if(probe.measureText('text').width!==64)throw Error('Ahem 글자 너비가 다릅니다.');
       const cells=Array.from(document.querySelectorAll('div'));
       const matches=s=>Array.from(document.querySelectorAll(s),n=>n.id).join('');
       return ['acde','abcde','abcd','','acde'].map(picks=>{
@@ -27,6 +35,6 @@ const {captureResult}=await runChromiumPage({chromiumPath,onPage:async({page,bro
       });
     })()`});
   assert.equal(exceptionDetails,undefined);
-  return {product:browserVersion.product,sha256,html,rows:result.value};
+  return {product:browserVersion.product,sha256,fontSha256,html,rows:result.value};
 }});
 console.log(JSON.stringify(captureResult,null,2));
