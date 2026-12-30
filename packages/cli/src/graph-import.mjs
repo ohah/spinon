@@ -1,5 +1,6 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import {cssName,relativeStyle,styleFile,styleId,validStyle} from './style-assets.mjs';
+import {styleRequests} from './style-requests.mjs';
 import {backgroundUrls} from './graph-background.mjs';
 import {pngModules} from './graph-png.mjs';
 import postcss from 'postcss';
@@ -16,7 +17,7 @@ function nextImport(body) {
   const rest=body.slice(start[0].length);
   const address=quoted.exec(rest)??url.exec(rest);
   if (!address) return;
-  return {leading:start[1],params:address[1],child:address[3],length:start[0].length+address[0].length};
+  return {leading:start[1],addressOffset:start[0].length,params:address[1],child:address[3],length:start[0].length+address[0].length};
 }
 export const unsupportedStyleIndex=source=>source.search(/@|\\|(?:url|image-set|image|src)\s*\(/i);
 export function readStylesheet(directory,file,available) {
@@ -33,7 +34,7 @@ export function readStylesheet(directory,file,available) {
 }
 
 // 웹은 원문을 로드하고 모바일은 같은 순서의 그래프 참조를 검증한 후 결합한다.
-export function importedStyles(directory,css,extractFont,generated,png=pngModules(directory),web=false) {
+export function importedStyles(directory,css,extractFont,generated,png=pngModules(directory),web=false,trace) {
   const sheets=new Map(),styleSources=[];
   let remaining=limit,webBytes=0,mobileBytes=0,font;
   function visit(id,source,file=id==='app.css'?'App.css':id,generatedSheet) {
@@ -52,6 +53,7 @@ export function importedStyles(directory,css,extractFont,generated,png=pngModule
     remaining-=generatedSheet?.originalBytes || size;
     webBytes+=size;
     if (!source || remaining<0 || webBytes>limit || /<\/style|\0/i.test(source)) fail('빈 파일과 스타일 종료 태그, NUL, 전체 1 MiB 초과는 허용하지 않습니다.');
+    const request=styleRequests(trace,id,file,source,generatedSheet,web);
     const imports=[],params=[],prefix=[];
     sheets.set(id,{source,imports});
     let body=source,match;
@@ -74,6 +76,8 @@ export function importedStyles(directory,css,extractFont,generated,png=pngModule
         if (error instanceof Diagnostic) error.details.importer=position(at);
         throw error;
       }
+      request?.(source.length-body.length+match.addressOffset,'import',match.child,
+        {kind:'stylesheet',file:original,resourceId:child});
       visit(child,text,original,linked);
       body=body.slice(match.length);
     }
@@ -85,13 +89,14 @@ export function importedStyles(directory,css,extractFont,generated,png=pngModule
       const bad=unsupportedStyleIndex(source.slice(start,end));
       if (bad>=0) fail('가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.',start+bad);
     };
-    const {edits,pictures}=backgroundUrls(directory,source,sheet,png,fail,file);
+    const {edits,pictures}=backgroundUrls(directory,source,sheet,png,fail,file,request,web);
     const face=extractFont(sheet,file);
     if (face) {
       const {start,end}=face.range;
       if (font) fail('스타일 전체에 하나의 로컬 글꼴만 선언할 수 있습니다.',start.offset);
       if (start.offset<offset) fail('글꼴 선언은 가져오기 뒤에 두세요.',start.offset);
       font={...face.font,owner:id};
+      request?.(face.offset,'url',face.address,{kind:'font',file:font.name,resourceId:web?font.name:font.id});
       edits.push({start:start.offset,end:end.offset,replacement:'/* '+font.id+' */'});
     }
     let cursor=offset;

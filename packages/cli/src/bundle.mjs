@@ -4,6 +4,7 @@ import { join, relative, isAbsolute, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { bootstrap, shared, runtime } from './refresh.mjs';
 import { leaf } from './refresh/hot.mjs';
+import { projectSources } from './project-graph.mjs';
 import { scriptStyles } from './script-styles.mjs';
 import { pngModules } from './graph-png.mjs';
 import { hostBoundary } from './boundary.mjs';
@@ -135,7 +136,8 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   const mobile = platform !== 'web';
   const start = performance.now();
   const locations = part && !part.host ? new Map() : undefined;
-  const boundary = hostBoundary(directory,platform,graph,locations,undefined,styles);
+  const sources=styles && projectSources(directory,nameFor);
+  const boundary = hostBoundary(directory,platform,graph,locations,undefined,styles,sources);
   demand(!part || (!graph && mode === 'development' && renderer === 'document'),
     'USAGE','React 교체는 개발용 문서 앱에서만 사용합니다.');
   const checked = new Set();
@@ -181,7 +183,7 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
       const {build} = await import('vite');
       const config={
         root:directory, configFile:false, envFile:false, publicDir:false, logLevel:'silent', mode,
-        plugins:[boundary.plugin,{...plugin,
+        plugins:[boundary.plugin,...(sources?[sources.vite]:[]),{...plugin,
           ...(styles && {moduleParsed:styles.viteModule,generateBundle:styles.capture,resolveId:(id,importer)=>
             styles.viteResolve(id,importer) ?? plugin.resolveId(id,importer)}),
           load:id=>id===virtual ? entrySource : png && /\.png(?:[?#]|$)/i.test(id) ?
@@ -216,6 +218,8 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
   } catch (e) {
     if (e instanceof Diagnostic) throw e;
     if (boundary.failure) throw boundary.failure;
+    const missing=sources?.missing();
+    if (missing) throw missing;
     const info = e.errors?.[0] ?? e;
     const location = info.loc || e.loc;
     const message = String(info.message || e.message).replace(/\x1b\[[0-9;]*m/g,'').replaceAll(directory + '/', '/');
@@ -241,10 +245,11 @@ async function prepare(directory,platform,mode,bundler,graph,renderer,part,exter
       modules.some(id => id.includes('react-dom/')) !== mobile &&
       modules.some(id => id.includes('react-reconciler/')) === mobile, 'BUILD','대상별 React 모듈 구성이 다릅니다.');
     if (graph) {
-      const {result:style,styleImports,webCss,deferredStyles,featureEntries}=styles?.read(chunk.owners) ?? {};
+      const {result:style,styleImports,webCss,deferredStyles,featureEntries,styleIds,styleRequests}=styles?.read(chunk.owners) ?? {};
       const page=styleImports && !mobile ?
         shell.replace('<style>'+css+'</style>',()=>'<style>'+webCss+'</style>') : shell;
       return {files:chunk.files,bundler,platform,
+        ...(sources && {projectSources:sources.read(chunk.owners,styleIds,png,styleRequests)}),
         ...(png ? {images:png.files,...style}:style?.font || style?.sheets ?
           {font:style.font,sheets:style.sheets,css:webCss,...(style.styleSources && {styleSources:style.styleSources})}:{}),
         ...(renderer ? {shell:page} : {}),...(styleImports && {styleImports}),

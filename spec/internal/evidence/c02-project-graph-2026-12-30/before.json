@@ -1,0 +1,774 @@
+{
+  "input": {
+    "App.jsx": "5f8d91f781872ffb29686859ca3f804b367b59f15ae1e84707e0e73db8a00f34",
+    "ui/panel/show.js": "83005ab015f29bf507a511b82a16aa885b55a8dcd73c2ddbaa694335b59d8744",
+    "ui/panel/theme.css": "49faa7b9463f02ea2250db62e4b63052159a0fe3fdae85a86cd3cd1f21c0fa23",
+    "ui/panel/parts/theme.css": "3132ed7dfacdfcddd8908d8dcf3ec1851d6d8b726ad3182e50d366456db1e6a0",
+    "ui/shared/card.module.css": "1bd4fdb8dcfee5e523a4e86d557778a571cdd56f9e6e540382216d855da12cff",
+    "ui/panel/card.module.css": "eb4c646ca9230bcf3247d95a9c98eeeb0d24e456f840523ccec711daf7784d0b",
+    "images/panel/tile.png": "73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+    "assets/fonts/face.ttf": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+    "spinon.json": "c724bfbe07ee968d29d416bd36af5e5bae0ff002a33ed963fef35defa2d63ab1",
+    "title.ts": "c6d2156901a59333f91794e47e913ad97fb750bf188dc570bf0196e781ce9f2b",
+    "routes.js": "8d63fa5d9ccacb9427b1662a587ebc9e6bc51928eed7f0d45a12944a9bd5165f",
+    "unused.js": "c36f22680caf8cc7248af6b253d0f9a9dd48da9cc622b1ac148a00b47194df47"
+  },
+  "matrix": [
+    {
+      "bundler": "vite",
+      "platform": "web",
+      "artifacts": {
+        "app.js": "ef6636efc7cbdbb98e25514e6bbe26f3f8455dae64c07fc6dc2b465e48d3fab6",
+        "app.js.map": "4ee0755674e33cb0b721f981189a73e43e41b75cdecc49567137e75307fb554b",
+        "chunk-Dj19inKL.js": "e296325d350787d616e9bcde49f95b8015b32b38aa5d143ca6c7b9922e3c3954",
+        "chunk-Dj19inKL.js.map": "a0d0a8fdb120b3953a5ac270c1628617d28839bb7e169ffa2b731fe81c84511c",
+        "ui/panel/theme.css": "49faa7b9463f02ea2250db62e4b63052159a0fe3fdae85a86cd3cd1f21c0fa23",
+        "ui/panel/parts/theme.css": "3132ed7dfacdfcddd8908d8dcf3ec1851d6d8b726ad3182e50d366456db1e6a0",
+        "images/panel/tile.png": "73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+        "ui/shared/spm-card.css": "f3642a9040d1fff16f8be2efd81bff1c0fb9450496f7f78161598e322e709524",
+        "ui/panel/spm-card.css": "1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+        "assets/fonts/face.ttf": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+        "spinon-styles.js": "23e135a64c8aa00ec53d85fe0ecafd4e33afc00a5be624331ea947750898d03b",
+        "spinon-styles.js.map": "191a3ce51d4780efb84fef6ac280df05c82aad935ab3e2c0b5a3d8ea8a908344",
+        "index.html": "7079966b4bc4471b7729456599fe582f4f60d5c78fc3595c23f0f845a62851cc"
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": 2,
+        "column": 30
+      },
+      "projectGraph": null
+    },
+    {
+      "bundler": "vite",
+      "platform": "android",
+      "artifacts": {
+        "graphSchemaVersion": 1,
+        "applicationId": "dev.spinon.styles",
+        "target": {
+          "platform": "android",
+          "architecture": "arm64-v8a"
+        },
+        "runtimeId": "runtime:0.1.0:feature-styles",
+        "features": [
+          {
+            "id": "main",
+            "entryChunkId": "app.js"
+          },
+          {
+            "id": "panel",
+            "entryChunkId": "chunk-B3QNYDwM.js"
+          }
+        ],
+        "chunks": [
+          {
+            "id": "app.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "app.js",
+            "dependencies": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-B3QNYDwM.js",
+                "chunkId": "chunk-B3QNYDwM.js"
+              }
+            ],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk-B3QNYDwM.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "chunk-B3QNYDwM.js",
+            "dependencies": [],
+            "resourceIds": [
+              "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+              "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+              "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+              "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "id": "app.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:602b06cf9e753a98fdf13d7eb690e0d3497ffeb48032a29a46b40db79f83f3e3"
+          },
+          {
+            "id": "chunk-B3QNYDwM.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:ee3ffbfbc4132c2dde06a903d143aa3db07e3f7e33aa8cead44062d709ae8e44"
+          },
+          {
+            "id": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+            "kind": "image",
+            "mediaType": "image/png",
+            "objectId": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+          },
+          {
+            "id": "spinon:///fonts/4168656d.ttf",
+            "kind": "font",
+            "mediaType": "font/ttf",
+            "objectId": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+          },
+          {
+            "id": "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "references": [
+              {
+                "kind": "stylesheet-import",
+                "resourceId": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css"
+              }
+            ]
+          },
+          {
+            "id": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///fonts/4168656d.ttf"
+              }
+            ]
+          },
+          {
+            "id": "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+              }
+            ]
+          },
+          {
+            "id": "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce"
+          }
+        ],
+        "objects": [
+          {
+            "id": "sha256:602b06cf9e753a98fdf13d7eb690e0d3497ffeb48032a29a46b40db79f83f3e3",
+            "sizeBytes": 376143
+          },
+          {
+            "id": "sha256:ee3ffbfbc4132c2dde06a903d143aa3db07e3f7e33aa8cead44062d709ae8e44",
+            "sizeBytes": 312
+          },
+          {
+            "id": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+            "sizeBytes": 80
+          },
+          {
+            "id": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+            "sizeBytes": 21768
+          },
+          {
+            "id": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "sizeBytes": 142
+          },
+          {
+            "id": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "sizeBytes": 117
+          },
+          {
+            "id": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "sizeBytes": 225
+          },
+          {
+            "id": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+            "sizeBytes": 90
+          }
+        ]
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": 2,
+        "column": 30
+      },
+      "projectGraph": null
+    },
+    {
+      "bundler": "vite",
+      "platform": "ios",
+      "artifacts": {
+        "graphSchemaVersion": 1,
+        "applicationId": "dev.spinon.styles",
+        "target": {
+          "platform": "ios",
+          "architecture": "arm64"
+        },
+        "runtimeId": "runtime:0.1.0:feature-styles",
+        "features": [
+          {
+            "id": "main",
+            "entryChunkId": "app.js"
+          },
+          {
+            "id": "panel",
+            "entryChunkId": "chunk-B3QNYDwM.js"
+          }
+        ],
+        "chunks": [
+          {
+            "id": "app.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "app.js",
+            "dependencies": [
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-B3QNYDwM.js",
+                "chunkId": "chunk-B3QNYDwM.js"
+              }
+            ],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk-B3QNYDwM.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "chunk-B3QNYDwM.js",
+            "dependencies": [],
+            "resourceIds": [
+              "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+              "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+              "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+              "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "id": "app.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:602b06cf9e753a98fdf13d7eb690e0d3497ffeb48032a29a46b40db79f83f3e3"
+          },
+          {
+            "id": "chunk-B3QNYDwM.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:ee3ffbfbc4132c2dde06a903d143aa3db07e3f7e33aa8cead44062d709ae8e44"
+          },
+          {
+            "id": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+            "kind": "image",
+            "mediaType": "image/png",
+            "objectId": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+          },
+          {
+            "id": "spinon:///fonts/4168656d.ttf",
+            "kind": "font",
+            "mediaType": "font/ttf",
+            "objectId": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+          },
+          {
+            "id": "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "references": [
+              {
+                "kind": "stylesheet-import",
+                "resourceId": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css"
+              }
+            ]
+          },
+          {
+            "id": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///fonts/4168656d.ttf"
+              }
+            ]
+          },
+          {
+            "id": "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+              }
+            ]
+          },
+          {
+            "id": "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce"
+          }
+        ],
+        "objects": [
+          {
+            "id": "sha256:602b06cf9e753a98fdf13d7eb690e0d3497ffeb48032a29a46b40db79f83f3e3",
+            "sizeBytes": 376143
+          },
+          {
+            "id": "sha256:ee3ffbfbc4132c2dde06a903d143aa3db07e3f7e33aa8cead44062d709ae8e44",
+            "sizeBytes": 312
+          },
+          {
+            "id": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+            "sizeBytes": 80
+          },
+          {
+            "id": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+            "sizeBytes": 21768
+          },
+          {
+            "id": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "sizeBytes": 142
+          },
+          {
+            "id": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "sizeBytes": 117
+          },
+          {
+            "id": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "sizeBytes": 225
+          },
+          {
+            "id": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+            "sizeBytes": 90
+          }
+        ]
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": 2,
+        "column": 30
+      },
+      "projectGraph": null
+    },
+    {
+      "bundler": "rspack",
+      "platform": "web",
+      "artifacts": {
+        "0.js": "7f39dbbb6014b9ad08c041c0f786f0a84ba5498e12e635c23020e13c690a95c9",
+        "0.js.map": "fdc25699efcbd30e48dabfba33be4e5d224e7e99da18b296ca02ee2a5fa96be9",
+        "app.js": "8110f51d4b219496572fb5f02afc82f4d540765df80c8bfe6bfad5c7a7c4fc90",
+        "app.js.map": "2b8513c7de86af9a8e2cd25fb3d16592d149f3a9e5032fc8ed4f81194940902b",
+        "chunk-2.js": "8c4fae50880bc75d6adad8427e03e568d6ebf80882460f80e0a47fb600455795",
+        "chunk-2.js.map": "29e8aa46d136de36c4aa846e5561274bfad2c5a963efe8ccdc7fa1d9dbb3efe3",
+        "ui/panel/theme.css": "49faa7b9463f02ea2250db62e4b63052159a0fe3fdae85a86cd3cd1f21c0fa23",
+        "ui/panel/parts/theme.css": "3132ed7dfacdfcddd8908d8dcf3ec1851d6d8b726ad3182e50d366456db1e6a0",
+        "images/panel/tile.png": "73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+        "ui/shared/spm-card.css": "f3642a9040d1fff16f8be2efd81bff1c0fb9450496f7f78161598e322e709524",
+        "ui/panel/spm-card.css": "1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+        "assets/fonts/face.ttf": "b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+        "spinon-styles.js": "23e135a64c8aa00ec53d85fe0ecafd4e33afc00a5be624331ea947750898d03b",
+        "spinon-styles.js.map": "191a3ce51d4780efb84fef6ac280df05c82aad935ab3e2c0b5a3d8ea8a908344",
+        "index.html": "7079966b4bc4471b7729456599fe582f4f60d5c78fc3595c23f0f845a62851cc"
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": null,
+        "column": null
+      },
+      "projectGraph": null
+    },
+    {
+      "bundler": "rspack",
+      "platform": "android",
+      "artifacts": {
+        "graphSchemaVersion": 1,
+        "applicationId": "dev.spinon.styles",
+        "target": {
+          "platform": "android",
+          "architecture": "arm64-v8a"
+        },
+        "runtimeId": "runtime:0.1.0:feature-styles",
+        "features": [
+          {
+            "id": "main",
+            "entryChunkId": "app.js"
+          },
+          {
+            "id": "panel",
+            "entryChunkId": "chunk-2.js"
+          }
+        ],
+        "chunks": [
+          {
+            "id": "0.js",
+            "kind": "static",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "0.js",
+            "dependencies": [],
+            "resourceIds": []
+          },
+          {
+            "id": "app.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "app.js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./0.js",
+                "chunkId": "0.js"
+              },
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-2.js",
+                "chunkId": "chunk-2.js"
+              }
+            ],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk-2.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "chunk-2.js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./0.js",
+                "chunkId": "0.js"
+              }
+            ],
+            "resourceIds": [
+              "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+              "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+              "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+              "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "id": "0.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:7f39dbbb6014b9ad08c041c0f786f0a84ba5498e12e635c23020e13c690a95c9"
+          },
+          {
+            "id": "app.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:fdb74fad4a77d986e268da177f32ca2a0f3f88b7f9f97d2cf467373e7109a0fa"
+          },
+          {
+            "id": "chunk-2.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:d0620142903462b34a306a1c37e0857900ce1ff912252396c15e2cdd30a7225e"
+          },
+          {
+            "id": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+            "kind": "image",
+            "mediaType": "image/png",
+            "objectId": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+          },
+          {
+            "id": "spinon:///fonts/4168656d.ttf",
+            "kind": "font",
+            "mediaType": "font/ttf",
+            "objectId": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+          },
+          {
+            "id": "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "references": [
+              {
+                "kind": "stylesheet-import",
+                "resourceId": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css"
+              }
+            ]
+          },
+          {
+            "id": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///fonts/4168656d.ttf"
+              }
+            ]
+          },
+          {
+            "id": "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+              }
+            ]
+          },
+          {
+            "id": "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce"
+          }
+        ],
+        "objects": [
+          {
+            "id": "sha256:7f39dbbb6014b9ad08c041c0f786f0a84ba5498e12e635c23020e13c690a95c9",
+            "sizeBytes": 1759
+          },
+          {
+            "id": "sha256:fdb74fad4a77d986e268da177f32ca2a0f3f88b7f9f97d2cf467373e7109a0fa",
+            "sizeBytes": 458310
+          },
+          {
+            "id": "sha256:d0620142903462b34a306a1c37e0857900ce1ff912252396c15e2cdd30a7225e",
+            "sizeBytes": 894
+          },
+          {
+            "id": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+            "sizeBytes": 80
+          },
+          {
+            "id": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+            "sizeBytes": 21768
+          },
+          {
+            "id": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "sizeBytes": 142
+          },
+          {
+            "id": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "sizeBytes": 117
+          },
+          {
+            "id": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "sizeBytes": 225
+          },
+          {
+            "id": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+            "sizeBytes": 90
+          }
+        ]
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": null,
+        "column": null
+      },
+      "projectGraph": null
+    },
+    {
+      "bundler": "rspack",
+      "platform": "ios",
+      "artifacts": {
+        "graphSchemaVersion": 1,
+        "applicationId": "dev.spinon.styles",
+        "target": {
+          "platform": "ios",
+          "architecture": "arm64"
+        },
+        "runtimeId": "runtime:0.1.0:feature-styles",
+        "features": [
+          {
+            "id": "main",
+            "entryChunkId": "app.js"
+          },
+          {
+            "id": "panel",
+            "entryChunkId": "chunk-2.js"
+          }
+        ],
+        "chunks": [
+          {
+            "id": "0.js",
+            "kind": "static",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "0.js",
+            "dependencies": [],
+            "resourceIds": []
+          },
+          {
+            "id": "app.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "app.js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./0.js",
+                "chunkId": "0.js"
+              },
+              {
+                "kind": "dynamic",
+                "specifier": "./chunk-2.js",
+                "chunkId": "chunk-2.js"
+              }
+            ],
+            "resourceIds": []
+          },
+          {
+            "id": "chunk-2.js",
+            "kind": "entry",
+            "moduleFormat": "esm",
+            "javascriptResourceId": "chunk-2.js",
+            "dependencies": [
+              {
+                "kind": "static",
+                "specifier": "./0.js",
+                "chunkId": "0.js"
+              }
+            ],
+            "resourceIds": [
+              "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+              "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+              "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+              "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "id": "0.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:7f39dbbb6014b9ad08c041c0f786f0a84ba5498e12e635c23020e13c690a95c9"
+          },
+          {
+            "id": "app.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:fdb74fad4a77d986e268da177f32ca2a0f3f88b7f9f97d2cf467373e7109a0fa"
+          },
+          {
+            "id": "chunk-2.js",
+            "kind": "javascript",
+            "mediaType": "text/javascript",
+            "objectId": "sha256:d0620142903462b34a306a1c37e0857900ce1ff912252396c15e2cdd30a7225e"
+          },
+          {
+            "id": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png",
+            "kind": "image",
+            "mediaType": "image/png",
+            "objectId": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4"
+          },
+          {
+            "id": "spinon:///fonts/4168656d.ttf",
+            "kind": "font",
+            "mediaType": "font/ttf",
+            "objectId": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448"
+          },
+          {
+            "id": "sps-7046a959b6f59f94c26f3419ea2842daba1b37d902ce8ff3f97adbf32de6.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "references": [
+              {
+                "kind": "stylesheet-import",
+                "resourceId": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css"
+              }
+            ]
+          },
+          {
+            "id": "sps-f16494279e7009c90d5c5c7c119295c6b2f6b40987bd08d84f9c00e0ced9.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///fonts/4168656d.ttf"
+              }
+            ]
+          },
+          {
+            "id": "sps-fb0201ce8c2bc1eeb7cca9bbb4636d57097d540a7937d2e9f56c967072d4.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "references": [
+              {
+                "kind": "asset-url",
+                "resourceId": "spinon:///images/a500a26d82a63e71b4ab6d8c7303445abd473a673e7b98c6f26fc066e5be8af7.png"
+              }
+            ]
+          },
+          {
+            "id": "sps-da4e222d4114dfab4bd4f4182b3827158c33fd82953e16060498a0006c7d.css",
+            "kind": "stylesheet",
+            "mediaType": "text/css",
+            "objectId": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce"
+          }
+        ],
+        "objects": [
+          {
+            "id": "sha256:7f39dbbb6014b9ad08c041c0f786f0a84ba5498e12e635c23020e13c690a95c9",
+            "sizeBytes": 1759
+          },
+          {
+            "id": "sha256:fdb74fad4a77d986e268da177f32ca2a0f3f88b7f9f97d2cf467373e7109a0fa",
+            "sizeBytes": 458310
+          },
+          {
+            "id": "sha256:d0620142903462b34a306a1c37e0857900ce1ff912252396c15e2cdd30a7225e",
+            "sizeBytes": 894
+          },
+          {
+            "id": "sha256:73b94d0299bcdf9f1350052e7117873d09eac3bae4d17adecf5d747214a686b4",
+            "sizeBytes": 80
+          },
+          {
+            "id": "sha256:b719ecb31c5b21fc573c03f6421c74ac63c271a5a3ff841e34f9705fb94b8448",
+            "sizeBytes": 21768
+          },
+          {
+            "id": "sha256:029876aedc56f80f64daf6d9a01b2006c1dcc7ed91a536998e1df7bfa9ba91fa",
+            "sizeBytes": 142
+          },
+          {
+            "id": "sha256:b75b3e1b2f8357acae56894b48e4e1e2b8c70405d6382dad8d9efdf4e358f9d5",
+            "sizeBytes": 117
+          },
+          {
+            "id": "sha256:871cd80dc4c012d936b52633e80bf1e94fcf7179cccbb05a61e2982fc691545c",
+            "sizeBytes": 225
+          },
+          {
+            "id": "sha256:1c00ccf7fe8dca6f954f68d9056e33e96e76c6a50e665ca2637dfa98953849ce",
+            "sizeBytes": 90
+          }
+        ]
+      },
+      "missing": {
+        "code": "BUILD",
+        "file": "routes.js",
+        "line": null,
+        "column": null
+      },
+      "projectGraph": null
+    }
+  ]
+}

@@ -120,7 +120,8 @@ export function scriptStyles(root,css,png,web=false) {
 
   function finish() {
     demand(!unknownStyle,'BUILD','원본에서 확인할 수 없는 CSS 참조입니다.');
-    if (!requests.size) return {result:graphStyle(root,css,undefined,png,web),webCss:css};
+    const trace={styles:[],skip:0};
+    if (!requests.size) return {result:graphStyle(root,css,undefined,png,web,trace),webCss:css,styleRequests:trace.styles};
     const {initial:order,deferred,groups}=styleOrder({root,requests,edges,dynamic,modules,isProject});
     const names=[...order.keys()];
     const explicit=order.get('App.css');
@@ -151,14 +152,16 @@ export function scriptStyles(root,css,png,web=false) {
     // 전체 파일 수와 바이트는 함께 검사하고 지연된 연결은 첫 화면에서 제외한다.
     const pending=links(later.map(item=>item.resourceId));
     try {
-      const result=graphStyle(root,pending+webCss,generated,png,web);
+      trace.skip=pending.length+webCss.length-(separate?0:css.length);
+      const result=graphStyle(root,pending+webCss,generated,png,web,trace);
       if (pending) {
         const sheet=result.sheets.get('app.css');
         sheet.imports.splice(0,later.length);
         result.css=sheet.source=sheet.source.slice(pending.length);
         if (sheet.webSource) sheet.webSource=webCss;
       }
-      return {result,styleImports,webCss,groups};
+      const styleIds=new Map([...order.keys(),...deferred.keys()].map(name=>[name,resource(name)]));
+      return {result,styleImports,webCss,groups,styleIds,styleRequests:trace.styles};
     } catch(error) {
       // 생성한 가져오기 행을 원래 App.css의 행 번호에 포함하지 않는다.
       if (!separate && error instanceof Diagnostic) {

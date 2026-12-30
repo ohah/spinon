@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
+import { projectGraph } from './project-graph.mjs';
 import { featureDependencies,graphFeatures,webFeatureDependencies } from './feature-entries.mjs';
 import { validAsset,validStyle } from './style-assets.mjs';
 import { compile } from './bundle.mjs';
@@ -187,11 +188,12 @@ export async function buildGraph(directory,out,platform,bundler,applicationId,ru
 }
 
 export async function writeGraph(result,out,applicationId,runtimeId,embedded,start) {
-  const {files,shell,images,css,font,sheets,...report}=result;
+  const {files,shell,images,css,font,sheets,projectSources,...report}=result;
   const {platform}=report;
   const graph = snapshot(files,platform,applicationId,runtimeId,images,css,font,sheets,report.deferredStyles,report.featureEntries);
   if (report.featureEntries) report.featureDependencies=featureDependencies(graph.manifest);
   const {graphSchemaVersion,snapshotId,target,chunks} = graph.manifest;
+  if (projectSources) report.projectGraph=projectGraph(projectSources,chunks,new Set(graph.manifest.resources.map(r=>r.id)));
   const maps = chunks.map(({id})=>[id,files[id+'.map']]);
   const packaged = embedded && embeddedSource(graph);
   const built = performance.now();
@@ -218,13 +220,14 @@ export async function buildWebChunks(directory,out,bundler,storageId,webButtonTa
 }
 
 export async function webChunks(result,storageId) {
-  const {files,shell,css,font,sheets,...report}=result;
+  const {files,shell,css,font,sheets,projectSources,...report}=result;
   const keys=Object.keys(files).sort();
   const names=new Set(keys.filter(k=>/^[A-Za-z0-9_-]+\.js$/.test(k)));
   demand(names.has('app.js') && keys.length===names.size*2 &&
     Array.from(names).every(k=>typeof files[k]==='string' && typeof files[k+'.map']==='string'),
     'BUILD','웹 ESM 파일과 소스맵 쌍이 필요합니다.');
-  if (!report.deferredStyles) for (const name of names) dependencies(name,files[name],names);
+  const readChunks=()=>Array.from(names,id=>({id,dependencies:dependencies(id,files[id],names)}));
+  let chunks=report.deferredStyles?undefined:readChunks();
   files['index.html']=shell.replace('</body></html>','<script type="module" src="./app.js"></script></body></html>');
   if (font || sheets) {
     if (sheets) {
@@ -257,7 +260,9 @@ export async function webChunks(result,storageId) {
   if (report.deferredStyles) {
     keys.push(...installDeferredStyles(files,names,report.deferredStyles,dependencies));
   }
-  if (report.featureEntries) report.featureDependencies=webFeatureDependencies(files,names,sheets,font,report,dependencies);
+  if (projectSources || report.featureEntries) chunks??=readChunks();
+  if (projectSources) report.projectGraph=projectGraph(projectSources,chunks,new Set(Object.keys(files)));
+  if (report.featureEntries) report.featureDependencies=webFeatureDependencies(files,chunks,sheets,font,report);
   if (storageId) files['index.html']=(await import('./settings.mjs')).settingsPage(files['index.html'],storageId);
   const metadata={...report,analysis:'analysis.json',renderer:'document',schemaVersion:1,mode:'production',chunks:names.size,
     files:[...keys,'index.html'].map(name=>({name,bytes:Buffer.byteLength(files[name]),sha256:digest(files[name])}))};

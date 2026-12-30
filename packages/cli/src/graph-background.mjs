@@ -14,7 +14,7 @@ export function maskLocalPng(source) {
   return source.replace(token,(text,quote,name)=>name?text.replace(/[^\r\n\f]/g,' '):text);
 }
 
-export function backgroundUrls(directory,source,sheet,png,fail,file) {
+export function backgroundUrls(directory,source,sheet,png,fail,file,request,web) {
   const pictures=new Map(),edits=[];
   sheet.walkDecls(/^background(?:-image)?$/i,decl=>{
     const {start,end}=decl.source;
@@ -34,6 +34,7 @@ export function backgroundUrls(directory,source,sheet,png,fail,file) {
           fail('프로젝트의 일반 PNG 파일과 서명, 크기 및 전체 한도를 확인하세요.',offset);
         }
       }
+      request?.(offset,'url',match[2],{kind:'image',file:name,resourceId:web?name:image.id});
       edits.push({start:offset,end:offset+match[0].length,replacement:'url("'+image.id+'")'});
     }
   });

@@ -1,5 +1,6 @@
 import { tanStackModule } from './router-memory.mjs';
 import { runtime, shared } from './refresh.mjs';
+import MagicString from 'magic-string';
 import { rspack } from '@rspack/core';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -10,6 +11,25 @@ const require = createRequire(import.meta.url);
 const loader = fileURLToPath(new URL('./rspack-source.cjs',import.meta.url));
 const componentLoader = require.resolve('./rspack-component.cjs');
 const name = 'SpinonSingleBundle';
+
+// 순환 참조에서 Rspack이 모듈 없는 진입 파일을 만들 수 있다.
+// 내부 임시 이름이 실제 지정자로 바뀐 뒤에만 이 파일 자체의 지도를 만든다.
+function entryMap(compilation,files) {
+  if(Object.hasOwn(files,'app.js.map'))return;
+  const code=files['app.js'];
+  const match=/^import "\.\/([\w-]+\.js)";\n\n$/.exec(code);
+  if(!match || match[0]!==code)return;
+  const target=match[1];
+  if(!files[target] || !files[target+'.map'])return;
+  const chunks=[...compilation.chunks],graph=compilation.chunkGraph;
+  const entry=chunks.find(c=>c.name==='app');
+  if(!entry?.canBeInitial() || entry.hasRuntime() || entry.files.size!==1 || !entry.files.has('app.js'))return;
+  if([...graph.getChunkModulesIterable(entry)].length || [...graph.getChunkEntryModulesIterable(entry)].length)return;
+  if(!chunks.some(c=>c.canBeInitial() && c.hasRuntime() && c.files.has(target)))return;
+  files['app.js.map']=new MagicString(code).generateMap({
+    file:'app.js',source:'spinon/rspack-entry.js',hires:true,includeContent:true,
+  }).toString();
+}
 
 export class SpinonRspackPlugin {
   constructor(entry,source,boundary,component) {
@@ -46,6 +66,7 @@ export class SpinonRspackPlugin {
         if (this.component) context.spinonComponent = this.component.transform;
       });
       if (this.boundary.styles) compilation.hooks.finishModules.tap(name,modules=>{
+        this.boundary.sources?.rspackModules(modules,compilation.moduleGraph);
         this.boundary.styles.rspackModules(modules,compilation.moduleGraph);
       });
       compilation.hooks.processAssets.tap({
@@ -53,6 +74,7 @@ export class SpinonRspackPlugin {
       },assets=>{
         this.result = compilation;
         this.files = Object.fromEntries(Object.entries(assets).map(([file,asset])=>[file,asset.source().toString()]));
+        if(this.boundary.sources)entryMap(compilation,this.files);
         this.resources = Array.from(compilation.modules,m=>m.resource).filter(Boolean);
         if (this.boundary.styles) {
           this.owners=new Map();
@@ -138,6 +160,8 @@ export function rspackConfiguration({directory,mode,source,boundary,nameFor,grap
       const first=report.errors?.[0] || report.warnings?.[0];
       const original = first?.moduleName;
       const file=original?.startsWith('./') ? original.slice(2) : null;
+      const missing=file && boundary.sources?.missing(file);
+      if (missing) throw missing;
       const position = first?.code==='ModuleBuildError' && boundary.syntax.get(file);
       throw new Diagnostic('BUILD','Rspack의 소스와 import 경로를 확인하세요.',{
         file,line:position?.line ?? null,column:position?.column ?? null,

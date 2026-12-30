@@ -23,7 +23,7 @@ const property = path=>{
 const literal = n=>n?.type==='StringLiteral' ? n.value :
   n?.type==='TemplateLiteral' && !n.expressions.length ? n.quasis[0].value.cooked : null;
 
-function findReferences(code,file,mobile,syntax,graph,elements,styles) {
+function findReferences(code,file,mobile,syntax,graph,elements,styles,request) {
   const plugins = [];
   if (/\.[cm]?tsx?$/.test(file)) plugins.push('typescript');
   if (/\.[jt]sx$/.test(file)) plugins.push('jsx');
@@ -51,6 +51,7 @@ function findReferences(code,file,mobile,syntax,graph,elements,styles) {
       throw new Diagnostic('BUILD','로컬 그래프는 고정된 모듈 이름과 속성 없는 import만 받습니다.',
         {file,line,column:column+1});
     }
+    if (value) request?.(value,path.parent,path.node);
     if (value) styles?.request(file,value,path.parent,path.node);
     if (value && isBuiltin(value)) record(path,value,'node-module');
   }
@@ -107,12 +108,12 @@ function findReferences(code,file,mobile,syntax,graph,elements,styles) {
 }
 
 // 실행 여부를 알 수 없는 전역 접근은 경고한다. 내장 모듈 해석 실패는 빌드 오류로 돌려준다.
-export function hostBoundary(root,platform,graph=false,locations,framework,styles) {
+export function hostBoundary(root,platform,graph=false,locations,framework,styles,sources) {
   const diagnostics = [];
   const syntax = new Map();
   let failure;
   return {
-    syntax,styles,
+    syntax,styles,sources,
     inspectScript(source,file,start,end) {
       // 단일 파일 컴포넌트의 태그를 제외하면서 원본의 줄과 UTF-16 열을 보존한다.
       const code = source.slice(0,start).replace(/[^\n\r]/g,' ')+source.slice(start,end);
@@ -137,7 +138,7 @@ export function hostBoundary(root,platform,graph=false,locations,framework,style
         if (/^\.\.\//.test(file) || file.split('/').includes('node_modules')) return;
         const elements = locations && /\.[jt]sx?$/.test(file) ? [] : null;
         try {
-          diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements,styles));
+          diagnostics.push(...findReferences(code,file,platform!=='web',syntax,graph,elements,styles,sources?.source(file)));
           if (elements) return markElements(code, id, file, elements, locations);
         }
         catch (error) {

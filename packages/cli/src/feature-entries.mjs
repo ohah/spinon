@@ -68,8 +68,8 @@ export function featureDependencies({features,chunks,resources}) {
   });
 }
 
-export function webFeatureDependencies(files,names,sheets,font,report,dependencies) {
-  const chunks=Array.from(names,id=>({id,javascriptResourceId:id,dependencies:dependencies(id,files[id],names),resourceIds:[]}));
+export function webFeatureDependencies(files,output,sheets,font,report) {
+  const chunks=output.map(({id,dependencies})=>({id,javascriptResourceId:id,dependencies,resourceIds:[]}));
   const byId=new Map(chunks.map(c=>[c.id,c]));
   if (Object.hasOwn(files,'app.css')) byId.get('app.js').resourceIds.push('app.css');
   for (const group of report.deferredStyles??[]) {

@@ -1,3 +1,4 @@
+import {projectGraph} from './project-graph.mjs';
 import {featureDependencies} from './feature-entries.mjs';
 import { compile } from './bundle.mjs';
 import { digest } from './graph-files.mjs';
@@ -18,12 +19,14 @@ export async function developmentChunks(directory,platform,bundler,storageId,web
   if (platform==='web') {
     const web=await webChunks(result,storageId);
     report.files=web.files;
+    report.projectGraph=web.projectGraph;
     if (web.featureDependencies) report.featureDependencies=web.featureDependencies;
     bundle={html:files['index.html'],files,modules:report.files.filter(f=>f.name.endsWith('.js')).map(f=>f.name)};
   } else {
     const runtimeId=result.featureEntries?'preview:0.1.0:feature-styles':'preview:0.1.0:chunk-styles';
     const graph=snapshot(files,platform,'dev.spinon.preview',runtimeId,images,css,font,sheets,result.deferredStyles,result.featureEntries);
     if (result.featureEntries) report.featureDependencies=featureDependencies(graph.manifest);
+    report.projectGraph=projectGraph(result.projectSources,graph.manifest.chunks,new Set(graph.manifest.resources.map(r=>r.id)));
     const {payload,target}=embeddedSource(graph);
     for (const {id,kind,objectId} of graph.manifest.resources) {
       if (kind!=='javascript') report.files.push({name:id,bytes:graph.files.get(objectId).length,sha256:objectId.slice(7)});

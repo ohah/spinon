@@ -1,5 +1,6 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
 import {fontName,relativeStyle,styleFile} from './style-assets.mjs';
+import {styleRequests} from './style-requests.mjs';
 import postcss from 'postcss';
 import { importedStyles } from './graph-import.mjs';
 import { hasLocalPng } from './graph-background.mjs';
@@ -52,7 +53,7 @@ const srcPattern=new RegExp(String.raw`^[uU][rR][lL]\([\t\n\f\r ]*(['"]?)(${font
   String.raw`(?:[\t\n\f\r ]+[fF][oO][rR][mM][aA][tT]\([\t\n\f\r ]*(['"]?)truetype\3[\t\n\f\r ]*\))?$`);
 
 function extractFont(root,sheet,file,allowImports=false) {
-  let font,range;
+  let font,range,request;
   const check=value=>demand(value,'BUILD','문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.',{file});
   sheet.walkAtRules(rule=>{
     if (allowImports && rule.name==='import') return;
@@ -73,22 +74,26 @@ function extractFont(root,sheet,file,allowImports=false) {
     demand(name,'BUILD','글꼴의 로컬 TTF 주소와 형식 힌트를 확인하세요.',location);
     const id='spinon:///fonts/'+Buffer.from(family).toString('hex')+'.ttf';
     font={id,name,bytes:readFont(root,name,family,location)};
+    request={offset:start,address};
     range=rule.source;
     // 모바일에서 외부 글꼴 요청이 발생하지 않도록 참조를 그래프로 옮긴다.
     rule.replaceWith(postcss.comment({text:id}));
   });
-  return font && {font,range};
+  return font && {font,range,...request};
 }
 
-export function graphStyle(root,css,generated,png,web=false) {
+export function graphStyle(root,css,generated,png,web=false,trace) {
   if (!css) return {css};
   if (/@import/i.test(css) || hasLocalPng(css)) {
-    return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated,png,web);
+    return importedStyles(root,css,(sheet,file)=>extractFont(root,sheet,file,true),generated,png,web,trace);
   }
   let sheet;
   try { sheet=postcss.parse(css,{from:'App.css'}); }
   catch { throw new Diagnostic('BUILD','문서 그래프의 App.css를 해석할 수 없습니다.'); }
-  const font=extractFont(root,sheet,'App.css')?.font;
+  const request=styleRequests(trace,'app.css','App.css',css,undefined,web);
+  const face=extractFont(root,sheet,'App.css');
+  const font=face?.font;
+  if(font)request?.(face.offset,'url',face.address,{kind:'font',file:font.name,resourceId:web?font.name:font.id});
   const body=font?sheet.toString():css;
   demand(!/\\|(?:url|image-set|image|src)\s*\(/i.test(body),'BUILD',
     '그래프에 연결되지 않은 스타일 URL과 이스케이프는 지원하지 않습니다.',{file:'App.css'});

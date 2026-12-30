@@ -372,6 +372,28 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈의 위치를 기준으로 정한다. [하위 폴더의 스타일](../internal/0134-style-import.md#하위-폴더의-스타일)을 쓰면 `styleSources`에 하위 원본의 `file`과 웹 또는 모바일에서 사용하는 `resourceId`가 기록된다. [지연 JS에서 같은 스타일을 다시 가져오면](../internal/0134-style-import.md#지연-js에서-스타일을-재사용할-때) 진입점이 먼저 적용한 파일을 한 번만 사용한다. [웹 지연 모듈의 전용 스타일](../internal/0134-style-import.md#웹-지연-모듈의-전용-스타일)은 해당 JS 실행 직전에 적용한다. 보고서의 `deferredStyles`에서 대상 청크와 순서를 확인할 수 있다. [모바일 전용 스타일 적용 시점](../internal/0134-style-import.md#모바일-지연-모듈의-전용-스타일)도 해당 모듈의 평가 전이다. `import('./panel.js')`의 대상에서 `import './panel.css'`를 쓰면 청크의 `resourceIds`에 연결된다. 새 바이너리와 OTA 묶음에는 같은 새 `--runtime-id`를 지정한다. 전역 CSS의 값 바인딩과 CSS 파일 자체의 동적 import는 BUILD(6)다.
 
+### 원본에서 출력 파일 찾기
+
+**0.1.0-draft** · 2026-12-30 · [기록 범위](../internal/0105-bundler-graph.md#원본과-출력의-대조) · [여섯 빌드의 결과](../internal/evidence/c02-project-graph-2026-12-30/README.md)
+
+React 문서 앱에서 웹 build --chunks와 모바일 graph --embed의 --json 응답은 data.projectGraph에 원본과 청크를 기록한다. 웹은 report.json의 projectGraph에서도 읽을 수 있다. 패널을 가져온 곳과 실제로 패널이 포함된 JS 파일을 확인하는 예다.
+
+```js
+import {readFileSync} from 'node:fs';
+
+const {projectGraph} = JSON.parse(readFileSync('notes-web/report.json', 'utf8'));
+const panel = 'ui/panel/show.js';
+console.log(projectGraph.imports.filter(row => row.target?.file === panel));
+console.log(projectGraph.modules.find(row => row.file === panel)?.outputChunkIds);
+```
+
+- `imports`는 앱의 JS·TS에서 요청을 작성한 파일 file, 행 line과 열 column, 종류 kind, 지정자 specifier와 해석 대상 target을 기록한다. 행과 열은 1부터 세고 열은 UTF-16 단위다. 같은 파일을 세 번 요청하면 세 위치가 남는다. 변환 중 사라져 해석을 확인할 수 없으면 target은 null이다.
+- `modules`의 outputChunkIds가 비어 있으면 번들러가 읽은 모듈의 소속을 출력에서 찾지 못한 경우다. 사용하지 않아 제거된 모듈이 한 예다.
+- `styles`에서 각 스타일의 원본 file, 출력 resourceId와 그 안의 imports를 읽는다. 스타일 가져오기, 클래스 조합, 배경 PNG와 로컬 TTF 주소를 구분한다. HTML 안에 들어간 스타일처럼 독립 출력이 없으면 resourceId는 null이다.
+- `chunks`에는 빌드가 끝난 JS의 id와 실제 dependencies가 있다. 동적 요청이 한 청크로 합쳐지거나 스타일 로더가 새로 생기면 원본의 요청 목록과 달라진다. 이 목록과 원본 위치는 서명 매니페스트에 추가하지 않는다.
+
+같은 파일의 같은 지정자가 여러 대상으로 해석되면 BUILD(6)로 중단한다. 가져올 모듈이 없고 해당 요청을 식별할 수 있으면 error.details에 원본 파일과 위치를 표시한다. 예제에서 routes.js의 두 번째 줄에 `export const load=()=>import('./missing.js')`를 쓰면 따옴표가 있는 30열을 가리킨다.
+
 ### 동적으로 여는 기능
 
 0.1.0-draft · React 문서 앱 · Vite와 Rspack의 웹·Android·iOS 청크

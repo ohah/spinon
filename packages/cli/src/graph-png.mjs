@@ -8,7 +8,7 @@ const signature=Buffer.from('89504e470d0a1a0a','hex');
 
 // 주소는 프로젝트 안의 경로로 정한다. 원본 바이트의 해시는 별도 객체 ID에 쓴다.
 export function pngModules(root) {
-  const files=new Map();
+  const files=new Map(),ids=new Map();
   let total=0;
   function register(id,direct=false) {
     demand(/\.png$/i.test(id),'BUILD','PNG 경로에 매개변수나 조각을 붙일 수 없습니다.');
@@ -32,8 +32,9 @@ export function pngModules(root) {
       demand(total<=8388608 && files.size<1024,'BUILD','PNG 합계 또는 개수 한도 초과입니다.');
       files.set(url,data);
     } else demand(old.equals(data),'BUILD','빌드 도중 PNG가 바뀌었습니다.');
+    ids.set(id,url);
     return url;
   }
   const load=id=>'export default '+JSON.stringify(register(id))+';';
-  return {files,register,load};
+  return {files,register,load,idFor:id=>ids.get(id)};
 }

@@ -57,7 +57,7 @@ function localNames(rules,file,pattern) {
 // 다른 클래스가 가져간 이름은 이후에 바꾸지 않는다. 이미 펼친 문자열만 이어서
 // 소스 순서를 유지하고, 같은 이름이 두 경로로 들어와도 그대로 둔다.
 function compose(rules,file,names,budget,load) {
-  const dependencies=new Map();
+  const dependencies=new Map(),compositions=[];
   const expanded=new Map(),used=new Set();
   let bytes=0;
   for (const rule of rules) {
@@ -80,11 +80,10 @@ function compose(rules,file,names,budget,load) {
       if (from) {
         const specifier=from[3],name=relativeStyle(file,specifier);
         demand(validModule(name),'BUILD','조합할 CSS 모듈의 프로젝트 경로를 확인하세요.',at);
-        if (!dependencies.has(name)) {
-          const index=decl.prop.length+decl.raws.between.length+decl.value.length-specifier.length-2;
-          const {line,column}=decl.positionBy({index});
-          dependencies.set(name,{file,line,column,specifier});
-        }
+        const index=decl.prop.length+decl.raws.between.length+decl.value.length-specifier.length-2;
+        const site=decl.positionBy({index});
+        compositions.push({name,line:site.line,column:site.column,specifier});
+        if (!dependencies.has(name)) dependencies.set(name,{file,line:site.line,column:site.column,specifier});
         imported=load(name,dependencies.get(name)).classes;
       }
       for (const target of targets) {
@@ -110,7 +109,7 @@ function compose(rules,file,names,budget,load) {
       if (key && !expanded.has(key)) expanded.set(key,names[key].name);
     }
   }
-  return {expanded,bytes,dependencies};
+  return {expanded,bytes,dependencies,compositions};
 }
 
 // JS 모듈과 CSS 조합이 한 빌드의 원본, 변환 결과와 한도를 공유한다.
@@ -140,7 +139,7 @@ export function classModule(root,file,available,compositionBudget) {
 }
 
 // 선택자를 늘리거나 composes를 없애도 남은 선언의 본문은 그대로다.
-// 주소 검사에 실패한 경우에만 출력의 위치를 원본 선언 안의 위치로 돌린다.
+// 주소를 보고하거나 오류를 표시할 때 출력의 위치를 원본 선언 안의 위치로 돌린다.
 function serialize(sheet,source) {
   let css='';
   const spans=[];
@@ -173,7 +172,7 @@ function convert(source,file,budget,load) {
     }));
   }
   demand(seen.size && seen.size===Object.keys(names).length,'BUILD','내보낸 클래스와 선택자가 다릅니다.',{file});
-  const {expanded,bytes,dependencies}=compose(rules,file,names,budget,load);
+  const {expanded,bytes,dependencies,compositions}=compose(rules,file,names,budget,load);
   for (const [index,rule] of rules.entries()) rule.selector=selectors[index];
   const {css,urlLocations}=serialize(sheet,source);
   budget.output-=Buffer.byteLength(css);
@@ -182,5 +181,5 @@ function convert(source,file,budget,load) {
   const bindings=Object.entries(classes).map(([key,value],i)=>
     'const c'+i+'='+JSON.stringify(value)+';export {c'+i+' as '+JSON.stringify(key)+'};');
   const js=bindings.join('\n')+'\nexport default '+JSON.stringify(classes)+';';
-  return {id,file,source:css,classes,js,dependencies,urlLocations,originalBytes:Buffer.byteLength(source),compositionBytes:bytes};
+  return {id,file,source:css,classes,js,dependencies,compositions,urlLocations,originalBytes:Buffer.byteLength(source),compositionBytes:bytes};
 }
