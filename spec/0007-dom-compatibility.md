@@ -73,6 +73,8 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 
 CSSOM은 모바일 CSS 렌더링의 선행 조건이 아니다. 첫 CSS 경로는 번들 stylesheet와 요소·속성·상태를 Stylo에 연결하고 CSS 계산 결과를 렌더 파이프라인에 전달한다. 초기 inline declaration은 프레임워크 호스트 어댑터가 내부 입력으로 제공할 수 있지만, 그것만으로 앱 코드가 `element.style`이나 `CSSStyleSheet`를 호출할 수 있지는 않다. 전체 CSSOM 표면은 [C29](STATUS.md#css-구현-체크리스트)에서 별도로 계약한다. 공개 `setAttribute("style", ...)`, `Element.style`/`CSSStyleDeclaration`, stylesheet rule 편집, `getComputedStyle()`과 박스 조회는 해당 동작·무효화·동기화 규칙이 정해지기 전까지 미지원이다. `id`·`class` 등 일반 지원 속성의 CSS 재계산은 C03~C05의 단계별 계약에 둔다.
 
+[HTMLImageElement의 크기](internal/0142-layout-read.md#이미지의-자연-크기와-표시-크기)는 분리된 요소의 width·height·alt 반영, 제출한 PNG의 naturalWidth·naturalHeight와 내용 상자의 크기를 대조했다. 외부 URL과 로딩 상태의 일반화는 남아 있다.
+
 [인라인 선언의 내부 계약](internal/0153-inline-style.md)은 CSSOM의 일부를 구현한다. 모바일의 DOM 소유 요소에서 특정 속성만 읽고 쓸 수 있다. 렌더러 소유 요소는 같은 선언 객체를 통한 읽기만 허용한다. 글꼴은 인라인에 적은 이름과 [제출한 계산 목록](internal/0142-layout-read.md#글꼴-목록)을 구분한다. 모바일의 [문서 시트와 최상위 규칙](internal/0161-stylesheet-list.md)은 연결된 HTML style 요소에서 읽을 수 있다. [최상위 규칙 삽입·삭제와 시트 비활성화](internal/0161-stylesheet-list.md#규칙-편집과-비활성화)를 지원한다. [규칙의 선언과 선택자](internal/0161-stylesheet-list.md#규칙의-선언과-선택자)를 바꿀 수 있다. 선언의 parentRule은 삭제한 뒤에도 기존 규칙을 가리킨다. [중첩 규칙과 그룹](internal/0161-stylesheet-list.md#중첩-규칙과-그룹)은 자식 목록의 조회와 삽입·삭제, 선택자와 선언 변경을 지원한다. [생성 시트의 교체와 문서 적용](internal/0161-stylesheet-list.md#생성한-시트와-문서-적용)은 CSSStyleSheet 생성자와 replaceSync, replace, document.adoptedStyleSheets, 생성 시트와 CSSMediaRule의 media 변경을 지원한다. [요소 소유 시트의 media](internal/0161-stylesheet-list.md#요소-시트의-매체-목록)는 HTML 속성과 별도로 편집할 수 있다. 속성 재대입은 목록에도 반영된다. [컨테이너 조건과 범위](internal/0161-stylesheet-list.md#컨테이너-조건과-범위의-세부-조회)는 조건별 이름과 질의, 범위의 시작·끝을 읽을 수 있다. 전체 직렬화와 공개 지원 판정은 남아 있다.
 
 ## Rust 트리와 DOM 모델의 차이

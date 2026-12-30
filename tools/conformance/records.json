@@ -394,5 +394,9 @@
   "spec/internal/evidence/c29-group-fields-2026-12-31": {
     "files": 330,
     "sha256": "6b62259164bc5ccd0d94398496b7a999ef00b794b07726e533ef71ef54e8b6ef"
+  },
+  "spec/internal/evidence/r01-image-dimensions-2026-12-31": {
+    "files": 294,
+    "sha256": "aae33798b538384bb5a1eaa1986ace1da8f30f9f8f6806fff0c4d965fec02451"
   }
 }

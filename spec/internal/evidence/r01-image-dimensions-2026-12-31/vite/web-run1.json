@@ -1,0 +1,64 @@
+[
+  {
+    "enabled": true,
+    "frame": {
+      "height": 228,
+      "width": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "label": "문서 확인일치 39 · 1회검사",
+    "parent": "main",
+    "tag": "div"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 60,
+      "width": 84,
+      "x": 24,
+      "y": 24
+    },
+    "image": 24,
+    "label": "첫 그림",
+    "parent": "div",
+    "tag": "img"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1232,
+      "x": 24,
+      "y": 84
+    },
+    "label": "문서 확인",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 32,
+      "width": 1232,
+      "x": 24,
+      "y": 116
+    },
+    "label": "일치 39 · 1회",
+    "parent": "div",
+    "tag": "p"
+  },
+  {
+    "enabled": true,
+    "frame": {
+      "height": 56,
+      "width": 220,
+      "x": 24,
+      "y": 148
+    },
+    "label": "검사",
+    "parent": "div",
+    "tag": "button",
+    "value": ""
+  }
+]

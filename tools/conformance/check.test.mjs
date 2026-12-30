@@ -91,14 +91,18 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   const query=strict.rows.find(r=>r.id==='SC-QUERY-001');
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
+  const html=strict.rows.find(r=>r.id==='SC-HTML-001');
+  assert.equal(html.paths.length,2);
+  assert.equal(html.files,373);
+  assert.equal(html.checks,7);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
   assert.equal(styles.paths.length,23);
   assert.equal(styles.files,3149);
   assert.equal(styles.checks,expectedCssomChecks);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,99);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12030);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),173);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,100);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12324);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),179);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -1124,7 +1128,11 @@ test('모든 기준을 같이 고쳐도 시트의 소유·순서와 문서 재�
 });
 
 function checkRuleEvidence(t,extra,script,total,mutations){
-  const item=catalog.find(row=>row.id==='SC-CSSOM-001');
+  checkAppEvidence(t,'SC-CSSOM-001',extra,script,total,mutations);
+}
+
+function checkAppEvidence(t,id,extra,script,total,mutations){
+  const item=catalog.find(row=>row.id===id);
   assert.ok(item.paths.includes(extra));
   assert.deepEqual(item.commands.filter(([file])=>file===script),[[script,extra]]);
   const dir=workspace(t);
@@ -1309,5 +1317,29 @@ test('그룹 규칙에서 이름과 원래 질의, 범위 경계와 실제 크�
     [['native-nested.json'],d=>{d.ios.log='검사 통과 1';}],
     [['before/vite/ios-run2.json'],d=>{d.length=0;}],
     [['payload.json'],d=>{d.vite.android['app.js']='0'.repeat(64);}],
+  ]);
+});
+
+test('이미지 원본과 내용 크기, 원본 교체, 초기 렌더러와 조회 실패를 구별한다',t=>{
+  const dir='spec/internal/evidence/r01-image-dimensions-2026-12-31';
+  const script='packages/cli/scripts/dom/verify-image-dimensions.mjs';
+  const files=['before/vite','vite','rspack'].flatMap(prefix=>
+    ['chrome','chrome-2.625','chrome-3'].map(f=>prefix+'/'+f+'.json'));
+  const change=(key,index,value)=>[files,d=>{d.checks.find(r=>r[0]===key)[index]=value;}];
+  checkAppEvidence(t,'SC-HTML-001',dir,script,294,[
+    change('생성',4,false),change('이름공간',2,true),change('width',4,'undefined'),
+    change('공백',1,0),change('뒤 문자',1,2000),change('범위 초과',1,4294967295),
+    change('감기',1,0),change('상한',2,'2147483648'),change('오류',2,'RangeError'),
+    change('변환',1,0),change('복제',5,'복제'),change('앱 읽기 전용',1,true),
+    [files.filter(file=>file.endsWith('chrome-2.625.json')),d=>{d.checks.find(r=>r[0]==='초기')[5]=84;}],
+    change('초기',2,30),change('초기',3,72),change('스타일 지정',1,60),
+    change('너비 편집',1,48),change('스타일 해제',1,54),
+    change('원본 교체',1,52),change('원본 교체',3,24),change('원본 복원',4,10),
+    change('원본 복원',10,false),change('앱 복제',5,27),
+    [['startup/android-build.json'],d=>{d.input='0'.repeat(64);}],
+    [['startup/android-initial.json'],d=>{d[0].label='대기';}],
+    [['before/vite/android-run1.json'],d=>{d.length=0;}],
+    [['before/vite/ios-run2.json'],d=>{d.length=0;}],
+    [['payload.json'],d=>{d.vite.ios['app.js']='0'.repeat(64);}],
   ]);
 });

@@ -445,3 +445,38 @@ fn element_name_query_retains_namespace_and_case_without_partial_writes() {
         );
     }
 }
+
+#[test]
+fn image_size_query_rejects_other_nodes_and_distinguishes_detached_from_pending() {
+    use DocumentBatchOperation as Op;
+    let mut doc = HostDocumentBridge::new().unwrap();
+    doc.commit(&[
+        Op::CreateElement {
+            id: 1,
+            namespace: HTML_NAMESPACE.into(),
+            name: "img".into(),
+        },
+        Op::CreateElement {
+            id: 2,
+            namespace: HTML_NAMESPACE.into(),
+            name: "IMG".into(),
+        },
+        Op::CreateText {
+            id: 3,
+            data: vec![],
+        },
+    ])
+    .unwrap();
+    let lookup = |doc: &mut HostDocumentBridge, id, index| {
+        let (status, result) = query(doc, QUERY_LAYOUT, id, index, &[], &mut []);
+        (status, result.exists, result.value, result.output_length)
+    };
+    assert_eq!(lookup(&mut doc, 1, 2), (CALLBACK_OK, 0, 0, 0));
+    for (id, index) in [(1, 3), (1, -1), (2, 2), (3, 2), (4, 2)] {
+        assert_eq!(lookup(&mut doc, id, index).0, CALLBACK_REJECTED);
+    }
+    doc.commit(&[Op::Append { parent: 0, node: 1 }]).unwrap();
+    let before = doc.snapshot();
+    assert_eq!(lookup(&mut doc, 1, 2), (CALLBACK_OK, 0, 1, 0));
+    assert_eq!(doc.snapshot(), before);
+}

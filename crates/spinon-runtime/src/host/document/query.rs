@@ -206,19 +206,18 @@ fn read_query(
             result.exists = 1;
         }
         QUERY_LAYOUT => {
-            let font_family = match query.index {
-                0 => false,
-                1 => true,
-                _ => return Err("지원하지 않는 장면 조회 번호입니다".to_owned()),
-            };
             let handle = bridge
                 .handle(query.node_id)
                 .ok_or("알 수 없는 노드 연결 키입니다")?;
-            if !matches!(
-                bridge.document.node(handle).map(|n| n.kind()),
-                Some(HostNodeKind::Element(_))
-            ) {
+            let Some(HostNodeKind::Element(element)) =
+                bridge.document.node(handle).map(|n| n.kind())
+            else {
                 return Err("요소의 상자만 조회할 수 있습니다".to_owned());
+            };
+            match query.index {
+                0 | 1 => {}
+                2 if element.namespace() == HTML_NAMESPACE && element.local_name() == "img" => {}
+                _ => return Err("지원하지 않는 장면 조회 번호입니다".to_owned()),
             }
             let mut current = handle;
             loop {
@@ -229,12 +228,13 @@ fn read_query(
                 }
             }
             if let Some(data) = bridge.layout.as_ref().and_then(|reader| {
-                reader.read(
-                    handle,
-                    bridge.document_revision(),
-                    bridge.render_tree_revision(),
-                    font_family,
-                )
+                let document = bridge.document_revision();
+                let tree = bridge.render_tree_revision();
+                if query.index == 2 {
+                    reader.image_dimensions(handle, document, tree)
+                } else {
+                    reader.read(handle, document, tree, query.index == 1)
+                }
             }) {
                 result.exists = 1;
                 output.extend(data.to_string().encode_utf16());

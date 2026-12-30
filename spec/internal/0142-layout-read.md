@@ -95,3 +95,22 @@ console.log(style.fontFamily, style['font-family'], style.getPropertyValue('FONT
 - 일반 이름 `"serif"`는 일반 글꼴 키워드 `serif`와 구별한다. 한 식별자로 쓸 수 있는 일반 이름은 따옴표를 생략한다. 공백·쉼표가 든 이름은 큰따옴표로 감싸고 안의 큰따옴표와 역슬래시를 이스케이프한다. 번호와 순회에는 CSS 이름이 한 번 들어간다.
 - display가 none이어도 계산값이 있으면 읽는다. 분리한 요소에서는 빈 문자열을 반환한다. 계산값에 쓰면 NoModificationAllowedError다. 문서와 제출 장면이 아직 맞지 않으면 InvalidStateError다. 지정하지 않은 기본 글꼴은 환경에 따른다.
 - [조회 종류 10](../../crates/spinon-runtime/src/host/document/query.rs)의 번호 1은 글꼴 목록만 읽는다. 0과 1 외의 번호는 거부한다. [V8 연결](../../native/v8/src/spinon_v8.cc)에서 첫 응답의 JSON이 UTF-16 2,048단위를 넘으면 문서 조회 공통 한도인 16,777,216단위 안에서 한 번 다시 요청한다. 다시 제출 상태를 확인하고 두 번째 응답의 상태와 실제 길이만 쓴다. 한도를 넘거나 두 번째에도 버퍼가 부족하면 조회를 거부한다. 글꼴 이름의 길이는 위치·크기 조회에 영향을 주지 않는다.
+
+## 이미지의 자연 크기와 표시 크기
+
+2026-12-31 · 0.1.0-draft · R01, C14.1 일부 · [사전 비교](../../plan/r01-image-dimensions.md) · [앱과 화면 기록](evidence/r01-image-dimensions-2026-12-31/README.md)
+
+```js
+const img = document.createElement("img")
+img.width = 42.8
+img.height = 27
+img.alt = "새 그림"
+console.log(img.getAttribute("width"), img.naturalWidth) // "42", 0
+```
+
+- [HTMLImageElement](../../native/v8/src/spinon_dom_image.inc)는 HTML 이름공간에서 지역 이름이 img인 요소에 사용한다. createElement는 HTML 이름을 소문자로 바꾸며 createElementNS는 대소문자를 보존한다. 복제한 요소와 호스트에서 다시 찾은 요소도 이 인터페이스를 사용한다. 잘못된 수신자로 접근자를 호출하거나 HTMLImageElement를 직접 생성하면 TypeError다.
+- alt는 문자열 속성을 반영하며 없으면 빈 문자열이다. width와 height 대입은 부호 없는 32비트 정수 변환 뒤 2,147,483,647을 초과하면 0을 기록한다. Symbol과 BigInt는 TypeError다. 변환 도중 확정된 다른 변경은 남는다. 속성 쓰기는 기존 문서 소유권을 따른다.
+- 분리된 요소의 width와 height는 ASCII 공백과 선택적인 더하기 기호 다음의 십진 숫자열을 읽는다. 없거나 4,294,967,295를 넘으면 0이다. 예를 들어 `80%`의 읽기 값은 80이다. 연결한 문서의 [크기 힌트](0081-c04-12-root-html-default-runtime.md)는 별도로 CSS와 함께 계산한다.
+- 연결된 표시 대상의 width와 height는 테두리와 패딩을 제외한 내용 상자의 CSS 픽셀 길이를 반올림한다. 읽기 전용 naturalWidth와 naturalHeight는 그 장면에 실은 PNG의 원본 픽셀 크기다. object-fit으로 그린 영역이나 화면 배율을 곱한 크기와 구별한다. 원본이 없는 분리 요소의 자연 크기는 0이다.
+- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 10의 번호 2는 HTML img만 받는다. [제출 장면](../../crates/spinon-runtime/src/session/ua_cascade/dom_layout.rs)에서 같은 노드의 상자와 이미지를 찾아 내용 너비·높이, 원본 너비·높이 순서의 배열을 반환한다. 현재 문서와 장면의 세대·버전이나 요청이 맞지 않으면 이전 값을 쓰지 않고 InvalidStateError로 알린다. 분리된 요소는 제출을 기다리지 않는다.
+- 이 비교는 화면에 그린 로컬 PNG를 대상으로 한다. 모바일에서 장면의 이미지 목록에 없는 노드는 네 값이 0이다. 숨긴 요소, 면적이 없는 요소나 분리된 요소에서 디코드한 원본의 치수를 계속 읽는 동작은 미지원이다. 외부 자원과 오류 처리, src URL 해석, Image 생성자와 decode는 이 계약에 포함하지 않는다.

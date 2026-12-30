@@ -662,6 +662,7 @@ R"SPINONJS(
 
   function elementWrapper(name, id) {
     if (name === "style") return new HTMLStyleElement(constructionKey, id);
+    if (name === "img") return new HTMLImageElement(constructionKey, id);
     return name === "input" ? new HTMLInputElement(constructionKey, id) : new Element(constructionKey, id);
   }
 
@@ -671,7 +672,7 @@ R"SPINONJS(
     if (cached !== undefined) return cached;
     const info = read(query.nodeInfo, id);
     const node = info.value === 1
-      ? elementWrapper(info.text === "INPUT" || info.text === "STYLE" ? read(query.elementName, id, 1).text : "", id)
+      ? elementWrapper(info.text === "INPUT" || info.text === "STYLE" || info.text === "IMG" ? read(query.elementName, id, 1).text : "", id)
       : new Text(constructionKey, id);
     if (!registerNodeWrapper(id, node)) {
       fail("InvalidStateError", "같은 문서 노드에 다른 wrapper가 등록되어 있습니다");
@@ -809,6 +810,7 @@ R"SPINONJS(
 #include "spinon_dom_clone.inc"
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_sheets.inc"
+#include "spinon_dom_image.inc"
 #include "spinon_dom_rule_style.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"

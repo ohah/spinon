@@ -1,0 +1,11 @@
+- main [ref=e1] clickable [onclick]
+  - image "스피논"
+  - paragraph
+    - StaticText "출석 기록"
+  - textbox "번호" [ref=e2]: 73
+    - StaticText "73"
+  - button "저장" [ref=e3]
+  - paragraph
+    - StaticText "입력 73"
+  - list
+  - link "다시 쓰기" [ref=e4]

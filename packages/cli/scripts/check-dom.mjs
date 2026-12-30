@@ -1,3 +1,4 @@
+import {imageMarkup,imageTemplate,changeImage} from './dom/image-input.mjs';
 import {namesMarkup,changeNames,namesTemplate} from './dom/names-input.mjs';
 import {displayMarkup,displayTemplate} from './dom/display-input.mjs';
 import assert from 'node:assert/strict';
@@ -14,11 +15,11 @@ import {simctl} from '../src/common.mjs';
 import {digest} from '../src/graph-files.mjs';
 
 const [dir,android,ios,socket,bundler,kind,control]=process.argv.slice(2);
-assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit'||control==='--before-declaration'&&kind==='rulestyle'||control==='--before-nested'&&kind==='nestedrules'||control==='--before-group-fields'&&kind==='groupfields'||control==='--before-element-media'&&kind==='elementmedia'||control==='--before-constructed'&&kind==='constructed')&&bundler==='vite');
+assert.ok(control===undefined||(control==='--before-names'&&kind==='attrnames'||control==='--before-families'&&kind==='families'||control==='--before-sheets'&&kind==='sheets'||control==='--before-edit'&&kind==='ruleedit'||control==='--before-declaration'&&kind==='rulestyle'||control==='--before-nested'&&kind==='nestedrules'||control==='--before-image-dimensions'&&kind==='imagedimensions'||control==='--before-group-fields'&&kind==='groupfields'||control==='--before-element-media'&&kind==='elementmedia'||control==='--before-constructed'&&kind==='constructed')&&bundler==='vite');
 assert.ok(dir&&socket&&process.env.SPINON_SIM_DEVICE_SET&&['vite','rspack'].includes(bundler));
 assert.match(android,/^emulator-\d+$/);
 assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
-assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','rulestyle','nestedrules','constructed','elementmedia','groupfields','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
+assert.ok(['collections','tokens','text','selectors','layout','events','custom','mixed','order','editing','children','adjacent','descendants','namespaces','htmlns','localnames','attrspace','attrnames','names','owners','precision','clone','attributes','aria','dataset','inputs','inline','computed','indices','sheets','ruleedit','rulestyle','nestedrules','constructed','elementmedia','groupfields','imagedimensions','families','keywords','displays','pixels','batches','containers','containerbox','containerflow','containerauto','containerflex','containercolumn','containergrid','containerline','containerrepeat','containerimplicit','margins','roots','scrollmargin','scrollclip'].includes(kind));
 const root=resolve(dir),app=join(root,'app');
 mkdirSync(root,{mode:0o700});
 mkdirSync(app);
@@ -33,8 +34,9 @@ const computed=kind==='computed'||kind==='indices';
 const dataset=kind==='dataset';
 const names=kind==='names';
 const family=kind==='families';
-const layout=kind==='groupfields'||kind==='elementmedia'||kind==='constructed'||kind==='nestedrules'||kind==='rulestyle'||kind==='ruleedit'||kind==='sheets'||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
-const css=readFileSync(new URL(family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
+const image=kind==='imagedimensions';
+const layout=image||kind==='groupfields'||kind==='elementmedia'||kind==='constructed'||kind==='nestedrules'||kind==='rulestyle'||kind==='ruleedit'||kind==='sheets'||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'||kind==='layout'||inline||computed;
+const css=readFileSync(new URL(image||family||names||kind==='displays'||kind==='keywords'||nested||dataset||kind==='pixels'||kind==='batches'?'./dom/'+kind+'.css':computed?'./dom/computed.css':layout?'./dom/layout.css':'../examples/record/App.css',import.meta.url),'utf8');
 function checkNames(checks) {
   assert.ok(checks.length);
   assert.equal(new Set(checks.map(row=>row[0])).size,checks.length,'비교 항목의 이름이 중복되었습니다');
@@ -46,12 +48,12 @@ function collect(scale) {
   try {
     const flags=layout?['--args','--force-device-scale-factor='+scale]:[];
     agent(...flags,'open','about:blank');
-    const html=names?'<style>'+css+'</style>'+namesMarkup:kind==='displays'?'<style>'+css+'</style>'+displayMarkup:dataset?'<style>'+css+'</style>'+dataMarkup:nested?'<style>'+css+'</style>'+containerMarkup(kind):layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
+    const html=image?'<style>'+css+'</style>'+imageMarkup:names?'<style>'+css+'</style>'+namesMarkup:kind==='displays'?'<style>'+css+'</style>'+displayMarkup:dataset?'<style>'+css+'</style>'+dataMarkup:nested?'<style>'+css+'</style>'+containerMarkup(kind):layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
     // about:blank의 기본 호환 모드에서는 클래스와 ID가 대소문자를 무시한다.
     const markup=JSON.stringify('<!doctype html>'+(inline?html.replace('id="box"','id="box" style="height:44px"'):html));
     const mode=agent('eval','document.open();document.write('+markup+');document.close();document.compatMode');
     assert.equal(JSON.parse(mode),'CSS1Compat');
-    const change=names?changeNames:dataset?changeData:inline?'next=>document.getElementById("box").style.height=next?"68px":"44px"':'next=>document.getElementById("box").className=next?"next":"start"';
+    const change=image?changeImage:names?changeNames:dataset?changeData:inline?'next=>document.getElementById("box").style.height=next?"68px":"44px"':'next=>document.getElementById("box").className=next?"next":"start"';
     const code=layout?'(async()=>{'+source+'\nconst result=await compareDom('+change+');return {browser:navigator.userAgent,checks:result.checks};})()':'(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
     const reference=JSON.parse(agent('eval',code));
     checkNames(reference.checks);
@@ -82,7 +84,7 @@ const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);
 const raw=readFileSync(new URL(kind==='aria'?'./dom/aria.jsx':inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');
-const template=names?namesTemplate(raw):kind==='displays'?displayTemplate(raw):dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw;
+const template=image?imageTemplate(raw):names?namesTemplate(raw):kind==='displays'?displayTemplate(raw):dataset?dataTemplate(raw):nested?containerTemplate(raw,kind):raw;
 for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
   const reference=references?.[platform]??base;
   const input=template.replace('// CHECKS',()=>source).replace('/* ORACLE */[]',()=>JSON.stringify(reference.checks));
@@ -120,7 +122,8 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     for(const n of [1,2]) {
       const {x,y,width,height}=button;
       host.tap(...[x+width/2,y+height/2].map(v=>String(Math.round(v))));
-      const expected=control==='--before-group-fields'&&!web?'실패 Error 그룹 세부 조회 누락':
+      const expected=control==='--before-image-dimensions'&&!web?'실패 Error 이미지 크기 누락':
+        control==='--before-group-fields'&&!web?'실패 Error 그룹 세부 조회 누락':
         control==='--before-element-media'&&!web?'실패 Error 요소 매체 누락':
         control==='--before-constructed'&&!web?'실패 Error 생성 시트 누락':
         control==='--before-nested'&&!web?'실패 Error 중첩 규칙 누락':

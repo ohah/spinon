@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 
-export function verifyApp(dir,checks,missing){
+export function verifyApp(dir,checks,missing,scaledChecks={}){
   const load=(...parts)=>readFileSync(join(dir,...parts));
   const json=(...parts)=>JSON.parse(load(...parts));
   const old='before/vite';
@@ -11,7 +11,9 @@ export function verifyApp(dir,checks,missing){
   for(const key of [old,'vite','rspack']){
     for(const file of ['chrome.json','chrome-2.625.json','chrome-3.json']){
       const data=json(key,file);
-      assert.deepEqual(data.checks,checks);
+      const expected=Object.hasOwn(scaledChecks,file)?scaledChecks[file]:checks;
+      assert.equal(expected.length,checks.length);
+      assert.deepEqual(data.checks,expected);
       assert.deepEqual(data,json('vite',file));
     }
     for(const platform of ['android','ios']){

@@ -1,0 +1,6 @@
+body { margin: 0; }
+.page { padding: 24px; }
+p { margin: 0; line-height: 32px; font-size: 18px; }
+button { display: block; width: 220px; height: 56px; }
+#box { display: block; height: auto; padding: 4px; border: 2px solid #175291; }
+#box.next { width: 52px; height: 36px; box-sizing: border-box; }

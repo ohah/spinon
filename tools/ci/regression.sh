@@ -95,6 +95,13 @@ node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-namespace-20
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-element-names-2026-12-29 localnames
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-create-element-ns-2026-12-29 htmlns
 node packages/cli/scripts/verify-dom.mjs spec/internal/evidence/j10-attribute-namespace-2026-12-29 attrspace
+image_size_dir=spec/internal/evidence/r01-image-dimensions-2026-12-31
+node packages/cli/scripts/check-html.mjs "$image_size_dir/record" --verify
+node packages/cli/scripts/verify-dom.mjs "$image_size_dir" imagedimensions
+node packages/cli/scripts/dom/verify-image-dimensions.mjs "$image_size_dir"
+for kind in layout clone groupfields; do
+  node packages/cli/scripts/verify-dom.mjs "$image_size_dir/$kind" "$kind"
+done
 group_fields_dir=spec/internal/evidence/c29-group-fields-2026-12-31
 node packages/cli/scripts/verify-dom.mjs "$group_fields_dir" groupfields
 node tools/css-reference/cssom-sheets/verify-group-fields.mjs "$group_fields_dir"

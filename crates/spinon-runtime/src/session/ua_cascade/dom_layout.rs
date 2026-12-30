@@ -95,6 +95,32 @@ impl DomLayoutReader {
         Ok(false)
     }
 
+    /// 현재 제출한 장면의 내용 상자와 원본 픽셀 크기만 함께 반환한다.
+    pub(crate) fn image_dimensions(
+        &self,
+        node: HostNodeHandle,
+        document: u64,
+        tree: u64,
+    ) -> Option<Value> {
+        let Submission { scene, .. } = self.submission(node.generation().get(), document, tree)?;
+        let id = node.id();
+        let Some(image) = scene.images().iter().find(|image| image.node_id() == id) else {
+            return Some(json!([0, 0, 0, 0]));
+        };
+        let frame = scene
+            .boxes()
+            .iter()
+            .find(|item| item.node_id() == id)?
+            .frame_css_px();
+        let rect = image.content_rect_css_px(frame).ok()?;
+        Some(json!([
+            rect.width().round() as u32,
+            rect.height().round() as u32,
+            image.width(),
+            image.height(),
+        ]))
+    }
+
     pub(crate) fn read(
         &self,
         node: HostNodeHandle,

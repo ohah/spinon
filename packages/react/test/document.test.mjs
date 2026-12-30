@@ -645,3 +645,27 @@ test('포커스와 해제는 읽기 전용에도 오며 변경·비활성·제�
   assert.deepEqual(seen,[['새 처리기',enter],['새 처리기',leave]]);
   assert.equal(seen[0][1],enter);
 });
+
+test('이미지 크기는 속성 원문을 유지하고 같은 노드에서 바꾸거나 제거한다',()=>{
+  const {root,batches}=fixture();
+  root.render(h('img',{width:72,height:'30'}));
+  assert.deepEqual(batches[0].filter(op=>op.type==='setAttribute'),[
+    {type:'setAttribute',node:1,name:'width',value:'72'},
+    {type:'setAttribute',node:1,name:'height',value:'30'},
+  ]);
+  root.render(h('img',{width:'72',height:30}));
+  assert.equal(batches.length,1);
+  root.render(h('img',{width:'37.5%',height:null}));
+  assert.deepEqual(batches[1].filter(op=>op.type==='removeAttribute'),[
+    {type:'removeAttribute',node:1,name:'height'},
+  ]);
+  assert.deepEqual(batches[1].filter(op=>op.type==='setAttribute'),[
+    {type:'setAttribute',node:1,name:'width',value:'37.5%'},
+  ]);
+  for(const value of [false,{},[],Infinity,NaN]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h('img',{width:value})),TypeError);
+    assert.equal(f.batches.length,0);
+  }
+  assert.throws(()=>fixture().root.render(h('div',{width:'72'})),/지원하지 않는 속성/);
+});

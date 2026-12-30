@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-group-fields-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-image-dimensions-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -169,6 +169,8 @@ node --test tools/conformance/check.test.mjs
 2026-12-28 추가. 버전 `0.1.0-draft`. [0002](0002-ui-tree-events.md)·[0003](0003-web-surface.md)·[0004](0004-runtime-build.md)와 X16·R01·S08에 속한다. [사전 판정](../plan/x16-html-flow.md)과 [빌드·입력·원본 근거](internal/evidence/x16-html-2026-12-28/README.md)에 초기 상태와 일치 조건을 고정했다. 웹·Android AVD·iOS Simulator에서 Vite와 Rspack의 지정 입력 흐름을 통과했다. Android에서 버튼으로 노출된 링크는 [후속 검사](internal/evidence/u08-android-link-2026-12-28/README.md)에서 텍스트 범위와 활성화를 별도로 확인했다. 모바일의 [단순 목록과 행](internal/evidence/u08-lists-2026-12-28/README.md)은 Android의 행 정보와 iOS의 그룹·좌표 조회를 대조했다. 최초 일곱 제안의 결과는 각 항목에서 따로 판정한다.
 
 [재현 명령](internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)은 같은 예제로 세 플랫폼의 두 번들러를 모두 실행한다. [요소별 검증 범위](api/html-observations.md)와 함께 각 단계의 화면·트리와 비활성 값, 예제·검사기의 해시를 기록했다.
+
+2026-12-31 · [이미지 원본과 표시 크기](internal/evidence/r01-image-dimensions-2026-12-31/README.md)는 아홉 요소의 기존 입력과 같은 판정 행에 추가한다. [비교 기준](../plan/r01-image-dimensions.md)에 따라 39행에서 원본 픽셀, CSS 내용 상자, 바깥 사각형과 속성 값을 구분한다. 속성 전달 전 Android의 초기화 실패와 크기 조회 구현 전 두 모바일의 실패를 구별한다. 배치·복제·그룹 규칙도 확인한다. 입력에 없는 요소별 동작의 지원 판정은 유지한다.
 
 ## SC-KEYBOARD-001 · 한 줄 입력의 키보드와 Enter 키
 
