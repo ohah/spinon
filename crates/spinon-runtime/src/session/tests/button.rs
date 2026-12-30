@@ -271,6 +271,47 @@ fn contended_locks_never_wait_for_a_callback_or_a_queue_slot() {
 }
 
 #[test]
+fn touch_exception_releases_without_a_js_timer_or_another_command() {
+    let (session, _registry) = mounted("button:mount");
+    let doc = read(&session, |r| {
+        r.button_document.lock().unwrap().clone().unwrap()
+    });
+    let id = doc.root_children().next().unwrap().id();
+    let key = RuntimeRenderKey::new(
+        doc.generation(),
+        doc.document_revision(),
+        doc.render_tree_revision(),
+        StyleRevision::INITIAL,
+        EnvironmentRevision::INITIAL,
+    );
+    let (send, received) = std::sync::mpsc::channel();
+    assert_eq!(
+        session.register_document_wakeup(Arc::new(move || {
+            let _ = send.send(());
+        })),
+        OK
+    );
+    assert_eq!(session.set_timers_paused(true), OK);
+    let action = session.try_dispatch_presented(key, id).unwrap();
+    assert_eq!(action.status, OK);
+    assert!(!action.report.contains("touch_activated=true"));
+    assert_eq!(eval(&session, "button:error").status, OK);
+    let response = session.try_dispatch_touch(key, id).unwrap();
+    assert_ne!(response.status, OK);
+    assert!(response.report.contains("touch_activated=true"));
+    assert!(response.report.contains("host_document_changed=false"));
+    received.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert_eq!(eval(&session, "button:remove").status, OK);
+    assert!(session.try_dispatch_touch(key, id).is_err());
+    assert_eq!(
+        read(&session, |r| r.operation_order.lock().unwrap().clone()),
+        ["activate:47", "activate:47"]
+    );
+    session.shutdown().unwrap();
+    assert!(received.try_recv().is_err());
+}
+
+#[test]
 fn presented_activation_is_distinct_from_numeric_dispatch_and_rejects_stale_input() {
     let (session, _registry) = mounted("button:mount");
     let doc = read(&session, |r| {

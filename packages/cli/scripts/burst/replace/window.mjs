@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../../src/graph-files.mjs';
-import {recordedApp,recordedControls,recordedHost} from '../recorded-host.mjs';
+import {recordedApp,recordedControls,recordedHost,recordedTapProbe} from '../recorded-host.mjs';
 import {decodeScheduler} from '../../../src/inspect-scheduler.mjs';
 import {renderSources,sizeSources,windowInput,windowProfiles} from './inputs.mjs';
 
@@ -102,6 +102,7 @@ export function verifyWindow(root,platform,bundler,profile){
   args.hostSources[main]=recordedHost(folder,platform,args.hostSources[main]);
   args.hostSources['app.h']=recordedApp(folder,platform,args.hostSources['app.h']);
   args.hostSources['controls.rs']=recordedControls(folder,platform,args.hostSources['controls.rs']);
+  args.hostSources['tap_probe.rs']=recordedTapProbe(folder,platform,args.hostSources['tap_probe.rs']);
   const check=record=>{
     inspect(record,args);
     for(const step of record.steps){

@@ -1,0 +1,81 @@
+{
+  "point": [
+    144,
+    226
+  ],
+  "tree": [
+    {
+      "label": "Tap",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 86,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    },
+    {
+      "label": "First",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 118,
+        "x": 24,
+        "width": 240,
+        "height": 64
+      }
+    },
+    {
+      "label": "Second",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 194,
+        "x": 24,
+        "width": 240,
+        "height": 64
+      }
+    },
+    {
+      "label": "Off",
+      "value": null,
+      "enabled": false,
+      "role": "AXButton",
+      "frame": {
+        "y": 270,
+        "x": 24,
+        "width": 240,
+        "height": 64
+      }
+    },
+    {
+      "label": "Lamp",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 346,
+        "x": 24,
+        "width": 64,
+        "height": 32
+      }
+    },
+    {
+      "label": "AB AB -- A -A-B-",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 378,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    }
+  ],
+  "png": "8f16f5bd574c9b767f10d6f0ba1c426ccaa5e4ef44092d15df6c36c5c544edef"
+}

@@ -301,7 +301,31 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_tap(
         return ERR_ARGUMENT;
     };
     write_host_coded_result(
-        host.tap([x_px, y_px], layout_timeout_millis, |_, _, _| {}),
+        host.tap([x_px, y_px], layout_timeout_millis, true, |_, _, _| {}),
+        output,
+        output_capacity,
+    )
+}
+
+#[unsafe(no_mangle)]
+/// 터치 표시 없이 제출 장면의 접근성 동작을 실행합니다.
+///
+/// # Safety
+/// host는 해제와 경합하지 않는 유효한 핸들입니다. draw와 같은 큐에서 호출하며
+/// output은 호출 동안 output_capacity 바이트를 쓸 수 있어야 합니다.
+pub unsafe extern "C" fn spinon_runtime_gpu_host_activate(
+    host: *mut SpinonRuntimeGpuHost,
+    x_px: f32,
+    y_px: f32,
+    layout_timeout_millis: u64,
+    output: *mut c_char,
+    output_capacity: usize,
+) -> i32 {
+    let Some(host) = raw_host(host).filter(|_| !output.is_null() && output_capacity > 0) else {
+        return ERR_ARGUMENT;
+    };
+    write_host_coded_result(
+        host.tap([x_px, y_px], layout_timeout_millis, false, |_, _, _| {}),
         output,
         output_capacity,
     )

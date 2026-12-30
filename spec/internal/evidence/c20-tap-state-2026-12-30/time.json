@@ -1,0 +1,736 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "browserHash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "html": "<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>body{margin:0;height:1700px}button,span{display:block;padding:0;border:0;width:180px;height:100px}#b:active~p{background:lime}#c:active~p{background:yellow}</style><div id=\"box\"><button id=\"b\"><span id=\"child\">A</span></button><button id=\"c\" disabled>B</button><p id=\"signal\">State</p></div>",
+  "rows": [
+    [
+      "down",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "down",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "down",
+      111,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "down",
+      161,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "down",
+      243,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "down",
+      400,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "up",
+      1,
+      [
+        "html",
+        "body",
+        "box",
+        "b",
+        "child"
+      ],
+      "rgb(0, 255, 0)",
+      [
+        [
+          "pointerup",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchend",
+          true,
+          "child",
+          []
+        ],
+        [
+          "mousedown",
+          true,
+          "child",
+          [
+            "html",
+            "body",
+            "box",
+            "b",
+            "child"
+          ]
+        ],
+        [
+          "mouseup",
+          true,
+          "child",
+          [
+            "html",
+            "body",
+            "box",
+            "b",
+            "child"
+          ]
+        ],
+        [
+          "click",
+          true,
+          "child",
+          [
+            "html",
+            "body",
+            "box",
+            "b",
+            "child"
+          ]
+        ]
+      ]
+    ],
+    [
+      "up",
+      63,
+      [
+        "html",
+        "body",
+        "box",
+        "b",
+        "child"
+      ],
+      "rgb(0, 255, 0)",
+      []
+    ],
+    [
+      "up",
+      110,
+      [
+        "html",
+        "body",
+        "box",
+        "b",
+        "child"
+      ],
+      "rgb(0, 255, 0)",
+      []
+    ],
+    [
+      "up",
+      160,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "up",
+      241,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "up",
+      402,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "c",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "c",
+          []
+        ]
+      ]
+    ],
+    [
+      "disabled",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled",
+      111,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled",
+      162,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled",
+      241,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled up",
+      1,
+      [
+        "html",
+        "body",
+        "box",
+        "c"
+      ],
+      "rgb(255, 255, 0)",
+      [
+        [
+          "pointerup",
+          true,
+          "c",
+          []
+        ],
+        [
+          "touchend",
+          true,
+          "c",
+          []
+        ]
+      ]
+    ],
+    [
+      "disabled up",
+      61,
+      [
+        "html",
+        "body",
+        "box",
+        "c"
+      ],
+      "rgb(255, 255, 0)",
+      []
+    ],
+    [
+      "disabled up",
+      110,
+      [
+        "html",
+        "body",
+        "box",
+        "c"
+      ],
+      "rgb(255, 255, 0)",
+      []
+    ],
+    [
+      "disabled up",
+      161,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled up",
+      242,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "disabled up",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before cancel",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "before cancel",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before cancel",
+      112,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before cancel",
+      162,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before cancel",
+      243,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before cancel",
+      402,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "cancel",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointercancel",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchcancel",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "cancel",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "cancel",
+      111,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "cancel",
+      161,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "cancel",
+      241,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "cancel",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before second",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "before second",
+      61,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before second",
+      112,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before second",
+      162,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before second",
+      242,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before second",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "two",
+      60,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two",
+      118,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two",
+      165,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two",
+      240,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two",
+      400,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two end",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerup",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchend",
+          true,
+          "child",
+          []
+        ],
+        [
+          "pointerup",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchend",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "two end",
+      61,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two end",
+      113,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two end",
+      161,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two end",
+      241,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "two end",
+      402,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before drag",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointerdown",
+          true,
+          "child",
+          []
+        ],
+        [
+          "touchstart",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "before drag",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before drag",
+      111,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before drag",
+      162,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before drag",
+      241,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "before drag",
+      402,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "drag",
+      2,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "pointercancel",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "drag",
+      62,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "drag",
+      109,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "drag",
+      162,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "drag",
+      242,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "drag",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "leave",
+      1,
+      [],
+      "rgba(0, 0, 0, 0)",
+      [
+        [
+          "touchend",
+          true,
+          "child",
+          []
+        ]
+      ]
+    ],
+    [
+      "leave",
+      61,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "leave",
+      112,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "leave",
+      161,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "leave",
+      242,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ],
+    [
+      "leave",
+      401,
+      [],
+      "rgba(0, 0, 0, 0)",
+      []
+    ]
+  ]
+}

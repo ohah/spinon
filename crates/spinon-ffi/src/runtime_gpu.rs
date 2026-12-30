@@ -267,6 +267,7 @@ impl RuntimeGpuHost {
         &self,
         point: [f32; 2],
         timeout: u64,
+        touch: bool,
         selected: impl FnOnce(u64, spinon_render::RuntimeRenderKey, Option<spinon_core::NodeId>),
     ) -> Result<String, (i32, String)> {
         if timeout == 0 || point.iter().any(|v| !v.is_finite() || *v < 0.0) {
@@ -283,10 +284,12 @@ impl RuntimeGpuHost {
         // take_tap은 소비한 장면에서 checked_add(1)한 다음 순번을 반환한다.
         selected(sequence - 1, key, node);
         let report = if let Some(node) = node {
-            let response = self
-                .session
-                .try_dispatch_presented(key, node)
-                .map_err(|report| (ERR_TAP_NOT_SENT, report))?;
+            let response = if touch {
+                self.session.try_dispatch_touch(key, node)
+            } else {
+                self.session.try_dispatch_presented(key, node)
+            }
+            .map_err(|report| (ERR_TAP_NOT_SENT, report))?;
             if response.status != 0 {
                 return Err((response.status, response.report));
             }

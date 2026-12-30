@@ -358,5 +358,9 @@
   "spec/internal/evidence/c20-editor-eligibility-2026-12-30": {
     "files": 390,
     "sha256": "a2ce3c74c302ba1784d2b8ec17a0b445b67f128a6d25bd598d6e02e5cab121bf"
+  },
+  "spec/internal/evidence/c20-tap-state-2026-12-30": {
+    "files": 264,
+    "sha256": "e69ed10ae16a5eeea38fd3d999bde689411783a7cb391792e2fa2b832231a714"
   }
 }

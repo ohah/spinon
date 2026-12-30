@@ -120,6 +120,24 @@ fn expired_timers_share_visible_turns_and_empty_waits_do_not_spend_a_turn() {
 }
 
 #[test]
+fn tap_expiry_does_not_consume_a_timer_or_an_input_turn() {
+    let scheduler = TaskScheduler::weighted_frames();
+    let now = Instant::now();
+    push(&scheduler, 0, 77);
+    assert!(scheduler.receive_until(Some(now), Some(now)).is_err());
+    assert_eq!(id(scheduler.receive(None)), 77);
+    assert!(scheduler.set_timers_paused(true));
+    assert!(scheduler.receive_until(Some(now), Some(now)).is_err());
+    assert!(scheduler.set_timers_paused(false));
+    assert!(matches!(
+        scheduler.receive_until(Some(now), None),
+        Ok(Some(ReadyTask::Timer))
+    ));
+    scheduler.stop();
+    assert!(matches!(scheduler.receive_until(None, Some(now)), Ok(None)));
+}
+
+#[test]
 fn only_document_sessions_follow_the_build_policy() {
     let name = if cfg!(feature = "weighted-app-scheduler") {
         "weighted-8-4-1-fifo"

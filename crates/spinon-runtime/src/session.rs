@@ -212,7 +212,11 @@ enum DispatchTarget {
     AppStyle(String),
     Viewport(f64, f64),
     External(i32),
-    Presented(spinon_render::RuntimeRenderKey, spinon_core::NodeId),
+    Presented {
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        touch: bool,
+    },
     Text(
         spinon_render::RuntimeRenderKey,
         spinon_core::NodeId,
@@ -748,8 +752,27 @@ impl RuntimeSession {
         key: spinon_render::RuntimeRenderKey,
         node: spinon_core::NodeId,
     ) -> Result<OperationResponse, String> {
+        self.dispatch_activation(key, node, false)
+    }
+
+    /// 제출 장면에서 승인한 단일 터치만 클릭 처리 전부터 적중 경로를 활성화합니다.
+    /// 재시도 가능한 거절의 의미는 try_dispatch_presented와 같습니다.
+    pub fn try_dispatch_touch(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+    ) -> Result<OperationResponse, String> {
+        self.dispatch_activation(key, node, true)
+    }
+
+    fn dispatch_activation(
+        &self,
+        key: spinon_render::RuntimeRenderKey,
+        node: spinon_core::NodeId,
+        touch: bool,
+    ) -> Result<OperationResponse, String> {
         let response = self.dispatch_target(
-            DispatchTarget::Presented(key, node),
+            DispatchTarget::Presented { key, node, touch },
             TaskPriority::UserBlocking,
         );
         if response.status == TARGET_REJECTED {

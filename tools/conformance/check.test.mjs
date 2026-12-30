@@ -64,9 +64,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.paths.length,12);
-  assert.equal(input.files,957);
-  assert.equal(input.checks,18);
+  assert.equal(input.paths.length,13);
+  assert.equal(input.files,1221);
+  assert.equal(input.checks,19);
   const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
   assert.equal(order.paths.length,10);
   assert.equal(order.files,1080);
@@ -90,9 +90,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,90);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),9357);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),119);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,91);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),9621);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),120);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -107,7 +107,7 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
   rmSync(missing);
   const last=id=>join(dir,catalog.find(r=>r.id===id).paths.at(-1));
-  rmSync(join(last('SC-INPUT-001'),'vite-react-default.json'));
+  rmSync(join(last('SC-INPUT-001'),'react-vite-web/drag.json'));
   const index=join(last('SC-A11Y-001'),'index.json');
   const raw=readFileSync(index);
   raw[0]^=1;
@@ -794,8 +794,8 @@ test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조�
   }
 });
 
-function checkInputRecords(t,path,script,count,mutations){
-  const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
+function checkInputRecords(t,path,script,count,mutations,scenario='SC-KEYBOARD-001'){
+  const row=catalog.find(item=>item.id===scenario);
   assert.ok(row.paths.includes(path));
   assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,path]]);
   const dir=workspace(t);
@@ -886,6 +886,42 @@ test('포커스 이동에서 두 편집기의 관계와 전파, 앱과 OS 상태
       ['payload',r=>Object.values(r)[0].fixture=true],
       ['payload',r=>Object.values(r)[1].binary='0'.repeat(64)],
     ]);
+});
+
+test('탭의 적중 경로, 해제, 비활성 버튼, 드래그와 복원 기록의 손상을 검출한다',t=>{
+  checkInputRecords(t,'spec/internal/evidence/c20-tap-state-2026-12-30',
+    'packages/cli/scripts/tap-state/verify.mjs',264,[
+      ['time',r=>r.rows.find(row=>row[0]==='up')[2].pop()],
+      ['mouse',r=>r.rows.find(row=>row[0]==='js')[4][0][1]=true],
+      ['variants',r=>r.rows.find(row=>row[0]==='short2Up')[3]='none'],
+      ['react-vite-web/first',r=>r.events[2][4]=''],
+      ['react-vite-web/drag',r=>r.events[1][0]='pointerup'],
+      ['react-vite-web/off',r=>r.events.push(['click',true,'touch','C','C'])],
+      ['vue-rspack-android/again',r=>r.tree[5].label='ABA ABA --- A -A-B-A-'],
+      ['svelte-vite-ios/off',r=>r.tree[3].enabled=true],
+      ['svelte-rspack-ios/second',r=>r.tree[4].frame.width=160],
+      ['vue-vite-android/second',r=>r.point[1]++],
+      ['before-react-vite-android/again',r=>r.tree[5].label='ABA ABA --- A -A-B-C-A-'],
+      ['react-rspack-web/build',r=>r.inputs['trace.js']='0'.repeat(64)],
+    ],'SC-INPUT-001');
+});
+
+test('탭 복원 기록과 파일 해시가 맞아도 다른 배경색을 표시한 화면은 거부한다',t=>{
+  const dir=workspace(t);
+  const evidence=join(root,'spec/internal/evidence');
+  cpSync(join(evidence,'c20-tap-state-2026-12-30'),dir,{recursive:true});
+  const other=join(evidence,'c20-editor-eligibility-2026-12-30/react-vite-android/ready');
+  const file=join(dir,'before-react-vite-android/again');
+  const row=JSON.parse(readFileSync(file+'.json'));
+  row.png=JSON.parse(readFileSync(other+'.json')).png;
+  writeFileSync(file+'.png',readFileSync(other+'.png'));
+  writeFileSync(file+'.json',JSON.stringify(row));
+  const result=spawnSync(process.execPath,['packages/cli/scripts/tap-state/verify.mjs',dir],
+    {cwd:root,encoding:'utf8',timeout:30000});
+  assert.ifError(result.error);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/before-react-vite-android\/again 표시 복원/);
+  assert.equal(result.stdout,'');
 });
 
 test('읽기 전용, 비활성, 안내 문구 복원과 편집 중 조회가 다르면 거부한다',t=>{

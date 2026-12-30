@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {application,reasonProfiles,renderSources} from './inputs.mjs';
-import {recordedApp,recordedControls,recordedFrameSources,recordedHost} from '../recorded-host.mjs';
+import {recordedApp,recordedControls,recordedFrameSources,recordedHost,recordedTapProbe} from '../recorded-host.mjs';
 import {fileURLToPath} from 'node:url';
 import {digest} from '../../../src/graph-files.mjs';
 
@@ -36,6 +36,7 @@ function inspect(folder,run,bundler,profile,platform){
   const [main]=specific;
   if(!prior)expectedSources['app.h']=recordedApp(folder,platform,expectedSources['app.h']);
   if(!prior)expectedSources['controls.rs']=recordedControls(folder,platform,expectedSources['controls.rs']);
+  if(!prior)expectedSources['tap_probe.rs']=recordedTapProbe(folder,platform,expectedSources['tap_probe.rs']);
   expectedSources[main]=recordedHost(folder,platform,expectedSources[main]);
   if(cancel)Object.assign(expectedSources,hashes('../cancel/',[platform==='ios'?'Touch.mm':'CancelTestSurface.java']));
   assert.deepEqual(run.hostSources,expectedSources);

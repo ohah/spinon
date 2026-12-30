@@ -24,6 +24,18 @@ const archived={
   },
 };
 
+// 화면을 여러 장 푼 뒤에도 오류를 출력하고 작업 스레드가 정리될 수 있게 한다.
+// 단언 외의 예외는 그대로 전달한다.
+export function checkScreens(verify){
+  try{
+    verify();
+  }catch(error){
+    if(!(error instanceof assert.AssertionError))throw error;
+    console.error(error);
+    process.exitCode=1;
+  }
+}
+
 export function inputEvidence(sources,location,mode){
   assert.equal(process.argv.length,3);
   const root=resolve(process.argv[2]);
@@ -41,7 +53,7 @@ export function inputEvidence(sources,location,mode){
     const entry=json(key+'/build'),{app,...device}=entry.device;
     const web=platform==='web',android=platform==='android',editor=key.includes('editor-');
     assert.deepEqual([entry.platform,entry.bundler],[platform,bundler]);
-    assert.match(device.version,web?/HeadlessChrome\/159\./:android?/^17$/:/^iOS 26\.2$/);
+    assert.match(device.version,web?(mode==='tap'?/^Chrome\/159\./:/HeadlessChrome\/159\./):android?/^17$/:/^iOS 26\.2$/);
     if(!devices.has(platform))devices.set(platform,device);
     assert.deepEqual(device,devices.get(platform));
     if(!editor){
@@ -90,14 +102,22 @@ export function inputEvidence(sources,location,mode){
     return pkg.editor;
   }
 
-  function capture(name,platform,labels,value,focus,extraFields=[],enabled=true){
+  function screen(name,platform){
     const row=json(name),image=read(name+'.png');
-    const web=platform==='web',android=platform==='android';
     const device=devices.get(platform);
     assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
     assert.equal(row.png,digest(image));
     const size=device.viewport.map(v=>Math.round(v*device.scale));
     assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],size);
+    screens++;
+    return row;
+  }
+
+  function capture(name,platform,labels,value,focus,extraFields=[],enabled=true){
+    const row=screen(name,platform);
+    const web=platform==='web',android=platform==='android';
+    const device=devices.get(platform);
+    const size=device.viewport.map(v=>Math.round(v*device.scale));
     const controls=row.tree.filter(r=>web?r.tag!=='div':r.label&&r.role!=='AXApplication');
     assert.deepEqual(controls.map(r=>r.label),labels,name);
     const fields=[[value,focus],...extraFields];
@@ -121,7 +141,6 @@ export function inputEvidence(sources,location,mode){
         assert.ok(text.includes(role+' "'+label+'"'));
       }
     }else assert.equal(row.snapshot,undefined);
-    screens++;
     return row;
   }
 
@@ -133,5 +152,5 @@ export function inputEvidence(sources,location,mode){
       .filter(f=>!f.isDirectory()&&!f.name.endsWith('.md')).map(f=>relative(root,join(f.parentPath,f.name)))),files);
     return screens;
   }
-  return {read,build,capture,bundles,complete};
+  return {read,build,screen,capture,bundles,complete};
 }

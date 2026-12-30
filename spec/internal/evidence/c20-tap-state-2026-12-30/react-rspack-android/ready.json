@@ -1,0 +1,78 @@
+{
+  "point": null,
+  "tree": [
+    {
+      "role": "android.widget.TextView",
+      "label": "Tap",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 191,
+        "width": 954,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "First",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 275,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Second",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 475,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Off",
+      "value": "",
+      "enabled": false,
+      "frame": {
+        "x": 63,
+        "y": 674,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Lamp",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 874,
+        "width": 168,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Ready",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 958,
+        "width": 954,
+        "height": 84
+      }
+    }
+  ],
+  "png": "8bee297a3fa6724382c2ae9bc73992681834e140e005cb7b3701434e46c02331"
+}

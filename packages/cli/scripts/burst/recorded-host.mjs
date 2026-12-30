@@ -93,6 +93,12 @@ export function recordedApp(folder,platform,live){
   return controls.get(resolve(folder))===platform
     ? '9d35da15cedf7db25c143f52528654b6dc1ad7e8f22e461d7b4f4d0a77ae7006' : live;
 }
+// 7532a4f7b까지 터치와 접근성 실행을 구분하기 전의 탭 진입점이다.
+// 컨트롤과 함께 확인한 원본의 경로와 플랫폼에만 당시 지문을 적용한다.
+export function recordedTapProbe(folder,platform,live){
+  return controls.get(resolve(folder))===platform
+    ? 'f54982641181c03255e795499ac3532d9e0844725baafc8b4db69c4a0fd48f62' : live;
+}
 export function recordedControls(folder,platform,live){
   return controls.get(resolve(folder))===platform
     ? '4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3' : live;

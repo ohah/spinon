@@ -220,8 +220,21 @@ pub(super) fn actor_loop(
             let observing = unsafe { crate::v8::spinon_v8_runtime_observes_layout(runtime) } != 0;
             scheduler.update_frame_requests(requested, observing);
         }
-        let Some(task) = scheduler.receive(next_deadline(runtime)) else {
-            break;
+        let task = match scheduler
+            .receive_until(next_deadline(runtime), callbacks.document.tap_deadline())
+        {
+            Ok(Some(task)) => task,
+            Ok(None) => break,
+            Err(super::scheduler::TapExpired) => {
+                callbacks.document.release_tap();
+                let revision = callbacks.document.document_revision();
+                if publish_snapshot(&callbacks, &ua_cascade, revision, true)
+                    .is_some_and(|(_, _, submitted)| submitted)
+                {
+                    wake_document(&control);
+                }
+                continue;
+            }
         };
         let queued = match task {
             ReadyTask::Command(queued) => queued,
@@ -360,7 +373,7 @@ pub(super) fn actor_loop(
             } => {
                 enum Event {
                     Click(i32),
-                    Activate(i32),
+                    Activate(Option<i32>, Option<spinon_core::NodeId>),
                     Selection(i32, bool),
                     Focus {
                         id: i32,
@@ -434,9 +447,11 @@ pub(super) fn actor_loop(
                         };
                         Event::Change(id, value, positions, composing)
                     }
-                    DispatchTarget::Presented(key, node) => {
+                    DispatchTarget::Presented { key, node, touch } => {
                         match callbacks.document.presented_target(key, node) {
-                            Ok(Some(id)) => Event::Activate(id),
+                            Ok(id) if touch || id.is_some() => {
+                                Event::Activate(id, touch.then_some(node))
+                            }
                             result => {
                                 let (status, report) = if result.is_err() {
                                     (
@@ -479,6 +494,7 @@ pub(super) fn actor_loop(
                 let document_revision_before = callbacks.document.document_revision();
                 let started_at = Instant::now();
                 let focus_changed = matches!(event, Event::Focus { .. });
+                let tap_changed = matches!(event, Event::Activate(_, Some(_)));
                 let v8_result = match event {
                     Event::Viewport(top, height) => unsafe {
                         crate::v8::spinon_v8_runtime_dispatch_viewport(runtime, top, height)
@@ -529,9 +545,15 @@ pub(super) fn actor_loop(
                         )
                     },
                     // 현재 제출 장면에서 소유권과 활성 여부를 확인한 입력만 DOM click을 만든다.
-                    Event::Activate(node_id) => unsafe {
-                        crate::v8::spinon_v8_runtime_activate(runtime, node_id)
-                    },
+                    Event::Activate(node_id, hit) => {
+                        if let Some(node) = hit {
+                            callbacks.document.begin_tap(node, started_at);
+                        }
+                        // 비활성 버튼도 표시되지만 클릭할 대상은 없다.
+                        node_id.map_or(0, |id| unsafe {
+                            crate::v8::spinon_v8_runtime_activate(runtime, id)
+                        })
+                    }
                     Event::Click(node_id) => unsafe {
                         spinon_v8_runtime_dispatch(runtime, node_id)
                     },
@@ -541,7 +563,7 @@ pub(super) fn actor_loop(
                     &callbacks,
                     &ua_cascade,
                     document_revision_before,
-                    focus_changed,
+                    focus_changed || tap_changed,
                 );
                 let post_v8_started_at = Instant::now();
                 let collection_error = v8_collection_error(runtime);
@@ -595,10 +617,14 @@ pub(super) fn actor_loop(
                 #[cfg(feature = "settings-host")]
                 settings_failures.append_to("settings", &mut report);
                 append_task_diagnostics(runtime, &mut report);
-                if focus_changed {
+                if focus_changed || tap_changed {
                     let changed =
                         callbacks.document.document_revision() != document_revision_before;
-                    report.push_str(" editor_focus_changed=true");
+                    report.push_str(if focus_changed {
+                        " editor_focus_changed=true"
+                    } else {
+                        " touch_activated=true"
+                    });
                     append_snapshot_report(&mut report, snapshot_submission, changed);
                 } else {
                     append_snapshot_submission_report(&mut report, snapshot_submission);
@@ -677,15 +703,15 @@ fn publish_snapshot(
     callbacks: &CallbackState,
     ua_cascade: &RuntimeUaCascadeHandle,
     previous_revision: u64,
-    focus_changed: bool,
+    interaction_changed: bool,
 ) -> Option<(u128, u128, bool)> {
-    if focus_changed || callbacks.document.document_revision() != previous_revision {
+    if interaction_changed || callbacks.document.document_revision() != previous_revision {
         let clone_started = Instant::now();
         let snapshot = Arc::new(callbacks.document.snapshot());
         let snapshot_clone_us = super::ua_cascade::elapsed_microseconds(clone_started);
         let submit_started = Instant::now();
         let submitted = ua_cascade
-            .register_snapshot(snapshot, focus_changed)
+            .register_snapshot(snapshot, interaction_changed)
             .is_ok();
         let submit_us = super::ua_cascade::elapsed_microseconds(submit_started);
         Some((snapshot_clone_us, submit_us, submitted))

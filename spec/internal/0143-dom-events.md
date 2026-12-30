@@ -54,3 +54,12 @@ const accepted = child.dispatchEvent(change)
 - Event의 srcElement는 target과 같다. cancelBubble에 참을 대입하면 현재 대상의 남은 리스너가 끝난 후 전파를 멈춘다. 거짓을 써도 취소한 전파가 재개되지 않는다. returnValue는 defaultPrevented의 반대다. 거짓을 대입하면 preventDefault와 같은 조건으로 취소한다. 참을 대입해도 이미 취소한 결과는 유지한다.
 - initEvent와 initCustomEvent는 이름과 두 불리언 값으로 초기화한다. initCustomEvent의 네 번째 인수는 새 detail이다. initEvent는 기존 detail을 유지한다. 전송 중에는 인수를 변환한 뒤 상태를 바꾸지 않는다. 그 외에는 취소, 전파 중단과 신뢰 표지를 지운다. Chrome 159와 같이 마지막 target, composed, timeStamp를 유지한다.
 - [두 번들러에서 확인한 26개 항목](evidence/j12-custom-event-2026-12-29/README.md)은 앱이 직접 생성한 이벤트를 다룬다. 다른 스레드로의 복사, 다른 세션과의 전달과 브라우저 기본 동작은 포함하지 않는다.
+
+## 터치로 활성화한 경로
+
+0.1.0-draft · C20, S08, X16 · [사용 예](../api/html-observations.md#터치와-활성-표시) · [비교 조건](../../plan/c20-tap-state.md) · [실행 기록](evidence/c20-tap-state-2026-12-30/README.md)
+
+1. Android와 iOS의 [문서 호스트](../../packages/cli/native/app.h)는 승인된 단일 터치에는 spinon_runtime_gpu_host_tap, 접근성 실행에는 spinon_runtime_gpu_host_activate를 쓴다. 두 함수의 [C 선언](../../crates/spinon-ffi/include/spinon_ffi.h)은 같은 인수를 받는다. draw와 같은 큐에서 유효한 host와 물리 좌표, 0보다 큰 대기 시간, 호출 동안 쓸 수 있는 출력 버퍼와 크기를 전달한다. 성공은 0이다. 접근성 동작은 다시 보내지 않는다. JS 호출 전 대상 불일치인 -13에서만 화면을 갱신한 뒤 같은 버튼임을 확인한 터치를 한 번 다시 시도한다. 다른 오류와 JS 예외에서는 재전송하지 않는다.
+2. [문서 세션](../../crates/spinon-runtime/src/session.rs)의 try_dispatch_touch는 제출 장면의 세대·문서 번호·렌더 트리 번호, 연결과 소유권을 기존 활성화 경로에서 검사한다. try_dispatch_presented와 마찬가지로 대상 거절만 Err다. Ok에서는 응답의 status로 성공 여부를 구분한다. 접근성·뒤로 가기와 일반 JS 호출은 새 활성 경로를 만들지 않는다.
+3. [문서 브리지](../../crates/spinon-runtime/src/host/document/tap.rs)는 클릭을 호출하기 전에 적중 요소와 조상 경로 및 해제 시각 한 개를 기록한다. [문서 사본](../../crates/spinon-core/src/document/snapshot.rs)의 with_tap_activation은 연결된 요소에만 Active를 붙인다. 클릭 대상인 가장 가까운 버튼이나 링크와 적중 요소는 다를 수 있다. 비활성 버튼에는 클릭을 전달하지 않는다. 선택자 조회와 스타일 계산에 같은 상태를 사용한다. 새 탭은 앞선 탭을 대체한다. 성공한 커밋에서 분리나 경로 변경을 확인하면 폐기한다. 하나의 원자적 커밋 안에서 원래 경로로 돌아온 경우에는 최종 경로를 사용한다.
+4. [스케줄러](../../crates/spinon-runtime/src/session/scheduler.rs)는 JS 타이머 정지와 독립적으로 대기한다. 현재 해제 기한은 처리 시작 후 150ms다. 기한이 지나면 실행 중인 JS 작업이 끝난 뒤 다음 작업 선택 전에 해제한다. 새 스레드나 JS 타이머를 만들지 않는다. 표시 시작과 해제 시 문서 내용의 변경과 별도로 스타일 번호를 올리고 배치를 다시 계산한다. 해제를 제출하면 호스트를 깨운다. 오래 걸리는 처리기는 중간 화면을 건너뛸 수 있다. 이 값은 내부 표본에 따른 초기값이며 공개 시간 계약은 미정이다.

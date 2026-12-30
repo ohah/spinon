@@ -4,7 +4,7 @@ import {recordInputs,verifyMatrix} from '../scripts/html-results.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,recordedFrameSources,recordedHost} from '../scripts/burst/recorded-host.mjs';
+import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,recordedFrameSources,recordedHost,recordedTapProbe} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
 
@@ -88,12 +88,17 @@ test('문서 참조 이전 컨트롤은 보관된 기각 사유와 창 기록에
   for(const platform of ['android','ios']){
     const window=join(base,'e05-tap-window-2026-12-30',platform);
     const capture=join(window,'retained-vite');
+    const probe=recordedTapProbe(capture,platform,live);
+    assert.equal(probe,JSON.parse(readFileSync(join(capture,'run.json'))).hostSources['tap_probe.rs']);
+    assert.equal(recordedTapProbe(join(base,'e05-tap-reasons-2026-12-29',platform,'rename-rspack'),platform,live),probe);
+    assert.equal(recordedTapProbe(capture,platform==='ios'?'android':'ios',live),live);
     const original=recordedControls(capture,platform,live);
     assert.match(original,/^[a-f0-9]{64}$/);
     assert.equal(recordedControls(join(base,'e05-tap-reasons-2026-12-29',platform,'rename-rspack'),platform,live),original);
     assert.equal(recordedControls(capture,platform==='ios'?'android':'ios',live),live);
     for(const path of [capture+'-copy',join(window,'rename-vite'),join(window,'copy','retained-vite')]){
       assert.equal(recordedControls(path,platform,live),live);
+      assert.equal(recordedTapProbe(path,platform,live),live);
     }
   }
 });

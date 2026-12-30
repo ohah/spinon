@@ -486,5 +486,7 @@ mod editability_tests;
 #[cfg(test)]
 mod focus_tests;
 #[cfg(test)]
+mod tap_tests;
+#[cfg(test)]
 #[path = "query_tests.rs"]
 mod tests;

@@ -19,6 +19,25 @@
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
 
+## 터치와 활성 표시
+
+`0.1.0-draft` · [모바일 탭의 처리 순서](../internal/0143-dom-events.md#터치로-활성화한-경로) · [플랫폼 비교](../internal/evidence/c20-tap-state-2026-12-30/README.md)
+
+```css
+.actions:active button:active ~ .status { background: lime }
+```
+
+```js
+button.addEventListener('click', event => {
+  const target = event.currentTarget
+  console.log(target.matches(':active'), target.closest('.actions:active'))
+})
+```
+
+- 모바일 문서 앱이 한 손가락 탭을 승인하면 적중한 요소와 연결된 조상에 `:active`가 일치한다. 클릭을 받을 버튼 안의 자식에 닿아도 버튼은 이 경로에 포함된다. 비활성 버튼은 표시가 바뀌어도 클릭을 받지 않는다. 드래그로 취소된 접촉은 탭을 만들지 않는다.
+- `querySelectorAll(':active')` 결과를 보관하면 호출할 때의 목록이 남는다. 표시 해제 후 다시 검색하면 활성 경로가 사라진다. 잘못된 문법에는 [일반 선택자 오류 규칙](../internal/0140-selectors.md)을 적용한다.
+- 웹은 브라우저의 입력 방식을 따른다. Chrome에서 마우스를 눌렀을 때와 터치를 마쳤을 때의 일치 시점은 달랐다. 접근성 동작과 JS 호출은 모바일에서 새 터치 표시를 시작하지 않는다. 눌러 둔 시간과 실제 기기의 표시 시간은 보장하지 않는다.
+
 ## 한 줄 입력의 포커스
 
 2026-12-30 · 내부 0.1.0-draft · [편집기와 문서](../internal/0109-document-controls.md#입력-사이의-포커스-이동) · [Chrome과 모바일 비교](../internal/evidence/j12-editor-focus-2026-12-30/README.md)

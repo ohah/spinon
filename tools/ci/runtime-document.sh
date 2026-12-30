@@ -3,7 +3,10 @@
 set -eu
 
 focus=session::ua_cascade::partial_layout_tests::editor_focus::focus_updates_ancestor_and_sibling_without_reusing_the_previous_style_or_layout
-if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus"); then
+tap=session::ua_cascade::partial_layout_tests::tap::tap_replaces_layout_and_restores_it_without_a_document_edit
+expiry=session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn
+exception=session::tests::button::touch_exception_releases_without_a_js_timer_or_another_command
+if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$tap" "$expiry" "$exception"); then
     printf '%s\n' "$output"
 else
     status=$?
@@ -20,3 +23,9 @@ if ! printf '%s\n' "$output" | grep -Fx "test $focus ... ok" >/dev/null; then
     printf '%s\n' '포커스에 따른 스타일과 배치 테스트의 성공 기록이 없습니다.' >&2
     exit 1
 fi
+for test_name in "$tap" "$expiry" "$exception"; do
+    if ! printf '%s\n' "$output" | grep -Fx "test $test_name ... ok" >/dev/null; then
+        printf '탭 검사 기록이 없습니다. %s\n' "$test_name" >&2
+        exit 1
+    fi
+done

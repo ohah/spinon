@@ -1,0 +1,10 @@
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+.page { padding: 24px; }
+p { margin: 0; font-size: 16px; line-height: 32px; }
+button { display: block; padding: 0; width: 240px; height: 64px; box-sizing: border-box;
+  margin-bottom: 12px; border: none; border-radius: 12px; font-size: 18px; color: #ffffff; background: #244fca; }
+button:disabled { color: #354c73; background: #d6e0f1; }
+.lamp { width: 64px; background: #d8d8d8; }
+.page:active #A:active ~ .lamp { width: 112px; background: #00ff00; }
+.page:active #B:active ~ .lamp { width: 160px; background: #00ffff; }
+.page:active #C:active ~ .lamp { width: 208px; background: #ffff00; }

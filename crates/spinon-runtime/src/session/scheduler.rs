@@ -54,6 +54,9 @@ pub(super) enum EnqueueError {
     Stopped,
 }
 
+#[derive(Debug)]
+pub(super) struct TapExpired;
+
 impl TaskScheduler {
     pub(super) fn new() -> Self {
         Self {
@@ -191,7 +194,17 @@ impl TaskScheduler {
         true
     }
 
+    #[cfg(test)]
     pub(super) fn receive(&self, deadline: Option<Instant>) -> Option<ReadyTask> {
+        self.receive_until(deadline, None)
+            .expect("탭 기한이 없습니다")
+    }
+
+    pub(super) fn receive_until(
+        &self,
+        deadline: Option<Instant>,
+        tap_deadline: Option<Instant>,
+    ) -> Result<Option<ReadyTask>, TapExpired> {
         let mut state = lock(&self.state);
         loop {
             // 만료된 타이머는 만료 시각에 들어온 일반 작업 하나로 간주한다.
@@ -200,13 +213,18 @@ impl TaskScheduler {
             // 재개 통지를 받으면 호출 때 받은 원래 기한과 다시 비교한다.
             let deadline = deadline.filter(|_| !state.timers_paused);
             let now = Instant::now();
+            // 탭 해제는 JS 타이머 중단이나 연속 입력의 영향을 받지 않는다.
+            if !state.stopped && tap_deadline.is_some_and(|due| due <= now) {
+                return Err(TapExpired);
+            }
             if let Some(task) = state.select(deadline, now) {
                 state.pressure.selected(&task);
-                return Some(task);
+                return Ok(Some(task));
             }
             if state.stopped {
-                return None;
+                return Ok(None);
             }
+            let deadline = deadline.into_iter().chain(tap_deadline).min();
 
             let _trace = TraceSection::new(c"SpinonR05:actor-condvar-wait");
             state = if let Some(due) = deadline {

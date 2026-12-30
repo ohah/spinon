@@ -48,7 +48,7 @@ pub unsafe extern "C" fn spinon_runtime_gpu_host_tap_with_selection(
         ..Default::default()
     };
     if let Some(host) = raw_host(host).filter(|_| !output.is_null() && output_capacity > 0) {
-        let result = host.tap([x, y], timeout, |sequence, key, node| {
+        let result = host.tap([x, y], timeout, true, |sequence, key, node| {
             choice.record(sequence, key, node)
         });
         choice.status = write_host_coded_result(result, output, output_capacity);

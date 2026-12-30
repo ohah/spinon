@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {browser,mobile} from '../record-host.mjs';
 import {digest} from '../../src/graph-files.mjs';
 
-export async function collect(sources,run){
+export async function collect(sources,run,webRun){
   const [path,dest,framework,bundler,platform,id,socket]=process.argv.slice(2);
   assert.ok(path&&dest&&['vite','rspack'].includes(bundler)&&['react','vue','svelte'].includes(framework));
   assert.ok(['web','android','ios'].includes(platform));
@@ -44,6 +44,7 @@ export async function collect(sources,run){
   }
   if(platform==='android')assert.match(id,/^emulator-\d+$/);
   if(platform==='ios')assert.ok(process.env.SPINON_SIM_DEVICE_SET&&socket);
+  if(web&&webRun)return webRun({out,build,record,save});
   const host=web?await browser(load):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
   try{
     save('build',{...build,device:await host.start()});

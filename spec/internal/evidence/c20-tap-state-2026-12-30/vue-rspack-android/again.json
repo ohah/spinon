@@ -1,0 +1,81 @@
+{
+  "point": [
+    378,
+    359
+  ],
+  "tree": [
+    {
+      "role": "android.widget.TextView",
+      "label": "Tap",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 191,
+        "width": 954,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "First",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 275,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Second",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 475,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Off",
+      "value": "",
+      "enabled": false,
+      "frame": {
+        "x": 63,
+        "y": 674,
+        "width": 630,
+        "height": 168
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Lamp",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 874,
+        "width": 168,
+        "height": 84
+      }
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "ABA ABA --- A -A-B-C-A-",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 958,
+        "width": 954,
+        "height": 84
+      }
+    }
+  ],
+  "png": "f152758037ed91ff5727452acce9be4eb13ceb5270e49087168905dc2f669d6d"
+}

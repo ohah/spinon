@@ -325,6 +325,10 @@ struct AppHost {
     }
 #endif
     if (!mounted) return false;
+    if (!touch) {
+      const int status = spinon_runtime_gpu_host_activate(host, x, y, timeout, report, sizeof(report));
+      return status == -13 ? refreshDocument() == 1 : !status && draw();
+    }
 #ifdef SPINON_CLI_FRAME_PROBE
     spinon_preview::TapFrames::Input input{{}, from, to};
     auto send = [&] {
@@ -341,7 +345,7 @@ struct AppHost {
     // V8이 JS 호출 전에 대상 불일치를 확정한 경우만 새로 그린다.
     // 접근성 동작과 바뀐 버튼은 다시 활성화하지 않는다.
     if (refreshDocument() != 1) return false;
-    if (!touch || !sameButton(from, to, x, y)) return true;
+    if (!sameButton(from, to, x, y)) return true;
     status = send();
     return status == -13 ? refreshDocument() == 1 : !status && submit();
   }

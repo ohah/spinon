@@ -30,6 +30,24 @@ impl HostDocument {
 }
 
 impl HostDocumentSnapshot {
+    /// 승인한 탭의 적중 요소와 연결된 조상에 이 사본에서만 활성 표시를 붙입니다.
+    pub fn with_tap_activation(mut self, mut node: HostNodeHandle) -> Self {
+        if !self.is_connected(node) {
+            return self;
+        }
+        loop {
+            if let Some(target) = self.nodes.get_mut(&node.id())
+                && let HostNodeKind::Element(el) = &mut target.kind
+            {
+                el.states.insert(super::ElementState::Active);
+            }
+            let Some(HostParent::Node(parent)) = self.parent(node) else {
+                return self;
+            };
+            node = parent;
+        }
+    }
+
     /// 편집기가 확인한 한 줄 입력의 상태를 이 사본에만 반영합니다.
     /// 이탈 알림 중에는 이전 입력과 다음 입력이 공유하는 조상만 :focus-within에 일치합니다.
     pub fn with_editor_focus(

@@ -492,6 +492,10 @@ int32_t spinon_runtime_gpu_host_observe_editor_selection(SpinonRuntimeGpuHost *h
 int32_t spinon_runtime_gpu_host_tap(
     SpinonRuntimeGpuHost *host, float x_px, float y_px,
     uint64_t layout_timeout_millis, char *output, size_t output_capacity);
+/* 접근성 실행은 터치 표시를 만들지 않습니다. 좌표와 메모리 계약은 탭과 같습니다. */
+int32_t spinon_runtime_gpu_host_activate(
+    SpinonRuntimeGpuHost *host, float x_px, float y_px,
+    uint64_t layout_timeout_millis, char *output, size_t output_capacity);
 /* 최대 1 MiB UTF-8 HTML bytes를 복사·파싱해 기본 root HTML GPU runtime을 시작합니다.
    source는 NUL 종료가 필요 없으며 길이는 UTF-8 bytes 기준입니다. */
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_with_root_html(

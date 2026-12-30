@@ -1,7 +1,7 @@
 // 이벤트 도중의 조회는 마지막 화면에서, 포커스의 독립적인 표시는 매 화면의 세 영역에서 확인한다.
 import assert from 'node:assert/strict';
 import {decodeRgbaPng} from '../../../../tools/css-reference/read-png-rgba.mjs';
-import {inputEvidence} from '../editor-input/evidence.mjs';
+import {checkScreens,inputEvidence} from '../editor-input/evidence.mjs';
 import {sources} from './source.mjs';
 
 const {read,build,capture,bundles,complete}=inputEvidence(sources,import.meta.url,'state');
@@ -42,15 +42,17 @@ function verify(framework,bundler,platform,before=false){
   return binary;
 }
 
-for(const framework of ['react','vue','svelte'])for(const bundler of ['vite','rspack']){
-  for(const platform of ['web','android','ios'])verify(framework,bundler,platform);
-}
-for(const platform of ['android','ios']){
-  const previous=verify('react','vite',platform,true);
-  const current=JSON.parse(read('react-vite-'+platform+'/build.json'));
-  assert.notEqual(previous,current.binary);
-}
-assert.equal(dex.size,1);
-assert.deepEqual(bundles.get('beforereact-vite'),bundles.get('app-react-vite'));
-const screens=complete(14,140);
-console.log('편집기 상태 선택자 · 앱 18개와 수정 전 2개, 화면 '+screens+'개, 배경색 '+screens*27+'점 대조');
+checkScreens(()=>{
+  for(const framework of ['react','vue','svelte'])for(const bundler of ['vite','rspack']){
+    for(const platform of ['web','android','ios'])verify(framework,bundler,platform);
+  }
+  for(const platform of ['android','ios']){
+    const previous=verify('react','vite',platform,true);
+    const current=JSON.parse(read('react-vite-'+platform+'/build.json'));
+    assert.notEqual(previous,current.binary);
+  }
+  assert.equal(dex.size,1);
+  assert.deepEqual(bundles.get('beforereact-vite'),bundles.get('app-react-vite'));
+  const screens=complete(14,140);
+  console.log('편집기 상태 선택자 · 앱 18개와 수정 전 2개, 화면 '+screens+'개, 배경색 '+screens*27+'점 대조');
+});

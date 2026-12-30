@@ -20,6 +20,7 @@ mod root_html;
 mod selection;
 #[cfg(test)]
 mod selection_tests;
+mod tap;
 pub(crate) use callback::{DocumentCommitCallback, SpinonDocumentReceipt, commit_callback};
 #[cfg(test)]
 pub(crate) use callback::{
@@ -83,6 +84,7 @@ pub(crate) struct HostDocumentBridge {
     verified_scan: Option<collection::VerifiedScan>,
     selections: selection::Selections,
     pub(crate) departing_input: Option<i32>,
+    active_tap: Option<tap::ActiveTap>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -141,6 +143,7 @@ impl HostDocumentBridge {
             verified_scan: None,
             selections: selection::Selections::default(),
             departing_input: None,
+            active_tap: None,
         })
     }
 
@@ -298,6 +301,7 @@ impl HostDocumentBridge {
             Ok(Ok(receipt)) => {
                 self.publish_stage(stage);
                 self.accept_input_changes(inputs);
+                self.check_tap_path();
                 let mut receipt = SpinonDocumentReceipt::from(receipt);
                 receipt.node_count = self.handles.len() as u64;
                 Ok(receipt)
@@ -322,7 +326,7 @@ impl HostDocumentBridge {
     }
 
     fn focus_snapshot(&self, leaving: bool) -> HostDocumentSnapshot {
-        let snapshot = self.document.snapshot();
+        let snapshot = self.tap_snapshot();
         let Some(next) = self.focused_input().and_then(|id| self.handle(id)) else {
             return snapshot;
         };

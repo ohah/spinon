@@ -440,11 +440,11 @@ impl RuntimeUaCascadeHandle {
         self.register_snapshot(snapshot, false)
     }
 
-    // 포커스는 내용이나 렌더 트리 번호가 같아도 조상과 형제의 선택자 일치를 바꾼다.
+    // 포커스와 탭은 내용이나 렌더 트리 번호가 같아도 조상과 형제의 선택자 일치를 바꾼다.
     pub(super) fn register_snapshot(
         &self,
         snapshot: Arc<HostDocumentSnapshot>,
-        focus_changed: bool,
+        interaction_changed: bool,
     ) -> Result<(), RuntimeUaCascadeError> {
         let mut state = lock(&self.shared.state);
         if state.closing {
@@ -456,7 +456,7 @@ impl RuntimeUaCascadeHandle {
             .is_some_and(|previous| previous.generation() != snapshot.generation())
         {
             StyleRevision::INITIAL
-        } else if focus_changed
+        } else if interaction_changed
             || matches!(
                 invalidation::classify_style_invalidation(state.document.as_deref(), &snapshot),
                 invalidation::RuntimeStyleInvalidation::Subtrees { .. }
@@ -471,7 +471,7 @@ impl RuntimeUaCascadeHandle {
         };
         let previous = state.document.replace(Arc::clone(&snapshot));
         state.style_revision = next_style_revision;
-        request_latest(&self.shared, &mut state, previous, focus_changed);
+        request_latest(&self.shared, &mut state, previous, interaction_changed);
         Ok(())
     }
 

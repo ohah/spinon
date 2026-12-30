@@ -53,7 +53,7 @@ impl Command {
             },
             Self::Dispatch { target, .. } => match target {
                 DispatchTarget::External(_) => Source::External,
-                DispatchTarget::Presented(..) => Source::Presented,
+                DispatchTarget::Presented { .. } => Source::Presented,
                 DispatchTarget::Text(..) | DispatchTarget::Selection(..) => Source::Text,
                 DispatchTarget::Viewport(..) => Source::Viewport,
                 #[cfg(feature = "cli-document-style")]

@@ -1,0 +1,37 @@
+{
+  "framework": "react",
+  "bundler": "rspack",
+  "platform": "web",
+  "inputs": {
+    "spinon.json": "0e8e4f8a7906e73aea4cf905b61f2ac342bee602833a443a00d30682e737b432",
+    "App.jsx": "2d77be5c95ddc734ee572000b3845178512467ad6e9a27ff2a98f810d7b82e19",
+    "trace.js": "47f350b18b26abc9a10aed71d3854260a3c16b631e3e885bd10b1e20f546a30a",
+    "App.css": "28190f4e5e6505f4d58ce1ad8c0a57eec878928318b2af2e1b4527eeb065448f"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 582166,
+      "sha256": "4391d9702846f21a1d6663777a4d4d9be5a2a985d20ab4f4edd8d90e87690418"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 697447,
+      "sha256": "b2925bf47545fa7422446a2a6f4a5b4a8c3a8a56d7885bd52b66b7e2381a696b"
+    },
+    {
+      "name": "index.html",
+      "bytes": 871,
+      "sha256": "8f3e3dbb300ddbfc26259921192c642548d354deb5a7d5ea52237facc4e21067"
+    }
+  ],
+  "device": {
+    "version": "Chrome/159.0.8154.113",
+    "hash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+    "scale": 1,
+    "viewport": [
+      402,
+      874
+    ]
+  }
+}
