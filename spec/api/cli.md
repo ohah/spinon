@@ -372,7 +372,7 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 
 App.jsx에 `import './theme.css'`를 넣으면 [JS에서 가져온 전역 스타일](../internal/0134-style-import.md#js에서-가져오는-전역-스타일)이 두 번들러의 웹과 모바일 청크에 포함된다. 정적 의존성을 따라 처음 가져온 순서로 적용하며, 자동으로 읽는 App.css가 마지막에 온다. App.css도 직접 가져오면 그 위치에서만 적용한다. 경로는 해당 모듈에서 프로젝트 루트 파일까지의 직접 상대 경로다. [지연 JS에서 같은 스타일을 다시 가져오면](../internal/0134-style-import.md#지연-js에서-스타일을-재사용할-때) 진입점이 먼저 적용한 파일을 한 번만 사용한다. [웹 지연 모듈의 전용 스타일](../internal/0134-style-import.md#웹-지연-모듈의-전용-스타일)은 해당 JS 실행 직전에 적용한다. 보고서의 `deferredStyles`에서 대상 청크와 순서를 확인할 수 있다. [모바일 전용 스타일 적용 시점](../internal/0134-style-import.md#모바일-지연-모듈의-전용-스타일)도 해당 모듈의 평가 전이다. `import('./panel.js')`의 대상에서 `import './panel.css'`를 쓰면 청크의 `resourceIds`에 연결된다. 새 바이너리와 OTA 묶음에는 같은 새 `--runtime-id`를 지정한다. 전역 CSS의 값 바인딩과 CSS 파일 자체의 동적 import는 BUILD(6)다.
 
-[로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. `url(tile.png)` 또는 `URL( './tile.png' )`로도 같은 파일을 참조한다. 웹에서는 app.css와 PNG도 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 상위 디렉터리, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
+[로컬 PNG 배경](../internal/0134-style-import.md#로컬-png-배경)은 프로젝트 루트에 tile.png를 놓고 App.css에 `.tile { background: url("./tile.png") center / cover no-repeat }`를 쓴다. `url(tile.png)` 또는 `URL( './tile.png' )`로도 같은 파일을 참조한다. [하위 폴더의 그림](../internal/0134-style-import.md#그림과-글꼴의-상대-주소)은 `url(images/panel/tile.png)`처럼 쓴다. 웹에서는 app.css와 PNG를 폴더 구조까지 유지해 배포한다. 모바일은 스타일이 참조한 그래프의 파일을 읽는다. 상위 디렉터리, 심볼릭 링크, 원격 주소, 파일당 1 MiB 초과와 서명 오류는 BUILD(6)다. 전체 디코드 검사는 모바일에서 해당 배경을 배치할 때 한다.
 
 [CSS Modules](../internal/0134-style-import.md#css-modules의-로컬-클래스)는 프로젝트 루트에 card.module.css 파일을 만들고 `.card { color: green }`을 적는다. App.jsx에서 `import styles, { card } from './card.module.css'`로 가져오면 `<p className={styles.card}>`와 `<p className={card}>`가 같은 클래스를 가리킨다. 별도 파일의 card에는 다른 이름이 붙는다.
 
@@ -485,7 +485,7 @@ node packages/cli/src/main.mjs build --chunks --project font-demo --platform web
 node packages/cli/src/main.mjs graph --embed --project font-demo --platform android --app-id dev.spinon.notes --runtime-id runtime:0.1.0 --out font-android
 ```
 
-웹 폴더를 HTTP로 제공하면 app.css와 face.ttf를 읽는다. 모바일은 시작할 때 내장 글꼴을 등록한다. 네 글자가 합쳐진 띠의 폭은 약 80 CSS px다. 테스트 글꼴은 검증용이며 일반 앱에는 배포 가능한 파일을 준비한다. 프로젝트 바로 아래 1 MiB 이하 TTF 한 개만 지정하고 실제 계열명을 그대로 사용한다. 지원 범위를 벗어난 선언, 심볼릭 링크, 읽기 실패와 이름 불일치는 BUILD(6)다. 모바일에서 등록 실패 시 앱을 시작하지 않는다. [형식과 수명](../internal/0132-graph-fonts.md) · [분석](analysis.md#웹-청크와-별도-글꼴) · [동작 근거](../internal/evidence/x01-font-2026-12-28/README.md)
+웹 폴더를 HTTP로 제공하면 app.css와 face.ttf를 읽는다. 모바일은 시작할 때 내장 글꼴을 등록한다. 네 글자가 합쳐진 띠의 폭은 약 80 CSS px다. 테스트 글꼴은 검증용이며 일반 앱에는 배포 가능한 파일을 준비한다. 프로젝트 안의 1 MiB 이하 TTF 한 개만 지정하고 실제 계열명을 그대로 사용한다. `src: url(assets/fonts/face.ttf)`도 허용한다. [지연 스타일에만 선언한 예](../internal/evidence/c02-asset-paths-2026-12-30/README.md)에서는 첫 화면에 app.css가 필요 없다. 지원 범위를 벗어난 선언, 심볼릭 링크, 읽기 실패와 이름 불일치는 BUILD(6)다. 모바일에서 등록 실패 시 앱을 시작하지 않는다. [형식과 수명](../internal/0132-graph-fonts.md) · [분석](analysis.md#웹-청크와-별도-글꼴) · [동작 근거](../internal/evidence/x01-font-2026-12-28/README.md)
 
 ## 위치 지정 선언 검사
 

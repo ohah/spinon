@@ -1,0 +1,211 @@
+{
+  "product": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "key": "reference",
+      "initial": [
+        "index.html"
+      ],
+      "requests": [
+        "index.html",
+        "theme.css",
+        "type.css",
+        "images/panel/tile.png",
+        "assets/fonts/face.ttf"
+      ],
+      "measure": {
+        "title": "Ready",
+        "width": 80,
+        "path": "images/panel/tile.png"
+      },
+      "sha256": "026f272f9a72cb199cb499b742ad82cf862f90fb8421abe71e048bd01637cb18"
+    }
+  ],
+  "builds": [
+    {
+      "platform": "web",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": "ok"
+    },
+    {
+      "platform": "android",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": {
+        "code": "BUILD",
+        "message": "글꼴의 스타일 또는 크기를 확인하세요.",
+        "details": {}
+      }
+    },
+    {
+      "platform": "ios",
+      "bundler": "vite",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": {
+        "code": "BUILD",
+        "message": "글꼴의 스타일 또는 크기를 확인하세요.",
+        "details": {}
+      }
+    },
+    {
+      "platform": "web",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": "ok"
+    },
+    {
+      "platform": "android",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": {
+        "code": "BUILD",
+        "message": "글꼴의 스타일 또는 크기를 확인하세요.",
+        "details": {}
+      }
+    },
+    {
+      "platform": "ios",
+      "bundler": "rspack",
+      "both": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "image": {
+        "code": "BUILD",
+        "message": "가져오기, 로컬 글꼴과 배경 PNG 외의 지시문과 URL은 지원하지 않습니다.",
+        "details": {
+          "file": "theme.css",
+          "line": 3,
+          "column": 47
+        }
+      },
+      "font": {
+        "code": "BUILD",
+        "message": "문서 그래프에는 최상위 @font-face 하나와 직접 지정한 로컬 TTF만 사용할 수 있습니다.",
+        "details": {
+          "file": "type.css"
+        }
+      },
+      "lazyRoot": {
+        "code": "BUILD",
+        "message": "글꼴의 스타일 또는 크기를 확인하세요.",
+        "details": {}
+      }
+    }
+  ],
+  "sha256": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468"
+}

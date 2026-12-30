@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { parse } from '@babel/parser';
 import babel from '@babel/traverse';
 import { prefix } from './graph-png.mjs';
+import { validAsset } from './style-assets.mjs';
 import { compile } from './bundle.mjs';
 import { installDeferredStyles } from './deferred-styles.mjs';
 import { saveGraphAnalysis,saveWebAnalysis } from './analysis.mjs';
@@ -120,7 +121,8 @@ export function snapshot(files,platform,applicationId,runtimeId,images,css,font,
   const entry=byId.get('app.js');
   entry.kind='entry';
   if (font) {
-    demand(css && font.bytes.length<=1048576,'BUILD','글꼴의 스타일 또는 크기를 확인하세요.');
+    const owned=deferredStyles.length && font.owner!=='app.css' && sheets?.has(font.owner);
+    demand((css || owned) && font.bytes.length<=1048576,'BUILD','글꼴의 스타일 또는 크기를 확인하세요.');
     const objectId='sha256:'+digest(font.bytes);
     objects.set(objectId,font.bytes);
     resources.push({id:font.id,kind:'font',mediaType:'font/ttf',objectId});
@@ -227,6 +229,7 @@ export async function webChunks(result,storageId) {
       for (const [name,{source,webSource,pictures=[]}] of sheets) {
         if (name==='app.css' && !css && report.deferredStyles) continue;
         for (const picture of pictures) {
+          demand(validAsset(picture.name) && picture.name.endsWith('.png'),'BUILD','웹 그림 경로가 잘못됐습니다.');
           if (Object.hasOwn(files,picture.name)) {
             demand(picture.bytes.equals(files[picture.name]),'BUILD','웹 PNG의 내용이 다릅니다.');
             continue;
@@ -234,6 +237,7 @@ export async function webChunks(result,storageId) {
           files[picture.name]=picture.bytes;
           keys.push(picture.name);
         }
+        demand(/^[a-z0-9_-]{1,64}\.css$/.test(name),'BUILD','웹 스타일 파일 이름이 잘못됐습니다.');
         files[name]=webSource??source;
         keys.push(name);
       }
@@ -242,6 +246,7 @@ export async function webChunks(result,storageId) {
       keys.push('app.css');
     }
     if (font) {
+      demand(validAsset(font.name) && font.name.endsWith('.ttf'),'BUILD','웹 글꼴 경로가 잘못됐습니다.');
       files[font.name]=font.bytes;
       keys.push(font.name);
     }
@@ -262,7 +267,19 @@ export async function writeWebChunks(result,out,storageId,start) {
   const built=performance.now();
   try {
     await mkdir(out);
-    for (const [name,body] of Object.entries(files)) await writeFile(join(out,name),body,{flag:'wx'});
+    const folders=new Set();
+    for (const [name,body] of Object.entries(files)) {
+      // 새 출력 폴더 아래에서 이 빌드가 직접 만든 폴더만 공유한다.
+      let parent=out;
+      for (const part of name.split('/').slice(0,-1)) {
+        parent=join(parent,part);
+        if (!folders.has(parent)) {
+          await mkdir(parent);
+          folders.add(parent);
+        }
+      }
+      await writeFile(join(out,name),body,{flag:'wx'});
+    }
     await writeFile(join(out,'report.json'),JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});
     const inline=font || sheets ? undefined : shell.match(/<style>(.*?)<\/style>/s)?.[1];
     saveWebAnalysis(out,metadata,files,inline,built-start,performance.now()-built);

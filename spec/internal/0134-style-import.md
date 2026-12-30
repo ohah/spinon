@@ -137,16 +137,27 @@ export const color = getComputedStyle(document.querySelector('button')).color
 }
 ```
 
-- React 문서 앱의 App.css, 가져온 전역 CSS와 CSS Modules에서 [background 또는 background-image 선언](../../packages/cli/src/graph-background.mjs)의 로컬 PNG를 읽는다. 함수 이름 url의 ASCII 대소문자는 구별하지 않는다. 파일명은 소문자 ASCII 영문·숫자·밑줄·하이픈 1~64자와 .png로 쓴다. `url(tile.png)`, `URL( './tile.png' )`도 허용한다. 앞의 ./와 따옴표 한 쌍은 생략할 수 있고 작은따옴표와 큰따옴표를 모두 지원한다. 괄호 안에서 주소를 감싸는 CSS 공백만 허용한다. 루트 바로 아래 일반 파일만 지원한다. 링크, 경로 이탈, 외부 주소, 쿼리, 조각, 이스케이프와 잘못된 서명은 BUILD(6)다. 가져오기와 같은 지시문 제한을 적용한다.
+- React 문서 앱의 App.css, 가져온 전역 CSS와 CSS Modules에서 [background 또는 background-image 선언](../../packages/cli/src/graph-background.mjs)의 로컬 PNG를 읽는다. 함수 이름 url의 ASCII 대소문자는 구별하지 않는다. 파일명은 소문자 ASCII 영문·숫자·밑줄·하이픈 1~64자와 .png로 쓴다. `url(tile.png)`, `URL( './tile.png' )`도 허용한다. 앞의 ./와 따옴표 한 쌍은 생략할 수 있고 작은따옴표와 큰따옴표를 모두 지원한다. 괄호 안에서 주소를 감싸는 CSS 공백만 허용한다. 루트와 [하위 폴더](#그림과-글꼴의-상대-주소)의 일반 파일을 지원한다. 링크, 경로 이탈, 외부 주소, 쿼리, 조각, 이스케이프와 잘못된 서명은 BUILD(6)다. 가져오기와 같은 지시문 제한을 적용한다.
 - [주소 표기와 오류 위치 비교](evidence/c02-png-urls-2026-12-30/README.md)에서 CSS Modules의 선택자 이름과 조합 선언이 바뀌어도 파일이 없는 PNG의 원본 위치를 보고한다. 표기만 바뀌면 모바일 스타일의 바이트와 그림 참조는 같다.
-- 웹은 스타일 원문에 상대 경로를 남기고 해당 파일을 CSS 옆에 한 번 출력한다. 개발 청크의 응답 형식은 image/png다. 모바일에서는 [PNG 주소와 파일 한도](0125-graph-png.md)를 공유한다. 원문에서 주소만 `url("spinon:///images/…png")` 형태로 바꾼다. 파일별 첫 사용 순서로 가져오기 뒤에 asset-url을 한 번씩 쓴다. 글꼴이 있으면 마지막에 기록한다. 변환 전후에 각각 CSS 합계 1 MiB 한도를 적용한다.
+- 웹은 스타일 원문에 상대 경로를 남기고 같은 경로의 파일을 한 번만 출력한다. 개발 청크의 응답 형식은 image/png다. 모바일에서는 [PNG 주소와 파일 한도](0125-graph-png.md)를 공유한다. 원문에서 주소만 `url("spinon:///images/…png")` 형태로 바꾼다. 파일별 첫 사용 순서로 가져오기 뒤에 asset-url을 한 번씩 쓴다. 글꼴이 있으면 마지막에 기록한다. 변환 전후에 각각 CSS 합계 1 MiB 한도를 적용한다.
 - 내장 앱과 OTA 앱은 스타일의 참조 순서, 누락, 중복과 경로를 검사한다. [문서 그래프 실행](../../crates/spinon-runtime/src/session/modules.rs)에서 스타일을 JS보다 먼저 적용하고, 실행에 성공하면 이미지와 글꼴을 등록해 한 번에 배치에 제출한다. PNG 미등록 또는 디코드 실패는 invalid_root_html_background_png로 배치를 거부한다. 별도 네트워크 요청은 보내지 않는다.
 - [문서 이미지 캐시](../../crates/spinon-image/src/snapshot/inline_png.rs)는 같은 주소의 픽셀을 공유한다. img 요소와 배경 층은 합계 4,096개, 디코드 후 64 MiB까지 각각 사용 횟수만큼 센다. 배경은 요소의 고유 크기에 영향을 주지 않는다. [크기와 색 계산](../../crates/spinon-render/src/runtime/background/bitmap.rs)은 원본 크기, 한 축 자동 비율, cover·contain, 반복과 위치, 투명도를 곱한 보간과 기존 층 합성을 사용한다.
 - [비교 입력과 결과](evidence/c02-background-png-2026-12-30/README.md)는 모바일 그래프 생성, 런타임과 macOS GPU를 각각 확인했다. 원격 이미지, 다른 형식, 임의 배율의 픽셀 일치, 앱 패키지와 실기기에서의 동작은 이번 확인 범위 밖이다.
 
+## 그림과 글꼴의 상대 주소
+
+```css
+@font-face { font-family: "Ahem"; src: url(assets/fonts/face.ttf); }
+#tile { background-image: URL( ./images/panel/tile.png ); }
+```
+
+- 프로젝트 루트에 있는 CSS에서 그림과 [글꼴](0132-graph-fonts.md)을 가리킨다. [경로 검사](../../packages/cli/src/style-assets.mjs)는 각 폴더 이름에 소문자 ASCII 영문, 숫자, 밑줄과 하이픈을 허용한다. 폴더 구분은 슬래시를 쓴다. 빈 구간, 중간의 점 또는 두 점, node_modules, 인코딩한 이름과 심볼릭 링크는 BUILD(6)다. 디스크상의 대소문자와 일치해야 한다. CSS 자체의 가져오기와 클래스 조합 경로는 그대로 둔다.
+- 웹은 하위 폴더를 유지하고, 개발 서버는 해당 세대의 목록에 있는 주소만 제공한다. 모바일의 PNG 주소에는 폴더까지 포함한 상대 경로를 사용한다. 같은 이름의 두 그림도 폴더가 다르면 다른 주소다. JS와 배경이 같은 그림을 쓰면 주소가 같다. 글꼴 주소는 기존 계열명 기준을 유지한다.
+- [기준 HTML·청크·전송량·모바일 화면](evidence/c02-asset-paths-2026-12-30/README.md)에서 진입 CSS가 없는 지연 스타일의 동작을 비교했다.
+
 ## 실행
 
-- [웹 출력](../../packages/cli/src/graph.mjs)은 HTML의 link로 app.css를 연결한다. 외부 HTTP 서버가 출력 폴더를 제공하면 브라우저가 하위 CSS 상대 주소를 해석한다. 개발 청크에서는 같은 세대의 파일만 제공한다.
+- [웹 출력](../../packages/cli/src/graph.mjs)은 진입 스타일이 있을 때 HTML의 link로 app.css를 연결한다. 외부 HTTP 서버가 출력 폴더를 제공하면 브라우저가 하위 CSS 상대 주소를 해석한다. 개발 청크에서는 같은 세대의 파일만 제공한다.
 - 모바일의 형식 1은 파일별 이름, stylesheet, text/css, SHA-256 객체와 원문 순서의 stylesheet-import 참조를 기록한다. app.css가 있으면 main의 진입 청크만 이 파일을 한 번 직접 참조한다. 지연 전용 루트는 위의 동적 청크에 직접 연결한다.
 - [가져오기와 글꼴](../../plan/c02-import-font.md)을 함께 쓰면 웹은 TTF와 CSS 원문을 사용한다. 모바일은 선언이 있는 파일에만 가져오기와 이미지 참조 뒤에 글꼴 asset-url 하나를 넣고 원문의 선언 범위만 글꼴 주소 주석으로 바꾼다. 변환 후의 CSS 합계도 1 MiB 이하여야 한다. 같은 주석이 이미 있으면 BUILD(6)다. 모바일은 이 주석이 참조한 파일에 한 번만 있는지 대조한다.
 - [모바일 해석기](../../crates/spinon-ffi/src/runtime_gpu/ffi/embedded/style.rs)는 검증된 스냅샷에서 지시문과 그래프가 일치하는지 다시 확인한다. 자식 파일을 순서대로 방문하고 각 본문 사이에 줄바꿈을 넣은 후 부모 본문을 붙인다. 모든 스타일을 한 번씩 방문한 경우에만 진입 스타일을 첫 JS 실행 전에 문서에 적용한다. 기기에서 경로를 열거나 추가 네트워크 요청을 보내지 않는다.

@@ -1,5 +1,5 @@
 import { closeSync, constants, fstatSync, openSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {fontName,styleAsset} from './style-assets.mjs';
 import postcss from 'postcss';
 import { importedStyles } from './graph-import.mjs';
 import { hasLocalPng } from './graph-background.mjs';
@@ -34,18 +34,22 @@ function matches(bytes,family) {
   return found;
 }
 
-function readFont(root,name,family) {
+function readFont(root,name,family,location) {
   let fd;
   try {
-    fd=openSync(join(root,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+    fd=openSync(styleAsset(root,name),constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
     const stat=fstatSync(fd);
     if (stat.isFile() && stat.size<=1048576) {
       const bytes=readFileSync(fd);
       if (bytes.length===stat.size && matches(bytes,family)) return bytes;
     }
   } catch {} finally { if (fd!==undefined) closeSync(fd); }
-  throw new Diagnostic('BUILD','1 MiB 이하의 프로젝트 TTF 파일과 실제 글꼴 이름을 확인하세요.',{file:name});
+  throw new Diagnostic('BUILD','1 MiB 이하의 프로젝트 TTF 파일과 실제 글꼴 이름을 확인하세요.',{...location,asset:name});
 }
+
+// CSS 공백만 건너뛴다. 서명과 내부 이름을 확인하는 TTF만 형식 힌트를 생략할 수 있다.
+const srcPattern=new RegExp(String.raw`^[uU][rR][lL]\([\t\n\f\r ]*(['"]?)(?:\.\/)?(${fontName})\1[\t\n\f\r ]*\)`+
+  String.raw`(?:[\t\n\f\r ]+[fF][oO][rR][mM][aA][tT]\([\t\n\f\r ]*(['"]?)truetype\3[\t\n\f\r ]*\))?$`);
 
 function extractFont(root,sheet,file,allowImports=false) {
   let font,range;
@@ -59,10 +63,15 @@ function extractFont(root,sheet,file,allowImports=false) {
       rule.nodes.every(n=>n.type==='decl' && !n.important));
     const values=Object.fromEntries(rule.nodes.map(n=>[n.prop.toLowerCase(),n.value]));
     const family=/^(["'])([A-Za-z][A-Za-z0-9 ]{0,63})\1$/.exec(values['font-family'])?.[2];
-    const name=/^url\((["'])\.\/([A-Za-z0-9_-]+\.ttf)\1\)\s+format\((["'])truetype\3\)$/.exec(values.src)?.[2];
-    check(family && family.trim()===family && !family.includes('  ') && name);
+    const src=rule.nodes.find(n=>n.prop.toLowerCase()==='src');
+    check(family && family.trim()===family && !family.includes('  ') && src);
+    const start=src.source.start.offset+src.prop.length+src.raws.between.length;
+    const lines=src.source.input.css.slice(0,start).split(/\r\n?|\n/);
+    const location={file,line:lines.length,column:lines.at(-1).length+1};
+    const name=srcPattern.exec(src.raws.value?.raw??src.value)?.[2];
+    demand(name,'BUILD','글꼴의 로컬 TTF 주소와 형식 힌트를 확인하세요.',location);
     const id='spinon:///fonts/'+Buffer.from(family).toString('hex')+'.ttf';
-    font={id,name,bytes:readFont(root,name,family)};
+    font={id,name,bytes:readFont(root,name,family,location)};
     range=rule.source;
     // 모바일에서 외부 글꼴 요청이 발생하지 않도록 참조를 그래프로 옮긴다.
     rule.replaceWith(postcss.comment({text:id}));
