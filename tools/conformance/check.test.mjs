@@ -66,9 +66,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
     assert.deepEqual(actual,report);
   }
   const input=strict.rows.find(r=>r.id==='SC-INPUT-001');
-  assert.equal(input.paths.length,15);
-  assert.equal(input.files,1358);
-  assert.equal(input.checks,21);
+  assert.equal(input.paths.length,16);
+  assert.equal(input.files,1383);
+  assert.equal(input.checks,22);
   const order=strict.rows.find(r=>r.id==='SC-ASYNC-001');
   assert.equal(order.paths.length,10);
   assert.equal(order.files,1080);
@@ -103,9 +103,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,104);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12647);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),186);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,105);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12672);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),187);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -127,7 +127,8 @@ test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검�
   const missing=join(dir,catalog[1].paths[0],'web/1.png');
   rmSync(missing);
   const last=id=>join(dir,catalog.find(r=>r.id===id).paths.at(-1));
-  rmSync(join(last('SC-INPUT-001'),'react-vite-web/drag.json'));
+  const taps=catalog.find(r=>r.id==='SC-INPUT-001').paths.find(path=>path.endsWith('/c20-tap-state-2026-12-30'));
+  rmSync(join(dir,taps,'react-vite-web/drag.json'));
   const index=join(last('SC-A11Y-001'),'index.json');
   const raw=readFileSync(index);
   raw[0]^=1;
@@ -818,6 +819,28 @@ test('웹 터치 기록에서 실제 입력과 콜백 주입, 재지정 대조�
     assert.match(proc.stderr,/terminal\/verify\.mjs/);
     writeFileSync(file,bytes);
   }
+});
+
+test('웹 터치에서 링크 교체와 주소 변경 전후의 호출·기본 이동·취소 판정을 구분한다',t=>{
+  const previous='before/vite-react-default',current='after/vite-react-default';
+  checkInputRecords(t,'spec/internal/evidence/s08-link-tap-2026-12-31',
+    'packages/cli/scripts/guard/links/verify.mjs',25,[
+      [previous,r=>{r.rows[2].hash='';}],
+      [previous,r=>{r.rows[7].count--;}],
+      [current,r=>{r.rows[2].events[2][5]=false;}],
+      [current,r=>{r.rows[3].events[0][3]=false;}],
+      [current,r=>{r.rows[4].after[2]=true;}],
+      [current,r=>{r.rows[5].hash='#two';}],
+      [current,r=>{r.rows[6].events[2][1]++;}],
+      [current,r=>{r.rows[7].after[1]='#one';}],
+      [current,r=>{r.rows[8].count++;}],
+      [current,r=>{r.rows[9].after[3]=true;}],
+      [current,r=>{r.rows[10].events[1][0]='pointerup';}],
+      [current,r=>{r.rows[11].hash='';}],
+      ['after/rspack-vue-browser',r=>{r.rows[7].hash='';}],
+      ['after/rspack-svelte-default',r=>{r.handler=null;}],
+      ['sources',r=>{r['packages/platform/src/touch.mjs']='';}],
+    ],'SC-INPUT-001');
 });
 
 function checkInputRecords(t,path,script,count,mutations,scenario='SC-KEYBOARD-001'){

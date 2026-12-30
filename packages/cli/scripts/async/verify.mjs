@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,cpSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,unlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import {buttonCli} from '../guard/links/archive.mjs';
 import {originalCli} from '../guard/terminal/archive.mjs';
 import {basename,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -47,9 +48,10 @@ function originalBuild(temp,platform){
 }
 async function rebuild(platform,bundler,taps){
   const archived=basename(root)==='j12-routed-async-2026-12-29';
-  const temp=archived?mkdtempSync(join(tmpdir(),'spinon-async-')):null;
+  const buttons=platform==='web'&&basename(root)==='s08-terminal-async-2026-12-30';
+  const temp=archived||buttons?mkdtempSync(join(tmpdir(),'spinon-async-')):null;
   try{
-    const cli=temp&&pathToFileURL(originalBuild(temp,platform));
+    const cli=temp&&pathToFileURL(buttons?buttonCli(temp):originalBuild(temp,platform));
     const compiler=cli?(await import(new URL('./bundle.mjs',cli))).compile:compile;
     const dev=cli?(await import(new URL('./refresh.mjs',cli))).devCompiler:devCompiler;
     const {report}=await dev(compiler,project,platform,bundler,'document',taps)();

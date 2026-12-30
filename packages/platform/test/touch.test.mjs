@@ -25,7 +25,7 @@ function fixture(t) {
     if(original)Object.defineProperty(globalThis,'window',original);
     else delete globalThis.window;
   });
-  const item=inside=>({inside,closest(name){assert.equal(name,'button');return this;}});
+  const item=inside=>({inside,closest(name){assert.ok(name.split(',').includes('button'));return this;}});
   const a=item(true),b=item(true),outside=item(false);
   function send(type,target=a,options={}){
     let canceled=false,stopped=false;
@@ -157,4 +157,67 @@ test('취소와 보조 입력은 실제 주 접촉의 식별자와 출처가 맞
   assert.equal(send('click',b),true);
   send('pointerdown',a);
   assert.equal(send('click',a),false);
+});
+
+function link(href='#one'){
+  return {
+    localName:'a',inside:true,
+    raw:href,href:'https://example.test/'+href,
+    closest(name){return name.split(',').includes('a')?this:null;},
+    getAttribute(name){assert.equal(name,'href');return this.raw;},
+  };
+}
+
+test('링크와 버튼이나 글자가 바뀌면 클릭을 새 주소로 보내지 않는다',t=>{
+  const {send,a,outside}=fixture(t);
+  t.after(guardButtonTaps());
+  const first=link(),same=link(),next=link('#two');
+  const text={inside:true,closest:()=>null};
+  for(const [from,to] of [[first,next],[first,same],[a,first],[text,first],[first,a]]){
+    send('pointerdown',from);
+    assert.equal(send('click',to),true);
+    send('pointerdown',to);
+    assert.equal(send('click',to),false);
+  }
+  send('pointerdown',outside);
+  assert.equal(send('click',first),false);
+  next.inside=false;
+  send('pointerdown',first);
+  assert.equal(send('click',next),false);
+});
+
+test('같은 링크에서 자손만 바뀌면 허용하고 주소 변경·제거·추가와 해석 결과 변경을 거부한다',t=>{
+  const {send}=fixture(t);
+  t.after(guardButtonTaps());
+  const first=link();
+  const child=()=>({inside:true,closest:name=>first.closest(name)});
+  send('pointerdown',child());
+  assert.equal(send('click',child()),false);
+  for(const update of [{raw:'#two'},{raw:null,href:''},{raw:'#one',href:'https://example.test/#one'},
+    {href:'https://example.test/elsewhere#one'}]){
+    send('pointerdown',child());
+    Object.assign(first,update);
+    assert.equal(send('click',first),true);
+    send('pointerdown',first);
+    assert.equal(send('click',child()),false);
+  }
+});
+
+test('링크의 취소·다중 입력·중복 종료와 다른 종류의 클릭을 구분한다',t=>{
+  const {send}=fixture(t);
+  t.after(guardButtonTaps());
+  const first=link(),next=link('#two');
+  send('pointerdown',first);
+  send('pointercancel',first);
+  for(const option of [{pointerType:'mouse'},{pointerType:'pen'},{pointerType:''},{isTrusted:false},{pointerId:9}]){
+    assert.equal(send('click',next,option),false);
+  }
+  assert.equal(send('click',first),true);
+  send('pointerdown',first);
+  send('pointerdown',next,{pointerId:8,isPrimary:false});
+  assert.equal(send('click',next,{pointerId:8}),true);
+  assert.equal(send('click',first),true);
+  send('pointerdown',next);
+  assert.equal(send('click',next),false);
+  assert.equal(send('click',next),true);
 });

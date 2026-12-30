@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-android-attach-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-link-tap-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -84,6 +84,8 @@ node --test tools/conformance/check.test.mjs
 - **플랫폼 상태:** 고정 Chrome 154 기준과 [두 배율의 새 실행](internal/evidence/s08-block-2026-12-28/README.md)을 대조했다. Chrome 159는 일치했다. Android 17 ARM64 AVD와 iOS 26.2 Simulator는 각각 기본 글꼴 7곳의 문자열 불일치로 엄격 비교에 실패했다. [브라우저의 표준 글꼴만 바꾼 경우](internal/evidence/s08-font-default-2026-12-29/README.md)에도 같은 7곳만 달라진다. 세 환경의 배치와 불투명 표본은 [사전 기준](../plan/s08-block.md)에 맞았다. [기존 C08](internal/0046-c08-block-paint.md)의 기본 글꼴 진단과 구별한다. [표준 글꼴을 지정한 별도 실행](internal/evidence/s08-standard-font-2026-12-29/README.md)은 두 배율에서 모두 일치했지만, 미지정과 초기화 뒤에는 같은 차이가 남아 기본 환경의 판정을 유지한다.
 
 ### SC-INPUT-001 · 단일 tap과 취소된 pan
+
+[웹 문서 앱의 링크 교체](internal/evidence/x16-link-tap-2026-12-31/README.md)는 버튼·링크·글자를 누르는 동안 링크가 바뀌었을 때 앱 처리기와 주소 이동을 각각 확인한다. 같은 주소의 새 요소와 같은 요소의 새 주소 모두 기본 설정에서는 차단한다. 자손만 교체한 경우와 다음 정상 탭도 대조한다.
 
 [탭 표시 검사](internal/evidence/x16-tap-state-2026-12-30/README.md)는 승인된 터치에서 클릭 시점의 활성 경로와 뒤따르는 레이아웃 복원을 각각 비교한다. 비활성 버튼의 표시와 클릭 차단, 드래그 후 재진입도 확인한다. 실기기에서 표시한 프레임과 모든 취소 경로에 대한 판정은 남아 있다.
 

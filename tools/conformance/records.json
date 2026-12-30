@@ -414,5 +414,9 @@
   "spec/internal/evidence/s11-android-attach-2026-12-31": {
     "files": 14,
     "sha256": "cb68c3ae107eb9460eba03fd4bd7d792131e6f3d021366d2df8394942e8a997c"
+  },
+  "spec/internal/evidence/s08-link-tap-2026-12-31": {
+    "files": 25,
+    "sha256": "4aad3bd03d8e9aaa9472a32e98822255b408adc99bd6238bc72a45fe39c7083b"
   }
 }

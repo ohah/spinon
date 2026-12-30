@@ -88,7 +88,7 @@ node packages/cli/src/main.mjs profile --platform web --json
 
 0.1.0-draft · [이벤트 처리](platform.md#웹-터치-중-버튼-교체) · [변경 전후 실행](../internal/evidence/s08-button-taps-2026-12-29/README.md)
 
-웹에서 버튼을 누른 사이에 다른 버튼으로 교체되면 손을 떼도 새 버튼을 실행하지 않는다. 앱이 다시 지정되는 클릭을 필요로 하면 spinon.json에서 다음과 같이 설정한다.
+웹에서 누르는 사이에 대상이 바뀌면 손을 떼도 새 버튼이나 링크를 실행하지 않는다. [링크를 누르는 도중](../internal/evidence/s08-link-tap-2026-12-31/README.md) href가 바뀌어도 클릭과 이동을 막는다. 앱이 다시 지정되는 클릭을 필요로 하면 spinon.json에서 다음과 같이 설정한다.
 
 ```json
 {"schemaVersion":1,"renderer":"document","entry":"App.jsx","webButtonTaps":"browser"}

@@ -1,0 +1,7 @@
+{
+  "packages/platform/src/touch.mjs": "869bc2acc2f82638c821859f675548b5101cf9b8fb636aa01ccf6ac4c4b9fe5a",
+  "packages/cli/scripts/guard/links/button-only.mjs.txt": "8ea676d4af307585034a123e405356d5abf40a89dc5f58093bd088a527d53180",
+  "packages/cli/scripts/guard/links/build.mjs": "a770beb6cb529b92887c85516892a2ee9517e3cf0942c2f80a39a4b410bcb30d",
+  "packages/cli/scripts/guard/links/capture.mjs": "31bbcf8821adde0301f82c9bb95d695095356c7f3c1516709deee21fdc92c6ca",
+  "tools/css-reference/chromium-session.mjs": "b010ada41ed75dc2d67ee25abd4266b17930f1de95fc683eebc5cdab6ad2cdc1"
+}

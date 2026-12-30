@@ -5,9 +5,24 @@ let dispose;
 function install(view, root) {
   let primary, start;
   const closed = new Set();
-  function button(target) {
-    const item = target?.closest?.('button');
+  function control(target) {
+    const item = target?.closest?.('button,a');
     return item && root.contains(item) ? item : null;
+  }
+  // 주소가 추가되거나 사라진 경우와 기준 URL만 바뀐 경우도 구별한다.
+  function address(link) {
+    const href = link.href;
+    return typeof href === 'string' ? href : undefined;
+  }
+  function remember(item) {
+    if (!item) return;
+    const node = new WeakRef(item);
+    if (item.localName !== 'a') return {node};
+    return {node, raw:item.getAttribute('href'), href:address(item)};
+  }
+  function same(first, end) {
+    if (first?.node.deref() !== end) return false;
+    return end.localName !== 'a' || (first.raw === end.getAttribute('href') && first.href === address(end));
   }
   function clear() {
     primary = start = undefined;
@@ -30,8 +45,7 @@ function install(view, root) {
     clear();
     if (!root.contains(event.target)) return;
     primary = event.pointerId;
-    const item = button(event.target);
-    start = item && new WeakRef(item);
+    start = remember(control(event.target));
   }
   function cancel(event) {
     if (event.isTrusted && event.pointerType === 'touch' && primary !== undefined &&
@@ -42,10 +56,10 @@ function install(view, root) {
     if (primary === undefined || !event.isTrusted || event.pointerType !== 'touch') return;
     const duplicate = closed.has(event.pointerId);
     if (!duplicate && event.pointerId !== primary) return;
-    const first = start?.deref();
+    const first = start;
     closePrimary();
-    const end = button(event.target);
-    if (!end || (!duplicate && first === end)) return;
+    const end = control(event.target);
+    if (!end || (!duplicate && same(first, end))) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   }

@@ -1,0 +1,540 @@
+{
+  "bundler": "rspack",
+  "framework": "svelte",
+  "mode": "default",
+  "input": {
+    "App.svelte": "21f588c87547b4b5f5416c6e35143157271824d1bc3bfd7fca62642f06e29c13",
+    "spinon.json": "9d65a3283b018a7588b88ec790fd9bb128ba88a85011617e3f3c7669995db502",
+    "App.css": "6fcea48dff3dad320f974abe9e81168843b1f42948e0f5a07f8419ed7aaed6c1"
+  },
+  "handler": "8ea676d4af307585034a123e405356d5abf40a89dc5f58093bd088a527d53180",
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 757107,
+      "sha256": "c17410ac61e4882dc9f1dba8ea1bdfead22262e4ec6bb98ec2232f1b2854eacd"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 906539,
+      "sha256": "d618f0c0689e5a20b49fb9a3ede4f68698034949dce550b258af162778a1c64f"
+    },
+    {
+      "name": "index.html",
+      "bytes": 432,
+      "sha256": "46a2ae1e959ee0748c0c8192301e893a0358237e0aef7bc8f64a7d0f6088738d"
+    }
+  ],
+  "product": "Chrome/159.0.8154.113",
+  "browserHash": "e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468",
+  "rows": [
+    {
+      "before": [
+        "button",
+        null,
+        true,
+        true
+      ],
+      "after": [
+        "button",
+        null,
+        true,
+        true
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          2,
+          "touch",
+          true,
+          "button",
+          false
+        ],
+        [
+          "pointerup",
+          2,
+          "touch",
+          true,
+          "button",
+          false
+        ],
+        [
+          "click",
+          2,
+          "touch",
+          true,
+          "button",
+          false
+        ]
+      ],
+      "count": 1,
+      "hash": ""
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          3,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          3,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          3,
+          "touch",
+          true,
+          "first",
+          false
+        ]
+      ],
+      "count": 2,
+      "hash": "#one"
+    },
+    {
+      "before": [
+        "button",
+        null,
+        true,
+        true
+      ],
+      "after": [
+        "second",
+        "#two",
+        false,
+        false
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          4,
+          "touch",
+          true,
+          "button",
+          false
+        ],
+        [
+          "pointerup",
+          4,
+          "touch",
+          true,
+          "button",
+          false
+        ],
+        [
+          "click",
+          4,
+          "touch",
+          true,
+          "second",
+          false
+        ]
+      ],
+      "count": 3,
+      "hash": "#two"
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "second",
+        "#two",
+        false,
+        false
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          5,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          5,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          5,
+          "touch",
+          true,
+          "second",
+          false
+        ]
+      ],
+      "count": 4,
+      "hash": "#two"
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "same",
+        "#one",
+        false,
+        false
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          6,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          6,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          6,
+          "touch",
+          true,
+          "same",
+          false
+        ]
+      ],
+      "count": 5,
+      "hash": "#one"
+    },
+    {
+      "before": [
+        "text",
+        null,
+        true,
+        true
+      ],
+      "after": [
+        "second",
+        "#two",
+        false,
+        false
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          7,
+          "touch",
+          true,
+          "text",
+          false
+        ],
+        [
+          "pointerup",
+          7,
+          "touch",
+          true,
+          "text",
+          false
+        ],
+        [
+          "click",
+          7,
+          "touch",
+          true,
+          "second",
+          false
+        ]
+      ],
+      "count": 6,
+      "hash": "#two"
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "button",
+        null,
+        false,
+        false
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          8,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          8,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          8,
+          "touch",
+          true,
+          "button",
+          true
+        ]
+      ],
+      "count": 6,
+      "hash": ""
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "first",
+        "#changed",
+        true,
+        true
+      ],
+      "action": "href",
+      "events": [
+        [
+          "pointerdown",
+          9,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          9,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          9,
+          "touch",
+          true,
+          "first",
+          false
+        ]
+      ],
+      "count": 7,
+      "hash": "#changed"
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "first",
+        null,
+        true,
+        true
+      ],
+      "action": "remove",
+      "events": [
+        [
+          "pointerdown",
+          10,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          10,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          10,
+          "touch",
+          true,
+          "first",
+          false
+        ]
+      ],
+      "count": 8,
+      "hash": ""
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "first",
+        "#one",
+        true,
+        false
+      ],
+      "action": "child",
+      "events": [
+        [
+          "pointerdown",
+          11,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointerup",
+          11,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "click",
+          11,
+          "touch",
+          true,
+          "first",
+          false
+        ]
+      ],
+      "count": 9,
+      "hash": "#one"
+    },
+    {
+      "before": [
+        "first",
+        "#one",
+        true,
+        true
+      ],
+      "after": [
+        "second",
+        "#two",
+        false,
+        false
+      ],
+      "action": "cancel",
+      "events": [
+        [
+          "pointerdown",
+          12,
+          "touch",
+          true,
+          "first",
+          false
+        ],
+        [
+          "pointercancel",
+          12,
+          "touch",
+          true,
+          "first",
+          false
+        ]
+      ],
+      "count": 9,
+      "hash": ""
+    },
+    {
+      "before": [
+        "second",
+        "#two",
+        true,
+        true
+      ],
+      "after": [
+        "second",
+        "#two",
+        true,
+        true
+      ],
+      "action": "tap",
+      "events": [
+        [
+          "pointerdown",
+          13,
+          "touch",
+          true,
+          "second",
+          false
+        ],
+        [
+          "pointerup",
+          13,
+          "touch",
+          true,
+          "second",
+          false
+        ],
+        [
+          "click",
+          13,
+          "touch",
+          true,
+          "second",
+          false
+        ]
+      ],
+      "count": 10,
+      "hash": "#two"
+    }
+  ]
+}

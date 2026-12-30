@@ -3,10 +3,13 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {build,matrix} from './build.mjs';
+import {buttonHash,rebuildTerminal} from '../links/archive.mjs';
 
 const [root]=process.argv.slice(2);
 assert.ok(root);
 const load=file=>JSON.parse(readFileSync(join(root,file),'utf8'));
+// 묶음 전체에 같은 빌더를 적용한다. 새로 수집한 자료는 현재 소스로 검증한다.
+const rebuild=load('vite-react-default.json').handler===buttonHash?rebuildTerminal:build;
 const files=['sources.json'];
 const sources=load('sources.json');
 assert.deepEqual(sources,Object.fromEntries(['capture.mjs','build.mjs','archive.mjs','original.mjs',
@@ -53,7 +56,7 @@ for(const row of matrix){
   const {mode,bundler,framework}=row;
   const name=[bundler,framework,mode].join('-')+'.json';
   files.push(name);
-  const expected={...await build(row),product:'Chrome/159.0.8154.113',
+  const expected={...await rebuild(row),product:'Chrome/159.0.8154.113',
     browserHash:'e0c92936cb30387f11e6e008f8b488c32fdc806ca8b322ad3860b0c6eec2c468',
     live:expectedLive(mode),injected:expectedControls(mode)};
   assert.deepEqual(load(name),expected);
