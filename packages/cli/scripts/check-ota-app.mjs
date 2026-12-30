@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {wire,staging,moduleBody,stagingControl,storageCheck} from './ota-staging-control.mjs';
 import {appLimit,sizeControl} from './ota-size-control.mjs';
 import { execFileSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
@@ -14,10 +15,11 @@ import { digest } from '../src/graph-files.mjs';
 import { signLocalUpdate } from '../src/ota-release.mjs';
 
 const [dir,android,ios,socket,bundler='vite',profile='plain']=process.argv.slice(2);
-assert.ok(['plain','styles','font','limit'].includes(profile));
+assert.ok(['plain','styles','font','limit','staging'].includes(profile));
 const font=profile==='font';
 const limited=profile==='limit';
-const styles=profile==='styles'||font||limited;
+const bounded=profile==='staging';
+const styles=profile==='styles'||font||limited||bounded;
 const fontId='spinon:///fonts/4168656d.ttf';
 const face='@font-face { font-family: "Ahem"; src: url("./face.ttf") format("truetype"); }';
 const sample='.sample { color: #da1066; font-family: "Ahem"; font-size: 20px; line-height: 40px; }';
@@ -45,7 +47,7 @@ async function prepare(dir,platform) {
     publicKey:[...Buffer.from(publicKey.export({format:'jwk'}).x,'base64url')]}));
   if(font)writeFileSync(join(project,'face.ttf'),ttf);
   const ids={},packets={},graphs={};
-  let size;
+  let size,control;
   for (const [index,key] of [...'ABCDEF'].entries()) {
     const out=join(dir,key);
     const padding=key==='A'?28:key==='F'?36:44;
@@ -55,7 +57,8 @@ async function prepare(dir,platform) {
         (font?'\n'+face+'\n'+sample:''));
       writeFileSync(join(project,'spacing.css'),'.page { padding: '+padding+'px; }');
     } else writeFileSync(join(project,'App.css'),sheet.replace('padding: 28px','padding: '+padding+'px'));
-    writeFileSync(join(project,'record.js'),"globalThis.loads=(globalThis.loads||0)+1;export const name='"+label(key)+"+';");
+    const records=bounded&&label(key)==='B'?moduleBody():'';
+    writeFileSync(join(project,'record.js'),records+"globalThis.loads=(globalThis.loads||0)+1;export const name='"+label(key)+"+';");
     const failure=key==='C'?"if (!globalThis.loads) throw Error('failed candidate')":
       key==='D'?'if (!globalThis.loads) { for(;;){} }':'';
     writeFileSync(join(project,'App.jsx'),`import {useState} from 'react'
@@ -74,7 +77,9 @@ export default function App(){
   </div>
 }`);
     const build=key==='A' ? run('graph','--embed','--ota-preview',policy,
-      ...(limited?['--max-wire-bytes',String(appLimit)]:[]),'--app-id',applicationId,
+      ...(limited?['--max-wire-bytes',String(appLimit)]:[]),
+      ...(bounded?['--max-wire-bytes',String(wire),'--max-staging-bytes',String(staging)]:[]),
+      '--app-id',applicationId,
       '--runtime-id',runtimeId,'--project',project,'--out',out,'--platform',platform,'--bundler',bundler) :
       await writeGraph(await compile(project,platform,'production',bundler,true,'document'),out,
         applicationId,runtimeId,undefined,performance.now());
@@ -103,6 +108,10 @@ export default function App(){
     packets[key]=readFileSync(file);
     assert.equal(report.wireBytes,packets[key].length);
     graphs[key].wireBytes=report.wireBytes;
+    if(bounded){
+      assert.ok(report.wireBytes<=wire);
+      if(key==='B')control=stagingControl(dir,packets.B,report);
+    }
     if(limited){
       assert.ok(report.wireBytes<=appLimit);
       if(key==='B'){
@@ -123,13 +132,13 @@ export default function App(){
   }
   packets.forged=Buffer.from(packets.C);
   packets.forged[8+packets.forged.readUInt32BE(4)]^=1;
-  return {ids,packets,graphs,size};
+  return {ids,packets,graphs,size,control};
 }
 
 for (const [platform,id] of [['android',android],['ios',ios]]) {
   const path=join(output,platform);
   mkdirSync(path);
-  const {ids,packets,graphs,size}=await prepare(path,platform);
+  const {ids,packets,graphs,size,control}=await prepare(path,platform);
   const out=join(path,'A');
   const host=mobile(platform,out,JSON.parse(readFileSync(join(out,'preview.json'))),id,socket);
   try {
@@ -143,7 +152,7 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
     const state=()=>apple?readFileSync(join(directory,stateFile),'utf8'):
       host.android('run-as',app,'cat','files/'+stateFile);
     const observations=[];
-    const save=()=>writeFileSync(join(path,'result.json'),JSON.stringify({bundler,platform,device,graphs,observations,size},null,2)+'\n');
+    const save=()=>writeFileSync(join(path,'result.json'),JSON.stringify({bundler,platform,device,graphs,observations,size,storage:control?.proof},null,2)+'\n');
     const scale=apple?1:device.scale;
     function put(name,data) {
       if (apple) {
@@ -191,10 +200,12 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
       await ready(true);
     }
-    function restart(packet) {
+    const storage=bounded?storageCheck({control,apple,directory,app,id,put,packet:packets.B}):null;
+    function restart(packet,step) {
       if (apple) sim('terminate',id,app);
       else host.android('am','force-stop',app);
-      if (packet==='corrupt') put(stateFile,Buffer.from('invalid'));
+      if (step) storage.prepare(step);
+      else if (packet==='corrupt') put(stateFile,Buffer.from('invalid'));
       else if (packet) put('spinon-update.spu',packets[packet]);
       if (apple) sim('launch',id,app);
       else host.android('am','start','-W','-n',app+'/dev.spinon.counter.SpinonActivity');
@@ -210,8 +221,20 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
       size.removed=true;
       save();
     }
-    restart('B');
+    if(storage){
+      for(const step of ['empty','damaged']){
+        restart('B',step);
+        await stage(step,'A',0,[]);
+        storage.finish();
+        save();
+      }
+    }
+    restart('B',storage?'signed':undefined);
     await stage('signed','B',1,[],true);
+    if(storage){
+      storage.finish();
+      save();
+    }
     restart();
     await stage('restart','B',1,[]);
     restart('forged');
@@ -231,6 +254,6 @@ for (const [platform,id] of [['android',android],['ios',ios]]) {
     await stage('next','F',9,errors,true);
     restart('corrupt');
     await stage('corrupt','A',0,[]);
-    assert.equal(observations.length,limited?23:21);
+    assert.equal(observations.length,bounded?25:limited?23:21);
   } finally { host.close(); }
 }

@@ -10,7 +10,7 @@ const commands = {
   bindings:['project','out','modules'],
   'check-css':['platform','profile','file'],
   create:['renderer','framework'], doctor:['platform'], devices:['platform'], build:['project','platform','out','bundler','renderer','chunks','bindings'],
-  graph:['project','platform','out','app-id','runtime-id','bundler','embed','ota-preview','max-wire-bytes'],
+  graph:['project','platform','out','app-id','runtime-id','bundler','embed','ota-preview','max-wire-bytes','max-staging-bytes'],
   'preview-host':['platform','out'], 'preview-serve':['platform','project','bundler'],
   preview:['platform','host','url','device'],
   'pack-local':['config','base','graph','out','max-wire-bytes','dry-run'], 'pull-url':['config','base','url','out','timeout-ms','max-wire-bytes'],
@@ -24,7 +24,7 @@ const commands = {
 const cmd = args[0] === '--version' ? 'version' : args[0] === '--help' || !args.length ? 'help' : args[0];
 const command = Object.hasOwn(commands,cmd) ? cmd : 'unknown';
 const json = args.includes('--json');
-const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> [--modules] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] [--bindings <모듈 폴더>] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정> [--max-wire-bytes <바이트>]]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> [--max-wire-bytes <바이트>] | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> (--out <새 파일> | --dry-run) [--max-wire-bytes <바이트>] | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] [--max-wire-bytes <바이트>] | analyze --out <새 경로> | dev [--pick] [--inspector | --chunks] | sessions | logs | inspect tree | inspect node <ID> [--styles] | inspect selected [--styles] | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
+const help = 'spinon create <새 경로> [--renderer document] [--framework vue|svelte] | check-css --file <파일> --platform web|android|ios [--profile <이름>] | bindings --project <경로> --out <새 경로> [--modules] | doctor | devices | build --out <새 경로> [--renderer document] [--chunks] [--bindings <모듈 폴더>] | preview-host --platform android|ios --out <새 경로> | preview-serve --project <경로> --platform android|ios | preview --host <폴더> --platform android|ios --url <개발 URL> --device <ID> | graph --platform android|ios --app-id <ID> --runtime-id <ID> --out <새 경로> [--embed [--ota-preview <대상설정> [--max-wire-bytes <바이트>] [--max-staging-bytes <바이트>]]] | publish-local --store <경로> --config <파일> --base <경로> --graph <경로> [--max-wire-bytes <바이트>] | pull-local --store <경로> --config <파일> --base <경로> --out <새 경로> | gc-local --store <경로> --targets <설정 목록> [--apply] | pack-local --config <파일> --base <경로> --graph <경로> (--out <새 파일> | --dry-run) [--max-wire-bytes <바이트>] | pull-url --config <파일> --base <경로> --url <주소> --out <새 경로> [--timeout-ms <밀리초>] [--max-wire-bytes <바이트>] | analyze --out <새 경로> | dev [--pick] [--inspector | --chunks] | sessions | logs | inspect tree | inspect node <ID> [--styles] | inspect selected [--styles] | profile | version\n--project <경로> --platform web|android|ios --bundler vite|rspack --device <ID> --session <ID> --json';
 
 function emit(data, error) {
   const packet = {schemaVersion:1,version,command,ok:!error,...(error ? {error} : {data})};
@@ -121,8 +121,10 @@ export default function App() {
   const analyze = command === 'analyze';
   const graph = command === 'graph';
   if (graph) {
-    demand(!o['max-wire-bytes'] || (o.embed && o['ota-preview']),'USAGE',
-      'graph의 --max-wire-bytes에는 --embed와 --ota-preview가 필요합니다.');
+    for (const key of ['max-wire-bytes','max-staging-bytes']) {
+      demand(!o[key] || (o.embed && o['ota-preview']),'USAGE',
+        'graph의 --'+key+'에는 --embed와 --ota-preview가 필요합니다.');
+    }
     demand(platform !== 'web' && [o['app-id'],o['runtime-id']].every(v=>v && v.trim()===v &&
       v.isWellFormed() && Buffer.byteLength(v)<=4096 && !/\p{Cc}/u.test(v)),
       'USAGE','graph는 android 또는 ios와 유효한 --app-id, --runtime-id가 필요합니다.');

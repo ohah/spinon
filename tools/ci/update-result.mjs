@@ -69,7 +69,7 @@ function checkSize(data,limit){
   assert.ok(raw.wireBytes>limit);
 }
 
-export function checkUpdate(dir,bundler,platform,data,font,limit){
+export function checkUpdate(dir,bundler,platform,data,font,limit,storage=false){
   assert.equal(data.platform,platform);
   assert.equal(data.bundler,bundler);
   assert.ok(['android','ios'].includes(platform)&&['vite','rspack'].includes(bundler));
@@ -77,10 +77,14 @@ export function checkUpdate(dir,bundler,platform,data,font,limit){
   assert.equal(data.device.scale,platform==='ios'?3:2.625);
   const {graphs,observations}=data;
   checkGraphs(graphs,font);
-  // 한도 시험에서는 내장 앱으로 한 번 더 부팅한다. 실패 보고의 시도 번호도 한 칸 이동한다.
+  // 한도에 막혀 내장 앱으로 다시 시작한 횟수만큼 이후 시도 번호가 이동한다.
   const sequence=stages.slice();
-  const shift=limit===undefined?0:1;
-  if(shift){
+  const shift=storage?2:limit===undefined?0:1;
+  if(storage){
+    assert.equal(limit,undefined);
+    assert.equal(data.size,undefined);
+    sequence.splice(1,0,['empty','A',0,2,0],['damaged','A',0,3,0]);
+  }else if(shift){
     checkSize(data,limit);
     sequence.splice(1,0,['over','A',0,2,0]);
   }
@@ -109,7 +113,7 @@ export function checkUpdate(dir,bundler,platform,data,font,limit){
       if(step==='corrupt'){
         assert.equal(row.state,null);
       }else{
-        const attempt=['builtin','over'].includes(step)?originalAttempt:originalAttempt+shift;
+        const attempt=key==='A'?originalAttempt:originalAttempt+shift;
         const trial=!tapped&&['signed','pending','next'].includes(step);
         assert.deepEqual(row.state,{highWater,attempt,trial,starting:!tapped&&key!=='A',
           reports:reports.slice(0,failures)});

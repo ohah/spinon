@@ -106,6 +106,18 @@ test('전송량 상한은 지원하는 명령의 10진 정수로 제한한다',(
   }
 });
 
+test('추가 기록 한도는 서명 앱의 graph에서만 한 번 지정한다',()=>{
+  const graph=['graph','--platform','android','--app-id','dev.app','--runtime-id','1','--out','unused'];
+  const cap='--max-staging-bytes=0';
+  for(const flags of [[],['--embed'],['--ota-preview','missing'],['--embed','--ota-preview','missing',cap]]){
+    assert.equal(invoke(2,...graph,...flags,cap).code,'USAGE');
+  }
+  for(const cmd of ['pack-local','publish-local','pull-url','build']){
+    assert.equal(invoke(2,cmd,cap).code,'USAGE');
+  }
+  assert.equal(invoke(2,...graph,'--embed','--ota-preview','missing','--max-staging-bytes').code,'USAGE');
+});
+
 test('저장 전 크기 확인은 출력 경로와 함께 쓰거나 다른 명령에 지정할 수 없다',()=>{
   const input=['pack-local','--graph','graph','--base','base','--config','target'];
   for(const flags of [[],['--dry-run','--out','unused'],['--dry-run','--dry-run'],

@@ -25,6 +25,12 @@ struct Policy {
     public_key: [u8; 32],
     #[serde(default = "default_wire_limit")]
     max_wire_bytes: u64,
+    #[serde(default = "default_staging_limit")]
+    max_staging_bytes: u64,
+}
+
+fn default_staging_limit() -> u64 {
+    u64::MAX
 }
 
 fn default_wire_limit() -> u64 {
@@ -114,6 +120,8 @@ fn launch(
     recovery
         .set_wire_limit(policy.max_wire_bytes)
         .map_err(problem)?;
+    // 이번 후보의 추가 기록에만 적용한다. 내장 부팅과 실패 복구에는 공간을 남긴다.
+    recovery.set_staging_limit(policy.max_staging_bytes);
     receive(root, &mut recovery, policy.max_wire_bytes);
     let mut boot = recovery.begin(now().map_err(problem)?).map_err(problem)?;
     loop {

@@ -1,0 +1,9 @@
+{
+  "platform": "ios",
+  "bundler": "vite",
+  "app": "dev.spinon.preview.pa0fe756422188d53",
+  "binary": "b4b32bbbe07fd61124e5b6b79da1a1bc642a9406b9d8d70bce6843c7ea8f9df3",
+  "policy": "aa4c3597767d988b60716af52e2ff5e3cffef79b05a67f7975defbe794fb9aed",
+  "packet": "81bd77f9cd4ec578110c95fa35fdd37bcffc5912797f8f6673cf4eefa6197ea7",
+  "result": "b67a811079dec7b7d51159b9349fc4d22af4513e822acde28a3fe0d8717eed1e"
+}

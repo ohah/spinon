@@ -57,6 +57,25 @@ test('서명 앱의 전송량 한도는 빌드 인자로만 넣고 설정 원문
   assert.throws(()=>policy('100'),{code:'PROJECT'});
 });
 
+test('추가 기록 한도는 앱에만 u64 그대로 넣고 전송 한도와 구분한다',t=>{
+  const {path,read,value}=setup(t);
+  const original=read();
+  const policy=(n,extra={})=>readPolicy(path,'android','dev.app','1',{'max-staging-bytes':n,...extra});
+  for(const n of ['0','1','655360','9007199254740991','9007199254740992','9007199254740993','18446744073709551615']){
+    assert.equal(policy(n),original.slice(0,-1)+',"maxStagingBytes":'+n+'}');
+    assert.equal(policy(n,{'max-wire-bytes':'1'}),original.slice(0,-1)+',"maxWireBytes":1,"maxStagingBytes":'+n+'}');
+  }
+  assert.equal(policy(undefined),original);
+  assert.deepEqual(JSON.parse(policy('0')),{...value,maxStagingBytes:0});
+  for(const n of ['','00','01','-0','-1','+1','0.5','1e4',' 1','1\n','１２','18446744073709551616',
+    '100000000000000000000',null,false,1,1n]){
+    assert.throws(()=>policy(n),{code:'USAGE'});
+  }
+  assert.throws(()=>policy('0',{'max-wire-bytes':'0'}),{code:'USAGE'});
+  assert.throws(()=>read({maxStagingBytes:2}),{code:'PROJECT'});
+  assert.throws(()=>policy('3'),{code:'PROJECT'});
+});
+
 test('앱 설정의 길이는 공백과 다국어를 포함한 UTF-8 원문으로 센다',t=>{
   const {path,read,value}=setup(t);
   const original=read({dataVersion:'문서'});

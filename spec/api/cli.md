@@ -379,10 +379,13 @@ App.jsx에서 `import('./record.js')`처럼 고정한 이름으로 요청한다.
 [개발용 대상 설정](ota-recovery.md#개발용-서명-예제)과 같은 모양의 target.json을 준비한다. 먼저 공개키를 결정하고, 내장 앱 빌드가 끝난 다음 이 출력의 manifest.json을 기준으로 후보를 서명한다. 설치한 앱은 유지한 채 갱신 파일만 바꾼다.
 
 ```sh
-node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --max-wire-bytes 131072 --project notes --platform android --out builtin --app-id net.example.app --runtime-id runtime:test
+node packages/cli/src/main.mjs graph --embed --ota-preview ./target.json --max-wire-bytes 131072 --max-staging-bytes 2097152 --project notes --platform android --out builtin --app-id net.example.app --runtime-id runtime:test
 ```
 
 - 선택 인자 --max-wire-bytes는 이 앱이 시작할 때 읽는 [서명된 전송 파일 한 개](../internal/0133-ota-gpu.md#앱별-파일-한도)의 최대 바이트 수다. 예시는 128 KiB다. 생략하면 264 MiB를 유지한다. 1~276824064의 십진 정수만 허용한다. --embed와 --ota-preview가 모두 필요하다. 이 한도는 앱에 넣으며 공유하는 target.json 파일에는 쓰지 않는다.
+- 2026-12-30부터 --max-staging-bytes로 [후보 한 건을 설치할 때 새로 쓸 공간](../internal/0133-ota-gpu.md#앱별-설치-공간)을 정할 수 있다. 예시는 전송 파일 128 KiB, 추가 기록 2 MiB다. 각 한도는 독립적이다. --embed와 --ota-preview를 함께 지정하고 0~18446744073709551615 사이의 십진 정수를 공백·부호·선행 0 없이 한 번만 쓴다. 잘못된 인자는 USAGE(2), 공유 대상 설정에 maxStagingBytes를 넣으면 PROJECT(3)다.
+- 생략하면 기기의 여유 공간 검사와 기존 형식 한도만 적용한다. 0이면 업데이트 설치에 필요한 상태 파일도 새로 기록할 수 없어 새 후보를 설치하지 않는다. 내장 앱, 승인한 버전의 재시작과 복구는 계속 가능하다. 바이트 한도를 바꾸려면 앱을 다시 빌드한다.
+- 새 객체와 그래프, 교체할 상태 파일별로 디스크 블록 단위로 올려 계산한다. [그대로 재사용할 수 있는 파일](../internal/evidence/d04-staging-limit-2026-12-30/README.md)은 새 쓰기에서 제외한다. 이미 받은 전송 파일과 전체 앱 사용량은 별개다. pack-local --dry-run만으로 기기마다 필요한 저장량을 알 수 없다.
 - 앱에서 허용한 크기보다 큰 파일은 적용하지 않고 기존 부팅 순서를 따른다. 파일을 기기로 옮기기 전에는 [pack-local --dry-run](#ota-변경-파일-전송)에 같은 한도를 지정해 확인할 수 있다. 미리보기 앱은 이미 기기에 복사된 파일을 사용하므로 이 설정만으로 네트워크 사용량을 제한할 수 없다.
 - iOS에서는 platform을 ios, architecture를 arm64로 설정하고 명령에도 --platform ios를 준다. 출력 경로는 새 디렉터리를 쓴다. 대상, 채널, 데이터 버전, 키 ID와 공개키만 허용한다. 개인키를 넣지 않는다. 검증 설정은 링크를 거치지 않는 최대 32 KiB UTF-8 JSON 일반 파일이다. [JSON 입력 규칙](ota-recovery.md#json-입력을-고칠-때)에 어긋나는 BOM, 중복 필드와 공개키 숫자 표기 오류도 PROJECT로 거부한다. 앱과 대상 불일치, 정수 32바이트 이외의 공개키, 추가 필드는 PROJECT 오류다.
 - 네트워크, 일반 설정 저장소, 플랫폼 상태와 링크가 꺼진 React 문서 앱에서만 선택한다. 앱이 필수 기능을 준비한 뒤 텍스트가 있는 `<p id="spinon-ota-ready">` 하나를 렌더링해야 한다. 갱신본은 이 신호를 매번 확인한다. 시작 도중 앱을 종료하면 다음 시작에 복구한다.

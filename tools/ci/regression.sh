@@ -40,6 +40,7 @@ node tools/css-reference/s08/font-default.mjs --verify spec/internal/evidence/s0
 node tools/css-reference/s08/standard-font.mjs spec/internal/evidence/s08-standard-font-2026-12-29 --verify
 node spikes/js-compat/check-ota-commit.mjs spec/internal/evidence/d04-state-commit-2026-12-30
 node packages/cli/scripts/verify-ota-limit.mjs spec/internal/evidence/d04-preview-limit-2026-12-29
+node packages/cli/scripts/verify-ota-staging.mjs spec/internal/evidence/d04-staging-limit-2026-12-30
 node packages/cli/scripts/keyboard/verify.mjs spec/internal/evidence/u06-keyboard-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --enter spec/internal/evidence/u06-enter-key-2026-12-29
 node packages/cli/scripts/keyboard/verify.mjs --field spec/internal/evidence/u06-keyboard-screen-2026-12-29
