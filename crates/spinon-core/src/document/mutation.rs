@@ -64,6 +64,7 @@ pub(super) fn apply_operation(
                         attribute_order: Vec::new(),
                         states: BTreeSet::new(),
                         selection: None,
+                        custom_validity: None,
                         stylesheet: None,
                     }),
                 },
@@ -200,6 +201,23 @@ pub(super) fn apply_operation(
             if sheet.css.is_none() && !sheet.disabled && sheet.media.is_none() {
                 element.stylesheet = None;
             }
+            Ok(())
+        }
+        DocumentOperation::SetCustomValidity { node, message } => {
+            let id = check_generation(*node, generation).map_err(at)?;
+            let target = candidate
+                .node_mut(&id)
+                .ok_or_else(|| at(DocumentErrorKind::UnknownNode(id)))?;
+            check_owner(target, owner).map_err(at)?;
+            let HostNodeKind::Element(element) = &mut target.kind else {
+                return Err(at(DocumentErrorKind::WrongNodeKind(id)));
+            };
+            if element.namespace() != "http://www.w3.org/1999/xhtml"
+                || element.local_name() != "input"
+            {
+                return Err(at(DocumentErrorKind::WrongNodeKind(id)));
+            }
+            element.custom_validity = (!message.code_units().is_empty()).then(|| message.clone());
             Ok(())
         }
         DocumentOperation::SetSelectionRange {

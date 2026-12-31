@@ -152,10 +152,10 @@ impl SelectorsElement for StyloElement<'_> {
             }
             NonTSPseudoClass::Valid => self
                 .text_validity()
-                .is_some_and(|state| state.will_validate && !state.value_missing),
+                .is_some_and(|state| state.will_validate && state.valid()),
             NonTSPseudoClass::Invalid => self
                 .text_validity()
-                .is_some_and(|state| state.will_validate && state.value_missing),
+                .is_some_and(|state| state.will_validate && !state.valid()),
             NonTSPseudoClass::Required => self.required_state() == Some(true),
             NonTSPseudoClass::Optional => self.required_state() == Some(false),
             NonTSPseudoClass::ReadOnly => !self.is_read_write(),

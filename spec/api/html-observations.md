@@ -270,6 +270,17 @@ input:invalid ~ .hint { color: #bf2146 }
 input:valid ~ .hint { color: #087451 }
 ```
 
+앱에서 중복 여부를 확인한 뒤에는 검사 결과가 바뀔 때마다 문구를 갱신한다. 빈 문자열을 주면 앱이 지정한 오류만 해제한다.
+
+```js
+field.setCustomValidity(duplicate ? '이미 사용 중인 코드입니다.' : '')
+if (!field.checkValidity()) {
+  showMessage(field.validationMessage)
+}
+```
+
+다음 표는 앱이 오류를 지정하지 않은 경우다.
+
 | 입력 상태 | willValidate | validity.valueMissing | validity.valid | 일치하는 선택자 | checkValidity() |
 | --- | --- | --- | --- | --- | --- |
 | 필수이고 비어 있음 | 참 | 참 | 거짓 | :invalid | 거짓 |
@@ -280,7 +291,9 @@ input:valid ~ .hint { color: #087451 }
 - `validity`는 같은 입력에서 같은 객체를 돌려준다. 보관한 객체도 현재 상태를 읽는다. 편집 콜백에서는 지금 들어온 글자를 사용한다. 한 칸의 공백이나 숫자 0도 값이 있는 경우다.
 - 속성을 읽거나 선택자를 조회하면 이벤트가 발생하지 않는다. `checkValidity()`가 실패하면 입력에 `invalid` 이벤트가 한 번 발생한다. 부모에서 받으려면 `addEventListener('invalid', listener, true)`로 캡처한다. 버블링하지 않는다. 처리기가 이벤트를 취소하거나 입력을 채워도 실패한 호출은 거짓을 반환한다.
 - 모바일 문서 앱은 React·Vue·Svelte의 한 줄 텍스트 입력을 대상으로 한다. 입력을 표시하는 예는 [필수 입력](#필수-입력과-선택-입력)을 참고한다. 웹은 브라우저의 제약 검증 API를 사용한다.
-- 모바일에서 직접 만든 DOM의 형식 검사나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 위 두 필드만 제공한다. 사용자 지정 오류, 안내창과 폼 전체의 제출 처리는 남아 있다.
+- 모바일에서 직접 만든 DOM의 형식 검사나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 `valueMissing`, `customError`, `valid`를 제공한다. 브라우저 안내창과 폼 전체의 제출 처리는 남아 있다.
+- [앱 오류](../internal/evidence/c20-custom-validity-2026-12-31/README.md)를 지정하면 `validity.customError`는 참이고 `validity.valid`는 거짓이다. 값이 바뀌어도 오류는 유지한다. 문구를 지정하거나 지우는 것만으로 이벤트가 발생하지 않는다. 대상에서 제외되면 오류를 보존하지만 `validationMessage`는 빈 문자열이고 `checkValidity()`는 참이다. 다시 검사 대상이 되면 같은 문구를 읽을 수 있다. 복제한 입력에는 오류가 복사되지 않는다.
+- 검사 대상이면 앱이 지정한 문구를 먼저 표시한다. 값 누락만 남으면 모바일에서는 “이 입력란을 작성하세요.”를 돌려준다. 웹에서는 브라우저와 언어에 따라 다르다. 오류가 없으면 빈 문자열이다. 앱 문구의 CRLF와 CR은 LF로 읽는다. 공백 한 칸도 오류다. 인수를 생략하면 `TypeError`, 모바일에서 UTF-16 1,048,576단위나 문서 전체 한도를 넘으면 `QuotaExceededError`가 발생한다.
 
 ## 편집 가능 여부와 안내 문구
 

@@ -14,6 +14,7 @@ const MAX_BATCH_STRING_UNITS: usize = 1_048_576;
 mod batch;
 mod callback;
 mod collection;
+mod custom_validity;
 mod ids;
 #[cfg(test)]
 mod input_value_tests;
@@ -95,6 +96,7 @@ pub(crate) struct HostDocumentBridge {
 struct NodeStringUsage {
     base_units: usize,
     text_units: usize,
+    custom_validity_units: usize,
     sheet_units: usize,
     media_units: usize,
     attributes: BTreeMap<String, usize>,
@@ -104,6 +106,7 @@ impl NodeStringUsage {
     fn total_units(&self) -> Option<usize> {
         self.base_units
             .checked_add(self.text_units)
+            .and_then(|total| total.checked_add(self.custom_validity_units))
             .and_then(|total| total.checked_add(self.sheet_units))
             .and_then(|total| total.checked_add(self.media_units))
             .and_then(|total| {

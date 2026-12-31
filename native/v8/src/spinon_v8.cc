@@ -430,6 +430,13 @@ bool ParseDocumentOperation(v8::Isolate *isolate,
         !ReadRequiredString(isolate, context, object, "css", kMaximumValueUnits, &operation->value_utf16)) {
       return false;
     }
+  } else if (type == "setCustomValidity") {
+    operation->raw.kind = 14;
+    if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||
+        !ReadRequiredString(isolate, context, object, "message", kMaximumValueUnits,
+                            &operation->value_utf16)) {
+      return false;
+    }
   } else if (type == "setInputValue") {
     operation->raw.kind = 13;
     if (!ReadRequiredInt32(isolate, context, object, "node", &operation->raw.node_id) ||

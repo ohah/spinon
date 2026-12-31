@@ -26,6 +26,7 @@ R"SPINONJS(
     parseSheet: 23,
     mediaList: 24,
     textValidity: 25,
+    validationMessage: 26,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();

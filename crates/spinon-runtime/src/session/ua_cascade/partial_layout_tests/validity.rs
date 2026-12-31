@@ -76,3 +76,36 @@ fn validity_updates_sibling_after_value_and_eligibility_changes() {
         assert_eq!(frame.width, width, "{attr} {value:?}");
     }
 }
+
+#[test]
+fn custom_validity_repaints_the_sibling_without_an_attribute_change() {
+    let mut doc = HostDocumentBridge::new_with_parsed_root_html(
+        crate::root_html::ParsedRootHtml::parse(PAGE).unwrap(),
+        true,
+    )
+    .unwrap();
+    let base = doc.snapshot();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(
+                base.node(doc.handle(id).unwrap()).unwrap().kind(),
+                HostNodeKind::Element(e) if e.local_name()=="input"
+            )
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (text, width) in [("", 40.), ("중복", 72.), ("오류", 72.), ("", 40.)] {
+        doc.set_custom_validity(node, text.encode_utf16().collect())
+            .unwrap();
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        let frame = result
+            .frames
+            .iter()
+            .find(|f| f.node_id == sibling.id().get())
+            .unwrap();
+        assert_eq!(frame.width, width, "{text}");
+    }
+}

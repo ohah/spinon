@@ -1,0 +1,69 @@
+{
+  "v8": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "sha256": {
+    "android-session": "4bd8e65d4873f001254f260c5d8745e286cf344ca029043b132e9a439a916838",
+    "android.gn": "9985b82c92610dc937abdae37bad085c368904ef70fd6471358798bf7f886751",
+    "custom.js": "854a78607c8f3f01ee7f385435d59b9b18d000991a797cfb822e2398bc4cbdb2",
+    "ios-session": "c2d6dc392a2ee9da83248bfa043bdb119f50bf4b6a4d4dca0717e46e7d5ade99",
+    "ios.gn": "b3f8d74fc26fda2af7927b45d12284418d92482a889b455c74bfb6d9a45deb46",
+    "limits.js": "890b650e8ed1fd2f06f5ac0ce2376d5e1e1e71a12edd3baf1e3f47558ee012dc"
+  },
+  "runs": [
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "custom.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "custom.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "custom.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "custom.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    }
+  ]
+}

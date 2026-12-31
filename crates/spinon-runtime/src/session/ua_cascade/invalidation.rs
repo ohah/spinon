@@ -88,6 +88,8 @@ pub(super) fn classify_style_invalidation(
             (HostNodeKind::Element(previous_element), HostNodeKind::Element(current_element)) => {
                 if previous_element.namespace() != current_element.namespace()
                     || previous_element.local_name() != current_element.local_name()
+                    || previous_element.custom_validity_message().is_some()
+                        != current_element.custom_validity_message().is_some()
                     || previous_element.edited_stylesheet() != current_element.edited_stylesheet()
                     || previous_element.stylesheet_media() != current_element.stylesheet_media()
                     || previous_element.stylesheet_disabled()

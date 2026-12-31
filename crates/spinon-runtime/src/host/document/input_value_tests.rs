@@ -152,3 +152,122 @@ fn rejected_range_preserves_text_selection_usage_and_owner() {
     assert_eq!(run(&mut bridge, 0, &[op]).0, 0);
     assert_eq!(bridge.input_value(1).unwrap().0, value);
 }
+
+fn custom(id: i32, message: &[u16]) -> Raw {
+    Raw {
+        kind: 14,
+        node_id: id,
+        value: message.as_ptr(),
+        value_length: message.len(),
+        ..Raw::default()
+    }
+}
+
+#[test]
+fn custom_validity_preserves_renderer_ownership_selection_and_budget() {
+    let mut bridge = HostDocumentBridge::new().unwrap();
+    let old = bridge
+        .commit_renderer(&[
+            input(1),
+            Op::SetAttribute {
+                node: 1,
+                name: "value".into(),
+                value: vec![65, 66],
+            },
+            Op::Append { parent: 0, node: 1 },
+        ])
+        .unwrap();
+    let base = bridge.string_units;
+    let previous = selection(&bridge);
+    let initial = bridge.snapshot();
+    let msg = [0xd800, 0, 13, 10, 0xdd00];
+    let (status, receipt) = run(&mut bridge, 0, &[custom(1, &msg)]);
+    assert_eq!(status, 0);
+    assert_eq!(receipt.document_revision, old.document_revision + 1);
+    assert_eq!(receipt.render_tree_revision, old.render_tree_revision + 1);
+    assert_eq!(bridge.string_units, base + 4);
+    assert_ne!(bridge.snapshot(), initial);
+    let changed = bridge.snapshot();
+    let normalized = [0xd800, 0, 10, 0xdd00];
+    let (status, again) = run(&mut bridge, 0, &[custom(1, &normalized)]);
+    assert_eq!((status, again.changed), (0, 0));
+    assert_eq!(bridge.snapshot(), changed);
+    assert_eq!(bridge.string_units, base + 4);
+    assert_ne!(run(&mut bridge, 0, &[replace(&[67], 1, 1)]).0, 0);
+    assert_eq!(bridge.input_value(1).unwrap().0, [65, 66]);
+    assert_eq!(selection(&bridge), previous);
+    assert_eq!(run(&mut bridge, 0, &[custom(1, &[10])]).0, 0);
+    assert_eq!(bridge.string_units, base + 1);
+    assert_eq!(run(&mut bridge, 0, &[custom(1, &[])]).0, 0);
+    assert_eq!(bridge.string_units, base);
+    assert_eq!(selection(&bridge), previous);
+}
+
+#[test]
+fn custom_validity_rejects_invalid_batches_and_releases_detached_text() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    let mut non_html = input(3);
+    if let Op::CreateElement { namespace, .. } = &mut non_html {
+        *namespace = "urn:other".into();
+    }
+    b.commit(&[
+        input(1),
+        Op::CreateText {
+            id: 2,
+            data: vec![65],
+        },
+        non_html,
+    ])
+    .unwrap();
+    let ok = custom(1, &[65]);
+    assert_eq!(run(&mut b, 0, &[ok]).0, 0);
+    let previous = b.snapshot();
+    let size = b.string_units;
+    for (writer, ops) in [
+        (1, vec![ok]),
+        (2, vec![ok]),
+        (0, vec![ok, ok]),
+        (0, vec![custom(0, &[66])]),
+        (0, vec![custom(2, &[66])]),
+        (0, vec![custom(3, &[66])]),
+        (0, vec![custom(4, &[66])]),
+        (0, vec![Raw { parent_id: 1, ..ok }]),
+        (0, vec![Raw { before_id: 1, ..ok }]),
+        (
+            0,
+            vec![Raw {
+                name_length: 1,
+                ..ok
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                namespace_length: 1,
+                ..ok
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                value: std::ptr::null(),
+                ..ok
+            }],
+        ),
+    ] {
+        assert_eq!(run(&mut b, writer, &ops).0, -2);
+        assert_eq!(b.snapshot(), previous);
+        assert_eq!(b.string_units, size);
+    }
+    let overflow = vec![65; super::MAX_VALUE_UNITS + 1];
+    assert_ne!(run(&mut b, 0, &[custom(1, &overflow)]).0, 0);
+    assert_eq!(b.string_units, size);
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS;
+    assert_eq!(run(&mut b, 0, &[custom(1, &[66, 67])]).0, -4);
+    assert_eq!(b.snapshot(), previous);
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    b.string_units = size;
+    assert_eq!(b.collect_unreachable(&[]).unwrap(), 3);
+    assert_eq!(b.string_units, 0);
+    assert_ne!(run(&mut b, 0, &[ok]).0, 0);
+}

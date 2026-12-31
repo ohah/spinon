@@ -11,6 +11,7 @@ const focus = 'session::ua_cascade::partial_layout_tests::editor_focus::focus_up
 const position = 'session::ua_cascade::partial_layout_tests::filtered_position::filtered_child_positions_follow_sibling_changes_in_queries_and_layout';
 const required = 'session::ua_cascade::partial_layout_tests::required::required_updates_queries_and_sibling_width_after_attribute_changes';
 const validity = 'session::ua_cascade::partial_layout_tests::validity::validity_updates_sibling_after_value_and_eligibility_changes';
+const custom = 'session::ua_cascade::partial_layout_tests::validity::custom_validity_repaints_the_sibling_without_an_attribute_change';
 const touch = [
   'session::ua_cascade::partial_layout_tests::tap::tap_replaces_layout_and_restores_it_without_a_document_edit',
   'session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn',
@@ -23,7 +24,7 @@ const frames = [
   'session::frames::tests::full_queue_preserves_priority_and_frame_position',
   'session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position',
 ];
-const passed = [focus, position, required, validity, ...touch, ...frames].map(name => '\ntest ' + name + ' ... ok');
+const passed = [focus, position, required, validity, ...touch, ...frames, custom].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
 // 13522eb9b에서 문서 검사 성공 뒤 세 번째 호출을 모형이 거부했다.
@@ -42,7 +43,7 @@ exit 79`);
 }
 case " $* " in
   *' -p spinon-core '*) observe core ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${custom} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
   ' test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests:: ') observe styles ;;
   ' test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests:: ') observe embedded ;;
   *) exit 78 ;;
@@ -107,6 +108,12 @@ test('입력 유효성에 따른 형제 배치 검사가 없으면 거부한다'
   const {status, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(validity)).join(''));
   assert.equal(status, 1);
   assert.match(stderr, /입력 유효성에 따른 형제 배치 검사 기록이 없습니다/);
+});
+
+test('앱 오류에 따른 형제 배치가 누락되면 거부한다', t => {
+  const {status, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(custom)).join(''));
+  assert.equal(status, 1);
+  assert.match(stderr, /앱 오류에 따른 형제 배치 검사 기록이 없습니다/);
 });
 
 test('탭의 배치, 기한, 예외 뒤 해제를 각각 확인한다', t => {

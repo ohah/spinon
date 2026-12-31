@@ -1,0 +1,27 @@
+running 2 tests
+test host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget ... FAILED
+test host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text ... FAILED
+
+failures:
+
+---- host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget stdout ----
+
+thread 'host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget' (8012257) panicked at crates/spinon-runtime/src/host/document/input_value_tests.rs:185:5:
+assertion `left == right` failed
+  left: -2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text stdout ----
+
+thread 'host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text' (8012258) panicked at crates/spinon-runtime/src/host/document/input_value_tests.rs:223:5:
+assertion `left == right` failed
+  left: -2
+ right: 0
+
+
+failures:
+    host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget
+    host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 844 filtered out; finished in 0.01s

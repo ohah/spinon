@@ -42,6 +42,7 @@ const QUERY_INSERT_TREE: i32 = 22;
 const QUERY_PARSE_SHEET: i32 = 23;
 const QUERY_MEDIA_LIST: i32 = 24;
 const QUERY_TEXT_VALIDITY: i32 = 25;
+const QUERY_VALIDATION_MESSAGE: i32 = 26;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -172,7 +173,9 @@ fn read_query(
                 result.value = id;
             }
         }
-        QUERY_TEXT_VALIDITY if query.index == 0 && query.name_length == 0 => {
+        QUERY_TEXT_VALIDITY | QUERY_VALIDATION_MESSAGE
+            if query.index == 0 && query.name_length == 0 =>
+        {
             let node = bridge
                 .handle(query.node_id)
                 .ok_or("유효성을 읽을 입력이 없습니다")?;
@@ -181,8 +184,23 @@ fn read_query(
                     .map_err(|_| "입력의 유효성을 읽을 수 없습니다")?
             {
                 result.exists = 1;
-                result.value =
-                    i32::from(state.will_validate) | (i32::from(state.value_missing) << 1);
+                result.value = i32::from(state.will_validate)
+                    | (i32::from(state.value_missing) << 1)
+                    | (i32::from(state.custom_error) << 2);
+                if query.kind == QUERY_VALIDATION_MESSAGE
+                    && state.will_validate
+                    && state.custom_error
+                {
+                    let message = bridge
+                        .document
+                        .node(node)
+                        .and_then(|node| match node.kind() {
+                            HostNodeKind::Element(element) => element.custom_validity_message(),
+                            HostNodeKind::Text(_) => None,
+                        })
+                        .ok_or("입력 오류 문구를 찾지 못했습니다")?;
+                    output.extend_from_slice(message.code_units());
+                }
             }
         }
         QUERY_INPUT_VALUE => {

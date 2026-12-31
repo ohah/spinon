@@ -15,6 +15,13 @@ const DISABLEABLE: [&str; 7] = [
 pub struct TextValidity {
     pub will_validate: bool,
     pub value_missing: bool,
+    pub custom_error: bool,
+}
+
+impl TextValidity {
+    pub fn valid(self) -> bool {
+        !self.value_missing && !self.custom_error
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -179,6 +186,7 @@ impl<'a> StyloElement<'a> {
         Some(TextValidity {
             will_validate,
             value_missing,
+            custom_error: self.host_element()?.custom_validity_message().is_some(),
         })
     }
 

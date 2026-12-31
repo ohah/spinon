@@ -150,3 +150,48 @@ fn changing_input_value_or_type_invalidates_selection_but_rejection_restores_it(
     send(&mut doc, 2, [range(node, 1, 2)]).unwrap();
     assert_eq!(request(&doc, node).unwrap().end, 0);
 }
+
+#[test]
+fn custom_validity_is_scoped_to_the_input_generation_and_owner() {
+    let mut doc = HostDocument::new().unwrap();
+    let node = input(&mut doc, "input");
+    let div = input(&mut doc, "div");
+    let foreign = input(&mut HostDocument::new().unwrap(), "input");
+    let change = |node, value: &str| SetCustomValidity {
+        node,
+        message: DomString::from(value).into(),
+    };
+    let render = doc.render_tree_revision();
+    send(
+        &mut doc,
+        2,
+        [
+            set(node, "value", "예시"),
+            range(node, 0, 1),
+            change(node, "중복"),
+        ],
+    )
+    .unwrap();
+    let original = doc.snapshot();
+    let selected = request(&doc, node).unwrap();
+    assert_eq!(doc.render_tree_revision(), render);
+    for (owner, target) in [(1, node), (2, foreign), (2, div)] {
+        assert!(send(&mut doc, owner, [change(target, "다른 값")]).is_err());
+        assert_eq!(doc.snapshot(), original);
+    }
+    assert!(send(&mut doc, 2, [change(node, ""), change(div, "실패")]).is_err());
+    assert_eq!(doc.snapshot(), original);
+    send(&mut doc, 2, [change(node, "")]).unwrap();
+    assert_eq!(request(&doc, node), Some(selected));
+    let HostNodeKind::Element(el) = original.node(node).unwrap().kind() else {
+        panic!()
+    };
+    assert_eq!(
+        el.custom_validity_message().unwrap().to_string_lossy(),
+        "중복"
+    );
+    let HostNodeKind::Element(current) = doc.node(node).unwrap().kind() else {
+        panic!()
+    };
+    assert!(current.custom_validity_message().is_none());
+}

@@ -25,6 +25,7 @@ const OP_EDIT_SHEET: i32 = 10;
 const OP_ADOPT_SHEETS: i32 = 11;
 const OP_EDIT_SHEET_MEDIA: i32 = 12;
 const OP_INPUT_VALUE: i32 = 13;
+const OP_CUSTOM_VALIDITY: i32 = 14;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -407,6 +408,26 @@ pub(crate) unsafe extern "C" fn commit_callback(
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         let bridge = unsafe { &mut *user_data.cast::<HostDocumentBridge>() };
+        if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_CUSTOM_VALIDITY {
+            let op = unsafe { &*operations };
+            if op.parent_id != 0
+                || op.before_id != 0
+                || op.namespace_length != 0
+                || op.name_length != 0
+            {
+                return Err("입력 오류에는 노드와 문구만 지정합니다".into());
+            }
+            let value = unsafe {
+                read_utf16(
+                    op.value,
+                    op.value_length,
+                    MAX_VALUE_UNITS,
+                    "입력 오류",
+                    &mut 0,
+                )
+            }?;
+            return bridge.set_custom_validity(op.node_id, value);
+        }
         if count == 1 && writer == 0 && unsafe { (*operations).kind } == OP_INPUT_VALUE {
             return unsafe { set_input_value(bridge, &*operations) };
         }

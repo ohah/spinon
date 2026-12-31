@@ -4,10 +4,13 @@ R"SPINONJS(
   const fieldByValidity = new WeakMap();
   let notifyInvalid;
 
-  function validationFlags(element) {
-    const result = read(query.textValidity, inputId(element));
+  const validationCandidate = 1, missingValue = 2, customErrorFlag = 4;
+  const validationFailures = missingValue | customErrorFlag;
+
+  function validationState(element, kind = query.textValidity) {
+    const result = read(kind, inputId(element));
     if (!result.exists) fail("NotSupportedError", "이 입력의 유효성 조건은 지원하지 않습니다");
-    return result.value;
+    return result;
   }
 
   class ValidityState {
@@ -20,15 +23,29 @@ R"SPINONJS(
     configurable: true, value: "ValidityState",
   });
   Object.defineProperties(ValidityState.prototype, Object.getOwnPropertyDescriptors({
-    get valueMissing() { return !!(validationFlags(fieldByValidity.get(this)) & 2); },
-    get valid() { return !(validationFlags(fieldByValidity.get(this)) & 2); },
+    get valueMissing() { return !!(validationState(fieldByValidity.get(this)).value & missingValue); },
+    get customError() { return !!(validationState(fieldByValidity.get(this)).value & customErrorFlag); },
+    get valid() { return !(validationState(fieldByValidity.get(this)).value & validationFailures); },
   }));
   Object.defineProperty(globalThis, "ValidityState", {
     configurable: true, value: ValidityState, writable: true,
   });
 
   Object.defineProperties(HTMLInputElement.prototype, Object.getOwnPropertyDescriptors({
-    get willValidate() { return !!(validationFlags(this) & 1); },
+    get willValidate() { return !!(validationState(this).value & validationCandidate); },
+    get validationMessage() {
+      const result = validationState(this, query.validationMessage);
+      if (!(result.value & validationCandidate)) return "";
+      if (result.value & customErrorFlag) return result.text;
+      return result.value & missingValue ? "이 입력란을 작성하세요." : "";
+    },
+    setCustomValidity(error) {
+      const id = inputId(this);
+      requireArguments(arguments.length, 1, "setCustomValidity");
+      const message = toDOMString(error);
+      if (message.length > 1048576) fail("QuotaExceededError", "입력 오류가 너무 깁니다");
+      commit([{type: "setCustomValidity", node: id, message}]);
+    },
     get validity() {
       inputId(this);
       if (!validityByField.has(this)) {
@@ -38,7 +55,8 @@ R"SPINONJS(
     },
     checkValidity() {
       // 검사에서 제외된 입력은 값이 없어도 성공한다. 처리기가 취소하거나 값을 바꿔도 이번 실패는 유지한다.
-      if ((validationFlags(this) & 3) !== 3) return true;
+      const flags = validationState(this).value;
+      if (!(flags & validationCandidate) || !(flags & validationFailures)) return true;
       if (!notifyInvalid) fail("NotSupportedError", "입력 이벤트를 사용할 수 없는 세션입니다");
       notifyInvalid(this);
       return false;

@@ -210,12 +210,14 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 
 2026-12-31 · 0.1.0-draft · C20·U06·J10·J12 · [앱 계약과 예제](../api/html-observations.md#한-줄-입력의-유효성) · [구현 전 기준](../../plan/c20-validity.md) · [대조 자료](evidence/c20-validity-2026-12-31/README.md)
 
-[스타일 엔진](../../crates/spinon-style/src/stylo_dom/form_controls.rs)의 text_validity는 HTML input에 대해 검사 대상 여부와 필수 값 누락 여부를 따로 구한다. :valid와 :invalid는 검사 대상만 선택한다. :required는 두 상태와 무관하다.
+[스타일 엔진](../../crates/spinon-style/src/stylo_dom/form_controls.rs)의 text_validity는 HTML input에 대해 검사 대상 여부와 필수 값 누락, [앱이 지정한 오류](evidence/c20-custom-validity-2026-12-31/README.md)를 따로 구한다. :valid와 :invalid는 검사 대상만 선택한다. 검사 대상에서 두 오류가 모두 없으면 :valid, 하나라도 있으면 :invalid에 일치한다. :required는 오류와 무관하다.
 
 - 문서 앱은 한 줄 텍스트 입력을 사용한다. 스타일과 직접 만든 DOM은 text, search, tel, password, 종류를 생략했거나 알 수 없어 text로 처리하는 경우를 다룬다. pattern이나 minlength가 있거나 다른 종류이면 이 판정을 제공하지 않으며 두 선택자 모두 일치하지 않는다. OS 편집기 종류가 늘어나지는 않는다. 프로그램으로 긴 값을 지정해도 maxlength로 유효성 오류를 만들지 않는다. 편집기의 [입력 길이 제한](../api/html-observations.md#한-줄-입력의-길이-제한)은 별개로 동작한다.
 - readonly, disabled, 비활성 fieldset 아래의 입력은 검사와 값 누락에서 모두 제외한다. 첫 legend의 자손은 기존 예외를 따른다. datalist 아래의 편집 가능한 필수 입력은 비어 있으면 값 누락이지만 검사 대상에서 제외한다. 이 경우 valid는 거짓이고 checkValidity()는 이벤트 없이 참이다.
-- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 25번은 입력의 연결 키, 인덱스 0, 빈 이름을 받는다. 지원하는 입력이면 exists는 1이고 value의 비트 0은 검사 대상, 비트 1은 값 누락이다. 결과 문자열은 없다. 지원하지 않는 요소나 조건이면 exists는 0이다. 잘못된 키와 인수는 거절한다. [조회 경로](../../crates/spinon-style/src/stylo_dom/query.rs)는 분리한 입력도 그 트리의 조상부터 읽는다. 편집 중인 노드에만 현재 값이 비었는지를 사용하며 문서나 선택을 쓰지 않는다.
-- [V8 문서](../../native/v8/src/spinon_dom_validity.inc)는 입력과 ValidityState를 약한 키로 연결한다. 상태 객체가 살아 있으면 해당 입력도 유지한다. 비트가 둘 다 켜진 호출만 [이벤트 경로](../../native/v8/src/spinon_abort_facade.inc)를 통해 신뢰된 취소 가능 이벤트를 동기 전송한다. 앱이 덮어쓴 matches나 dispatchEvent는 호출하지 않는다. 이벤트 전송이 설치되지 않은 세션에서 실패를 통지하려 하면 NotSupportedError다.
+- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 25번은 입력의 연결 키, 인덱스 0, 빈 이름을 받는다. 지원하는 입력이면 exists는 1이고 value의 비트 0은 검사 대상, 비트 1은 값 누락, 비트 2는 앱 오류다. 결과 문자열은 없다. 26번은 같은 인수와 판정에 검사 대상인 입력의 앱 오류 문구를 더한다. 오류가 없거나 검사 대상에서 제외됐으면 빈 문자열이다. 지원하지 않는 요소나 조건이면 exists는 0이다. 잘못된 키와 인수는 거절한다. [조회 경로](../../crates/spinon-style/src/stylo_dom/query.rs)는 분리한 입력도 그 트리의 조상부터 읽는다. 편집 중인 노드에만 현재 값이 비었는지를 사용하며 문서나 선택을 쓰지 않는다.
+- [입력 오류 변경](../../crates/spinon-runtime/src/host/document/custom_validity.rs) 14번은 DOM 작성자 0이 단독으로 보낸 노드와 UTF-16 문구를 받는다. 한 번에 1,048,576단위 이하를 받으며 CRLF와 단독 CR은 LF로 바꾼다. NUL과 짝 없는 서로게이트를 보존한다. 정규화한 길이를 문서의 총 16,777,216단위 안에 포함하고 교체·해제·노드 회수 때 반영한다. 실패하면 이전 상태를 유지한다.
+- [문서 변경](../../crates/spinon-core/src/document/mutation.rs)은 현재 세대의 HTML input에만 적용한다. 기존 소유자의 권한으로 문구만 바꾸고 값, 선택과 속성은 유지한다. 같은 문구를 다시 설정하면 변경 번호가 증가하지 않는다. 오류가 생기거나 사라질 때 [스타일 갱신](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)은 해당 요소와 형제 선택자를 다시 평가한다.
+- [V8 문서](../../native/v8/src/spinon_dom_validity.inc)는 입력과 ValidityState를 약한 키로 연결한다. 상태 객체가 살아 있으면 해당 입력도 유지한다. 검사 대상이고 값 누락 또는 앱 오류가 있는 checkValidity() 호출만 [이벤트 경로](../../native/v8/src/spinon_abort_facade.inc)를 통해 신뢰된 취소 가능 이벤트를 동기 전송한다. 앱이 덮어쓴 matches나 dispatchEvent는 호출하지 않는다. 이벤트 전송이 설치되지 않은 세션에서 실패를 통지하려 하면 NotSupportedError다.
 
 ## 편집 가능 여부와 안내 문구
 

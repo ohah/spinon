@@ -199,3 +199,96 @@ fn unknown_constraints_do_not_claim_a_valid_text_input() {
         );
     }
 }
+
+#[test]
+fn custom_validity_survives_editing_and_keeps_ineligible_messages_hidden() {
+    use super::QUERY_VALIDATION_MESSAGE;
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit_renderer(&[
+        add(1, "input"),
+        set(1, "required", ""),
+        Op::Append { parent: 0, node: 1 },
+    ])
+    .unwrap();
+    let chrome: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../spec/internal/evidence/c20-custom-validity-2026-12-31/chrome.json"
+    )))
+    .unwrap();
+    let message: Vec<_> = "중복된 이름입니다".encode_utf16().collect();
+    assert_eq!(
+        b.set_custom_validity(1, message.clone())
+            .unwrap()
+            .node_count,
+        1
+    );
+    let check = |b: &mut HostDocumentBridge, key: &str| {
+        let row = chrome["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row[0] == key)
+            .unwrap();
+        let expected = row[1].as_str().unwrap().as_bytes();
+        let saved = b.snapshot();
+        let (status, flags) = query(b, QUERY_TEXT_VALIDITY, 1, 0, &[], &mut []);
+        assert_eq!((status, flags.exists, flags.output_length), (0, 1, 0));
+        let mut buffer = [0u16; 64];
+        let (status, out) = query(b, QUERY_VALIDATION_MESSAGE, 1, 0, &[], &mut buffer);
+        assert_eq!((status, out.exists, out.value), (0, 1, flags.value));
+        assert_eq!(
+            [
+                flags.value & 1 != 0,
+                flags.value & 2 != 0,
+                flags.value & 4 != 0,
+                matches(b, 1, ":valid"),
+                matches(b, 1, ":invalid")
+            ],
+            [0, 1, 2, 4, 5].map(|i| expected[i] == b'1'),
+            "{key}"
+        );
+        assert_eq!(
+            String::from_utf16(&buffer[..out.output_length]).unwrap(),
+            row[2].as_str().unwrap()
+        );
+        assert_eq!(b.snapshot(), saved);
+    };
+    check(&mut b, "both");
+    b.begin_editor_input(1, &[0xac00], Some([1, 1]), true);
+    check(&mut b, "filled");
+    b.finish_text_selection();
+    check(&mut b, "both");
+    let (status, small) = query(&mut b, QUERY_VALIDATION_MESSAGE, 1, 0, &[], &mut [0]);
+    assert_eq!((status, small.output_length), (1, message.len()));
+    b.commit_renderer(&[set(1, "value", "A"), set(1, "disabled", "")])
+        .unwrap();
+    check(&mut b, "disabled");
+    b.commit_renderer(&[
+        Op::RemoveAttribute {
+            node: 1,
+            name: "disabled".into(),
+        },
+        set(1, "readonly", ""),
+    ])
+    .unwrap();
+    check(&mut b, "readonly");
+    b.commit_renderer(&[Op::RemoveAttribute {
+        node: 1,
+        name: "readonly".into(),
+    }])
+    .unwrap();
+    check(&mut b, "resume");
+    b.set_custom_validity(1, vec![]).unwrap();
+    check(&mut b, "clear");
+    for (id, index, name) in [
+        (1, 1, &[][..]),
+        (1, 0, &[65][..]),
+        (0, 0, &[][..]),
+        (9, 0, &[][..]),
+    ] {
+        assert_ne!(
+            query(&mut b, QUERY_VALIDATION_MESSAGE, id, index, name, &mut []).0,
+            0
+        );
+    }
+}

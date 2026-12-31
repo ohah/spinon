@@ -211,6 +211,7 @@ pub struct HostElement {
     pub(super) attribute_order: Vec<AttributeName>,
     pub(super) states: BTreeSet<ElementState>,
     pub(super) selection: Option<Box<SelectionRequest>>,
+    pub(super) custom_validity: Option<std::sync::Arc<DomString>>,
     pub(super) stylesheet: Option<Box<SheetState>>,
 }
 
@@ -243,6 +244,11 @@ impl HostElement {
 
     pub fn stylesheet_disabled(&self) -> bool {
         self.stylesheet.as_ref().is_some_and(|sheet| sheet.disabled)
+    }
+
+    /// 앱이 지정한 입력 오류입니다. 빈 문자열로 해제하면 문구를 보관하지 않습니다.
+    pub fn custom_validity_message(&self) -> Option<&DomString> {
+        self.custom_validity.as_deref()
     }
 
     /// 편집기가 현재 갖고 있는 선택은 별도로 관리합니다.
@@ -346,6 +352,11 @@ pub enum DocumentOperation {
     RemoveAttribute {
         node: HostNodeHandle,
         name: AttributeName,
+    },
+    /// 입력값과 선택을 유지하며 요소에 연결된 오류 문구만 변경합니다.
+    SetCustomValidity {
+        node: HostNodeHandle,
+        message: std::sync::Arc<DomString>,
     },
     /// 한 줄 텍스트 입력에 UTF-16 단위의 선택을 요청합니다.
     SetSelectionRange {
