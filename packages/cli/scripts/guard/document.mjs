@@ -18,7 +18,8 @@ const inputs={baseline:'d62e5e671460d6bbfb37c2b0e72fdab88462e2a0',
   files:pin([...app,'web.mjs'].map(n=>'../gesture/'+n)),...pin(['dev.mjs','App.vue','App.svelte','../../src/web-touch.mjs','../../../platform/src/touch.mjs'])};
 const steps=['pan','two','first','during','ready','fresh','removed'];
 const record=mode==='--record';
-const archived=!record&&root===fileURLToPath(new URL('../../../../spec/internal/evidence/s08-button-taps-2026-12-29',import.meta.url));
+// 격리된 사본에서도 2026-12-29에 보관한 입력 원문만 당시 코드로 다시 빌드한다.
+const archived=!record&&digest(readFileSync(join(root,'inputs.json')))==='c8c10bdee9dc7ced8938dd5db52a54bb4dc955702a302c12cfb7cb84661d40b9';
 if(archived){
   inputs['../../../platform/src/touch.mjs']=originalHash;
   // 당시 실행한 수집기의 원문을 대조한다. 새 기록에는 현재 수집기를 쓴다.

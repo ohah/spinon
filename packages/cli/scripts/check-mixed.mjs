@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {blankBrowser} from './blank-browser.mjs';
-import {fileURLToPath} from 'node:url';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {adb,simctl} from '../src/common.mjs';
@@ -15,9 +14,9 @@ const json=(name,value)=>save(name,JSON.stringify(value,null,2)+'\n');
 const load=name=>readFileSync(join(target,name),'utf8');
 const source=readFileSync(new URL('./dom/mixed.js',import.meta.url),'utf8');
 const v8=readFileSync(new URL('../../../tools/v8/v8-revision.txt',import.meta.url),'utf8').trim();
-// 이미 보관한 두 기록만 당시의 수집기 원문과 대조한다.
-const archive=new URL('../../../spec/internal/evidence/s08-ui-2026-12-28/empty',import.meta.url);
-const archived=bin==='--verify'&&target===fileURLToPath(archive);
+// 보관한 result.json의 원문만 당시 수집기와 대조한다. 격리 검사는 사본에서 실행한다.
+const archived=bin==='--verify'&&digest(readFileSync(join(target,'result.json')))===
+  '033b97f3ad4a6fb4631f860ba007a0800006feb139780a11d70248f3a4dcf9db';
 const oracle=digest(readFileSync(archived?new URL('./dom/mixed-2026-12-28.mjs.txt',import.meta.url):new URL(import.meta.url)));
 const labels=['empty','root','left','span','middle','right','em','end','self','descendant','remove','restore'];
 const revisions=[0,1,2,3,4,5,6,7,7,7,8,9];

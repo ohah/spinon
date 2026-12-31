@@ -192,6 +192,41 @@ test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않
   }
 });
 
+for(const [name,source,script,record] of [
+  ['빈 문서','s08-ui-2026-12-28/empty','check-mixed.mjs','result.json'],
+  ['버튼','s08-button-taps-2026-12-29','guard/document.mjs','inputs.json'],
+]){
+  test('수집기 보관본의 경로 변경과 원문 훼손을 구분한다 · '+name,t=>{
+    const dir=workspace(t);
+    const file=join(dir,record);
+    const verifier=join(root,'packages/cli/scripts',script);
+    cpSync(join(root,'spec/internal/evidence',source),dir,{recursive:true});
+    function checkCopy(ok){
+      const run=spawnSync(process.execPath,[verifier,dir,'--verify'],{cwd:root,encoding:'utf8',timeout:60000});
+      assert.ifError(run.error);
+      assert.equal(run.status,ok?0:1,run.stderr);
+      if(!ok)assert.match(run.stderr,/AssertionError/);
+    }
+    checkCopy(true);
+    const original=readFileSync(file,'utf8');
+    // JSON으로 읽으면 동일해도 이전 수집기 지문을 적용하는 대상은 원문뿐이다.
+    const changed=original.replace('\n',' ');
+    assert.notEqual(changed,original);
+    assert.deepEqual(JSON.parse(changed),JSON.parse(original));
+    writeFileSync(file,changed);
+    checkCopy(false);
+    if(script==='check-mixed.mjs'){
+      const current=JSON.parse(original);
+      current.oracle=createHash('sha256').update(readFileSync(verifier)).digest('hex');
+      writeFileSync(file,JSON.stringify(current));
+      checkCopy(true);
+      current.trees[0][1]='0'.repeat(64);
+      writeFileSync(file,JSON.stringify(current));
+      checkCopy(false);
+    }
+  });
+}
+
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
   const dir=workspace(t);
   // 4388206a7에서 약 256 MiB의 입력을 복사하다 두 번 ENOSPC가 났다.
