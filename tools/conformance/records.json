@@ -426,5 +426,25 @@
   "spec/internal/evidence/c20-validity-2026-12-31": {
     "files": 398,
     "sha256": "2dc951e0c49c82d5c4f8c2007be810ddcf72d339cc291a122cb9a6903633bf67"
+  },
+  "spec/internal/evidence/r01-element-types-2026-12-31": {
+    "files": 3,
+    "sha256": "7bbc2ee4837f0dd13c11626fb2ae100192a305ac9ff0a1ebee313cbba41e3de3"
+  },
+  "spec/internal/evidence/r01-html-attributes-2026-12-31": {
+    "files": 3,
+    "sha256": "1147c0a5b9f4fb5b239c562d1af73b8ae9d02162000a5108e2023499efd0ed87"
+  },
+  "spec/internal/evidence/r01-link-address-2026-12-31": {
+    "files": 3,
+    "sha256": "2e69a67972cf1aa045ac35207cb886be139efd285e896969aef2e93464d48541"
+  },
+  "spec/internal/evidence/r01-link-relations-2026-12-31": {
+    "files": 3,
+    "sha256": "d3f993a47e7462aa039cb1e64ef1b0ff4e802e238c488915c5793a1dc4a70e2f"
+  },
+  "spec/internal/evidence/j12-script-click-2026-12-31": {
+    "files": 3,
+    "sha256": "cef33508d3e28e10bcdafa6fd897404e06605cafe19cd5920007fbba5e866f0b"
   }
 }

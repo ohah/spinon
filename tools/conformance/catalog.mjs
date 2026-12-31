@@ -44,8 +44,10 @@ export const catalog=[
   make('A11Y',['pass','pass','pass'],'버튼 이름과 단일 활성화. Android 변경 전 처음 읽은 값의 불일치 15건, 변경 후 56단계 모두 일치',
     ['s08-button-name','j12-activation-names-2026-12-29','s08-android-accessibility-transitions-2026-12-29'],(d,current,changes)=>[
       ...both('button-name/check.mjs',d),...both('button-name/check.mjs',current),[cli+'button-name/transitions/verify.mjs',changes]]),
-  make('HTML',['pass','pass','pass'],'아홉 요소의 저장과 초기화 5단계, 이미지의 원본과 표시 크기, 숨김과 빈 상자에서 교체와 복원',
-    ['x16-html-matrix','r01-image-dimensions-2026-12-31','r01-image-boxes-2026-12-31'],(d,images,boxes)=>[
+  make('HTML',['pass','pass','pass'],'아홉 요소의 저장과 초기화 5단계, 이미지의 원본과 표시 크기, 숨김과 빈 상자에서 교체와 복원 및 요소 타입, 속성, 주소, 링크의 관계와 본문',
+    ['x16-html-matrix','r01-image-dimensions-2026-12-31','r01-image-boxes-2026-12-31',
+      'r01-element-types-2026-12-31','r01-html-attributes-2026-12-31','r01-link-address-2026-12-31','r01-link-relations-2026-12-31'],
+    (d,images,boxes,types,attributes,address,relations)=>[
       [cli+'check-html.mjs',d,'--verify'],
       [cli+'check-html.mjs',join(images,'record'),'--verify'],
       [cli+'verify-dom.mjs',images,'imagedimensions'],
@@ -54,6 +56,10 @@ export const catalog=[
       [cli+'dom/verify-image-boxes.mjs',boxes],
       ...['imagedimensions','layout'].map(k=>[cli+'verify-dom.mjs',join(boxes,k),k]),
       ...['layout','clone','groupfields'].map(k=>[cli+'verify-dom.mjs',join(images,k),k]),
+      [cli+'element-types/verify.mjs','element',types],
+      [cli+'element-types/verify.mjs','attributes',attributes],
+      [cli+'element-types/verify.mjs','address',address],
+      [cli+'element-types/verify.mjs','relations',relations],
     ]),
   make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기, 앱에서 직접 지정한 범위의 교체와 조합 뒤 적용 및 재요청, 커서 이동과 편집기 선택 조회, 앱 입력 이벤트의 대상·전파와 같은 조합 문자 재지정, 선택 범위와 커서 이동 알림, 편집기 응답 뒤 선택 방향과 반복 요청, 입력 사이의 포커스 이동과 활성 요소, 공통 조상과 입력의 포커스 선택자 및 CSS 표시, 편집 가능 여부와 안내 문구 전환, 필수 입력과 선택 입력의 속성 및 형제 스타일, 값이 없을 때의 유효성과 invalid 전파',
     ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29','u06-selection-2026-12-29','u06-composition-end-2026-12-29','u06-readonly-2026-12-30','u06-input-range-2026-12-30','u06-selection-read-2026-12-30','j12-editor-input-2026-12-30','u06-selection-events-2026-12-30','u06-direction-2026-12-30','j12-editor-focus-2026-12-30','c20-editor-state-2026-12-30','c20-editor-eligibility-2026-12-30','c20-required-2026-12-31','c20-validity-2026-12-31'],
@@ -127,6 +133,12 @@ export const catalog=[
       addRun(groupFields,'groupfields',['elementmedia','constructed','nestedrules','rulestyle','inline'],
         ' 및 컨테이너의 이름과 조건 목록, 범위 경계, 기준 선언의 보존, 너비와 분리 뒤 참조');
       commands.push(['tools/css-reference/cssom-sheets/verify-group-fields.mjs',proof(groupFields)]);
+    }
+    if(id==='SC-EVENT-001'){
+      const click=proof('j12-script-click-2026-12-31');
+      paths.push(click);
+      scope+=' 및 HTML 클릭의 비활성 상태, 신뢰 여부와 재진입';
+      commands.push([cli+'element-types/verify.mjs','click',click]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],

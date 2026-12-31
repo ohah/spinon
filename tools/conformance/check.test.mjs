@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {test} from 'node:test';
 import {constants,cpSync,readFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -92,9 +93,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(query.checks,11);
   assert.equal(query.paths.length,8);
   const html=strict.rows.find(r=>r.id==='SC-HTML-001');
-  assert.equal(html.paths.length,3);
-  assert.equal(html.files,545);
-  assert.equal(html.checks,11);
+  assert.deepEqual([html.paths.length,html.files,html.checks],[7,557,15]);
+  const events=strict.rows.find(r=>r.id==='SC-EVENT-001');
+  assert.deepEqual([events.paths.length,events.files,events.checks],[4,151,4]);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
   assert.equal(styles.paths.length,23);
   assert.equal(styles.files,3149);
@@ -103,9 +104,66 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,107);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13342);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),189);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,112);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13357);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),194);
+});
+
+test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않는 Chrome 기준을 거부한다',t=>{
+  const script='packages/cli/scripts/element-types/verify.mjs';
+  const work=workspace(t);
+  const kinds=['element','attributes','address','relations','click'];
+  for(const kind of kinds){
+    const scenario=kind==='click'?'SC-EVENT-001':'SC-HTML-001';
+    const row=catalog.find(r=>r.id===scenario);
+    const match=row.commands.filter(([file,k])=>file===script&&k===kind);
+    assert.equal(match.length,1,kind);
+    const [,,record]=match[0];
+    assert.ok(row.paths.includes(record));
+    const dir=join(work,kind);
+    cpSync(join(root,record),dir,{recursive:true});
+    const read=name=>readFileSync(join(dir,name),'utf8');
+    const chrome=read('chrome.json'),sessions=read('sessions.json'),log=read('node.log');
+    function check(expected){
+      const run=spawnSync(process.execPath,[script,kind,dir],{cwd:root,encoding:'utf8',timeout:10000});
+      assert.ifError(run.error);
+      assert.equal(run.status,expected,kind+' '+run.stderr.slice(-320));
+    }
+    check(0);
+    function rewrite(change,expected=1){
+      const data=JSON.parse(chrome),history=JSON.parse(sessions);
+      change(data,history);
+      const bytes=JSON.stringify(data);
+      // 연결된 기준 파일과 해시를 동시에 바꾼 경우도 폴더 지문과 별개로 검사한다.
+      history.sha256[record+'/chrome.json']=createHash('sha256').update(bytes).digest('hex');
+      writeFileSync(join(dir,'chrome.json'),bytes);
+      writeFileSync(join(dir,'sessions.json'),JSON.stringify(history));
+      check(expected);
+    }
+    rewrite(()=>{},0);
+    const reject=change=>rewrite(change);
+    reject((_,s)=>s.platforms[0].runs.pop());
+    reject((_,s)=>{s.platforms[1].runs[0].argv[2]='input.js';});
+    const changes={
+      element:[d=>{d.rows[3].nodes[2][5]='1000000000';},d=>{d.rows[0].other[1]=true;}],
+      attributes:[d=>{d.cases[3][3]=false;},d=>{d.copies[0][1]=false;}],
+      address:[d=>{d.addresses[8][3]=d.addresses[8][2];},d=>{d.changes[0][7]='https://example.org';}],
+      relations:[d=>{d.supported[0][1]=false;},d=>{d.mutations[2][9].push('opener');},d=>{d.text[6][2]='';}],
+      click:[
+        d=>{d.events[0][6]=true;},d=>{d.elements[1][3]=2;},d=>{d.groups[4][2]=1;},
+        d=>d.recursion.reverse(),d=>d.propagation[4][1].pop(),
+        (_,s)=>{s.platforms[1]=s.platforms[0];},(_,s)=>{s.platforms[0].runs[0].exit=1;},
+        (_,s)=>{s.platforms[1].runs[1].stdout+='browser_apis=matched\n';},
+        (_,s)=>{s.sha256['examples/bootstrap/script-click.fixture.mjs']='0'.repeat(64);},
+        (_,s)=>{delete s.sha256['click.js'];},(_,s)=>{s.v8='0'.repeat(40);},
+      ],
+    };
+    for(const change of changes[kind])reject(change);
+    writeFileSync(join(dir,'chrome.json'),chrome);
+    writeFileSync(join(dir,'sessions.json'),sessions);
+    writeFileSync(join(dir,'node.log'),log.replace(/^ℹ fail [1-9]\d*$/m,'ℹ fail 0'));
+    check(1);
+  }
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
