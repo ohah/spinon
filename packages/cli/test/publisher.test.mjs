@@ -3,7 +3,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { existsSync, mkdirSync, readlinkSync, symlinkSync, readdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
@@ -224,7 +224,34 @@ async function interruptTransfer(t,root,url,args,out,bytes){
   }
 }
 
-async function checkTransfer(t,root,base,config,directory,manifest,reused,negative) {
+// 서명과 그래프 지문은 맞고 진입 조건 하나만 틀린 SPU1을 만든다.
+// 원래 객체를 뒤에 붙여 콜백이 헤더를 지나면 C 호스트에서 실패하게 한다.
+function incompatibleBundle(root,raw,privateKey,change) {
+  const releaseEnd=8+raw.readUInt32BE(4);
+  const graphStart=releaseEnd+64+4;
+  const headerEnd=graphStart+raw.readUInt32BE(graphStart-4);
+  assert.ok(headerEnd<raw.length);
+  const release=JSON.parse(raw.subarray(8,releaseEnd));
+  const graph=JSON.parse(raw.subarray(graphStart,headerEnd));
+  assert.equal(graph.snapshotId,release.snapshotId);
+  if(change==='id')graph.snapshotId+='.other';
+  else graph.features.find(feature=>feature.id==='main').id='another';
+  const body=Buffer.from(JSON.stringify(graph));
+  release.graphSha256=createHash('sha256').update(body).digest('hex');
+  const message=Buffer.from(JSON.stringify(release));
+  const signature=sign(null,Buffer.concat([Buffer.from('spinon-ota-release-v1\0'),message]),privateKey);
+  const field=bytes=>{
+    const size=Buffer.alloc(4);
+    size.writeUInt32BE(bytes.length);
+    return Buffer.concat([size,bytes]);
+  };
+  const header=Buffer.concat([raw.subarray(0,4),field(message),signature,field(body)]);
+  const path=join(root,change+'.spu');
+  writeFileSync(path,Buffer.concat([header,raw.subarray(headerEnd)]),{flag:'wx'});
+  return [path,String(header.length)];
+}
+
+async function checkTransfer(t,root,base,config,directory,manifest,reused,negative,privateKey) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
   const pack=['pack-local',...args,'--graph',directory,'--out',archive];
@@ -248,12 +275,14 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
   if(host){
     const c=JSON.parse(readFileSync(config));
     const args=[base,c.applicationId,c.platform,c.architecture,c.runtimeId,join(root,'수신'),
-      c.channel,c.dataVersion,c.keyId,archive];
+      c.channel,c.dataVersion,c.keyId,archive,
+      ...incompatibleBundle(root,raw,privateKey,'id'),
+      ...incompatibleBundle(root,raw,privateKey,'feature')];
     const result=spawnSync(host,args,{input:Buffer.from(c.publicKey),encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
     assert.equal(result.status,0,result.stderr);
     hostCheck=result.stdout.trim();
-    assert.equal(hostCheck,'wire='+raw.length+' rejected=3 installed=1');
+    assert.equal(hostCheck,'wire='+raw.length+' rejected=3 id='+args[11]+' feature='+args[13]+' installed=1');
   }
   assert.equal(report.fetchedObjects,manifest.objects.length-reused);
   assert.equal(report.reusedObjects,reused);
@@ -532,7 +561,7 @@ for (const bundler of ['vite','rspack']) {
       assert.deepEqual(invoke(0,'pull-local','--config',config,'--store',store,'--base',out,'--out',empty),
         {updated:false,snapshotId:null});
       assert.equal(existsSync(empty),false);
-      const transfer=await checkTransfer(t,root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android');
+      const transfer=await checkTransfer(t,root,base,config,directory,manifest,reused,bundler==='vite' && platform==='android',privateKey);
       assert.equal(transfer.preview.wireBytes,wireBytes);
       assert.deepEqual(readFileSync(file),readFileSync(join(root,'delta.spu')));
       const publication={wireBytes,rejected:wireBytes-1,reason:refused.details.reason,sequence:saved.sequence};

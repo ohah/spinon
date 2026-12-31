@@ -120,13 +120,8 @@ impl Recovery {
 
     fn builtin(&self) -> Result<Snapshot> {
         match &self.embedded {
-            Some(embedded) => embedded.verify(&self.config.host),
-            None => Ok(storage::load(
-                &self.config.builtin,
-                &self.config.host,
-                Some(&self.builtin_hash),
-            )?
-            .1),
+            Some(embedded) => embedded.verify(&self.config),
+            None => Ok(storage::base(&self.config, Some(&self.builtin_hash))?.1),
         }
     }
 
@@ -158,15 +153,12 @@ impl Recovery {
             return Err(Error::Format);
         }
         let (builtin_hash, graph) = match &embedded {
-            Some(bundle) => (digest(&bundle.body), bundle.verify(&config.host)?),
+            Some(bundle) => (digest(&bundle.body), bundle.verify(&config)?),
             None => {
-                let (body, graph) = storage::load(&config.builtin, &config.host, None)?;
+                let (body, graph) = storage::base(&config, None)?;
                 (digest(&body), graph)
             }
         };
-        if graph.entry(&config.feature).is_none() {
-            return Err(Error::Incompatible);
-        }
         let builtin_id = graph.id().to_owned();
         let host = &config.host;
         let scope = digest(

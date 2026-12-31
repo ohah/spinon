@@ -5,10 +5,10 @@ mod tests;
 pub(crate) use maintenance::Live;
 pub use maintenance::ReclaimStats;
 
-use crate::release::{Signed, digest};
+use crate::release::{Release, Signed, digest};
 use crate::{Config, Error, Result, State};
 use serde::{Deserialize, Serialize};
-use spinon_graph::{Host, Loader, MAX_MANIFEST, Snapshot};
+use spinon_graph::{Loader, MAX_MANIFEST, Prepared, Snapshot};
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -104,10 +104,10 @@ pub(crate) struct Embedded {
 }
 
 impl Embedded {
-    pub fn verify(&self, host: &Host) -> Result<Snapshot> {
-        let mut loader = Loader::new(host.clone());
-        loader
-            .load_bytes(&self.body, |hex, _| {
+    pub fn verify(&self, config: &Config) -> Result<Snapshot> {
+        let mut loader = Loader::new(config.host.clone());
+        prepare(&mut loader, config, &self.body, None)?
+            .load_bytes(|hex, _| {
                 self.objects
                     .get(hex)
                     .cloned()
@@ -122,22 +122,65 @@ impl Embedded {
     }
 }
 
-pub(crate) fn load(dir: &Path, host: &Host, expected: Option<&str>) -> Result<(Vec<u8>, Snapshot)> {
+// 서명에 결합된 매니페스트를 앱이 실행할 수 있어야 캐시나 새 객체를 읽는다.
+pub(crate) fn prepare<'a>(
+    loader: &'a mut Loader,
+    config: &Config,
+    body: &[u8],
+    id: Option<&str>,
+) -> Result<Prepared<'a>> {
+    let graph = loader.prepare(body).map_err(Error::Graph)?;
+    if id.is_some_and(|expected| expected != graph.id()) || graph.entry(&config.feature).is_none() {
+        return Err(Error::Incompatible);
+    }
+    Ok(graph)
+}
+
+pub(crate) fn base(config: &Config, expected: Option<&str>) -> Result<(Vec<u8>, Snapshot)> {
+    load(&config.builtin, config, expected, None)
+}
+
+pub(crate) fn candidate(
+    dir: &Path,
+    config: &Config,
+    release: &Release,
+) -> Result<(Vec<u8>, Snapshot)> {
+    load(
+        dir,
+        config,
+        Some(&release.graph_sha256),
+        Some(&release.snapshot_id),
+    )
+}
+
+fn load(
+    dir: &Path,
+    config: &Config,
+    expected: Option<&str>,
+    id: Option<&str>,
+) -> Result<(Vec<u8>, Snapshot)> {
     directory(dir)?;
     let body = bytes(&dir.join("manifest.json"), MAX_MANIFEST)?;
-    let snapshot = verify(dir, host, &body, expected)?;
+    let snapshot = verify(dir, config, &body, expected, id)?;
     Ok((body, snapshot))
 }
 
-fn verify(dir: &Path, host: &Host, body: &[u8], expected: Option<&str>) -> Result<Snapshot> {
+fn verify(
+    dir: &Path,
+    config: &Config,
+    body: &[u8],
+    expected: Option<&str>,
+    id: Option<&str>,
+) -> Result<Snapshot> {
     if expected.is_some_and(|hex| digest(body) != hex) {
         return Err(Error::Integrity);
     }
+    let mut loader = Loader::new(config.host.clone());
+    let graph = prepare(&mut loader, config, body, id)?;
     let objects = dir.join("objects");
     directory(&objects)?;
-    let mut loader = Loader::new(host.clone());
-    loader
-        .load(body, |id| {
+    graph
+        .load(|id| {
             let path = objects.join(id);
             if !fs::symlink_metadata(&path)?.is_file() {
                 return Err(std::io::ErrorKind::InvalidInput.into());
@@ -352,10 +395,6 @@ impl Store {
             return Err(Error::Format);
         }
         let body = bytes(&self.root.join("graphs").join(hash), MAX_MANIFEST)?;
-        let graph = verify(&self.root, &config.host, &body, Some(hash))?;
-        if graph.id() != id || graph.entry(&config.feature).is_none() {
-            return Err(Error::Incompatible);
-        }
-        Ok(graph)
+        verify(&self.root, config, &body, Some(hash), Some(id))
     }
 }

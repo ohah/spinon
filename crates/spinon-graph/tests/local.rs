@@ -289,6 +289,44 @@ fn unreachable_and_shared_objects() {
 }
 
 #[test]
+fn prepared_manifest_neither_activates_nor_reserves_an_id_until_objects_pass() {
+    let (mut loader, mut graph, files) = fixture();
+    loader
+        .load(graph.to_string().as_bytes(), |id| Ok(files[id].as_slice()))
+        .unwrap();
+    graph["snapshotId"] = json!("snapshot:two");
+    let mut abandoned = graph.clone();
+    abandoned["features"][0]["id"] = json!("unused");
+    {
+        let candidate = loader.prepare(abandoned.to_string().as_bytes()).unwrap();
+        assert_eq!(candidate.id(), "snapshot:two");
+        assert!(candidate.entry("unused").is_some());
+        assert!(candidate.entry("absent").is_none());
+    }
+    assert_eq!(loader.active().unwrap().id(), "snapshot:one");
+    let same_id = graph.to_string();
+    let candidate = loader.prepare(same_id.as_bytes()).unwrap();
+    assert_eq!(candidate.entry("feed"), Some("chunk:feed"));
+    assert!(matches!(
+        candidate.load_bytes(|_, _| Ok(vec![0])),
+        Err(Error::Integrity)
+    ));
+    assert_eq!(loader.active().unwrap().id(), "snapshot:one");
+    // 위에서 실패한 객체 검사도 ID를 차지하지 않는다.
+    let replacement = abandoned.to_string();
+    let mut body = replacement.into_bytes();
+    let candidate = loader.prepare(&body).unwrap();
+    body.fill(0);
+    let snapshot = candidate.load(|key| Ok(files[key].as_slice())).unwrap();
+    assert_eq!(snapshot.id(), "snapshot:two");
+    assert!(snapshot.entry("unused").is_some());
+    assert!(matches!(
+        loader.prepare(same_id.as_bytes()),
+        Err(Error::ReusedSnapshot)
+    ));
+}
+
+#[test]
 fn failed_replacement_keeps_verified_content() {
     let (mut loader, mut graph, files) = fixture();
     let original = graph.to_string();

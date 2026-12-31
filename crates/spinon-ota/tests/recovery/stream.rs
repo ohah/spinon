@@ -455,6 +455,8 @@ fn packaged_graph_pins_base_across_stream_reclaim_and_interrupted_trial() {
 
 #[path = "stream/commit.rs"]
 mod commit;
+#[path = "stream/entry.rs"]
+mod entry;
 #[path = "stream/limit.rs"]
 mod limit;
 #[cfg(unix)]

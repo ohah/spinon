@@ -37,6 +37,8 @@ X16 [이메일 입력의 세션 재검사](../plan/x16-email-validity.md)는 주
 
 X16 [주소 입력의 세션 재검사](../plan/x16-url-validity.md)는 형식 오류, 복제, 이벤트 관찰값을 비교 코드와 연결하고 양쪽 모바일의 실행 기록을 대조한다.
 
+D02·D04 [서명된 후보와 앱 진입점](../plan/d04-release-entry.md)은 매니페스트에서 구분되는 후보 오류를 새 객체의 첫 바이트 전에 판정하는지 확인한다. [설치·추출과 C 콜백 대조](internal/evidence/d04-release-entry-2027-01-01/README.md)
+
 X16 [복사한 수집 기록](../plan/x16-copied-collectors.md)은 보관 위치가 달라져도 원본 지문과 실제 관찰을 대조한다.
 
 D06 [종료 회귀 검사](../plan/d06-browser-regression.md)는 개발 검사 전용 세션의 중단 경로를 브라우저 대역으로 검증한다.

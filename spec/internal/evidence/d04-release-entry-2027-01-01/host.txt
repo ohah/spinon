@@ -1,0 +1,4 @@
+vite android wire=99285 rejected=3 id=2067 feature=2064 installed=1
+vite ios wire=99277 rejected=3 id=2059 feature=2056 installed=1
+rspack android wire=2448 rejected=3 id=2415 feature=2412 installed=1
+rspack ios wire=2440 rejected=3 id=2407 feature=2404 installed=1

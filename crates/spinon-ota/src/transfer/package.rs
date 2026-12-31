@@ -73,15 +73,11 @@ fn encode(
     if now >= release.rollback_expires_at {
         return Err(Error::Expired);
     }
-    let (_, base) = storage::load(&config.builtin, &config.host, Some(&release.base_sha256))?;
-    let (manifest, graph) = storage::load(candidate, &config.host, Some(&release.graph_sha256))?;
-    if graph.id() != release.snapshot_id
-        || base.id() == graph.id()
-        || base.entry(&config.feature).is_none()
-        || graph.entry(&config.feature).is_none()
-    {
+    let (_, base) = storage::base(config, Some(&release.base_sha256))?;
+    if base.id() == release.snapshot_id {
         return Err(Error::Incompatible);
     }
+    let (manifest, graph) = storage::candidate(candidate, config, &release)?;
     encode_verified(
         &signed,
         &release,
@@ -164,7 +160,7 @@ pub fn unpack(
         if now()? >= release.rollback_expires_at {
             return Err(Error::Expired);
         }
-        Ok(storage::load(&config.builtin, &config.host, Some(&release.base_sha256))?.1)
+        Ok(storage::base(config, Some(&release.base_sha256))?.1)
     })?;
     if now()? >= received.release.rollback_expires_at {
         return Err(Error::Expired);

@@ -70,38 +70,82 @@ impl Loader {
         self.active.as_ref()
     }
 
-    /// 호스트가 제공한 저장소에 소문자 64자리 해시만 넘긴다. 실패하면 기존 스냅샷을 유지한다.
-    pub fn load<R: Read>(
-        &mut self,
-        body: &[u8],
-        mut open: impl FnMut(&str) -> io::Result<R>,
-    ) -> Result<&Snapshot, Error> {
-        self.load_bytes(body, |hex, size| {
-            let mut bytes = Vec::new();
-            open(hex)?.take(size + 1).read_to_end(&mut bytes)?;
-            Ok(bytes)
-        })
-    }
-
-    /// 형식을 검증한 뒤 매니페스트 차례로 해시와 원본 길이를 전달한다.
-    /// 반환된 바이트는 재사용한 경우에도 길이와 해시를 다시 확인한다.
-    pub fn load_bytes(
-        &mut self,
-        body: &[u8],
-        mut read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
-    ) -> Result<&Snapshot, Error> {
+    /// 매니페스트만 확인한다. 준비 결과를 버리면 활성 그래프와 ID 이력이 바뀌지 않는다.
+    pub fn prepare(&mut self, body: &[u8]) -> Result<Prepared<'_>, Error> {
         if body.len() > MAX_MANIFEST {
             return Err(Error::Limit);
         }
         let manifest = model::parse(body).map_err(|_| Error::Format)?;
         let fingerprint = Sha256::digest(body).into();
-        let mut candidate = Snapshot::validate(manifest, &self.host, fingerprint)?;
+        let candidate = Snapshot::validate(manifest, &self.host, fingerprint)?;
         let id = &candidate.manifest.snapshot_id;
         match self.known.get(id) {
             Some(previous) if *previous != fingerprint => return Err(Error::ReusedSnapshot),
             None if self.known.len() >= MAX_SNAPSHOTS => return Err(Error::Limit),
             _ => {}
         }
+        Ok(Prepared {
+            loader: self,
+            candidate,
+        })
+    }
+
+    /// 호스트가 제공한 저장소에 소문자 64자리 해시만 넘긴다. 실패하면 기존 스냅샷을 유지한다.
+    pub fn load<R: Read>(
+        &mut self,
+        body: &[u8],
+        open: impl FnMut(&str) -> io::Result<R>,
+    ) -> Result<&Snapshot, Error> {
+        self.prepare(body)?.load(open)
+    }
+
+    /// 매니페스트 차례로 해시와 원본 길이를 전달한다. 재사용한 객체도 다시 검사한다.
+    pub fn load_bytes(
+        &mut self,
+        body: &[u8],
+        read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
+    ) -> Result<&Snapshot, Error> {
+        self.prepare(body)?.load_bytes(read)
+    }
+}
+
+/// 아직 객체를 읽지 않은 후보이다. 시작 조건 확인에 필요한 ID와 진입점만 노출한다.
+#[must_use]
+pub struct Prepared<'a> {
+    loader: &'a mut Loader,
+    candidate: Snapshot,
+}
+
+impl<'a> Prepared<'a> {
+    pub fn id(&self) -> &str {
+        self.candidate.id()
+    }
+
+    pub fn entry(&self, feature: &str) -> Option<&str> {
+        self.candidate.entry(feature)
+    }
+
+    /// 준비에 사용한 로더와 매니페스트로 객체를 읽고 검증한다.
+    pub fn load<R: Read>(
+        self,
+        mut open: impl FnMut(&str) -> io::Result<R>,
+    ) -> Result<&'a Snapshot, Error> {
+        self.load_bytes(|hex, size| {
+            let mut bytes = Vec::new();
+            open(hex)?.take(size + 1).read_to_end(&mut bytes)?;
+            Ok(bytes)
+        })
+    }
+
+    /// 모든 객체의 원본 길이와 해시가 맞아야 활성 스냅샷과 이력을 함께 갱신한다.
+    pub fn load_bytes(
+        self,
+        mut read: impl FnMut(&str, u64) -> io::Result<Vec<u8>>,
+    ) -> Result<&'a Snapshot, Error> {
+        let Self {
+            loader,
+            mut candidate,
+        } = self;
         for content in &candidate.manifest.objects {
             let hex = &content.id["sha256:".len()..];
             let bytes = read(hex, content.size_bytes).map_err(|e| Error::Read(e.kind()))?;
@@ -110,8 +154,11 @@ impl Loader {
             }
             candidate.bytes.insert(content.id.clone(), bytes);
         }
-        self.known.insert(id.clone(), fingerprint);
-        Ok(self.active.insert(candidate))
+        loader.known.insert(
+            candidate.manifest.snapshot_id.clone(),
+            candidate.fingerprint,
+        );
+        Ok(loader.active.insert(candidate))
     }
 }
 

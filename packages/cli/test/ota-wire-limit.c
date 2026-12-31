@@ -35,7 +35,7 @@ static int32_t part(void *opaque, uint8_t *output, size_t capacity) {
 }
 
 int main(int argc, char **argv) {
-    assert(argc == 11);
+    assert(argc == 15);
     SpinonOtaConfig config = {
         .builtin = {argv[1], argv[2], argv[3], argv[4], argv[5], "main"},
         .root = argv[6],
@@ -53,6 +53,18 @@ int main(int argc, char **argv) {
     assert(size > 16 && size < 276824064);
     assert(spinon_ota_set_wire_limit(NULL, 1) == -1);
     assert(spinon_ota_set_wire_limit(ota, 276824064) == 0);
+    // 두 후보에는 실제 객체도 들어 있다. 첫 객체를 요청하거나 끝을 확인해도 실패한다.
+    long headers[2];
+    for (int i = 0; i < 2; i++) {
+        FILE *wrong = fopen(argv[11 + 2 * i], "rb");
+        long header = strtol(argv[12 + 2 * i], NULL, 10);
+        assert(wrong && header > 0);
+        Body bad = {wrong, (size_t)header, 0};
+        assert(spinon_ota_install_stream(ota, part, &bad, 10000) == -1);
+        headers[i] = ftell(wrong);
+        assert(headers[i] == header && !bad.remaining && !bad.eof);
+        assert(fclose(wrong) == 0);
+    }
     size_t limits[] = {1, 7, (size_t)size - 1, (size_t)size};
     for (size_t i = 0; i < sizeof(limits) / sizeof(limits[0]); i++) {
         size_t limit = limits[i];
@@ -70,6 +82,6 @@ int main(int argc, char **argv) {
     }
     assert(fclose(file) == 0);
     spinon_ota_close(ota);
-    printf("wire=%ld rejected=3 installed=1\n", size);
+    printf("wire=%ld rejected=3 id=%ld feature=%ld installed=1\n", size, headers[0], headers[1]);
     return 0;
 }

@@ -214,14 +214,8 @@ fn publish_inner(
     if next.rollback_expires_at <= now {
         return Err(Error::Expired);
     }
-    let (base_body, base) = storage::load(&config.builtin, &config.host, Some(&next.base_sha256))?;
-    let (body, graph) = storage::load(directory, &config.host, Some(&next.graph_sha256))?;
-    if base.entry(&config.feature).is_none()
-        || graph.entry(&config.feature).is_none()
-        || graph.id() != next.snapshot_id
-    {
-        return Err(Error::Incompatible);
-    }
+    let (base_body, base) = storage::base(config, Some(&next.base_sha256))?;
+    let (body, graph) = storage::candidate(directory, config, &next)?;
     // 쓰기와 잠금 전에 묶음 크기를 확인한다. 그 사이에 바뀐 채널은 잠금 안에서 다시 판정한다.
     if let Some(limit) = max_wire_bytes {
         transfer::encode_verified(&signed, &next, &base, &body, &graph, std::io::sink(), limit)?;
@@ -282,10 +276,7 @@ pub struct Pulled {
 /// 설치 중인 그래프에 바로 이어지는 서명본만 꺼낸다. 최신 상태면 디렉터리를 만들지 않는다.
 pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
     let key = target(config)?;
-    let (base_body, base) = storage::load(&config.builtin, &config.host, None)?;
-    if base.entry(&config.feature).is_none() {
-        return Err(Error::Incompatible);
-    }
+    let (base_body, base) = storage::base(config, None)?;
     let hash = digest(&base_body);
     let catalog = Catalog::open(config)?;
     let channel = catalog.channels.get(&key).ok_or(Error::Stale)?;
@@ -309,12 +300,13 @@ pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
     if digest(&manifest) != release.graph_sha256 {
         return Err(Error::Integrity);
     }
+    let mut loader = Loader::new(config.host.clone());
+    let candidate = storage::prepare(&mut loader, config, &manifest, Some(&release.snapshot_id))?;
     // 기준 그래프를 검사하면서 읽은 바이트만 빌린다. 원본 파일 경로를 다시 열지 않는다.
     let cached: BTreeMap<_, _> = base.objects().map(|(id, data)| (&id[7..], data)).collect();
     let mut reused = 0;
-    let mut loader = Loader::new(config.host.clone());
-    let graph = loader
-        .load(&manifest, |hex| -> std::io::Result<Box<dyn Read + '_>> {
+    let graph = candidate
+        .load(|hex| -> std::io::Result<Box<dyn Read + '_>> {
             if let Some(data) = cached.get(hex) {
                 reused += 1;
                 return Ok(Box::new(*data));
@@ -326,9 +318,6 @@ pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
             Ok(Box::new(File::open(path)?))
         })
         .map_err(Error::Graph)?;
-    if graph.id() != release.snapshot_id || graph.entry(&config.feature).is_none() {
-        return Err(Error::Incompatible);
-    }
     write_graph(out, graph, &manifest, signed)?;
     Ok(Some(Pulled {
         snapshot_id: release.snapshot_id.clone(),

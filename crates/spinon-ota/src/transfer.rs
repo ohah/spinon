@@ -1,6 +1,6 @@
 //! 기준 그래프에서 바뀐 객체만 원본 순서로 받는다. 서명과 복구 상태는 기존 설치 경로를 공유한다.
 use crate::release::{Release, Signed, digest};
-use crate::{Config, Error, Recovery, Result};
+use crate::{Config, Error, Recovery, Result, storage};
 use flate2::bufread::GzDecoder;
 use serde::Serialize;
 use spinon_graph::{Loader, MAX_MANIFEST, Snapshot};
@@ -168,14 +168,15 @@ fn decode(
         return Err(Error::Integrity);
     }
     let base = base(&release)?;
-    if base.id() == release.snapshot_id || base.entry(&config.feature).is_none() {
+    if base.id() == release.snapshot_id {
         return Err(Error::Incompatible);
     }
+    let mut loader = Loader::new(config.host.clone());
+    let graph = storage::prepare(&mut loader, config, &manifest, Some(&release.snapshot_id))?;
     let mut cached = base.into_objects();
     let mut summary = Summary::new(&release);
-    let mut loader = Loader::new(config.host.clone());
-    let snapshot = loader
-        .load_bytes(&manifest, |hex, size| {
+    graph
+        .load_bytes(|hex, size| {
             time_left(input.deadline)?;
             if let Some(data) = cached.remove(&format!("sha256:{hex}")) {
                 summary.reused_objects += 1;
@@ -184,9 +185,6 @@ fn decode(
             object(input, size, &mut summary)
         })
         .map_err(Error::Graph)?;
-    if snapshot.id() != release.snapshot_id || snapshot.entry(&config.feature).is_none() {
-        return Err(Error::Incompatible);
-    }
     if input.read(&mut [0])? != 0 {
         return Err(Error::Format);
     }

@@ -30,8 +30,7 @@ impl Recovery {
         if let Some(active) = &self.state.active {
             self.store.snapshot(&self.config, active)?;
         }
-        let (body, snapshot) =
-            storage::load(directory, &self.config.host, Some(&release.graph_sha256))?;
+        let (body, snapshot) = storage::candidate(directory, &self.config, &release)?;
         self.activate(signed, &release, &body, snapshot, now)
     }
 
