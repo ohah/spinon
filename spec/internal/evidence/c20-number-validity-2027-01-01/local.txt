@@ -1,0 +1,28 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 16.65s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+focus
+    Finished `test` profile [unoptimized] target(s) in 0.30s
+test host::document::query::validity_tests::number_constraints_match_chrome_for_ranges_and_step_bases ... ok
+test session::ua_cascade::partial_layout_tests::validity::number_constraints_refresh_range_and_validity_siblings ... ok
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 2.09s
+
+ci
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+test host::document::query::validity_tests::number_constraints_match_chrome_for_ranges_and_step_bases ... ok
+test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 741 filtered out; finished in 1.79s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 30.59s
+
+js
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodec
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

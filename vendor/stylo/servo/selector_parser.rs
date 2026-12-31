@@ -633,6 +633,7 @@ impl<'a, 'i> ::selectors::Parser<'i> for SelectorParser<'a> {
             "fullscreen" => NonTSPseudoClass::Fullscreen,
             "hover" => NonTSPseudoClass::Hover,
             "indeterminate" => NonTSPseudoClass::Indeterminate,
+            "in-range" => NonTSPseudoClass::InRange,
             "invalid" => NonTSPseudoClass::Invalid,
             "link" => NonTSPseudoClass::Link,
             "modal" => NonTSPseudoClass::Modal,

@@ -179,10 +179,14 @@ impl HostElement {
     pub fn is_number_value(value: &[u16]) -> bool {
         matches!(value.first(), Some(45 | 46 | 48..=57))
             && matches!(value.last(), Some(48..=57))
-            && String::from_utf16(value)
-                .ok()
-                .and_then(|text| text.parse::<f64>().ok())
-                .is_some_and(f64::is_finite)
+            && String::from_utf16(value).is_ok_and(|text| Self::is_number_text(&text))
+    }
+
+    /// 숫자 속성과 현재 값에 같은 문법과 유한 범위를 적용한다.
+    pub fn is_number_text(text: &str) -> bool {
+        !text.starts_with('+')
+            && text.as_bytes().last().is_some_and(u8::is_ascii_digit)
+            && text.parse::<f64>().is_ok_and(f64::is_finite)
     }
 
     pub fn has_invalid_number_default(&self) -> bool {

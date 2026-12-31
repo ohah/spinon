@@ -1,6 +1,7 @@
 //! HTML 폼 컨트롤에서 스타일이 읽는 상태입니다.
 
 mod email_input;
+mod number_input;
 mod url_input;
 
 use selectors::Element as _;
@@ -20,11 +21,25 @@ pub struct TextValidity {
     pub value_missing: bool,
     pub custom_error: bool,
     pub type_mismatch: bool,
+    pub range_underflow: bool,
+    pub range_overflow: bool,
+    pub step_mismatch: bool,
+    pub range_applicable: bool,
 }
 
 impl TextValidity {
     pub fn valid(self) -> bool {
-        !self.value_missing && !self.custom_error && !self.type_mismatch
+        !self.value_missing
+            && !self.custom_error
+            && !self.type_mismatch
+            && !self.range_underflow
+            && !self.range_overflow
+            && !self.step_mismatch
+    }
+
+    pub(super) fn in_range(self) -> Option<bool> {
+        (self.will_validate && self.range_applicable)
+            .then_some(!self.range_underflow && !self.range_overflow)
     }
 }
 
@@ -173,9 +188,10 @@ impl<'a> StyloElement<'a> {
             return None;
         }
         let kind = self.html_attribute("type").unwrap_or_default();
-        if kind.eq_ignore_ascii_case("number")
-            || self.html_attribute("pattern").is_some()
-            || self.html_attribute("minlength").is_some()
+        let number = kind.eq_ignore_ascii_case("number");
+        if !number
+            && (self.html_attribute("pattern").is_some()
+                || self.html_attribute("minlength").is_some())
         {
             return None;
         }
@@ -185,10 +201,11 @@ impl<'a> StyloElement<'a> {
                 .any(|parent| parent.is_html("datalist"));
         let element = self.host_element()?;
         let required = editable && self.html_attribute("required").is_some();
+        let mut constraints = number_input::Constraints::default();
         let (value_missing, type_mismatch) =
-            if kind.eq_ignore_ascii_case("url") || element.is_email_input() {
+            if number || kind.eq_ignore_ascii_case("url") || element.is_email_input() {
                 // OS 편집기는 text에만 연결된다. 편집 도중 종류가 바뀌면
-                // 이전에 저장한 주소로 새 값의 형식을 판정하지 않는다.
+                // 이전에 저장한 문자열로 새 값의 형식을 판정하지 않는다.
                 if self
                     .view
                     .editing
@@ -197,7 +214,11 @@ impl<'a> StyloElement<'a> {
                     return None;
                 }
                 let value = element.current_input_value()?;
-                let mismatch = if element.is_email_input() {
+                let mismatch = if number {
+                    constraints =
+                        number_input::constraints(&value, |name| self.html_attribute(name));
+                    false
+                } else if element.is_email_input() {
                     email_input::mismatch(&value, self.html_attribute("multiple").is_some())
                 } else {
                     url_input::mismatch(&value)
@@ -211,6 +232,10 @@ impl<'a> StyloElement<'a> {
             value_missing,
             type_mismatch,
             custom_error: element.custom_validity_message().is_some(),
+            range_applicable: constraints.range_applicable,
+            range_underflow: constraints.underflow,
+            range_overflow: constraints.overflow,
+            step_mismatch: constraints.mismatch,
         })
     }
 

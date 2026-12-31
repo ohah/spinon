@@ -333,3 +333,65 @@ fn email_format_repaints_the_sibling_on_multiple_and_value_changes() {
         assert_eq!(frame.width, width, "{multiple} {value:?}");
     }
 }
+
+#[test]
+fn number_constraints_refresh_range_and_validity_siblings() {
+    let html = PAGE
+        .replace(
+            r#"<input type="text">"#,
+            r#"<input type="number" style="display:none" min="0" max="1" step="0.5" value="0.5">"#,
+        )
+        .replace(
+            "</style>",
+            "input:in-range:invalid ~ .marker {width:54px}
+       input:out-of-range ~ .marker {width:88px}</style>",
+        );
+    let mut doc = HostDocumentBridge::new_with_root_html(&html).unwrap();
+    let base = doc.snapshot();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(base.node(doc.handle(id).unwrap()).unwrap().kind(),
+            HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (name, text, width) in [
+        ("edit", "0.5", 40.),
+        ("edit", "0.3", 54.),
+        ("step", "0.1", 40.),
+        ("min", "0.4", 88.),
+        ("disabled", "", 10.),
+        ("remove", "disabled", 88.),
+        ("edit", "0.7", 40.),
+        ("max", "0.6", 88.),
+        ("remove", "max", 40.),
+        ("step", "1", 54.),
+        ("remove", "min", 72.),
+        ("value", "0.7", 40.),
+    ] {
+        let value = text.encode_utf16().collect();
+        let op = match name {
+            "edit" => DocumentBatchOperation::SetInputValue { node, value },
+            "remove" => DocumentBatchOperation::RemoveAttribute {
+                node,
+                name: text.into(),
+            },
+            _ => DocumentBatchOperation::SetAttribute {
+                node,
+                name: name.into(),
+                value,
+            },
+        };
+        doc.commit(&[op]).unwrap();
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        let frame = result
+            .frames
+            .iter()
+            .find(|f| f.node_id == sibling.id().get())
+            .unwrap();
+        assert_eq!(frame.width, width, "{name} {text}");
+    }
+}

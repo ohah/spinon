@@ -5,6 +5,7 @@ R"SPINONJS(
     ["span", class HTMLSpanElement extends HTMLElement {}],
     ["p", class HTMLParagraphElement extends HTMLElement {}],
     ["button", class HTMLButtonElement extends HTMLElement {}],
+    ["fieldset", class HTMLFieldSetElement extends HTMLElement {}],
     ["a", class HTMLAnchorElement extends HTMLElement {}],
     ["ul", class HTMLUListElement extends HTMLElement {}],
     ["li", class HTMLLIElement extends HTMLElement {}],

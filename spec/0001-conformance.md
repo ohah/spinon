@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+X16 [숫자 제약 세션 재검사](../plan/x16-number-validity.md)는 범위와 간격 판정, 오류 이벤트, 선택자, 실행 회차와 입력 파일을 대조한다.
+
 X16 [숫자 입력 세션 재검사](../plan/x16-number-value.md)는 숫자 문자열과 변환 예외, 종류 변경과 복제 결과, 플랫폼별 실행 기록을 대조한다.
 
 X16 [입력 종류 전환 세션 재검사](../plan/x16-input-modes.md)는 편집값을 속성으로 옮길 때의 관찰, 복제, 예외 및 플랫폼별 실행 기록을 대조한다.
@@ -44,6 +46,8 @@ X16 [한 줄 입력의 세션 재검사](../plan/x16-input-values.md)는 Chrome�
 D06 [Vue와 Svelte의 웹 비교](../plan/d06-renderer-close.md)는 모드별 웹 결과와 세션 종료 순서, 중단과 종료 실패 시 모바일 명령의 시작 여부를 대조한다.
 
 D06 [로컬 앱과 브라우저 API 조사](../plan/d06-local-web-close.md)는 화면 복귀·링크 진입과 보안 문서의 열기 및 조회를 중단할 때에도 전용 Chrome 세션을 닫고 종료를 확인하는지 대조한다.
+
+C20·U06 [숫자 입력의 범위와 간격](../plan/c20-number-validity.md)은 속성과 현재 값이 바뀔 때 검사 대상, 범위와 간격 오류, CSS 상태와 invalid 이벤트를 비교한다.
 
 U06 [숫자 입력의 현재 값](../plan/u06-number-value.md)은 숫자 문자열, valueAsNumber와 초기값, 편집 뒤 종류 전환과 복제 상태를 Chrome과 모바일 V8에서 대조한다.
 

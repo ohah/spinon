@@ -187,7 +187,10 @@ fn read_query(
                 result.value = i32::from(state.will_validate)
                     | (i32::from(state.value_missing) << 1)
                     | (i32::from(state.custom_error) << 2)
-                    | (i32::from(state.type_mismatch) << 3);
+                    | (i32::from(state.type_mismatch) << 3)
+                    | (i32::from(state.range_underflow) << 4)
+                    | (i32::from(state.range_overflow) << 5)
+                    | (i32::from(state.step_mismatch) << 6);
                 if query.kind == QUERY_VALIDATION_MESSAGE
                     && state.will_validate
                     && state.custom_error

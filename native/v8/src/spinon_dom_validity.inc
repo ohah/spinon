@@ -5,7 +5,9 @@ R"SPINONJS(
   let notifyInvalid;
 
   const validationCandidate = 1, missingValue = 2, customErrorFlag = 4, typeMismatchFlag = 8;
-  const validationFailures = missingValue | customErrorFlag | typeMismatchFlag;
+  const underflowFlag = 16, overflowFlag = 32, stepFlag = 64;
+  const validationFailures = missingValue | customErrorFlag | typeMismatchFlag |
+    underflowFlag | overflowFlag | stepFlag;
 
   function validationState(element, kind = query.textValidity) {
     const result = read(kind, inputId(element));
@@ -26,6 +28,11 @@ R"SPINONJS(
     get valueMissing() { return !!(validationState(fieldByValidity.get(this)).value & missingValue); },
     get typeMismatch() { return !!(validationState(fieldByValidity.get(this)).value & typeMismatchFlag); },
     get customError() { return !!(validationState(fieldByValidity.get(this)).value & customErrorFlag); },
+    get rangeUnderflow() { return !!(validationState(fieldByValidity.get(this)).value & underflowFlag); },
+    get rangeOverflow() { return !!(validationState(fieldByValidity.get(this)).value & overflowFlag); },
+    get stepMismatch() { return !!(validationState(fieldByValidity.get(this)).value & stepFlag); },
+    // 현재 값을 직접 대입한 숫자 입력에는 OS 편집기의 미완성 입력이 없다.
+    get badInput() { validationState(fieldByValidity.get(this)); return false; },
     get valid() { return !(validationState(fieldByValidity.get(this)).value & validationFailures); },
   }));
   Object.defineProperty(globalThis, "ValidityState", {
@@ -39,6 +46,10 @@ R"SPINONJS(
       if (!(result.value & validationCandidate)) return "";
       if (result.value & customErrorFlag) return result.text;
       if (result.value & missingValue) return "이 입력란을 작성하세요.";
+      if ((result.value & underflowFlag) && (result.value & overflowFlag)) return "허용 범위를 확인하세요.";
+      if (result.value & underflowFlag) return "최솟값 이상의 숫자를 입력하세요.";
+      if (result.value & overflowFlag) return "최댓값 이하의 숫자를 입력하세요.";
+      if (result.value & stepFlag) return "허용한 간격에 맞는 숫자를 입력하세요.";
       if (!(result.value & typeMismatchFlag)) return "";
       return asciiLower(exactAttributeValue(this, "type") || "") === "email"
         ? "이메일 주소를 입력하세요." : "URL을 입력하세요.";

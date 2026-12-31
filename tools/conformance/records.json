@@ -482,5 +482,9 @@
   "spec/internal/evidence/u06-number-value-2027-01-01": {
     "files": 4,
     "sha256": "f62544fb6693f8a21e91d39beb48e8edc2bc92b32f7bdc186ab4a796d4173bad"
+  },
+  "spec/internal/evidence/c20-number-validity-2027-01-01": {
+    "files": 4,
+    "sha256": "fa389aa0c55f5f665f243856bccfdeca61e41c758dbf5a7e68d7c88cbc0af60e"
   }
 }

@@ -150,6 +150,12 @@ impl SelectorsElement for StyloElement<'_> {
                     && !self.has_state(stylo_dom::ElementState::DISABLED)
                     && !self.is_disabled()
             }
+            NonTSPseudoClass::InRange => {
+                self.text_validity().and_then(|s| s.in_range()) == Some(true)
+            }
+            NonTSPseudoClass::OutOfRange => {
+                self.text_validity().and_then(|s| s.in_range()) == Some(false)
+            }
             NonTSPseudoClass::Valid => self
                 .text_validity()
                 .is_some_and(|state| state.will_validate && state.valid()),

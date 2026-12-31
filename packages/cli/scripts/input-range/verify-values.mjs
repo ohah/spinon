@@ -13,9 +13,9 @@ const revision=readFileSync(join(root,'tools/v8/v8-revision.txt'),'utf8').trim()
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
 const folders=process.argv.slice(2);
-assert.ok([3,4,5,6,7,8].includes(folders.length));
-const [range,custom,current,kinds,urls,emails,modes,numeric]=folders.map(dir=>read(dir,'sessions'));
-const [first,second,third,selection,address,mail,transitions,numbers]=folders.map(dir=>read(dir,'chrome'));
+assert.ok([3,4,5,6,7,8,9].includes(folders.length));
+const [range,custom,current,kinds,urls,emails,modes,numeric,constraints]=folders.map(dir=>read(dir,'sessions'));
+const [first,second,third,selection,address,mail,transitions,numbers,bounds]=folders.map(dir=>read(dir,'chrome'));
 
 function checkRows(rows,size){
   assert.equal(rows.length,size);
@@ -232,6 +232,52 @@ function numberObservations(){
   ]);
 }
 
+function constraintObservations(){
+  browser(bounds,128);
+  const {rows}=bounds;
+  const sequence=['optional','empty','clean','edited','changed-default','default-base','new-base',
+    'quarter','overflow','reversed','custom','disabled','readonly','ignored','fieldset','legend','datalist',
+    'text','back','events','repaired'];
+  for(let i=0;i<19;i++)sequence.push('min-'+i,'max-'+i,'step-'+i);
+  for(const [name,count] of [['fraction',16],['edge',13],['mixed',21]]){
+    for(let i=0;i<count;i++)sequence.push(name+'-'+i);
+  }
+  assert.deepEqual(rows.map(row=>row[0]),sequence);
+  const flags=new Map();
+  for(const row of rows){
+    const [key,value,,,,,bits,message]=row;
+    if(key==='events'){
+      assert.deepEqual(row,['events',false,true,[[true,false,true,true,true]]]);
+      continue;
+    }
+    assert.equal(row.length,8);
+    assert.match(bits,/^[01]{15}$/);
+    const [candidate,missing,type,custom,below,above,step,bad,valid,yes,no,inside,outside,ok,live]=
+      Array.from(bits,s=>s==='1');
+    assert.equal(type||bad,false,key);
+    assert.equal(valid,!(missing||custom||below||above||step),key);
+    assert.equal(yes,candidate&&valid,key);
+    assert.equal(no,candidate&&!valid,key);
+    assert.equal(inside&&outside,false,key);
+    assert.equal(outside,candidate&&(below||above),key);
+    assert.equal(ok,!no,key);
+    assert.equal(live,true,key);
+    assert.equal(message,ok?'':custom?'숫자를 다시 확인하세요':'default',key);
+    if(value==='')assert.equal(below||above||step,false,key);
+    if(!candidate)assert.equal(inside,false,key);
+    flags.set(key,bits);
+  }
+  for(const [key,bits] of Object.entries({
+    optional:'100000001101011',empty:'110000000011001',clean:'100000100011001',
+    'default-base':'100000001101011','new-base':'100000100011001',reversed:'100011000010101',
+    readonly:'000111000000011',fieldset:'000011000000011',legend:'100011000010101',
+    text:'100000001100011',repaired:'100000001101011','fraction-5':'100000001100011',
+    'fraction-7':'100000100010001','edge-4':'100001000010101','edge-5':'100001100010101',
+    'mixed-0':'100001000010101','mixed-1':'100010000010101',
+    'mixed-15':'100001000010101','mixed-16':'100010000010101',
+  }))assert.equal(flags.get(key),bits,key);
+}
+
 function checkRange(){
   assert.equal(range.v8Revision,revision);
   assert.equal(range.fixtureSha256,hash(join(root,'examples/bootstrap/range-text.fixture.mjs')));
@@ -317,7 +363,14 @@ function bundles(){
           if(!key.endsWith('-session'))assert.equal(numeric.sha256[key],sha,key);
         }
       }
-      const binaries=[custom,current,kinds,urls,emails,modes,numeric].filter(Boolean).flatMap(r=>[
+      if(constraints){
+        make('constraints.js','validity/number.mjs',['session'],bounds.rows,constraints);
+        assert.equal(constraints.sha256['constraints-limits.js'],hash(join(scripts,'validity/number-limits.js')));
+        for(const [key,sha] of Object.entries(numeric.sha256)){
+          if(!key.endsWith('-session'))assert.equal(constraints.sha256[key],sha,key);
+        }
+      }
+      const binaries=[custom,current,kinds,urls,emails,modes,numeric,constraints].filter(Boolean).flatMap(r=>[
         r.sha256['ios-session'],r.sha256['android-session']]);
       assert.equal(new Set(binaries).size,binaries.length);
     }
@@ -354,7 +407,13 @@ if(numeric){
     'url.js','limits.js','kinds.js','value.js','range.js','validity.js','previous.js'],
     'Pixel 7 · Android API 37 arm64-v8a AVD');
 }
+if(constraints){
+  constraintObservations();
+  checkRuns(constraints,['constraints.js','constraints-limits.js','number.js','number-limits.js','modes.js',
+    'value-limits.js','email.js','mail-limits.js','url.js','limits.js','kinds.js','value.js','range.js',
+    'validity.js','previous.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
+}
 bundles();
-console.log(numeric?'한 줄 입력 684행과 모바일 세션 실행 210건 대조':modes?'한 줄 입력 552행과 모바일 세션 실행 158건 대조':
+console.log(constraints?'한 줄 입력 812행과 모바일 세션 실행 270건 대조':numeric?'한 줄 입력 684행과 모바일 세션 실행 210건 대조':modes?'한 줄 입력 552행과 모바일 세션 실행 158건 대조':
   emails?'한 줄 입력 462행과 모바일 세션 실행 114건 대조':urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
   '한 줄 입력 117행과 모바일 세션 실행 26건 대조');

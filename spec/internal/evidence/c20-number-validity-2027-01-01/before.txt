@@ -1,0 +1,18 @@
+iOS 26.2 Simulator
+NotSupportedError: 이 입력의 유효성 조건은 지원하지 않습니다
+
+iOS 26.2 Simulator
+Error: [["fieldset","2","-0.25","3","1.5","0.25","000011000000011",""],["fieldset","2","-0.25","3","1.5","0.25","100011000010101","default"]]
+
+constraints-red
+Some(RuntimeLayoutFailure { code: "cascade_failed", node_id: None, property: Some("stylesheet host-style:2:5:6:1 파싱 진단: Invalid rule: 'input:in-range:invalid ~ .marker {', SelectorError(UnexpectedIdent)") })
+assertion `left == right` failed: min-0
+  left: (0, 0, 0, 0)
+ right: (0, 1, 1, 0)
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 870 filtered out; finished in 0.03s
+
+constraints-first
+assertion `left == right` failed: fraction-0 :in-range
+  left: false
+ right: true
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 870 filtered out; finished in 2.45s

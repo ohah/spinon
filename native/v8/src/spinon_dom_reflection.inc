@@ -62,6 +62,8 @@ R"SPINONJS(
     requiresValue: false,
   });
   // 여러 요소가 같은 프로퍼티 이름을 사용해도 각 요소의 변환 규칙을 따른다.
+  reflectAttribute(htmlTypes.get("fieldset").prototype, "disabled", {boolean: true});
+
   const buttonFields = htmlTypes.get("button").prototype;
   for (const key of ["name", "value", "formTarget"]) reflectAttribute(buttonFields, key);
   for (const key of ["disabled", "formNoValidate"]) reflectAttribute(buttonFields, key, {boolean: true});

@@ -291,7 +291,7 @@ if (!field.checkValidity()) {
 - `validity`는 같은 입력에서 같은 객체를 돌려준다. 보관한 객체도 현재 상태를 읽는다. 편집 콜백에서는 지금 들어온 글자를 사용한다. 한 칸의 공백이나 숫자 0도 값이 있는 경우다.
 - 속성을 읽거나 선택자를 조회하면 이벤트가 발생하지 않는다. `checkValidity()`가 실패하면 입력에 `invalid` 이벤트가 한 번 발생한다. 부모에서 받으려면 `addEventListener('invalid', listener, true)`로 캡처한다. 버블링하지 않는다. 처리기가 이벤트를 취소하거나 입력을 채워도 실패한 호출은 거짓을 반환한다.
 - 모바일 문서 앱은 React·Vue·Svelte의 한 줄 텍스트 입력을 대상으로 한다. 입력을 표시하는 예는 [필수 입력](#필수-입력과-선택-입력)을 참고한다. 웹은 브라우저의 제약 검증 API를 사용한다.
-- 모바일에서 직접 만든 DOM의 정규식 패턴이나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 `valueMissing`, `typeMismatch`, `customError`, `valid`를 제공한다. 브라우저 안내창과 폼 전체의 제출 처리는 남아 있다.
+- 모바일에서 직접 만든 DOM의 문자열 입력에서 정규식 패턴이나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 `valueMissing`, `typeMismatch`, `customError`, `valid`를 제공한다. 브라우저 안내창과 폼 전체의 제출 처리는 남아 있다.
 - [앱 오류](../internal/evidence/c20-custom-validity-2026-12-31/README.md)를 지정하면 `validity.customError`는 참이고 `validity.valid`는 거짓이다. 값이 바뀌어도 오류는 유지한다. 문구를 지정하거나 지우는 것만으로 이벤트가 발생하지 않는다. 대상에서 제외되면 오류를 보존하지만 `validationMessage`는 빈 문자열이고 `checkValidity()`는 참이다. 다시 검사 대상이 되면 같은 문구를 읽을 수 있다. 복제한 입력에는 오류가 복사되지 않는다.
 - 검사 대상이면 앱이 지정한 문구를 먼저 표시한다. 값 누락만 남으면 모바일에서는 “이 입력란을 작성하세요.”를 돌려준다. 웹에서는 브라우저와 언어에 따라 다르다. 오류가 없으면 빈 문자열이다. 앱 문구의 CRLF와 CR은 LF로 읽는다. 공백 한 칸도 오류다. 인수를 생략하면 `TypeError`, 모바일에서 UTF-16 1,048,576단위나 문서 전체 한도를 넘으면 `QuotaExceededError`가 발생한다.
 
@@ -468,6 +468,34 @@ console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search Se
 
 불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
 
+## 숫자 입력의 범위와 간격
+
+2027-01-01 · 0.1.0-draft · [검사 계약](../internal/0109-document-controls.md#숫자-입력의-범위와-간격) · [Chrome과 두 모바일 V8](../internal/evidence/c20-number-validity-2027-01-01/README.md)
+
+```js
+const field = document.createElement('input')
+field.type = 'number'
+field.min = '0'
+field.max = '2'
+field.step = '0.5'
+const state = field.validity
+field.value = '0.3'
+state.stepMismatch         // true
+field.matches(':in-range') // true
+field.matches(':invalid')  // true
+field.step = '0.1'
+field.checkValidity()      // true
+field.valueAsNumber = 3
+state.rangeOverflow        // true
+field.matches(':out-of-range') // true
+```
+
+값이 최솟값보다 작으면 `rangeUnderflow`, 최댓값보다 크면 `rangeOverflow`가 참이다. 유효한 최솟값, value 속성, 0 순으로 간격의 기준을 정한다. 간격은 기본 1이며 `any`면 검사하지 않는다. `stepMismatch`는 범위 안에서도 발생할 수 있다. 빈 값은 간격과 경계 오류가 없고 `required`이면 값 누락으로 실패할 수 있다.
+
+입력을 담은 `fieldset`의 `disabled` 프로퍼티는 같은 이름의 불리언 속성과 연결된다. 이 설정은 첫 `legend`의 자손을 제외한 안쪽 입력을 검사 대상에서 뺀다. 그동안 `checkValidity()`는 참을 반환하고 `validationMessage`는 빈 문자열이다. 검사 대상에서 빠져도 개별 범위 오류는 읽을 수 있다. 입력의 `pattern`과 `minlength`는 number에 적용하지 않는다.
+
+모바일에서는 앱의 오류 문구가 우선하며 기본 문구는 한국어로 제공한다. 브라우저별 문구와 숫자 표시는 다를 수 있다. 직접 만든 DOM에서는 유효하지 않은 문자열을 대입하면 현재 값이 비워져 `badInput`은 거짓이다. OS 숫자 키보드에서 조합 중인 값, 날짜·시각과 range의 검사, 증감 메서드는 별도 범위다.
+
 ## 숫자 입력의 문자열과 숫자
 
 2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#숫자-입력의-현재-값) · [Chrome과 두 모바일 V8의 기록](../internal/evidence/u06-number-value-2027-01-01/README.md)
@@ -488,7 +516,7 @@ input.defaultValue   // '01.20e2'
 
 일반 DOM에서 문자열 대입은 앞뒤 공백, 줄바꿈, 맨 앞의 +와 유한한 수로 변환할 수 없는 값을 빈 문자열로 만든다. 유효한 문자열은 표기를 유지한다. 이번 기준인 Chrome 159에서는 `1.e2`를 허용하고 `1.`은 비운다. 숫자 대입은 인수를 먼저 수로 변환한다. NaN은 값을 비우고 무한대, Symbol, BigInt는 TypeError를 낸다. 숫자를 쓸 수 없는 text 등은 읽을 때 NaN, 쓸 때 InvalidStateError다.
 
-두 모바일 V8에서 날짜·시각과 range의 숫자 변환은 NotSupportedError다. 값 대입은 input이나 change를 보내지 않는다. OS 숫자 키보드와 증감 버튼, 최소·최대·간격 검증은 이 비교에 포함하지 않았다.
+두 모바일 V8에서 날짜·시각과 range의 숫자 변환은 NotSupportedError다. 값 대입은 input이나 change를 보내지 않는다. [범위와 간격](#숫자-입력의-범위와-간격)은 별도로 확인했다. OS 숫자 키보드와 증감 버튼은 이 비교에 포함하지 않았다.
 
 ## 입력 종류 전환과 속성 값
 

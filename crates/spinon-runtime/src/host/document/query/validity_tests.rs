@@ -185,7 +185,7 @@ fn unknown_constraints_do_not_claim_a_valid_text_input() {
             name: "input".into(),
         },
         add(6, "input"),
-        set(6, "type", "number"),
+        set(6, "type", "date"),
     ])
     .unwrap();
     for id in 1..=6 {
@@ -420,4 +420,53 @@ fn email_type_mismatch_matches_chrome_for_single_and_multiple_values() {
     );
     b.finish_text_selection();
     assert!(matches(&mut b, 1, ":invalid"));
+}
+
+#[test]
+fn number_constraints_match_chrome_for_ranges_and_step_bases() {
+    let oracle: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../spec/internal/evidence/c20-number-validity-2027-01-01/chrome.json"
+    )))
+    .unwrap();
+    let rows = oracle["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 128);
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[add(1, "input"), set(1, "type", "NuMbEr")])
+        .unwrap();
+    for row in &rows[21..] {
+        let get = |i: usize| row[i].as_str().unwrap();
+        let key = get(0);
+        b.commit(&[
+            set(1, "value", get(2)),
+            set(1, "min", get(3)),
+            set(1, "max", get(4)),
+            set(1, "step", get(5)),
+        ])
+        .unwrap();
+        b.commit(&[Op::SetInputValue {
+            node: 1,
+            value: get(1).encode_utf16().collect(),
+        }])
+        .unwrap();
+        let saved = b.snapshot();
+        let bit = |i: usize| get(6).as_bytes()[i] == b'1';
+        let flags =
+            1 | (i32::from(bit(4)) << 4) | (i32::from(bit(5)) << 5) | (i32::from(bit(6)) << 6);
+        for kind in [QUERY_TEXT_VALIDITY, super::QUERY_VALIDATION_MESSAGE] {
+            let (status, out) = query(&mut b, kind, 1, 0, &[], &mut []);
+            assert_eq!(
+                (status, out.exists, out.value, out.output_length),
+                (0, 1, flags, 0),
+                "{key}"
+            );
+        }
+        for (i, selector) in [":valid", ":invalid", ":in-range", ":out-of-range"]
+            .iter()
+            .enumerate()
+        {
+            assert_eq!(matches(&mut b, 1, selector), bit(i + 9), "{key} {selector}");
+        }
+        assert_eq!(b.snapshot(), saved);
+    }
 }
