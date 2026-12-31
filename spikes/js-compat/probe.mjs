@@ -1,3 +1,4 @@
+import { browserSession } from '../../packages/cli/scripts/browser-session.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -15,8 +16,6 @@ const chunks = await artifacts();
 const dir = mkdtempSync(join(tmpdir(), 'spinon-r12-'));
 
 function browser() {
-  const call = (...args) => run(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-    '--session', 'r12-' + process.pid, '--allow-file-access', ...args);
   const file = join(dir, 'index.html');
   writeFileSync(join(dir, 'web.js'), chunks.web.code);
   writeFileSync(join(dir, 'fixture.js'), readFileSync(new URL('./fixture.js', import.meta.url)));
@@ -29,31 +28,29 @@ function browser() {
       return post.apply(this, args);
     };
     </script><script src="web.js"></script>`);
-  try {
-    call('open', pathToFileURL(file).href);
-    call('wait', '#app button');
-    const agent = JSON.parse(call('eval', 'navigator.userAgent'));
-    const engine = JSON.parse(call('eval', '({ ...engine, order })'));
+  return browserSession('r12', () => ['--allow-file-access', 'open', pathToFileURL(file).href], async command => {
+    const call = async (...args) => (await command(...args)).trim();
+    await call('wait', '#app button');
+    const agent = JSON.parse(await call('eval', 'navigator.userAgent'));
+    const engine = JSON.parse(await call('eval', '({ ...engine, order })'));
     verify('engine', engine);
-    const first = call('get', 'text', '#app button');
-    call('click', '#app button');
-    call('wait', '--fn', 'document.querySelector("#app button")?.textContent === "1"');
-    const next = call('get', 'text', '#app button');
-    call('eval', 'unmount()');
-    const count = Number(call('eval', 'document.getElementById("app").childNodes.length'));
-    const posts = Number(call('eval', 'globalThis.posts'));
+    const first = await call('get', 'text', '#app button');
+    await call('click', '#app button');
+    await call('wait', '--fn', 'document.querySelector("#app button")?.textContent === "1"');
+    const next = await call('get', 'text', '#app button');
+    await call('eval', 'unmount()');
+    const count = Number(await call('eval', 'document.getElementById("app").childNodes.length'));
+    const posts = Number(await call('eval', 'globalThis.posts'));
     assert.deepEqual([first, next, count], ['0', '1', 0]);
     assert.ok(posts > 0);
     return { agent, first, next, remainingNodes: count, posts, engine };
-  } finally {
-    call('close');
-  }
+  }, [() => rmSync(dir, {recursive:true, force:true})]);
 }
 
-function execute() {
+async function execute() {
   const result = { target, bundles: Object.fromEntries(
     Object.entries(chunks).map(([key, chunk]) => [key, chunk.report])) };
-  if (target === 'web') return { ...result, browser: browser() };
+  if (target === 'web') return { ...result, browser: await browser() };
   const rows = samples(chunks);
   result.rows = {};
   if (target === 'node') {
@@ -107,7 +104,7 @@ function execute() {
 }
 
 try {
-  const result = execute();
+  const result = await execute();
   console.log(JSON.stringify(result, null, 2));
   for (const [name, row] of Object.entries(result.rows || {})) verify(name, row);
   if (target === 'ios' || target === 'android') {
@@ -118,5 +115,5 @@ try {
     assert.equal(types.document, 'object');
   }
 } finally {
-  rmSync(dir, { recursive: true });
+  rmSync(dir, { recursive: true, force:true });
 }

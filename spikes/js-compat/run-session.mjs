@@ -1,3 +1,4 @@
+import { browserSession } from '../../packages/cli/scripts/browser-session.mjs';
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,12 +8,10 @@ import { bundle } from './bundle.mjs';
 
 const [target, directory, id] = process.argv.slice(2);
 assert.ok(['web', 'ios', 'android'].includes(target));
-const dir = mkdtempSync(join(tmpdir(), 'spinon-j02-'));
+const dir = target === 'web' ? null : mkdtempSync(join(tmpdir(), 'spinon-j02-'));
 const call = (cmd, ...args) => execFileSync(cmd, args, { timeout: 20000, encoding: 'utf8' }).trim();
 const input = readFileSync(new URL('timers.js', import.meta.url), 'utf8');
 const diagnostics = readFileSync(new URL('diagnostics.js', import.meta.url), 'utf8');
-const browser = (...args) => call(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-  '--session', 'spinon-j02-' + process.pid, ...args);
 const adb = (...args) => call('adb', '-s', id, ...args);
 function referenceCase(name, path) {
   const source = readFileSync(new URL(name + '.js', import.meta.url), 'utf8');
@@ -45,29 +44,30 @@ try {
   assert.ok(scheduler.report.modules.includes('node_modules/scheduler/cjs/scheduler.production.js'));
   console.log('scheduler.sha256=' + scheduler.report.sha256);
   if (target === 'web') {
-    browser('open', 'about:blank');
-    browser('eval', scheduler.code);
-    browser('eval', 'liveScheduler.start()');
-    browser('wait', '--fn', 'liveScheduler.trace.includes("delayed")');
-    const live = JSON.parse(browser('eval', '({trace:liveScheduler.trace,movedBack:liveScheduler.movedBack})'));
-    console.log(JSON.stringify(live));
-    assert.deepEqual(live, { movedBack: false,
-      trace: ['input', 'normal', 'yield', 'micro', 'continued', 'delayed'] });
-    browser('eval', diagnostics);
-    browser('wait', '--fn', 'diagnostics.rejections.length >= 2');
-    const observed = JSON.parse(browser('eval', 'globalThis.diagnostics'));
-    console.log(JSON.stringify(observed));
-    assert.deepEqual(observed, {
-      calls: ['debug', 'log', 'info', 'warn', 'error'],
-      converted: 0,
-      rejections: ['unhandled-a', 'unhandled-b'],
+    await browserSession('spinon-j02', () => ['open','about:blank'], async browser => {
+      await browser('eval', scheduler.code);
+      await browser('eval', 'liveScheduler.start()');
+      await browser('wait', '--fn', 'liveScheduler.trace.includes("delayed")');
+      const live = JSON.parse(await browser('eval', '({trace:liveScheduler.trace,movedBack:liveScheduler.movedBack})'));
+      console.log(JSON.stringify(live));
+      assert.deepEqual(live, { movedBack: false,
+        trace: ['input', 'normal', 'yield', 'micro', 'continued', 'delayed'] });
+      await browser('eval', diagnostics);
+      await browser('wait', '--fn', 'diagnostics.rejections.length >= 2');
+      const observed = JSON.parse(await browser('eval', 'globalThis.diagnostics'));
+      console.log(JSON.stringify(observed));
+      assert.deepEqual(observed, {
+        calls: ['debug', 'log', 'info', 'warn', 'error'],
+        converted: 0,
+        rejections: ['unhandled-a', 'unhandled-b'],
+      });
+      await browser('eval', input);
+      await browser('wait', '--fn', 'events.includes("end")');
+      const result = JSON.parse(await browser('eval', '({ua: navigator.userAgent, events})'));
+      console.log(JSON.stringify(result, null, 2));
+      assert.deepEqual(result.events, ['sync', 'after', 'promise', 'microtask', 'chained',
+        [true, 'arg', 7], 'nested', 'next', 1, 2, 'end']);
     });
-    browser('eval', input);
-    browser('wait', '--fn', 'events.includes("end")');
-    const result = JSON.parse(browser('eval', '({ua: navigator.userAgent, events})'));
-    console.log(JSON.stringify(result, null, 2));
-    assert.deepEqual(result.events, ['sync', 'after', 'promise', 'microtask', 'chained',
-      [true, 'arg', 7], 'nested', 'next', 1, 2, 'end']);
   } else {
     const { code, report } = await bundle('mobile.jsx');
     console.log('mobile.sha256=' + report.sha256);
@@ -106,8 +106,7 @@ try {
     }
   }
 } finally {
-  rmSync(dir, { recursive: true });
-  if (target === 'web') browser('close');
+  if (dir) rmSync(dir, { recursive: true });
   if (remote) {
     adb('shell', 'rm -f', ...['android-session', ...names].map(name => remote + '/' + name));
     adb('shell', 'rmdir', remote);

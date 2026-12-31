@@ -1,0 +1,3 @@
+{"script":"web-reference","stop":"open","signal":"SIGINT","exit":-2,"actions":["list","open","done","close","list"],"before":0,"during":1,"after":0}
+{"script":"verify-module-web","stop":"eval","signal":"SIGTERM","exit":-15,"actions":["list","open","eval","done","close","list"],"before":0,"during":1,"after":0}
+{"script":"verify-cli-graph","stop":"wait","signal":"SIGHUP","exit":-1,"actions":["list","open","wait","done","close","list"],"before":0,"during":1,"after":0}

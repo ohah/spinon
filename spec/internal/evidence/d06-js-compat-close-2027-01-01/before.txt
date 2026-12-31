@@ -1,0 +1,6 @@
+JS 원본 수집기에서 열기 응답 전 SIGTERM
+actual: [ [ 'open', 'spinon-js-36247' ] ],
+expected: [ [ 'list', 'other' ], [ 'open', 'spinon-js-36247' ], [ 'done', 'open' ], [ 'close', 'spinon-js-36247' ], [ 'list', 'other' ] ],
+
+모듈 비교 도구에서 공통 세션 적용 후 신호 재전송 시점 수정 전
+null !== 'SIGTERM'

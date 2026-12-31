@@ -108,3 +108,20 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 ## 오프라인 복구
 
 [재현 절차](../../spec/internal/evidence/d04-offline-recovery-2026-12-28/README.md)에 따라 verify-ota.mjs를 실행한다. 시험용 키는 프로세스에서 생성하며 CLI가 만든 React 그래프를 Android 에뮬레이터와 iOS 시뮬레이터에서 복구한다. 로컬 서버가 보고를 확인할 때까지 재전송하는 절차를 포함한다.
+
+## 브라우저 종료 검사
+
+2027-01-01 · 0.1.0-draft · [관찰값과 한계](../../spec/internal/evidence/d06-js-compat-close-2027-01-01/README.md)
+
+이 디렉터리의 웹 원본·예제 검사는 매번 새 세션을 만들고 전용 Chrome을 닫은 뒤 목록을 다시 확인한다. 명령이나 종료가 실패하면 검사가 실패한다. SIGINT, SIGTERM, SIGHUP을 받으면 실행 중인 명령이 끝난 뒤 정리하고 신호를 다시 보낸다. 시간 측정과 CLI 그래프의 모바일 비교는 웹 종료를 확인한 다음에 시작한다.
+
+다음 명령은 이 디렉터리에서 실행한다. 첫 두 검사는 Chrome을 열지 않는다. 전체 중단 검사에는 위 설치와 `../css-bundler`에서 같은 잠금 파일 설치 명령이 필요하다.
+
+```sh
+node --test browser-close.test.mjs
+node browser-close.test.mjs --bundled
+node verify-timing.mjs --web-only
+node verify-cli-graph.mjs --web-only
+```
+
+마지막 두 명령은 각각 Chrome의 시간 측정과 두 번들러의 웹 동작만 확인한다. 모바일을 포함할 때는 [시간 측정](../../spec/internal/evidence/j08-user-timing-2026-12-28/README.md)과 [CLI 그래프](../../spec/internal/evidence/x01-cli-graph-2026-12-28/README.md)의 기존 기기 인수를 사용한다.

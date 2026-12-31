@@ -1,7 +1,5 @@
-import { execFile } from 'node:child_process';
+import { localBrowser } from '../../../packages/cli/scripts/browser-session.mjs';
 import { createServer } from 'node:http';
-import { once } from 'node:events';
-import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -27,12 +25,8 @@ const server=createServer((req,res)=>{
   res.writeHead(200,{'content-type':'text/html; charset=utf-8'});
   res.end(page);
 });
-const run = async (...args) => (await promisify(execFile)(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-  ['--session','spinon-counter-'+process.pid,...args],{timeout:30000,encoding:'utf8'})).stdout.trim();
-try {
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  await run('open','http://127.0.0.1:'+server.address().port+'/');
+await localBrowser('spinon-counter', server, '/', async command => {
+  const run = async (...args) => (await command(...args)).trim();
   const ua=await run('eval','navigator.userAgent');
   for (let i=1; i<=3; ++i) {
     if (i>1) await run('reload');
@@ -53,7 +47,4 @@ try {
     assert.deepEqual(names,values);
     console.log(JSON.stringify({i,mode,ua,sha256:report.sha256,values,names}));
   }
-} finally {
-  server.close();
-  await run('close');
-}
+});

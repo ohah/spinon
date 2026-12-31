@@ -7,9 +7,12 @@ export function watchInterrupt(web){
   const interrupt=name=>controller.abort(name);
   if(web)for(const name of signals)process.on(name,interrupt);
 
-  async function finish(errors,tasks){
+  async function finish(errors,tasks,onInterrupt){
     // 동기 오류도 다른 정리 작업의 시작을 막지 않는다.
     const results=await Promise.allSettled(tasks.map(async task=>task()));
+    if(signal.aborted&&onInterrupt){
+      results.push(...await Promise.allSettled([Promise.resolve().then(onInterrupt)]));
+    }
     if(web)for(const name of signals)process.off(name,interrupt);
     const failures=results.filter(r=>r.status==='rejected').map(r=>r.reason);
     if(signal.aborted){

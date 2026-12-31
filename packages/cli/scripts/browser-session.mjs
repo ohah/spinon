@@ -9,7 +9,7 @@ import {watchInterrupt} from './dev-interrupt.mjs';
 
 const execute=promisify(execFile);
 
-export async function browserSession(prefix,open,observe,cleanup=[]){
+export async function browserSession(prefix,open,observe,cleanup=[],onInterrupt){
   const name=prefix+'-'+randomUUID();
   const {PATH,HOME,USER,TMPDIR}=process.env;
   const bin=process.env.AGENT_BROWSER_BIN||'agent-browser';
@@ -64,12 +64,17 @@ export async function browserSession(prefix,open,observe,cleanup=[]){
       return stdout;
     });
   }catch(error){errors.push(error);}
-  finally{await finish(errors,opening?[close,...cleanup]:cleanup);}
+  finally{await finish(errors,opening?[close,...cleanup]:cleanup,onInterrupt);}
+  // 번들러의 신호 처리기가 남아 있으면 재전송한 신호가 이벤트 루프에서
+  // 처리되기 전에 예외가 먼저 프로세스를 종료하지 않도록 한다.
+  if(signal.aborted&&process.listenerCount(signal.reason)>0){
+    await new Promise(resolve=>setImmediate(()=>setImmediate(resolve)));
+  }
   signal.throwIfAborted();
   return result;
 }
 
-export function localBrowser(prefix,server,path,observe){
+export function localBrowser(prefix,server,path,observe,onInterrupt){
   return browserSession(prefix,async()=>{
     // 네트워크 시험은 빌드에 실제 포트를 기록하므로 서버가 이미 열려 있다.
     if(!server.listening){
@@ -80,5 +85,5 @@ export function localBrowser(prefix,server,path,observe){
   },observe,[()=>{
     server.close();
     server.closeAllConnections();
-  }]);
+  }],onInterrupt);
 }

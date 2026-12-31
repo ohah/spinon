@@ -1,0 +1,36 @@
+close
+ℹ pass 102
+ℹ fail 0
+ℹ skipped 0
+
+interrupt
+ℹ pass 19
+ℹ fail 0
+ℹ skipped 0
+
+scripts
+ℹ pass 70
+ℹ fail 0
+ℹ skipped 0
+
+ci
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0
+
+bundled2
+✔ web-reference 열기 중 중단 (402.883333ms)
+✔ run-frames-web 열기 중 중단 (418.784084ms)
+✔ counter-app/web 열기 중 중단 (395.84525ms)
+✔ verify-timing 열기 중 중단 (386.585333ms)
+✔ run-session 열기 중 중단 (476.711125ms)
+✔ probe 열기 중 중단 (636.856417ms)
+✔ verify-module-web 열기 중 중단 (692.164875ms)
+✔ verify-cli-graph 열기 중 중단 (646.643541ms)
+✔ 원본 수집 SIGINT (418.105667ms)
+✔ 원본 수집 SIGHUP (441.772209ms)
+✔ 원본 수집 fail-open (324.958708ms)
+✔ 원본 수집 double (330.092875ms)
+ℹ pass 12
+ℹ fail 0
+ℹ skipped 0
