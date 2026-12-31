@@ -1,0 +1,579 @@
+{
+  "collector": "d91d95de77f7d89a8a7d2cb1ed7581b65fd00463ba9323fe491c2638b81debfa",
+  "browserSession": "85264f3e273145e576f933934b1dbe8327beb806f7c5588224734142696adcb2",
+  "checks": [
+    {
+      "setting": "vite-single-default",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "dfe40eef61424af2598e065cd8690e4c3c24d7b08e28dd2eb010d42f936104bc"
+    },
+    {
+      "setting": "vite-single-browser",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 1 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "32bd692e9ef34ca7c1c8d4558e32a34a47a56e1ce159d3b6945039120e7b9166"
+    },
+    {
+      "setting": "vite-chunks-default",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "933af8b722eb413815b9d634e92a9c691871141e2ed65477629f6dfe7ca5e1e8"
+    },
+    {
+      "setting": "vite-chunks-browser",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 1 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "baea0b795239f4e19285b3143114b26f245d1a5456b8b56084e969a90f8de2b8"
+    },
+    {
+      "setting": "rspack-single-default",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "9906e1b31af0d2c341a5379f2a2331b87e286cf90d605991b693cf6f8772d104"
+    },
+    {
+      "setting": "rspack-single-browser",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 1 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "c7697f9e5ad8c2960f9d65018f0da857c6e917b956eff3fd7c8024739f93bb9b"
+    },
+    {
+      "setting": "rspack-chunks-default",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 13"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "5646a48da1db0e36bda9a63472652b85ae134a33c0739f6abbc2554b6159f2ac"
+    },
+    {
+      "setting": "rspack-chunks-browser",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "start": "대상 0",
+          "replaced": false,
+          "lines": [
+            "터치 확인",
+            "호출 1 0 0",
+            "대상 5"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "처음"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "처음"
+            ]
+          ]
+        },
+        {
+          "start": "대상 5",
+          "replaced": true,
+          "lines": [
+            "터치 확인",
+            "호출 1 1 0",
+            "대상 12"
+          ],
+          "events": [
+            [
+              "pointerdown",
+              "touch",
+              true,
+              "교체"
+            ],
+            [
+              "click",
+              "touch",
+              true,
+              "교체"
+            ]
+          ]
+        }
+      ],
+      "sha256": "81e8ccb4ae05dd8bb3c042c5bd8bda51ce82ea3af4d0f95a1a91fe368cdc75df"
+    }
+  ],
+  "interrupts": [
+    {
+      "target": "open",
+      "signal": "SIGINT",
+      "actions": [
+        "list",
+        "open",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionLeft": false,
+      "portClosed": true,
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "target": "snapshot",
+      "signal": "SIGHUP",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "close",
+        "list",
+        "list"
+      ],
+      "sessionLeft": false,
+      "portClosed": true,
+      "sessionsAtLists": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "target": "close",
+      "signal": "SIGTERM",
+      "actions": [
+        "list",
+        "open",
+        "wait",
+        "snapshot",
+        "get",
+        "close",
+        "list"
+      ],
+      "sessionLeft": false,
+      "portClosed": true,
+      "sessionsAtLists": [
+        0,
+        0
+      ]
+    }
+  ],
+  "product": "Chrome/159.0.8154.113",
+  "uniqueSessions": 11
+}

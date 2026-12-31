@@ -19,7 +19,11 @@ const inputs={baseline:'d62e5e671460d6bbfb37c2b0e72fdab88462e2a0',
 const steps=['pan','two','first','during','ready','fresh','removed'];
 const record=mode==='--record';
 const archived=!record&&root===fileURLToPath(new URL('../../../../spec/internal/evidence/s08-button-taps-2026-12-29',import.meta.url));
-if(archived)inputs['../../../platform/src/touch.mjs']=originalHash;
+if(archived){
+  inputs['../../../platform/src/touch.mjs']=originalHash;
+  // 당시 실행한 수집기의 원문을 대조한다. 새 기록에는 현재 수집기를 쓴다.
+  inputs['dev.mjs']=digest(read('terminal/dev-2026-12-29.mjs.txt'));
+}
 const load=file=>JSON.parse(readFileSync(file));
 const save=(file,obj)=>writeFileSync(file,JSON.stringify(obj,null,2)+'\n',{flag:'wx'});
 if(record){

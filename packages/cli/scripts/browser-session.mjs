@@ -52,7 +52,7 @@ export async function browserSession(prefix,open,observe,cleanup=[],onInterrupt,
   try {
     assert.ok(!(await listed()),'사용 중인 브라우저 세션입니다');
     signal.throwIfAborted();
-    const args=await open();
+    const args=await open(signal);
     signal.throwIfAborted();
     opening=true;
     await command(...args);
