@@ -1,0 +1,21 @@
+AssertionError [ERR_ASSERTION]: line-breaks
+actual: [ 'open', 'returned' ],
+expected: [ 'list', 'open', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: text-transform
+actual: [ 'open', 'returned' ],
+expected: [ 'list', 'open', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: page-scroll
+actual: [ 'open', 'returned' ],
+expected: [ 'list', 'open', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: scroll-boxes
+actual: [ 'open', 'returned' ],
+expected: [ 'list', 'open', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: absolute-boxes
+actual: [ 'open', 'returned' ],
+expected: [ 'list', 'open', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: root-html-color-filters
+actual: [ 'set', 'returned' ],
+expected: [ 'list', 'set', 'returned', 'close', 'list' ],
+AssertionError [ERR_ASSERTION]: root-html-clip-path
+actual: [ 'set', 'returned' ],
+expected: [ 'list', 'set', 'returned', 'close', 'list' ],

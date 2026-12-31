@@ -1,6 +1,6 @@
 // 문자 두 개 사이에서 줄이 나뉘는지를 Chrome 159로 재서 저장된 자료와 비교한다. 폴더를 주면 그곳에 저장한다.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { cssSession } from './agent-session.mjs';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { read } from './flex-grid-width-checks.mjs';
@@ -52,17 +52,11 @@ function measure(chars, contexts, modes) {
   return rows;
 }
 
-const browser = (args, input) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-  ['--session', 'spinon-line-breaks-' + process.pid, ...args],
-  { encoding: 'utf8', input, timeout: 60_000, maxBuffer: 4 * 1024 * 1024 });
-let rows;
-try {
-  browser(['open', 'about:blank']);
-  assert.match(JSON.parse(browser(['eval', 'navigator.userAgent'])), /Chrome\/159\./);
-  const call = `(${measure})(${[chars, contexts, modes].map(value => JSON.stringify(value)).join(',')})`;
-  rows = JSON.parse(browser(['eval', '--stdin'], call));} finally {
-  browser(['close']);
-}
+const rows = await cssSession('line-breaks', () => ['open', 'about:blank'], async call => {
+  assert.match(JSON.parse(await call('eval', 'navigator.userAgent')), /Chrome\/159\./);
+  const source = '(' + measure + ')(' + [chars, contexts, modes].map(value => JSON.stringify(value)).join(',') + ')';
+  return JSON.parse(await call('eval', source));
+}, { maxBuffer: 4 * 1024 * 1024 });
 
 // 첫 줄에는 글자를, 그다음 줄마다 속성값, 앞뒤 문맥, 앞 글자, 공백을 뺀 뒤 글자마다 줄이 나뉘는지를 적는다.
 const hex = bits => bits.match(/.{1,4}/g).map(part => parseInt(part.padEnd(4, '0'), 2).toString(16)).join('');

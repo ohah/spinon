@@ -9,11 +9,11 @@ import {watchInterrupt} from './dev-interrupt.mjs';
 
 const execute=promisify(execFile);
 
-export async function browserSession(prefix,open,observe,cleanup=[],onInterrupt){
+export async function browserSession(prefix,open,observe,cleanup=[],onInterrupt,{timeout=30000,maxBuffer=1024*1024}={}){
   const name=prefix+'-'+randomUUID();
   const {PATH,HOME,USER,TMPDIR}=process.env;
   const bin=process.env.AGENT_BROWSER_BIN||'agent-browser';
-  const run=async(...args)=>(await execute(bin,args,{env:{PATH,HOME,USER,TMPDIR},timeout:30000})).stdout;
+  const run=async(...args)=>(await execute(bin,args,{env:{PATH,HOME,USER,TMPDIR},timeout,maxBuffer})).stdout;
   const command=(...args)=>run('--session',name,...args);
   async function listed(){
     let reply;

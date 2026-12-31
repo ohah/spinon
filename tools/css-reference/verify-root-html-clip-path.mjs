@@ -1,8 +1,7 @@
 // 기본 앱에서 쓰는 문서와 스크립트를 같은 순서로 열고 색과 입력 대상을 확인한다.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cssSession } from './agent-session.mjs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
@@ -10,9 +9,6 @@ import { decodeRgbaPng } from './read-png-rgba.mjs';
 const name = 'root-html-clip-path';
 const html = new URL('../../tests/fixtures/css/c23/' + name + '.html', import.meta.url);
 const script = read('tests/fixtures/css/c23/' + name + '-update.js');
-const dir = mkdtempSync(join(tmpdir(), 'spinon-clip-'));
-const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-  ['--session', 'spinon-filters-' + process.pid, '--allow-file-access', ...args], { encoding: 'utf8', timeout: 30000 }).trim();
 
 const xs = [5, 15, 27, 41, 51, 63, 75, 89, 99], ys = [5, 10, 20, 32, 43, 54, 59];
 const colors = { a: [46, 113, 151], d: [245, 158, 81], o: [215, 227, 238] };
@@ -40,19 +36,18 @@ function measure(xs, ys) {
   });
 }
 
-try {
-  call('set', 'viewport', '360', '520');
-  call('open', html.href);
-  const agent = JSON.parse(call('eval', 'navigator.userAgent')).match(/Chrome\/\d+/)[0];
+await cssSession('root-html-clip-path', () => ['--allow-file-access', 'set', 'viewport', '360', '520'], async (call, dir) => {
+  await call('open', html.href);
+  const agent = JSON.parse(await call('eval', 'navigator.userAgent')).match(/Chrome\/\d+/)[0];
   assert.equal(agent, 'Chrome/159');
   const reference = { agent, xs, ys, colors, inputSha256: sha(readFileSync(html)), updateSha256: sha(script) };
   for (const state of ['initial', 'changed']) {
-    if (state === 'changed') call('eval', script.toString());
-    call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
-    const cases = JSON.parse(call('eval', '(' + measure.toString() + ')([' + xs + '],[' + ys + '])'));
+    if (state === 'changed') await call('eval', script.toString());
+    await call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
+    const cases = JSON.parse(await call('eval', '(' + measure.toString() + ')([' + xs + '],[' + ys + '])'));
     assert.equal(cases.length, 12);
     const image = join(dir, state + '.png');
-    call('screenshot', image);
+    await call('screenshot', image);
     const screen = decodeRgbaPng(readFileSync(image));
     assert.deepEqual([screen.width, screen.height], [360, 520]);
     reference[state] = cases.map(({ box, rows }, i) => {
@@ -72,8 +67,8 @@ try {
   for (const position of ['absolute', 'fixed']) {
     const body = '<div style="margin-left:20px;width:60px;height:60px;clip-path:inset(0 0 0 10px)">' +
       '<div style="position:' + position + ';top:0;left:0;width:40px;height:40px;background:red"></div></div>';
-    call('eval', 'document.head.replaceChildren(); document.body.style.margin="0"; document.body.innerHTML=' + JSON.stringify(body));
-    const hits = call('eval', '[22,34,46].map(x => document.elementFromPoint(x,15) === document.querySelector("div div"))');
+    await call('eval', 'document.head.replaceChildren(); document.body.style.margin="0"; document.body.innerHTML=' + JSON.stringify(body));
+    const hits = await call('eval', '[22,34,46].map(x => document.elementFromPoint(x,15) === document.querySelector("div div"))');
     assert.deepEqual(JSON.parse(hits), [false, true, false], position);
   }
   if (process.argv.includes('--print')) {
@@ -82,6 +77,4 @@ try {
     assert.deepEqual(reference, JSON.parse(read('tests/fixtures/css/references/' + name + '.json')));
     console.log(agent, '두 상태의 도형과 입력 대상 일치');
   }
-} finally {
-  try { call('close'); } finally { rmSync(dir, { recursive: true, force: true }); }
-}
+}, { timeout: 30_000, maxBuffer: 1024 * 1024 });

@@ -1,0 +1,51 @@
+[
+  {
+    "file": "tools/css-reference/verify-line-breaks.mjs",
+    "code": 0,
+    "stdout": "Chrome 159 · 글자 쌍 121200개\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-text-transform.mjs",
+    "code": 0,
+    "stdout": "Chrome 159 · 대소문자를 바꾼 문단 834 개\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-page-scroll.mjs",
+    "code": 0,
+    "stdout": "Chrome 159 · 스크롤 범위 305 가지 · 넘친 문서 266 가지\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-scroll-boxes.mjs",
+    "code": 0,
+    "stdout": "Chrome 159 · 스크롤 상자 564 개 · 움직이는 상자 365 개\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-root-html-color-filters.mjs",
+    "code": 0,
+    "stdout": "Chrome/159 두 상태의 색과 입력 90점 일치\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-root-html-clip-path.mjs",
+    "code": 0,
+    "stdout": "Chrome/159 두 상태의 도형과 입력 대상 일치\n",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "tools/css-reference/verify-absolute-boxes.mjs",
+    "code": 0,
+    "stdout": "Chrome 159 · 글 사이의 자리 868 가지 · 화면 기준 59 가지 · html과 body 8 가지\n",
+    "before": [],
+    "after": []
+  }
+]

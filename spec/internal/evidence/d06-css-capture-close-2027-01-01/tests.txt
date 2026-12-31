@@ -1,0 +1,22 @@
+✔ line-breaks 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (410.566625ms)
+✔ text-transform 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (587.352375ms)
+✔ page-scroll 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (611.954791ms)
+✔ scroll-boxes 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (386.126791ms)
+✔ absolute-boxes 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (383.289042ms)
+✔ root-html-color-filters 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (351.647458ms)
+✔ root-html-clip-path 첫 명령에 늦게 응답해도 전용 세션을 닫는다 (413.719ms)
+✔ SIGINT 관찰 중 정리와 신호 전달 (410.496042ms)
+✔ SIGHUP 관찰 중 정리와 신호 전달 (407.070959ms)
+✔ open 실패를 숨기지 않고 정리한다 (323.559375ms)
+✔ eval 실패를 숨기지 않고 정리한다 (353.927792ms)
+✔ close 실패를 숨기지 않고 정리한다 (359.500167ms)
+✔ 응답 파싱 실패를 숨기지 않고 정리한다 (348.343334ms)
+
+ℹ tests 134
+ℹ suites 0
+ℹ pass 134
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59932.682708

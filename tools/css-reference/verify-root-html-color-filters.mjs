@@ -1,8 +1,7 @@
 // 기본 앱에서 쓰는 문서와 스크립트를 같은 순서로 열고 색과 입력 대상을 확인한다.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cssSession } from './agent-session.mjs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { read, sha } from './flex-grid-width-checks.mjs';
 import { decodeRgbaPng } from './read-png-rgba.mjs';
@@ -10,9 +9,6 @@ import { decodeRgbaPng } from './read-png-rgba.mjs';
 const name = 'root-html-color-filters';
 const html = new URL('../../tests/fixtures/css/c23/' + name + '.html', import.meta.url);
 const script = read('tests/fixtures/css/c23/' + name + '-update.js');
-const dir = mkdtempSync(join(tmpdir(), 'spinon-color-filters-'));
-const call = (...args) => execFileSync(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-  ['--session', 'spinon-filters-' + process.pid, '--allow-file-access', ...args], { encoding: 'utf8', timeout: 30000 }).trim();
 
 function measure() {
   const articles = [...document.querySelectorAll('article')];
@@ -28,19 +24,18 @@ function measure() {
   });
 }
 
-try {
-  call('set', 'viewport', '360', '520');
-  call('open', html.href);
-  const agent = JSON.parse(call('eval', 'navigator.userAgent')).match(/Chrome\/\d+/)[0];
+await cssSession('root-html-color-filters', () => ['--allow-file-access', 'set', 'viewport', '360', '520'], async (call, dir) => {
+  await call('open', html.href);
+  const agent = JSON.parse(await call('eval', 'navigator.userAgent')).match(/Chrome\/\d+/)[0];
   assert.equal(agent, 'Chrome/159');
   const reference = { agent, inputSha256: sha(readFileSync(html)), updateSha256: sha(script) };
   for (const state of ['initial', 'changed']) {
-    if (state === 'changed') call('eval', script.toString());
-    call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
-    const cases = JSON.parse(call('eval', '(' + measure.toString() + ')()'));
+    if (state === 'changed') await call('eval', script.toString());
+    await call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
+    const cases = JSON.parse(await call('eval', '(' + measure.toString() + ')()'));
     assert.equal(cases.length, 15);
     const image = join(dir, state + '.png');
-    call('screenshot', image);
+    await call('screenshot', image);
     const screen = decodeRgbaPng(readFileSync(image));
     assert.deepEqual([screen.width, screen.height], [360, 520]);
     reference[state] = cases.map(({ i, box, hits }) => {
@@ -51,12 +46,12 @@ try {
   }
   // 페이지로 번진 배경과 그 위에 있는 body 상자 안쪽을 따로 읽는다.
   for (const [target, rgb] of [['body', [255, 0, 0]], ['documentElement', [0, 255, 255]]]) {
-    call('eval', 'document.head.replaceChildren(); document.body.replaceChildren(); ' +
+    await call('eval', 'document.head.replaceChildren(); document.body.replaceChildren(); ' +
       'document.body.style.cssText="height:20px;background:red"; ' +
       'document.' + target + '.style.filter="invert(1)"');
-    call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
+    await call('eval', 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))');
     const image = join(dir, target + '.png');
-    call('screenshot', image);
+    await call('screenshot', image);
     const screen = decodeRgbaPng(readFileSync(image));
     for (const y of [15, 60]) assert.deepEqual(screen.getPixel(15, y).slice(0, 3), rgb);
   }
@@ -66,6 +61,4 @@ try {
     assert.deepEqual(reference, JSON.parse(read('tests/fixtures/css/references/' + name + '.json')));
     console.log(agent, '두 상태의 색과 입력 90점 일치');
   }
-} finally {
-  try { call('close'); } finally { rmSync(dir, { recursive: true, force: true }); }
-}
+}, { timeout: 30_000, maxBuffer: 1024 * 1024 });
