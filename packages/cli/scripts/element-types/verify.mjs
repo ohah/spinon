@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {handlers,checkBinaries,listenerRun} from './verify-handlers.mjs';
 
 function counts(data,expected){
   for(const [key,size] of Object.entries(expected)){
@@ -121,6 +122,7 @@ const inputs={
   attributes:{name:'html-attributes',check:attributes,extra:['element','input'],files:42,tests:[[6,3],[6,0],[64,0]]},
   address:{name:'link-address',check:address,extra:['attributes','element','input'],files:51,tests:[[6,3],[6,0],[67,0]]},
   relations:{name:'link-relations',check:relations,extra:['address','attributes'],files:50,tests:[[92,7],[92,0],[71,0]]},
+  handlers:{name:'event-handlers',check:handlers,extra:['click','relations'],files:58,tests:[[9,5],[9,0],[80,0],[6,0],[2,0]]},
   click:{name:'script-click',check:click,extra:['relations','address'],files:52,tests:[[10,4],[10,0],[75,0]]},
 };
 const environments=[['ios','iOS 26.2 Simulator arm64'],['android','Android API 37 AVD arm64-v8a']];
@@ -129,7 +131,8 @@ const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function verify(kind,dir){
   assert.ok(Object.hasOwn(inputs,kind));
   const {name,check,extra,files,tests}=inputs[kind];
-  const base=(kind==='click'?'j12-':'r01-')+name+'-2026-12-31';
+  const hasHandlers=kind==='handlers';
+  const base=(kind==='click'||hasHandlers?'j12-':'r01-')+name+'-2026-12-31';
   const raw=readFileSync(join(dir,'chrome.json'));
   const chrome=JSON.parse(raw);
   assert.equal(chrome.compat,'CSS1Compat');
@@ -143,16 +146,24 @@ function verify(kind,dir){
   assert.equal(sha256['spec/internal/evidence/'+base+'/chrome.json'],digest(raw));
   const fixture='examples/bootstrap/'+name+'.fixture.mjs';
   const main='packages/cli/scripts/element-types/'+(kind==='element'?'session':kind)+'.mjs';
-  for(const path of [fixture,main]){
+  const sources=[fixture,main];
+  if(hasHandlers){
+    sources.push('spikes/js-compat/listener-checks.inc','packages/cli/scripts/element-types/capture-handlers.mjs');
+    checkBinaries(JSON.parse(readFileSync(join(dir,'binaries.json'))),sha256);
+  }
+  for(const path of sources){
     assert.equal(sha256[path],digest(readFileSync(new URL('../../../../'+path,import.meta.url))),path);
   }
-  const bundles=[kind,kind,...extra].map(s=>s+'.js');
-  assert.deepEqual(platforms,environments.map(([platform,system])=>{
+  const order=hasHandlers?[kind,...extra,kind]:[kind,kind,...extra];
+  const bundles=order.map(s=>s+'.js');
+  assert.deepEqual(platforms,environments.map(([platform,system],i)=>{
     const exe=platform+'-session';
     for(const path of [exe,platform+'.gn',...bundles])assert.ok(Object.hasOwn(sha256,path),path);
-    return {system,runs:bundles.map(bundle=>({
+    const runs=bundles.map(bundle=>({
       argv:[exe,'--browser-apis',bundle],exit:0,stdout:'browser_apis=matched\n',
-    }))};
+    }));
+    if(hasHandlers)runs.push(listenerRun(platform,platforms[i].runs[runs.length]));
+    return {system,runs};
   }));
   const log=readFileSync(join(dir,'node.log'),'utf8');
   const summary=log.split('\n').filter(line=>/^ℹ (tests|pass|fail) /.test(line));

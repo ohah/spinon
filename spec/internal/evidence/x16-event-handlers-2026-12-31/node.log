@@ -1,0 +1,24 @@
+✖ HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않는 Chrome 기준을 거부한다 (2497.668208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2566.368834
+  AssertionError [ERR_ASSERTION]: handlers
+
+  0 !== 1
+
+      at TestContext.<anonymous> (tools/conformance/check.test.mjs:120:12)
+
+✔ HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않는 Chrome 기준을 거부한다 (5755.363417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5840.669708

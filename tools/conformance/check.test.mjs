@@ -95,7 +95,7 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   const html=strict.rows.find(r=>r.id==='SC-HTML-001');
   assert.deepEqual([html.paths.length,html.files,html.checks],[7,557,15]);
   const events=strict.rows.find(r=>r.id==='SC-EVENT-001');
-  assert.deepEqual([events.paths.length,events.files,events.checks],[4,151,4]);
+  assert.deepEqual([events.paths.length,events.files,events.checks],[5,155,5]);
   const styles=strict.rows.find(r=>r.id==='SC-CSSOM-001');
   assert.equal(styles.paths.length,23);
   assert.equal(styles.files,3149);
@@ -104,17 +104,17 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,112);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13357);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),194);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,113);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13361);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),195);
 });
 
 test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않는 Chrome 기준을 거부한다',t=>{
   const script='packages/cli/scripts/element-types/verify.mjs';
   const work=workspace(t);
-  const kinds=['element','attributes','address','relations','click'];
+  const kinds=['element','attributes','address','relations','click','handlers'];
   for(const kind of kinds){
-    const scenario=kind==='click'?'SC-EVENT-001':'SC-HTML-001';
+    const scenario=['click','handlers'].includes(kind)?'SC-EVENT-001':'SC-HTML-001';
     const row=catalog.find(r=>r.id===scenario);
     const match=row.commands.filter(([file,k])=>file===script&&k===kind);
     assert.equal(match.length,1,kind);
@@ -130,6 +130,19 @@ test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않
       assert.equal(run.status,expected,kind+' '+run.stderr.slice(-320));
     }
     check(0);
+    if(kind==='handlers'){
+      const original=read('binaries.json');
+      for(const change of [
+        rows=>{rows[0].symbols.CheckListeners=true;},rows=>{rows[1].strings['handler_cycles=24']=false;},
+        rows=>{rows[3].tableBytes=0;},rows=>{rows[2].bytes=-1;},rows=>rows.pop(),
+      ]){
+        const rows=JSON.parse(original);
+        change(rows);
+        writeFileSync(join(dir,'binaries.json'),JSON.stringify(rows));
+        check(1);
+      }
+      writeFileSync(join(dir,'binaries.json'),original);
+    }
     function rewrite(change,expected=1){
       const data=JSON.parse(chrome),history=JSON.parse(sessions);
       change(data,history);
@@ -149,6 +162,19 @@ test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않
       attributes:[d=>{d.cases[3][3]=false;},d=>{d.copies[0][1]=false;}],
       address:[d=>{d.addresses[8][3]=d.addresses[8][2];},d=>{d.changes[0][7]='https://example.org';}],
       relations:[d=>{d.supported[0][1]=false;},d=>{d.mutations[2][9].push('opener');},d=>{d.text[6][2]='';}],
+      handlers:[
+        d=>{d.fields[1][1]=d.fields[0][1];},d=>{d.fields.at(-1)[10]=false;},
+        d=>{d.fields.at(-2).at(-1)[0][3]='webkittransitionend';},d=>{d.fields[2][8]=false;},
+        d=>{d.fields[0][13][0][6]=true;},d=>{d.receivers[0][2]=true;},d=>d.values[0][3].push('객체'),
+        d=>d.order.reverse(),d=>d.changes.at(-1)[1].reverse(),d=>d.clicks.pop(),
+        d=>{d.cancelled[1][0][0]=true;},d=>d.nested.reverse(),
+        (_,s)=>s.platforms[0].runs.reverse(),(_,s)=>{s.platforms[1].runs[4].exit=1;},
+        (_,s)=>{s.platforms[0].runs[4].argv[0]='ios-session';},
+        (_,s)=>{s.platforms[1].runs[4].stdout=s.platforms[1].runs[4].stdout.replace('cleared=1','cleared=0');},
+        (_,s)=>{s.sha256['android-gc']=s.sha256['android-session'];},
+        (_,s)=>{s.sha256['ios-gc']=s.sha256['android-gc'];},
+        (_,s)=>{s.sha256['spikes/js-compat/listener-checks.inc']='0'.repeat(64);},
+      ],
       click:[
         d=>{d.events[0][6]=true;},d=>{d.elements[1][3]=2;},d=>{d.groups[4][2]=1;},
         d=>d.recursion.reverse(),d=>d.propagation[4][1].pop(),

@@ -446,5 +446,9 @@
   "spec/internal/evidence/j12-script-click-2026-12-31": {
     "files": 3,
     "sha256": "cef33508d3e28e10bcdafa6fd897404e06605cafe19cd5920007fbba5e866f0b"
+  },
+  "spec/internal/evidence/j12-event-handlers-2026-12-31": {
+    "files": 4,
+    "sha256": "3db0b8f224a3490376da9c30e96a1f78d2f8a1f0a2bebc2cbef4ef0506741916"
   }
 }

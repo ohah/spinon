@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-html-sessions-2026-12-31/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-event-handlers-2026-12-31/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -233,6 +233,8 @@ bun run test:conformance:dom --verify "$out"
 
 ### SC-EVENT-001 · JS 전파와 합성 입력
 
+2026-12-31 · [처리기 프로퍼티](internal/evidence/j12-event-handlers-2026-12-31/README.md)의 세 대상별 필드 321개, 대입과 교체·해제, 취소, 전파 순서와 두 모바일의 메모리 회수 검사를 [실행 기록](internal/evidence/x16-event-handlers-2026-12-31/README.md)으로 대조한다.
+
 2026-12-31 · [스크립트 클릭](internal/evidence/j12-script-click-2026-12-31/README.md)에서 아홉 요소의 이벤트 필드와 비활성 상태, 첫 legend의 예외, 중첩 호출과 전파 순서를 [세션 기록](internal/evidence/x16-html-sessions-2026-12-31/README.md)과 함께 재검사한다. 클릭을 요청하면 신뢰되지 않은 이벤트가 발생한다. 이 입력으로 OS 터치와 기본 탐색을 판정하지 않는다.
 
 버전 `0.1.0-draft` · X16, J12 · [0002](0002-ui-tree-events.md). [리스너 전파](internal/evidence/j12-dom-events-2026-12-28/README.md) 18행, [사용자 정의 이벤트](internal/evidence/j12-custom-event-2026-12-29/README.md) 26행, [키보드와 포인터](internal/evidence/j12-input-events-2026-12-29/README.md) 37행이다. 등록 해제·취소·중첩·재전송과 프로퍼티 변환을 대조한다. 묶음 입력은 루프백의 보안 컨텍스트에서 얻는다. 실제 OS 키·포인터와 교체 도중의 탭 판정은 별개다.
@@ -301,6 +303,8 @@ bun run test:conformance:dom --verify "$out"
 
 2026-12-31 · [필수 값 누락과 invalid 이벤트](internal/evidence/x16-validity-2026-12-31/README.md)를 SC-KEYBOARD-001에 추가했다. 16개 경로에서 4,363개 파일을 19개 검사로 확인한다.
 
-2026-12-31 · [요소와 클릭의 세션 기록](internal/evidence/x16-html-sessions-2026-12-31/README.md)을 SC-HTML-001과 SC-EVENT-001에 추가했다. 전체 112개 경로에서 파일 13,357개를 194개 검사로 확인한다.
+2026-12-31 · [요소와 클릭의 세션 기록](internal/evidence/x16-html-sessions-2026-12-31/README.md)을 SC-HTML-001과 SC-EVENT-001에 추가했다. 당시 112개 경로에서 파일 13,357개를 194개 검사로 확인했다.
+
+2026-12-31 · [이벤트 처리기 기록](internal/evidence/x16-event-handlers-2026-12-31/README.md)을 SC-EVENT-001에 추가했다. 전체 113개 경로에서 파일 13,361개를 195개 검사로 확인한다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

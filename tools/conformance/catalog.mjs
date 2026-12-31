@@ -139,6 +139,10 @@ export const catalog=[
       paths.push(click);
       scope+=' 및 HTML 클릭의 비활성 상태, 신뢰 여부와 재진입';
       commands.push([cli+'element-types/verify.mjs','click',click]);
+      const handlers=proof('j12-event-handlers-2026-12-31');
+      paths.push(handlers);
+      scope+=' 및 이벤트 처리기 대입·교체·취소와 참조 회수';
+      commands.push([cli+'element-types/verify.mjs','handlers',handlers]);
     }
     if(id==='SC-QUERY-001'){
       addRun('j10-namespace-2026-12-29','namespaces',['clone','children','descendants'],
