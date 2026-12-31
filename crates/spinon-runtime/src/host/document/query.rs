@@ -209,11 +209,9 @@ fn read_query(
             if let Some(value) = bridge.edited_value(query.node_id) {
                 result.exists = 1;
                 output.extend_from_slice(value);
-            } else if bridge
-                .input_element(query.node_id)
-                .is_some_and(|el| el.has_trimmed_input_default())
-            {
-                result.value = 1;
+            } else if let Some(el) = bridge.input_element(query.node_id) {
+                result.value = i32::from(el.has_trimmed_input_default())
+                    + i32::from(el.has_trimmed_email_list());
             }
         }
         QUERY_INPUT_VALUE => {

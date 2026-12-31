@@ -158,3 +158,73 @@ fn url_padding_is_reusable_in_the_same_batch_but_not_after_rejection() {
     b.collect_unreachable(&[]).unwrap();
     assert_eq!(b.string_units, 0);
 }
+
+#[test]
+fn email_list_releases_only_actual_padding_and_rejects_invalid_writes() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field(), attr("type", "tel"), attr("multiple", "")])
+        .unwrap();
+    b.set_input_value(1, text(" a@b  ,  c@d "), 0, 0).unwrap();
+    let original = b.string_units;
+    let saved = b.snapshot();
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS;
+    assert!(
+        b.commit(&[
+            attr("type", "url"),
+            attr("type", "email"),
+            attr("id", "abc")
+        ])
+        .is_err()
+    );
+    assert_eq!(b.snapshot(), saved);
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    b.commit(&[attr("type", "url"), attr("type", "email"), attr("id", "ab")])
+        .unwrap();
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    assert_eq!(b.edited_value(1), Some(text("a@b,c@d").as_slice()));
+    assert_eq!(range(&b), [None; 3]);
+    let saved = b.snapshot();
+    b.string_units = original;
+    for value in [" a@b", "a@b ", "a@b ,c@d", "a@b, c@d", "a@b,\nc@d"] {
+        assert!(
+            b.commit(&[Op::SetInputValue {
+                node: 1,
+                value: text(value)
+            }])
+            .is_err()
+        );
+        assert_eq!(b.snapshot(), saved);
+        assert_eq!(b.string_units, original);
+    }
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}
+
+#[test]
+fn email_multiple_preserves_clean_default_until_the_attribute_is_written() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    let raw = "  a@b , c@d\n ";
+    b.commit(&[field(), attr("type", "email"), attr("value", raw)])
+        .unwrap();
+    let size = b.string_units;
+    let saved = b.snapshot();
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS - 14;
+    assert!(b.commit(&[attr("multiple", "")]).is_err());
+    assert_eq!(b.snapshot(), saved);
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS - 14);
+    b.string_units = size;
+    let remove = Op::RemoveAttribute {
+        node: 1,
+        name: "multiple".into(),
+    };
+    b.commit(std::slice::from_ref(&remove)).unwrap();
+    assert!(b.edited_value(1).is_none());
+    b.commit(&[attr("multiple", "")]).unwrap();
+    assert_eq!(b.string_units, size + 15);
+    b.commit(&[remove]).unwrap();
+    b.commit(&[attr("value", "next")]).unwrap();
+    assert_eq!(b.string_units, size + 7 + 4 - raw.len());
+    assert_eq!(b.edited_value(1), Some(text("a@b,c@d").as_slice()));
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}

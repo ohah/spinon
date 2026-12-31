@@ -1,0 +1,12 @@
+초기 구현 검사
+---- host::document::query::validity_tests::unknown_constraints_do_not_claim_a_valid_text_input stdout ----
+assertion `left == right` failed
+  left: (0, 1)
+ right: (0, 0)
+test result: FAILED. 107 passed; 1 failed; 0 ignored; 0 measured; 753 filtered out; finished in 1.05s
+
+ℹ fail 2
+test at element-types.test.ts:60:1
+  Error: 예상하지 않은 조회 7
+test at element-types.test.ts:68:1
+  Error: 예상하지 않은 조회 7

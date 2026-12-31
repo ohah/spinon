@@ -315,6 +315,28 @@ address.checkValidity() // true
 
 주소에 접속하거나 안전성을 판정하지 않는다. 예를 들어 메일 주소에 쓰는 `mailto:`도 URL이 될 수 있다. HTTP 요청에 필요한 스킴과 호스트는 해당 API에서 별도로 제한한다. 모바일 OS 키보드와 폼 전송은 이 예제의 범위 밖이다.
 
+## 이메일 주소와 목록 검사
+
+2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#이메일-입력과-주소-목록) · [Chrome과 모바일 V8 비교](../internal/evidence/c20-email-validity-2027-01-01/README.md)
+
+직접 만든 DOM 입력으로 이메일 주소 형식을 확인할 수 있다. 여러 주소를 허용하면 쉼표로 구분하고 각 주소 양 끝의 HTML 공백을 없앤다.
+
+```js
+const recipients = document.createElement('input')
+recipients.multiple = true
+recipients.type = 'email'
+recipients.value = ' a@example.org , b@example.org '
+console.log(recipients.value) // a@example.org,b@example.org
+console.log(recipients.checkValidity()) // true
+recipients.value = 'a@example.org,'
+console.log(recipients.validity.typeMismatch) // true
+console.log(recipients.matches(':invalid')) // true
+```
+
+빈 항목을 포함한 목록은 형식 오류다. 전체가 빈 값이면 형식 오류는 없고 필수 입력에서만 값 누락이 된다. 앱의 오류 문구가 없으면 모바일은 형식 오류에 “이메일 주소를 입력하세요.”를 표시할 수 있도록 반환한다. 웹의 안내 문구는 브라우저와 언어에 따라 다르다.
+
+이메일 입력에서 `multiple`을 쓰거나 제거하면 현재 값은 이후 `defaultValue`를 바꿔도 유지된다. 기본값을 계속 따르게 하려면 예제처럼 이메일 종류를 지정하기 전에 목록 여부를 정한다. 문자 선택 범위를 지정하면 `InvalidStateError`가 발생한다. 검사 대상은 ASCII 주소 형식으로 한정한다. 주소의 수신 가능성은 확인하지 않는다. 모바일 문서 앱의 [키보드 종류](#키보드-선택)는 별도 설정이다.
+
 ## 편집 가능 여부와 안내 문구
 
 2026-12-30 · 0.1.0-draft · [입력 처리 규칙](../internal/0109-document-controls.md#편집-가능-여부와-안내-문구) · [화면과 조회 결과](../internal/evidence/c20-editor-eligibility-2026-12-30/README.md)

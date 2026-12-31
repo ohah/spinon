@@ -39,7 +39,9 @@ R"SPINONJS(
       if (!(result.value & validationCandidate)) return "";
       if (result.value & customErrorFlag) return result.text;
       if (result.value & missingValue) return "이 입력란을 작성하세요.";
-      return result.value & typeMismatchFlag ? "URL을 입력하세요." : "";
+      if (!(result.value & typeMismatchFlag)) return "";
+      return asciiLower(exactAttributeValue(this, "type") || "") === "email"
+        ? "이메일 주소를 입력하세요." : "URL을 입력하세요.";
     },
     setCustomValidity(error) {
       const id = inputId(this);

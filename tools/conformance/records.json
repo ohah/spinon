@@ -470,5 +470,9 @@
   "spec/internal/evidence/c20-url-validity-2027-01-01": {
     "files": 4,
     "sha256": "0b20a3752b2042a2709bcf2a11a2b12e3619701eea73b78aaf75c872d63b52b5"
+  },
+  "spec/internal/evidence/c20-email-validity-2027-01-01": {
+    "files": 4,
+    "sha256": "d036778a823ccddb380f051aca41073bc32de7d206753fd47b4807ee6f20d606"
   }
 }

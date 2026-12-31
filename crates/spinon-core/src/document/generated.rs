@@ -143,7 +143,7 @@ fn anonymous_element() -> HostElement {
         states: BTreeSet::new(),
         selection: None,
         input_value: None,
-        trimmed_input_default: false,
+        input_trim: Default::default(),
         custom_validity: None,
         stylesheet: None,
     }

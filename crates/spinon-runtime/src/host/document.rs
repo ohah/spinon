@@ -105,6 +105,8 @@ struct NodeStringUsage {
     input_value_units: usize,
     // 주소로 바꾸면 이미 집계한 현재 값에서 이만큼 빠진다.
     input_padding_units: usize,
+    list_padding_units: usize,
+    email: bool,
     custom_validity_units: usize,
     sheet_units: usize,
     media_units: usize,
@@ -112,6 +114,19 @@ struct NodeStringUsage {
 }
 
 impl NodeStringUsage {
+    // 목록의 공백에는 양 끝 공백도 포함된다. 단계적으로 전환해도 한 번씩만 뺀다.
+    fn trim_input(&mut self, total: &mut usize, list: bool) {
+        let removed = if list {
+            self.list_padding_units
+        } else {
+            self.input_padding_units
+        };
+        self.input_padding_units = 0;
+        self.list_padding_units -= removed;
+        self.input_value_units -= removed;
+        *total -= removed;
+    }
+
     fn total_units(&self) -> Option<usize> {
         self.base_units
             .checked_add(self.text_units)

@@ -1,5 +1,6 @@
 //! HTML 폼 컨트롤에서 스타일이 읽는 상태입니다.
 
+mod email_input;
 mod url_input;
 
 use selectors::Element as _;
@@ -172,9 +173,7 @@ impl<'a> StyloElement<'a> {
             return None;
         }
         let kind = self.html_attribute("type").unwrap_or_default();
-        if ["number", "email"]
-            .iter()
-            .any(|name| kind.eq_ignore_ascii_case(name))
+        if kind.eq_ignore_ascii_case("number")
             || self.html_attribute("pattern").is_some()
             || self.html_attribute("minlength").is_some()
         {
@@ -186,21 +185,27 @@ impl<'a> StyloElement<'a> {
                 .any(|parent| parent.is_html("datalist"));
         let element = self.host_element()?;
         let required = editable && self.html_attribute("required").is_some();
-        let (value_missing, type_mismatch) = if kind.eq_ignore_ascii_case("url") {
-            // OS 편집기는 text에만 연결된다. 편집 도중 종류가 바뀌면
-            // 이전에 저장한 주소로 새 값의 형식을 판정하지 않는다.
-            if self
-                .view
-                .editing
-                .is_some_and(|edit| Some(edit.element) == self.handle())
-            {
-                return None;
-            }
-            let value = element.current_input_value()?;
-            (required && value.is_empty(), url_input::mismatch(&value))
-        } else {
-            (required && self.input_value_is_empty(), false)
-        };
+        let (value_missing, type_mismatch) =
+            if kind.eq_ignore_ascii_case("url") || element.is_email_input() {
+                // OS 편집기는 text에만 연결된다. 편집 도중 종류가 바뀌면
+                // 이전에 저장한 주소로 새 값의 형식을 판정하지 않는다.
+                if self
+                    .view
+                    .editing
+                    .is_some_and(|edit| Some(edit.element) == self.handle())
+                {
+                    return None;
+                }
+                let value = element.current_input_value()?;
+                let mismatch = if element.is_email_input() {
+                    email_input::mismatch(&value, self.html_attribute("multiple").is_some())
+                } else {
+                    url_input::mismatch(&value)
+                };
+                (required && value.is_empty(), mismatch)
+            } else {
+                (required && self.input_value_is_empty(), false)
+            };
         Some(TextValidity {
             will_validate,
             value_missing,

@@ -219,7 +219,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 
 [스타일 엔진](../../crates/spinon-style/src/stylo_dom/form_controls.rs)의 text_validity는 HTML input에 대해 검사 대상 여부와 필수 값 누락, 주소 형식 오류, [앱이 지정한 오류](evidence/c20-custom-validity-2026-12-31/README.md)를 따로 구한다. :valid와 :invalid는 검사 대상만 선택한다. 검사 대상에서 오류가 없으면 :valid, 하나라도 있으면 :invalid에 일치한다. :required는 오류와 무관하다.
 
-- 문서 앱은 한 줄 텍스트 입력을 사용한다. 스타일과 직접 만든 DOM은 text, search, tel, password, url, 종류를 생략했거나 알 수 없어 text로 처리하는 경우를 다룬다. pattern이나 minlength가 있거나 다른 종류이면 이 판정을 제공하지 않으며 두 선택자 모두 일치하지 않는다. OS 편집기 종류가 늘어나지는 않는다. 프로그램으로 긴 값을 지정해도 maxlength로 유효성 오류를 만들지 않는다. 편집기의 [입력 길이 제한](../api/html-observations.md#한-줄-입력의-길이-제한)은 별개로 동작한다.
+- 문서 앱은 한 줄 텍스트 입력을 사용한다. 스타일과 직접 만든 DOM은 text, search, tel, password, url, email, 종류를 생략했거나 알 수 없어 text로 처리하는 경우를 다룬다. pattern이나 minlength가 있거나 다른 종류이면 이 판정을 제공하지 않으며 두 선택자 모두 일치하지 않는다. OS 편집기 종류가 늘어나지는 않는다. 프로그램으로 긴 값을 지정해도 maxlength로 유효성 오류를 만들지 않는다. 편집기의 [입력 길이 제한](../api/html-observations.md#한-줄-입력의-길이-제한)은 별개로 동작한다.
 - readonly, disabled, 비활성 fieldset 아래의 입력은 검사와 값 누락에서 모두 제외한다. 첫 legend의 자손은 기존 예외를 따른다. datalist 아래의 편집 가능한 필수 입력은 비어 있으면 값 누락이지만 검사 대상에서 제외한다. 이 경우 valid는 거짓이고 checkValidity()는 이벤트 없이 참이다.
 - [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 25번은 입력의 연결 키, 인덱스 0, 빈 이름을 받는다. 지원하는 입력이면 exists는 1이고 value의 비트 0은 검사 대상, 비트 1은 값 누락, 비트 2는 앱 오류, 비트 3은 형식 오류다. 결과 문자열은 없다. 26번은 같은 인수와 판정에 검사 대상인 입력의 앱 오류 문구를 더한다. 오류가 없거나 검사 대상에서 제외됐으면 빈 문자열이다. 지원하지 않는 요소나 조건이면 exists는 0이다. 잘못된 키와 인수는 거절한다. [조회 경로](../../crates/spinon-style/src/stylo_dom/query.rs)는 분리한 입력도 그 트리의 조상부터 읽는다. 편집 중인 노드에만 현재 값이 비었는지를 사용하며 문서나 선택을 쓰지 않는다.
 - [입력 오류 변경](../../crates/spinon-runtime/src/host/document/custom_validity.rs) 14번은 DOM 작성자 0이 단독으로 보낸 노드와 UTF-16 문구를 받는다. 한 번에 1,048,576단위 이하를 받으며 CRLF와 단독 CR은 LF로 바꾼다. NUL과 짝 없는 서로게이트를 보존한다. 정규화한 길이를 문서의 총 16,777,216단위 안에 포함하고 교체·해제·노드 회수 때 반영한다. 실패하면 이전 상태를 유지한다.
@@ -230,9 +230,24 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 
 2027-01-01 · 0.1.0-draft · [기준](../../plan/c20-url-validity.md) · [세션 비교](evidence/c20-url-validity-2027-01-01/README.md) · [앱 예제](../api/html-observations.md#주소-입력의-형식-확인)
 
-- type이 ASCII 대소문자 구분 없이 url이면 줄바꿈 제거와 양 끝 HTML 공백 보정을 거친 현재 값으로 [주소 형식](../../crates/spinon-style/src/stylo_dom/form_controls/url_input.rs)을 검사한다. 비어 있으면 typeMismatch는 거짓이다. 지원하는 다른 문자열 입력도 거짓이다. 비어 있지 않은 주소는 기준 URL 없이 해석한다. 문자열을 덮어쓰거나 네트워크 요청을 보내지 않는다.
+- type이 ASCII 대소문자 구분 없이 url이면 줄바꿈 제거와 양 끝 HTML 공백 보정을 거친 현재 값으로 [주소 형식](../../crates/spinon-style/src/stylo_dom/form_controls/url_input.rs)을 검사한다. 비어 있으면 typeMismatch는 거짓이다. 이메일과 URL을 제외한 지원 문자열 입력도 거짓이다. 비어 있지 않은 주소는 기준 URL 없이 해석한다. 문자열을 덮어쓰거나 네트워크 요청을 보내지 않는다.
 - Chrome 159에서 본 호스트 공백을 처리하기 위해 국제 도메인 이름 검사만 실패하면 일반 공백, U+00A0, U+3000과 %20을 밑줄로 바꾼 사본을 다시 파싱한다. 포트와 IP도 재검사한다. 계층 경로의 짝 없는 서로게이트는 오류다. 이 호환 처리는 유효성 조회에만 쓰며 이동·요청·허용 목록에 사용할 주소를 제공하지 않는다. 전체 브라우저의 URL 문법 일치는 미검증이다.
 - 형식 오류가 있으면 valid는 거짓이다. 검사 대상이면 앱 문구가 우선하고 형식 오류만 남으면 기본 문구를 V8에서 반환한다. 검사에서 제외되면 형식 오류를 보존하되 두 선택자에서 빠지고 메시지도 숨긴다. 앱 렌더러의 OS 편집기는 계속 text만 받는다. 편집 중인 노드가 url로 바뀌어 새 값의 형식을 알 수 없는 동안은 미지원으로 처리한다.
+
+## 이메일 입력과 주소 목록
+
+2027-01-01 · 0.1.0-draft · [기준](../../plan/c20-email-validity.md) · [세션 비교](evidence/c20-email-validity-2027-01-01/README.md) · [앱 예제](../api/html-observations.md#이메일-주소와-목록-검사)
+
+- [한 줄 입력](../../crates/spinon-core/src/document/input.rs)은 email에서 CR·LF를 제거하고 양 끝의 HTML 공백을 뺀다. multiple이 있으면 쉼표마다 같은 보정을 한다. 구분자는 유지한다. 변경 15는 보정이 끝난 값만 받는다. 문자 위치 선택과 OS 편집기 연결은 제공하지 않는다.
+- [단일 주소](../../crates/spinon-style/src/stylo_dom/form_controls/email_input.rs)는 @ 앞에 ASCII 영숫자 또는 아래 기호가 한 글자 이상 있어야 한다. 뒤에는 점으로 구분한 1~63자의 ASCII 영숫자와 하이픈을 쓰며 하이픈은 각 부분의 양 끝에 올 수 없다. 하이픈, 점이나 @를 다른 유니코드 문자로 바꾸지 않는다. 도메인 조회와 국제화 주소 변환은 하지 않는다.
+
+```text
+.!#$%&'*+/=?^_`{|}~-
+```
+
+- [조회 25·26](#유효성-조회와-검사)의 형식 오류 비트는 비어 있지 않은 값에서 단일 주소 검사에 실패하면 켠다. 목록은 한 항목이라도 비었거나 틀리면 켠다. 빈 값 자체는 필수 여부로만 판정한다. 앱 오류를 우선하고 형식 오류 안내는 “이메일 주소를 입력하세요.”다. OS 편집 중 종류가 바뀌어 값을 확인할 수 없거나 pattern·minlength가 있으면 유효성을 제공하지 않는다.
+- [변경 묶음](../../crates/spinon-runtime/src/host/document/batch.rs)에서 일반 DOM이 기존 이메일 입력의 multiple을 한 건 쓰거나 실제로 제거하면 보정된 현재 값을 기본값과 독립시킨다. 값과 속성 비용을 한 번에 검사한다. 초기 속성 묶음과 복제는 이 직접 편집이 아니다. 이미 편집한 값은 종류와 목록을 바꿀 때 실제 제거된 공백만큼 보유량에서 한 번만 뺀다.
+- [현재 값 조회](../../crates/spinon-runtime/src/host/document/query.rs) 인덱스 2에서 exists가 0이면 value 0은 줄바꿈 처리만, 1은 바깥 공백 보정, 2는 항목별 보정을 뜻한다. [복제](../../native/v8/src/spinon_dom_clone.inc) 시 원래 종류와 multiple 유무를 복원한다. 복제 뒤에도 초기값을 따르는 상태를 유지한다. 다른 종류로 바꿀 때 이미 보정된 값은 유지하되 hidden·file 등 다른 값 모드로 넘어갈 때의 전체 변환은 보장하지 않는다.
 
 ## 편집 가능 여부와 안내 문구
 

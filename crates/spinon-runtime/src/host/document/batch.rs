@@ -4,7 +4,7 @@ use super::{
     SpinonDocumentReceipt,
 };
 use spinon_core::{
-    AttributeName, DocumentChangeBatch, DocumentOperation, DocumentReceipt, DomString,
+    AttributeName, DocumentChangeBatch, DocumentOperation, DocumentReceipt, DomString, HostElement,
     HostNodeHandle, HostParent,
 };
 use std::collections::BTreeMap;
@@ -37,6 +37,13 @@ impl HostDocumentBridge {
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);
         }
+        // 앱이 이미 만든 이메일 입력에서 multiple을 쓰면 같은 값도 편집으로 남는다.
+        // 초기 속성을 한꺼번에 붙이는 렌더러와 복제본은 원문의 상태를 그대로 따른다.
+        if owner == self.owner
+            && let Some(change) = self.email_list_edit(operations)
+        {
+            batch.push(self.build_core_operation(&change, stage, 0)?);
+        }
         // 범위 교체는 변경된 값의 길이로 선택을 검증하고 같은 문서 번호로 공개한다.
         if let Some((node, start, end)) = range {
             batch.push(DocumentOperation::SetSelectionRange {
@@ -51,6 +58,34 @@ impl HostDocumentBridge {
         self.document
             .commit(batch)
             .map_err(|error| error.to_string())
+    }
+
+    fn email_list_edit(&self, ops: &[DocumentBatchOperation]) -> Option<DocumentBatchOperation> {
+        use DocumentBatchOperation as Op;
+        let (node, name, removing) = match ops {
+            [Op::SetAttribute { node, name, .. }] => (*node, name, false),
+            [Op::RemoveAttribute { node, name }] => (*node, name, true),
+            _ => return None,
+        };
+        if name != "multiple" {
+            return None;
+        }
+        let element = self.input_element(node)?;
+        if !element.is_email_input()
+            || element.edited_input_value().is_some()
+            || (removing && !self.string_usage.get(&node)?.attributes.contains_key(name))
+        {
+            return None;
+        }
+        let value = element.current_input_value()?;
+        Some(Op::SetInputValue {
+            node,
+            value: if removing {
+                value.into_owned()
+            } else {
+                HostElement::trim_email_list(&value).into_owned()
+            },
+        })
     }
 
     fn build_core_operation(
@@ -171,8 +206,8 @@ impl HostDocumentBridge {
                 stage.string_units -= usage.input_value_units;
                 add_string_units(&mut stage.string_units, value.len()).map_err(at)?;
                 usage.input_value_units = value.len();
-                usage.input_padding_units =
-                    value.len() - spinon_core::HostElement::trim_url_value(value).len();
+                usage.input_padding_units = value.len() - HostElement::trim_url_value(value).len();
+                usage.list_padding_units = HostElement::email_list_padding(value);
                 Ok(DocumentOperation::SetInputValue {
                     node: handle,
                     value: DomString::from_utf16(value.clone()).into(),
@@ -189,17 +224,24 @@ impl HostDocumentBridge {
                     .string_usage
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
-                if name == "type" && usage.input_value_units != 0 {
-                    if !spinon_core::HostElement::uses_current_input_value(value) {
+                if name == "type" {
+                    usage.email = value.len() == 5
+                        && String::from_utf16_lossy(value).eq_ignore_ascii_case("email");
+                    if !HostElement::uses_current_input_value(value) {
                         stage.string_units -= std::mem::take(&mut usage.input_value_units);
                         usage.input_padding_units = 0;
-                    } else if value.len() == 3
-                        && String::from_utf16_lossy(value).eq_ignore_ascii_case("url")
+                        usage.list_padding_units = 0;
+                    } else if usage.email
+                        || (value.len() == 3
+                            && String::from_utf16_lossy(value).eq_ignore_ascii_case("url"))
                     {
-                        let removed = std::mem::take(&mut usage.input_padding_units);
-                        stage.string_units -= removed;
-                        usage.input_value_units -= removed;
+                        usage.trim_input(
+                            &mut stage.string_units,
+                            usage.email && usage.attributes.contains_key("multiple"),
+                        );
                     }
+                } else if usage.email && name == "multiple" {
+                    usage.trim_input(&mut stage.string_units, true);
                 }
                 let name_units = name.encode_utf16().count();
                 let old_units = usage.attributes.get(name).copied().unwrap_or(0);
@@ -230,6 +272,9 @@ impl HostDocumentBridge {
                     .string_usage
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
+                if name == "type" {
+                    usage.email = false;
+                }
                 let old_units = usage.attributes.remove(name).unwrap_or(0);
                 if old_units != 0 && name.eq_ignore_ascii_case("media") {
                     stage.string_units -= std::mem::take(&mut usage.media_units);

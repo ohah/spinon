@@ -279,3 +279,57 @@ fn url_format_updates_the_sibling_after_edit_and_custom_error() {
         assert_eq!(marker.width, width, "{value:?} {error}");
     }
 }
+
+#[test]
+fn email_format_repaints_the_sibling_on_multiple_and_value_changes() {
+    let mut doc = HostDocumentBridge::new_with_root_html(&PAGE.replace(
+        r#"<input type="text">"#,
+        r#"<input type="email" style="display:none" value=" a@b , c@d ">"#,
+    ))
+    .unwrap();
+    let base = doc.snapshot();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(base.node(doc.handle(id).unwrap()).unwrap().kind(),
+        HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (multiple, value, width) in [
+        (false, None, 72.),
+        (true, None, 40.),
+        (false, None, 72.),
+        (true, None, 40.),
+        (true, Some("a@b,,c@d"), 72.),
+        (true, Some("a@b"), 40.),
+    ] {
+        let name = "multiple".into();
+        let op = if multiple {
+            DocumentBatchOperation::SetAttribute {
+                node,
+                name,
+                value: vec![],
+            }
+        } else {
+            DocumentBatchOperation::RemoveAttribute { node, name }
+        };
+        doc.commit(&[op]).unwrap();
+        if let Some(text) = value {
+            doc.commit(&[DocumentBatchOperation::SetInputValue {
+                node,
+                value: text.encode_utf16().collect(),
+            }])
+            .unwrap();
+        }
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        let frame = result
+            .frames
+            .iter()
+            .find(|f| f.node_id == sibling.id().get())
+            .unwrap();
+        assert_eq!(frame.width, width, "{multiple} {value:?}");
+    }
+}

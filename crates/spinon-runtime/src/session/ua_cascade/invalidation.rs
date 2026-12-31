@@ -91,6 +91,8 @@ pub(super) fn classify_style_invalidation(
                     || previous_element.edited_input_value() != current_element.edited_input_value()
                     || previous_element.has_trimmed_input_default()
                         != current_element.has_trimmed_input_default()
+                    || previous_element.has_trimmed_email_list()
+                        != current_element.has_trimmed_email_list()
                     || previous_element.custom_validity_message().is_some()
                         != current_element.custom_validity_message().is_some()
                     || previous_element.edited_stylesheet() != current_element.edited_stylesheet()

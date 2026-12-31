@@ -628,8 +628,14 @@ R"SPINONJS(
   // 주소의 앞뒤에서는 HTML 공백만 뺀다. 인수의 문자열 변환이 끝난 시점의 종류를 쓴다.
   function inputLine(element, raw) {
     const line = raw.replace(/[\r\n]/g, "");
-    const kind = exactAttributeValue(element, "type");
-    if (kind === null || asciiLower(kind) !== "url") return line;
+    const kind = asciiLower(exactAttributeValue(element, "type") || "");
+    if (kind === "email" && exactAttributeValue(element, "multiple") !== null) {
+      return line.split(",").map(trimAddress).join(",");
+    }
+    return kind === "url" || kind === "email" ? trimAddress(line) : line;
+  }
+
+  function trimAddress(line) {
     let start = 0, end = line.length;
     while (start < end && asciiSpace.test(line[start])) start++;
     while (end > start && asciiSpace.test(line[end - 1])) end--;

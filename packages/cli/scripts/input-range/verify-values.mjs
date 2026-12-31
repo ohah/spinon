@@ -13,9 +13,9 @@ const revision=readFileSync(join(root,'tools/v8/v8-revision.txt'),'utf8').trim()
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
 const folders=process.argv.slice(2);
-assert.ok([3,4,5].includes(folders.length));
-const [range,custom,current,kinds,urls]=folders.map(dir=>read(dir,'sessions'));
-const [first,second,third,selection,address]=folders.map(dir=>read(dir,'chrome'));
+assert.ok([3,4,5,6].includes(folders.length));
+const [range,custom,current,kinds,urls,emails]=folders.map(dir=>read(dir,'sessions'));
+const [first,second,third,selection,address,mail]=folders.map(dir=>read(dir,'chrome'));
 
 function checkRows(rows,size){
   assert.equal(rows.length,size);
@@ -114,6 +114,43 @@ function urlObservations(){
   assert.deepEqual(rows[60],['getter',true,true,false,'get typeMismatch',0,'TypeError']);
 }
 
+function emailObservations(){
+  browser(mail,80);
+  const {rows}=mail;
+  const accepted=new Set(['optional','missing','list','dirty-list','empty','space','label','case',
+    'digits','plus','dot','dots','symbols','ip','lines','punycode','63','long-local','long-host',
+    'multi-empty','multi-space','list-one','list-ok','repaired']);
+  for(const [key,flags,message,units] of rows.slice(0,71)){
+    if(key==='events')continue;
+    const eligible=!['disabled','readonly','fieldset','datalist'].includes(key);
+    const missing=['missing','empty','space','multi-empty','multi-space'].includes(key);
+    const mismatch=!accepted.has(key);
+    const customError=['custom','disabled','readonly'].includes(key);
+    const valid=!(missing||mismatch||customError);
+    assert.equal(flags,[eligible,missing,mismatch,customError,valid,eligible&&valid,eligible&&!valid,
+      !eligible||valid,true].map(Number).join(''),key);
+    assert.equal(message,!eligible||valid?'':customError?'주소를 확인하세요.':'default',key);
+    assert.equal(units.length===0,missing||key==='optional',key);
+  }
+  assert.deepEqual(rows[69],['events',false,true,[[true,false,true,true,true]]]);
+  for(const [i,value] of [[2,'a@b , c@d'],[3,'a@b,c@d'],[52,'a@b,,c@d'],[54,'a@b,c@d,e@f'],
+    [60,'a@b,\ud800@d'],[70,'a@b,c@d']]){
+    assert.equal(String.fromCharCode(...rows[i][3]),value);
+  }
+  const before='  a@b , c@d \n',after='  d@e , b@c \t';
+  const modes=['pre','order','post','same','remove','text','url','rewrite','absent'];
+  for(const [i,key] of modes.entries()){
+    const type=['text','rewrite','absent'].includes(key)?'text':key==='url'?'url':'email';
+    const multiple=type!=='text'&&key!=='remove';
+    const value=key==='rewrite'?'  a@b , c@d ':key==='absent'?'a@b , c@d':'a@b,c@d';
+    const next=type==='text'?after:type==='url'?'d@e , b@c':
+      ['pre','order'].includes(key)?'d@e,b@c':value;
+    const a=[type,multiple,value,before,type==='email'];
+    const b=[type,multiple,next,after,type==='email'];
+    assert.deepEqual(rows[71+i],[key,a,a,b,b],key);
+  }
+}
+
 function checkRange(){
   assert.equal(range.v8Revision,revision);
   assert.equal(range.fixtureSha256,hash(join(root,'examples/bootstrap/range-text.fixture.mjs')));
@@ -178,7 +215,14 @@ function bundles(){
           assert.equal(urls.sha256[key],kinds.sha256[key],key);
         }
       }
-      const binaries=[custom,current,kinds,urls].filter(Boolean).flatMap(r=>[
+      if(emails){
+        make('email.js','validity/email.mjs',['session'],mail.rows,emails);
+        assert.equal(emails.sha256['mail-limits.js'],hash(join(scripts,'validity/email-limits.js')));
+        for(const [key,sha] of Object.entries(urls.sha256)){
+          if(!key.endsWith('-session'))assert.equal(emails.sha256[key],sha,key);
+        }
+      }
+      const binaries=[custom,current,kinds,urls,emails].filter(Boolean).flatMap(r=>[
         r.sha256['ios-session'],r.sha256['android-session']]);
       assert.equal(new Set(binaries).size,binaries.length);
     }
@@ -199,6 +243,11 @@ if(urls){
   checkRuns(urls,['url.js','limits.js','kinds.js','value.js','range.js','validity.js','previous.js'],
     'Pixel 7 · Android API 37 arm64-v8a AVD');
 }
+if(emails){
+  emailObservations();
+  checkRuns(emails,['email.js','mail-limits.js','url.js','limits.js','kinds.js','value.js','range.js',
+    'validity.js','previous.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
+}
 bundles();
-console.log(urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
+console.log(emails?'한 줄 입력 462행과 모바일 세션 실행 114건 대조':urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
   '한 줄 입력 117행과 모바일 세션 실행 26건 대조');

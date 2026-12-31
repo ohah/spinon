@@ -212,7 +212,7 @@ pub struct HostElement {
     pub(super) states: BTreeSet<ElementState>,
     pub(super) selection: Option<Box<SelectionRequest>>,
     pub(super) input_value: Option<std::sync::Arc<DomString>>,
-    pub(super) trimmed_input_default: bool,
+    pub(super) input_trim: super::input::InputTrim,
     pub(super) custom_validity: Option<std::sync::Arc<DomString>>,
     pub(super) stylesheet: Option<Box<SheetState>>,
 }

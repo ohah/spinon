@@ -12,6 +12,7 @@ enum InputKind {
     Text,
     OtherText,
     Url,
+    Email,
     NoSelection,
     AttributeOrFile,
 }
@@ -31,9 +32,29 @@ impl InputKind {
             "button" | "checkbox" | "hidden" | "image" | "radio" | "reset" | "submit" | "file" => {
                 Self::AttributeOrFile
             }
-            "email" | "date" | "month" | "week" | "time" | "datetime-local" | "number"
-            | "range" | "color" => Self::NoSelection,
+            "email" => Self::Email,
+            "date" | "month" | "week" | "time" | "datetime-local" | "number" | "range"
+            | "color" => Self::NoSelection,
             _ => Self::OtherText,
+        }
+    }
+}
+
+// 속성 원문과 별도로 유지하는 보정 수준이다. 종류를 바꿔도 이미 제거한 공백은 되살리지 않는다.
+#[derive(Clone, Copy, Debug, Default, Eq, Ord, PartialEq, PartialOrd)]
+pub(super) enum InputTrim {
+    #[default]
+    None,
+    Ends,
+    Items,
+}
+
+impl InputTrim {
+    fn apply(self, value: &[u16]) -> Cow<'_, [u16]> {
+        match self {
+            Self::None => Cow::Borrowed(value),
+            Self::Ends => Cow::Borrowed(HostElement::trim_url_value(value)),
+            Self::Items => HostElement::trim_email_list(value),
         }
     }
 }
@@ -88,9 +109,50 @@ impl HostElement {
         value
     }
 
-    /// 주소에서 다른 종류로 바뀌어도 다음 초기값 대입까지 원문과 다른 값이 유지된다.
+    /// 맨 앞과 끝 이외에 각 주소에서 제거할 공백도 포함한다.
+    pub fn email_list_padding(value: &[u16]) -> usize {
+        value
+            .split(|&unit| unit == 44)
+            .map(|item| item.len() - Self::trim_url_value(item).len())
+            .sum()
+    }
+
+    /// 빈 항목과 쉼표는 그대로 남겨 형식 오류를 잃지 않는다.
+    pub fn trim_email_list(value: &[u16]) -> Cow<'_, [u16]> {
+        let removed = Self::email_list_padding(value);
+        if removed == 0 {
+            return Cow::Borrowed(value);
+        }
+        let mut out = Vec::with_capacity(value.len() - removed);
+        for (i, item) in value.split(|&unit| unit == 44).enumerate() {
+            if i != 0 {
+                out.push(44);
+            }
+            out.extend_from_slice(Self::trim_url_value(item));
+        }
+        Cow::Owned(out)
+    }
+
+    pub fn is_email_input(&self) -> bool {
+        self.input_kind() == Some(InputKind::Email)
+    }
+
+    fn input_trim_kind(&self) -> InputTrim {
+        match self.input_kind() {
+            Some(InputKind::Email) if self.input_attribute("multiple").is_some() => {
+                InputTrim::Items
+            }
+            Some(InputKind::Url | InputKind::Email) => InputTrim::Ends,
+            _ => InputTrim::None,
+        }
+    }
+
     pub fn has_trimmed_input_default(&self) -> bool {
-        self.trimmed_input_default
+        self.input_trim != InputTrim::None
+    }
+
+    pub fn has_trimmed_email_list(&self) -> bool {
+        self.input_trim == InputTrim::Items
     }
 
     /// 빈 값도 직접 대입했으면 Some이다. 속성과 독립적인 이 상태만 복제한다.
@@ -107,26 +169,32 @@ impl HostElement {
             return Some(Cow::Borrowed(value.code_units()));
         }
         let raw = self.input_attribute("value").unwrap_or_default();
-        let raw = if self.trimmed_input_default {
-            Self::trim_url_value(raw)
+        let raw = self.input_trim.apply(raw);
+        if raw.iter().any(|unit| matches!(unit, 10 | 13)) {
+            let mut line = raw.into_owned();
+            line.retain(|unit| !matches!(unit, 10 | 13));
+            Some(Cow::Owned(line))
         } else {
-            raw
-        };
-        Some(if raw.iter().any(|unit| matches!(unit, 10 | 13)) {
-            Cow::Owned(
-                raw.iter()
-                    .copied()
-                    .filter(|unit| !matches!(unit, 10 | 13))
-                    .collect(),
-            )
-        } else {
-            Cow::Borrowed(raw)
-        })
+            Some(raw)
+        }
     }
 
-    fn refresh_url_default(&mut self) {
-        let value = self.input_attribute("value").unwrap_or_default();
-        self.trimmed_input_default = Self::trim_url_value(value).len() != value.len();
+    fn adjust_input_value(&mut self) {
+        let trim = self.input_trim_kind();
+        if trim == InputTrim::None {
+            return;
+        }
+        if let Some(value) = self.edited_input_value() {
+            let trimmed = trim.apply(value.code_units());
+            if trimmed.len() != value.code_units().len() {
+                self.input_value = Some(DomString::from_utf16(trimmed.into_owned()).into());
+            }
+        } else if trim > self.input_trim {
+            let raw = self.input_attribute("value").unwrap_or_default();
+            if trim.apply(raw).len() != raw.len() {
+                self.input_trim = trim;
+            }
+        }
     }
 
     pub(super) fn changed_input_attribute(&mut self, name: &AttributeName) {
@@ -136,31 +204,18 @@ impl HostElement {
         match name.local_name() {
             "type" => {
                 self.selection = None;
-                match self.input_kind() {
-                    Some(InputKind::AttributeOrFile) => {
-                        self.input_value = None;
-                        self.trimmed_input_default = false;
-                    }
-                    Some(InputKind::Url) => {
-                        if let Some(value) = self.edited_input_value() {
-                            let trimmed = Self::trim_url_value(value.code_units());
-                            if trimmed.len() != value.code_units().len() {
-                                self.input_value = Some(DomString::from_utf16(trimmed).into());
-                            }
-                        } else {
-                            self.refresh_url_default();
-                        }
-                    }
-                    _ => {}
+                if self.input_kind() == Some(InputKind::AttributeOrFile) {
+                    self.input_value = None;
+                    self.input_trim = InputTrim::None;
+                } else {
+                    self.adjust_input_value();
                 }
             }
+            "multiple" if self.is_email_input() => self.adjust_input_value(),
             "value" if self.input_value.is_none() => {
                 self.selection = None;
-                if self.input_kind() == Some(InputKind::Url) {
-                    self.refresh_url_default();
-                } else {
-                    self.trimmed_input_default = false;
-                }
+                self.input_trim = InputTrim::None;
+                self.adjust_input_value();
             }
             _ => {}
         }
@@ -180,16 +235,15 @@ impl HostElement {
                     .code_units()
                     .iter()
                     .any(|unit| matches!(unit, 10 | 13))
-                    || (self.input_kind() == Some(InputKind::Url)
-                        && Self::trim_url_value(value.code_units()).len()
-                            != value.code_units().len())
+                    || self.input_trim_kind().apply(value.code_units()).len()
+                        != value.code_units().len()
                 {
                     return Err(DocumentErrorKind::InvalidInputValue(id));
                 }
                 if previous.as_ref() != value.code_units() {
                     self.selection = None;
                 }
-                self.trimmed_input_default = false;
+                self.input_trim = InputTrim::None;
                 self.input_value = Some(value.clone());
             }
             DocumentOperation::SetCustomValidity { message, .. }

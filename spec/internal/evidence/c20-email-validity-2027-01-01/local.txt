@@ -1,0 +1,29 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 14.63s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+rust2
+    Finished `test` profile [unoptimized] target(s) in 7.60s
+test result: ok. 112 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 1.04s
+
+ci
+    Finished `test` profile [unoptimized] target(s) in 0.08s
+test host::document::input_kind_tests::email_multiple_preserves_clean_default_until_the_attribute_is_written ... ok
+test host::document::input_kind_tests::email_list_releases_only_actual_padding_and_rejects_invalid_writes ... ok
+test host::document::query::validity_tests::email_type_mismatch_matches_chrome_for_single_and_multiple_values ... ok
+test session::ua_cascade::partial_layout_tests::validity::email_format_repaints_the_sibling_on_multiple_and_value_changes ... ok
+test result: ok. 125 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.21s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 17.60s
+
+js2
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodec
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

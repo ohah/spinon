@@ -177,6 +177,7 @@ fn unknown_constraints_do_not_claim_a_valid_text_input() {
         set(2, "minlength", "5"),
         add(3, "input"),
         set(3, "type", "email"),
+        set(3, "pattern", ".+"),
         add(4, "div"),
         Op::CreateElement {
             id: 5,
@@ -362,4 +363,61 @@ fn url_type_mismatch_matches_chrome_for_current_utf16_values() {
         }])
         .unwrap();
     }
+}
+
+#[test]
+fn email_type_mismatch_matches_chrome_for_single_and_multiple_values() {
+    let chrome: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../spec/internal/evidence/c20-email-validity-2027-01-01/chrome.json"
+    )))
+    .unwrap();
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[
+        add(1, "input"),
+        set(1, "type", "EmAiL"),
+        set(1, "required", ""),
+    ])
+    .unwrap();
+    let mut count = 0;
+    for row in chrome["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .skip_while(|row| row[0] != "empty")
+        .take_while(|row| row[0] != "custom")
+    {
+        let key = row[0].as_str().unwrap();
+        if key == "multi-empty" {
+            b.commit(&[set(1, "multiple", "false")]).unwrap();
+        }
+        let value = serde_json::from_value(row[3].clone()).unwrap();
+        b.commit(&[Op::SetInputValue { node: 1, value }]).unwrap();
+        let saved = b.snapshot();
+        let bits = row[1].as_str().unwrap().as_bytes();
+        let expected = 1 + 2 * i32::from(bits[1] == b'1') + 8 * i32::from(bits[2] == b'1');
+        for kind in [QUERY_TEXT_VALIDITY, super::QUERY_VALIDATION_MESSAGE] {
+            let (status, out) = query(&mut b, kind, 1, 0, &[], &mut []);
+            assert_eq!(
+                (status, out.exists, out.value, out.output_length),
+                (0, 1, expected, 0),
+                "{key}"
+            );
+        }
+        assert_eq!(matches(&mut b, 1, ":valid"), bits[5] == b'1', "{key}");
+        assert_eq!(matches(&mut b, 1, ":invalid"), bits[6] == b'1', "{key}");
+        assert_eq!(b.snapshot(), saved);
+        count += 1;
+    }
+    assert_eq!(count, 55);
+    b.begin_editor_input(1, &[], Some([0, 0]), false);
+    assert!(!matches(&mut b, 1, ":valid,:invalid"));
+    assert_eq!(
+        query(&mut b, QUERY_TEXT_VALIDITY, 1, 0, &[], &mut [])
+            .1
+            .exists,
+        0
+    );
+    b.finish_text_selection();
+    assert!(matches(&mut b, 1, ":invalid"));
 }

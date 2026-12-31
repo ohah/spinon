@@ -12,6 +12,10 @@ const position = 'session::ua_cascade::partial_layout_tests::filtered_position::
 const required = 'session::ua_cascade::partial_layout_tests::required::required_updates_queries_and_sibling_width_after_attribute_changes';
 const validity = 'session::ua_cascade::partial_layout_tests::validity::validity_updates_sibling_after_value_and_eligibility_changes';
 const url = 'session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity';
+const emailState = 'host::document::query::validity_tests::email_type_mismatch_matches_chrome_for_single_and_multiple_values';
+const emailLayout = 'session::ua_cascade::partial_layout_tests::validity::email_format_repaints_the_sibling_on_multiple_and_value_changes';
+const emailUnits = 'host::document::input_kind_tests::email_list_releases_only_actual_padding_and_rejects_invalid_writes';
+const emailMultiple = 'host::document::input_kind_tests::email_multiple_preserves_clean_default_until_the_attribute_is_written';
 const urlState = 'host::document::query::validity_tests::url_type_mismatch_matches_chrome_for_current_utf16_values';
 const urlLayout = 'session::ua_cascade::partial_layout_tests::validity::url_format_updates_the_sibling_after_edit_and_custom_error';
 const kind = 'host::document::input_kind_tests::selection_kind_is_distinct_from_the_native_editor';
@@ -30,7 +34,7 @@ const frames = [
   'session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop',
   'session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position',
 ];
-const passed = [focus, position, required, validity, ...touch, ...frames, custom, edited, kind, url, urlState, urlLayout].map(name => '\ntest ' + name + ' ... ok');
+const passed = [focus, position, required, validity, ...touch, ...frames, custom, edited, kind, url, urlState, urlLayout, emailState, emailLayout, emailUnits, emailMultiple].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
 // 13522eb9b에서 문서 검사 성공 뒤 세 번째 호출을 모형이 거부했다.
@@ -49,7 +53,7 @@ exit 79`);
 }
 case " $* " in
   *' -p spinon-core '*) observe core ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${custom} ${edited} ${url} ${urlLayout} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${custom} ${edited} ${url} ${urlLayout} ${emailLayout} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
   ' test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests:: ') observe styles ;;
   ' test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests:: ') observe embedded ;;
   *) exit 78 ;;
@@ -129,7 +133,7 @@ test('앱 오류에 따른 형제 배치가 누락되면 거부한다', t => {
 });
 
 test('일반 입력의 선택과 주소 전환 후 스타일 검사를 모두 확인한다', t => {
-  for (const name of [kind, url, urlState, urlLayout]) {
+  for (const name of [kind, url, urlState, urlLayout, emailState, emailLayout, emailUnits, emailMultiple]) {
     const {status, stdout, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(name)).join(''));
     assert.equal(status, 1);
     assert.ok(stderr.includes('입력 종류 검사 기록이 없습니다. ' + name));
