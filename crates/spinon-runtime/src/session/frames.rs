@@ -28,8 +28,17 @@ struct PendingFrame {
     pulse: FramePulse,
 }
 
+#[derive(Clone, Copy, Default)]
+pub(super) struct FrameSignals {
+    pub(super) accepted: u64,
+    pub(super) replaced: u64,
+    pub(super) discarded: u64,
+    pub(super) rejected: u64,
+}
+
 #[derive(Default)]
 pub(super) struct FrameSource {
+    pub(super) signals: FrameSignals,
     epoch: u64,
     active: bool,
     last_id: u64,
@@ -68,6 +77,12 @@ impl FrameSource {
         Some(pending.pulse)
     }
 
+    pub(super) fn discard_pending(&mut self) {
+        if self.pending.take().is_some() {
+            self.signals.discarded = self.signals.discarded.saturating_add(1);
+        }
+    }
+
     fn set_epoch(&mut self, epoch: u64) -> i32 {
         if self.active && epoch == self.epoch {
             return OK;
@@ -75,7 +90,7 @@ impl FrameSource {
         if epoch != 0 && epoch <= self.epoch {
             return ERR_ARGUMENT;
         }
-        self.pending = None;
+        self.discard_pending();
         self.notified = false;
         self.active = epoch != 0;
         if self.active {
@@ -87,14 +102,17 @@ impl FrameSource {
 
     fn submit(&mut self, epoch: u64, id: u64, age_us: u64) -> i32 {
         if !self.active || epoch != self.epoch || id <= self.last_id {
+            self.signals.rejected = self.signals.rejected.saturating_add(1);
             return ERR_ARGUMENT;
         }
+        self.signals.accepted = self.signals.accepted.saturating_add(1);
         self.last_id = id;
         // 새 신호가 대기 순서를 뒤로 밀지 않도록 첫 접수 시각을 유지한다.
         // 콜백의 경과 시간은 마지막 신호를 받은 뒤부터 더한다.
         let received = Instant::now();
         let pulse = FramePulse { received, age_us };
         if let Some(pending) = &mut self.pending {
+            self.signals.replaced = self.signals.replaced.saturating_add(1);
             pending.pulse = pulse;
         } else {
             self.pending = Some(PendingFrame {

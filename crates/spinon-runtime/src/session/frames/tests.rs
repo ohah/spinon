@@ -98,6 +98,12 @@ fn continuous_replacement_keeps_frame_turns() {
         let counts: serde_json::Value =
             serde_json::from_str(&scheduler.try_report().unwrap()).unwrap();
         assert_eq!(counts["selected"]["frame"], frames);
+        assert_eq!(
+            counts["frameSignals"],
+            serde_json::json!({
+               "accepted":4097,"replaced":2048,"discarded":0,"rejected":0,"pending":1
+            })
+        );
         assert_eq!(counts["commands"]["external"]["removed"], commands);
         result.push((frames, commands, alternates));
         assert_eq!(frame(scheduler.receive(Some(Instant::now()))).age_us, 4095);
@@ -168,6 +174,98 @@ fn epoch_changes_discard_both_position_and_sample() {
 }
 
 #[test]
+fn frame_signal_counts_survive_epoch_changes_and_stop() {
+    for scheduler in schedulers() {
+        let read =
+            || serde_json::from_str::<serde_json::Value>(&scheduler.try_report().unwrap()).unwrap();
+        assert!(read().get("frameSignals").is_none());
+        let verify = |accepted: u64, replaced: u64, discarded: u64, rejected: u64, pending: u64| {
+            let counts = read();
+            assert_eq!(
+                counts["frameSignals"],
+                serde_json::json!({
+                    "accepted":accepted,"replaced":replaced,"discarded":discarded,
+                    "rejected":rejected,"pending":pending
+                })
+            );
+            assert_eq!(
+                counts["selected"]["frame"],
+                accepted - replaced - discarded - pending
+            );
+            assert_eq!(counts["depth"], serde_json::json!([0, 0, 0]));
+        };
+        let reject = |generation, id| {
+            let mut state = scheduler.state.lock().unwrap();
+            assert_eq!(
+                state.frames.as_mut().unwrap().submit(generation, id, 1),
+                ERR_ARGUMENT
+            );
+        };
+        reject(1, 1);
+        verify(0, 0, 0, 1, 0);
+        epoch(&scheduler, 1);
+        submit(&scheduler, 1, 1, 0);
+        submit(&scheduler, 1, 2, 0);
+        epoch(&scheduler, 1);
+        reject(1, 2);
+        reject(2, 3);
+        verify(2, 1, 0, 3, 1);
+        epoch(&scheduler, 2);
+        verify(2, 1, 1, 3, 0);
+        submit(&scheduler, 2, 1, 1);
+        epoch(&scheduler, 0);
+        epoch(&scheduler, 0);
+        reject(2, 2);
+        verify(3, 1, 2, 4, 0);
+        epoch(&scheduler, 3);
+        let ready = submit(&scheduler, 3, 1, 42);
+        // 동률이면 타이머가 먼저다. 현재 시각을 다시 읽어 두 값이 다르다고 가정하지 않는다.
+        assert!(matches!(
+            scheduler.receive(Some(ready)),
+            Some(ReadyTask::Timer)
+        ));
+        verify(4, 1, 2, 4, 1);
+        let limit = ready + std::time::Duration::from_secs(2);
+        let task = scheduler
+            .receive_until(None, Some(limit))
+            .expect("프레임 선택 시간 초과");
+        assert_eq!(frame(task).age_us, 42);
+        verify(4, 1, 2, 4, 0);
+        submit(&scheduler, 3, 2, 3);
+        verify(5, 1, 2, 4, 1);
+        scheduler.stop();
+        scheduler.stop();
+        verify(5, 1, 3, 4, 0);
+        assert_eq!(read()["stopped"], true);
+    }
+}
+
+#[test]
+fn frame_signal_counters_saturate_independently() {
+    let scheduler = TaskScheduler::with_frames();
+    epoch(&scheduler, 1);
+    submit(&scheduler, 1, 1, 0);
+    {
+        let mut state = scheduler.state.lock().unwrap();
+        let source = state.frames.as_mut().unwrap();
+        source.signals = super::FrameSignals {
+            accepted: u64::MAX,
+            replaced: u64::MAX,
+            discarded: u64::MAX,
+            rejected: u64::MAX,
+        };
+        assert_eq!(source.submit(1, 1, 0), ERR_ARGUMENT);
+        assert_eq!(source.submit(1, 2, 0), OK);
+    }
+    scheduler.stop();
+    let counts: serde_json::Value = serde_json::from_str(&scheduler.try_report().unwrap()).unwrap();
+    for name in ["accepted", "replaced", "discarded", "rejected"] {
+        assert_eq!(counts["frameSignals"][name], u64::MAX);
+    }
+    assert_eq!(counts["frameSignals"]["pending"], 0);
+}
+
+#[test]
 fn full_queue_preserves_priority_and_frame_position() {
     for scheduler in schedulers() {
         epoch(&scheduler, 1);
@@ -211,6 +309,12 @@ fn full_queue_preserves_priority_and_frame_position() {
             counts["commands"]["external"],
             serde_json::json!({
                 "accepted":64, "removed":64, "full":1, "failed":0
+            })
+        );
+        assert_eq!(
+            counts["frameSignals"],
+            serde_json::json!({
+                "accepted":2,"replaced":1,"discarded":0,"rejected":0,"pending":0
             })
         );
         assert_eq!(counts["peak"], 64);

@@ -14,6 +14,7 @@ frame_order=session::frames::tests::continuous_replacement_keeps_frame_turns
 frame_timer=session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age
 frame_epoch=session::frames::tests::epoch_changes_discard_both_position_and_sample
 frame_full=session::frames::tests::full_queue_preserves_priority_and_frame_position
+frame_signals=session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop
 frame_worker=session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position
 if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$validity" "$custom" "$tap" "$expiry" "$exception" session::frames::tests:: "$frame_worker"); then
     printf '%s\n' "$output"
@@ -54,7 +55,7 @@ for test_name in "$tap" "$expiry" "$exception"; do
         exit 1
     fi
 done
-for test_name in "$frame_order" "$frame_timer" "$frame_epoch" "$frame_full" "$frame_worker"; do
+for test_name in "$frame_order" "$frame_timer" "$frame_epoch" "$frame_full" "$frame_signals" "$frame_worker"; do
     if ! printf '%s\n' "$output" | grep -Fx "test $test_name ... ok" >/dev/null; then
         printf '프레임 대기 순서 검사 기록이 없습니다. %s\n' "$test_name" >&2
         exit 1

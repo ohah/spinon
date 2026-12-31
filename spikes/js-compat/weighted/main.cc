@@ -47,16 +47,18 @@ static bool sample(SpinonRuntimeSession *session, const char *phase, bool checkB
 }
 
 #include "frame-order.inc"
+#include "frame-pressure.inc"
 
-static int run(bool weighted, bool measure, bool frames) {
+static int run(bool weighted, bool measure, bool frames, bool pressure) {
   char startup[4096] = {};
   auto create = weighted ? spinon_runtime_session_new_with_weighted_animation_frames
                          : spinon_runtime_session_new_with_animation_frames;
   auto session = create(startup, sizeof(startup));
   if (!session) return 2;
-  if (frames) {
+  if (frames || pressure) {
     const char *expected = weighted ? "queue_policy=weighted-8-4-1-fifo" : "queue_policy=strict-priority-fifo";
-    int result = std::strstr(startup, expected) ? frame_order(session, weighted ? "weighted" : "strict") : 3;
+    auto probe = pressure ? frame_pressure : frame_order;
+    int result = std::strstr(startup, expected) ? probe(session, weighted ? "weighted" : "strict") : 3;
     spinon_runtime_session_free(session);
     return result;
   }
@@ -114,7 +116,8 @@ int main(int argc, char **argv) {
   if (argc < 2 || argc > 3) return 1;
   bool sources = argc == 3 && !std::strcmp(argv[2], "--sources");
   bool frames = argc == 3 && !std::strcmp(argv[2], "--frame-order");
-  if (argc == 3 && !sources && !frames) return 1;
+  bool pressure = argc == 3 && !std::strcmp(argv[2], "--frame-pressure");
+  if (argc == 3 && !sources && !frames && !pressure) return 1;
   if (std::strcmp(argv[1],"strict") && std::strcmp(argv[1],"weighted")) return 1;
-  return run(!std::strcmp(argv[1],"weighted"), sources, frames);
+  return run(!std::strcmp(argv[1],"weighted"), sources, frames, pressure);
 }

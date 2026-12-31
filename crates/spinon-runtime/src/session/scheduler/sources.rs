@@ -85,6 +85,7 @@ pub(super) struct Pressure {
     peak: usize,
     timers: u64,
     frames: u64,
+    pub(super) closed_signals: crate::session::frames::FrameSignals,
     network: u64,
     settings: u64,
 }
@@ -129,13 +130,21 @@ impl TaskScheduler {
 
     fn try_sample(&self) -> Option<(bool, serde_json::Value)> {
         // 스케줄러를 쥔 동안에는 고정 크기 계수만 복사한다. 보고서 생성은 잠금 밖에서 한다.
-        let (pressure, depth, stopped, weighted) = {
+        let (pressure, depth, stopped, weighted, signals, pending) = {
             let state = self.state.try_lock().ok()?;
             (
                 state.pressure,
                 state.queue.depths(),
                 state.stopped,
                 state.cycle.is_some(),
+                state
+                    .frames
+                    .as_ref()
+                    .map_or(state.pressure.closed_signals, |s| s.signals),
+                state
+                    .frames
+                    .as_ref()
+                    .is_some_and(|s| s.ready_at().is_some()),
             )
         };
         let mut commands = serde_json::Map::new();
@@ -149,18 +158,24 @@ impl TaskScheduler {
                 }),
             );
         }
-        Some((
-            weighted,
-            json!({
-                "version":"0.1.0-draft",
-                "capacity":QUEUE_CAPACITY, "peak":pressure.peak, "depth":depth,
-                "stopped":stopped, "commands":commands,
-                "selected":{
-                    "timer":pressure.timers, "frame":pressure.frames,
-                    "network":pressure.network, "settings":pressure.settings,
-                },
-            }),
-        ))
+        let mut report = json!({
+            "version":"0.1.0-draft",
+            "capacity":QUEUE_CAPACITY, "peak":pressure.peak, "depth":depth,
+            "stopped":stopped, "commands":commands,
+            "selected":{
+                "timer":pressure.timers, "frame":pressure.frames,
+                "network":pressure.network, "settings":pressure.settings,
+            },
+        });
+        // 신호가 한 번도 없으면 이전 보고서의 필드 구성을 유지한다.
+        if signals.accepted != 0 || signals.rejected != 0 {
+            report["frameSignals"] = json!({
+                "accepted":signals.accepted, "replaced":signals.replaced,
+                "discarded":signals.discarded, "rejected":signals.rejected,
+                "pending":u8::from(pending),
+            });
+        }
+        Some((weighted, report))
     }
 }
 

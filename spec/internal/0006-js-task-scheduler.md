@@ -74,6 +74,22 @@ Rust의 RuntimeSession::try_scheduler_report()와 [내부 C 함수](../../crates
 - commands의 각 출처에 수락 accepted, 용량 초과 full, 선택기로 꺼낸 removed, 작업자 실패 때 대기열에서 회수한 failed가 있다. removed에는 취소되거나 JS 오류가 난 작업, 종료 중 꺼내어 거부하는 작업도 포함된다. full에는 큐 잠금을 얻기 전에 거부한 요청과 잘못된 인수, 정지 후 제출은 포함하지 않는다. 누적 계수는 u64 최댓값에서 멈춘다.
 - selected의 timer, frame, settings, network는 일반 등급에서 실제 선택한 횟수다. 병합된 이전 프레임과 대기 중에 취소한 응답은 세지 않는다. 이 네 종류는 명령 용량과 독립적이다. 이 보고에는 요청 본문·주소·식별자가 없다. UI와 모듈의 별도 대기열은 합산하지 않는다.
 
+### 프레임 신호의 교체와 폐기
+
+2026-12-31 · 0.1.0-draft · [비교 기준](../../plan/e05-frame-pressure.md) · [두 가상 기기의 V8 포화 실험](evidence/e05-frame-pressure-2026-12-31/README.md) · [개발 CLI의 수신](0113-document-inspect.md#모바일-js-대기열)
+
+[접수기](../../crates/spinon-runtime/src/session/frames.rs)가 프레임 신호의 세대와 번호를 한 번이라도 검사하면 [같은 통계](../../crates/spinon-runtime/src/session/scheduler/sources.rs)에 frameSignals를 포함한다. 일반 명령 대기열이 가득 차도 신호는 별도의 한 칸을 사용한다. 제출 때와 마찬가지로 일시정지와 종료 때도 스케줄러 잠금 아래에서 갱신한다. 조회는 같은 시점의 계수를 복사하고 잠금을 놓은 뒤 직렬화한다.
+
+| 필드 | 세는 시점 |
+| --- | --- |
+| accepted | 활성 세대에서 직전보다 큰 번호를 받았다. 교체한 신호도 포함한다. |
+| replaced | 대기 중이던 한 건을 새 신호로 바꿨다. 먼저 대기한 시각은 유지한다. |
+| discarded | 세대 변경, 일시정지나 종료로 대기 한 건을 버렸다. 이미 빈 경우 추가하지 않는다. |
+| rejected | 비활성, 세대 불일치나 증가하지 않은 번호로 거절했다. 잠금 경합, 정지, 프레임이 없는 세션의 거절과 세대 설정 오류는 포함하지 않는다. |
+| pending | 아직 선택되지 않은 신호 수로 0 또는 1이다. |
+
+계수는 세대를 넘어서 세션 동안 유지되며 u64 최댓값에서 멈춘다. 포화 전에는 `accepted = selected.frame + replaced + discarded + pending`이 성립한다. 선택은 작업자가 대기열에서 꺼냈다는 뜻이다. 실제 JS 콜백 실행 여부나 화면 제출은 별도 기록에서 확인한다.
+
 ## 버튼 대기열에서 유효 기간이 지난 입력
 
 2026-12-29 · 0.1.0-draft · [계획](../../plan/e05-android-tap-expiry.md) · [AVD 기록](evidence/e05-android-expiry-2026-12-29/README.md)

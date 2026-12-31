@@ -22,6 +22,7 @@ const frames = [
   'session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age',
   'session::frames::tests::epoch_changes_discard_both_position_and_sample',
   'session::frames::tests::full_queue_preserves_priority_and_frame_position',
+  'session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop',
   'session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position',
 ];
 const passed = [focus, position, required, validity, ...touch, ...frames, custom].map(name => '\ntest ' + name + ' ... ok');

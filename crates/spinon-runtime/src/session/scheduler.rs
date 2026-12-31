@@ -243,7 +243,11 @@ impl TaskScheduler {
     pub(super) fn stop(&self) {
         let mut state = lock(&self.state);
         state.stopped = true;
-        state.frames = None;
+        // 깨우기 콜백은 해제하고, 마지막 대기의 폐기까지 포함한 숫자만 보관한다.
+        if let Some(mut source) = state.frames.take() {
+            source.discard_pending();
+            state.pressure.closed_signals = source.signals;
+        }
         #[cfg(feature = "network-host")]
         state.network.stop();
         #[cfg(feature = "settings-host")]

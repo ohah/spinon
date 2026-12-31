@@ -162,6 +162,21 @@ test('명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계
     assert.equal(result.nodes[1].accessibility.hasName,true);
     assert.deepEqual(result.scheduler,{...sample,policy:weighted?'weighted-8-4-1-fifo':'strict-priority-fifo'});
   }
+  const frameSignals={accepted:12,replaced:4,discarded:2,rejected:9,pending:1};
+  const measured={...sample,frameSignals};
+  for(const weighted of [false,true]){
+    assert.deepEqual(receive(measured,weighted)?.scheduler.frameSignals,frameSignals);
+  }
+  const empty={...sample,selected:{...sample.selected,frame:0}};
+  const rejected={accepted:0,replaced:0,discarded:0,rejected:1,pending:0};
+  assert.deepEqual(receive({...empty,frameSignals:rejected})?.scheduler.frameSignals,rejected);
+  assert.equal(receive({...empty,frameSignals:{...rejected,accepted:1,replaced:1}}),null);
+  for(const update of [null,{},[],{...frameSignals,rejected:-1},{...frameSignals,pending:2,accepted:13},
+    {...frameSignals,pending:0},{...frameSignals,epoch:2},{...frameSignals,discarded:1},
+    {...frameSignals,replaced:3},{...frameSignals,rejected:2**53},{...frameSignals,accepted:12.5}]){
+    assert.equal(receive({...sample,frameSignals:update}),null,JSON.stringify(update));
+  }
+  assert.equal(receive({...measured,stopped:true}),null);
   const sized=(sizes,stats=sample,...more)=>parseDocumentTree(JSON.stringify(
     [42,1,12,[1,1,1,[400,810],[0,0],[app,row(2)],2,[1,0,0,0,0,5],[[2,9]],[false,stats],sizes,...more]]),'42');
   assert.equal(Object.hasOwn(receive(sample),'sceneSize'),false);
@@ -199,5 +214,7 @@ test('명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계
   assert.equal(Object.hasOwn(query('logs',{session}).events.at(-1),'sceneSize'),false);
   dev.document(receive(sample));
   assert.deepEqual(query('inspect',{session}).scheduler.commands,commands);
+  dev.document(receive(measured));
+  assert.deepEqual(query('inspect',{session}).scheduler.frameSignals,frameSignals);
   assert.equal(Object.hasOwn(query('logs',{session}).events.at(-1),'scheduler'),false);
 });

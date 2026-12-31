@@ -1,5 +1,7 @@
 const sources=['button','external','modules','presented','script','snapshot','style','text','viewport'];
 const other=['frame','network','settings','timer'];
+const report=['version','capacity','peak','depth','stopped','commands','selected'];
+const signals=['accepted','replaced','discarded','rejected','pending'];
 const fields=['accepted','failed','full','removed'];
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const exact=(value,names)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
@@ -9,7 +11,9 @@ const exact=(value,names)=>value!==null&&typeof value==='object'&&!Array.isArray
 export function decodeScheduler(tuple){
   if(!Array.isArray(tuple)||tuple.length!==2||typeof tuple[0]!=='boolean')return null;
   const [weighted,raw]=tuple;
-  if(!exact(raw,['version','capacity','peak','depth','stopped','commands','selected']))return null;
+  // 이전 기록과 신호를 아직 받지 않은 세션에는 이 필드가 없다.
+  const measured=raw!=null&&Object.hasOwn(raw,'frameSignals');
+  if(!exact(raw,measured?[...report,'frameSignals']:report))return null;
   const {version,capacity,peak,depth,stopped,commands,selected}=raw;
   if(version!=='0.1.0-draft'||capacity!==64||!natural(peak)||peak>capacity||typeof stopped!=='boolean'||
      !Array.isArray(depth)||depth.length!==3||!depth.every(n=>natural(n)&&n<=peak)||
@@ -31,5 +35,15 @@ export function decodeScheduler(tuple){
   }
   if(remaining!==pending||minimum.some((n,i)=>n>depth[i])||received<peak||(!peak&&received))return null;
   const policy=weighted?'weighted-8-4-1-fifo':'strict-priority-fifo';
-  return {version,policy,capacity,peak,depth,stopped,commands,selected};
+  const result={version,policy,capacity,peak,depth,stopped,commands,selected};
+  if(measured){
+    const data=raw.frameSignals;
+    if(!exact(data,signals)||!signals.every(k=>natural(data[k])))return null;
+    const {accepted,replaced,discarded,pending}=data;
+    // 접수한 신호가 하나라도 있으면 한 건 이상은 대기·폐기·선택 중 하나에 남는다.
+    if(pending>1||(stopped&&pending)||(accepted>0&&replaced>=accepted)||
+       accepted-replaced-discarded-pending!==selected.frame)return null;
+    result.frameSignals=data;
+  }
+  return result;
 }

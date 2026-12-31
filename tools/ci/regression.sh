@@ -214,6 +214,8 @@ node -e '
 printf '보관한 iOS 누수 판정 불가 상태를 확인했습니다.\n'
 node packages/cli/scripts/lifecycle/verify-threads.mjs
 node packages/cli/scripts/lifecycle/attach/verify.mjs spec/internal/evidence/s11-android-attach-2026-12-31
+node --test packages/cli/test/tree.test.mjs
+node spec/internal/evidence/e05-frame-pressure-2026-12-31/replay.mjs
 node packages/cli/scripts/burst/verify-pressure.mjs spec/internal/evidence/e05-android-inputs-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-android-tap-counters-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-ios-tap-counters-2026-12-29 ios

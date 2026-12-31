@@ -1,0 +1,37 @@
+[red]
+test session::frames::tests::full_queue_preserves_priority_and_frame_position ... FAILED
+test session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop ... FAILED
+test session::frames::tests::continuous_replacement_keeps_frame_turns ... FAILED
+test result: FAILED. 2 passed; 3 failed; 0 ignored; 0 measured; 844 filtered out; finished in 0.01s
+[red-js]
+✖ 명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계를 확인한다 (0.804292ms)
+✖ 명령 통계의 출처와 정책·남은 수·접근성 및 오류 경계를 확인한다 (0.804292ms)
+    actual: undefined,
+    expected: { accepted: 12, replaced: 4, discarded: 2, rejected: 9, pending: 1 },
+[final-unit]
+test session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop ... FAILED
+프레임 차례에 다른 작업을 선택함
+[end-unit]
+test session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 830 filtered out; finished in 0.02s
+[end-flags]
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 846 filtered out; finished in 0.01s
+[end-policy]
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[end-gate]
+test result: ok. 110 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 0.98s
+[broad]
+test result: ok. 436 passed; 0 failed; 2 ignored; 0 measured; 412 filtered out; finished in 8.07s
+[node]
+ℹ pass 20
+ℹ fail 0
+[repeat-unit]
+unit 100
+[repeat-flags]
+flags 100
+[report]
+ios strict=5 weighted=5
+android strict=5 weighted=5
+[sha256]
+d578750cf2c0cecb228b6cbb4808f823b8c7827ecdf09968e21111f19fef8b61  android
+e6365821ee21c60dbcc60d2b8c8f5a4995ff2090a2ad551acd27c124cb251075  ios

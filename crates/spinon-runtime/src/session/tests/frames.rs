@@ -64,6 +64,16 @@ fn only_frame_sessions_accept_signals_and_only_after_activation() {
     session.shutdown().unwrap();
     assert_eq!(session.set_frame_epoch(2), ERR_CLOSED);
     assert_eq!(session.try_submit_frame(1, 1, 0), ERR_CLOSED);
+    // 잠금 경합 두 건과 종료 후 거절은 신호를 검사한 횟수에 더하지 않는다.
+    let counts: serde_json::Value =
+        serde_json::from_str(&session.try_scheduler_report().unwrap()).unwrap();
+    assert_eq!(
+        counts["frameSignals"],
+        serde_json::json!({
+            "accepted":0, "replaced":0, "discarded":0, "rejected":2, "pending":0
+        })
+    );
+    assert_eq!(counts["stopped"], true);
 }
 
 #[test]

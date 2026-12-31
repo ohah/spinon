@@ -188,6 +188,7 @@ SpinonRuntimeSession *spinon_runtime_session_new_with_animation_frames(
 SpinonRuntimeSession *spinon_runtime_session_new_with_weighted_animation_frames(
     char *output, size_t output_capacity);
 /* 내부 진단용 명령 출처별 계수와 현재 대기 수를 UTF-8 JSON으로 복사합니다.
+   프레임 신호가 들어오면 frameSignals에 접수·교체·폐기·거절·대기 수도 포함합니다.
    성공 0, NULL 또는 길이 0은 -1, 용량 부족 -3, 잠금 경합 -5입니다.
    output_capacity는 끝 NUL을 포함합니다. 세션 해제와 겹치면 안 됩니다. */
 int32_t spinon_runtime_session_try_scheduler_report(SpinonRuntimeSession *session,
