@@ -1,12 +1,11 @@
-import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { pinnedSession } from './pinned-session.mjs';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-const evidenceDirectory = path.join(root, 'spec/internal/evidence/c13-2-scroll-container-precomparison-2026-10-15');
 const referencePath = path.join(root, 'tests/fixtures/css/references/c13-2-scroll-container-precomparison-v1.json');
 const viewport = { width: 640, height: 480, deviceScaleFactor: 1 };
 const fixtureDefinitions = [
@@ -22,22 +21,8 @@ const fixtureDefinitions = [
   },
 ];
 
-function run(command, args, input) {
-  return execFileSync(command, args, {
-    cwd: root,
-    encoding: 'utf8',
-    input,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  }).trim();
-}
-
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
-}
-
-function evaluateJson(sessionId, source) {
-  const output = run('agent-browser', ['--session', sessionId, 'eval', '--stdin'], source);
-  return JSON.parse(JSON.parse(output));
 }
 
 const scrollContainerCapture = String.raw`
@@ -162,35 +147,22 @@ JSON.stringify({
 })
 `;
 
-const sessionId = run('agent-browser', ['session', 'id', '--scope', 'worktree', '--prefix', 'c13-2-scroll-oracle']);
-let browserVersion;
-try {
-  const toolVersion = run('agent-browser', ['--version']);
+await pinnedSession('c13-2-scroll', viewport, { exactBuild: true }, async ({
+  call, evaluate, browser: browserVersion, toolVersion,
+}) => {
   for (const fixture of fixtureDefinitions) {
     const absoluteFixture = path.join(root, fixture.path);
     const absoluteScreenshot = path.join(root, fixture.screenshot);
-    run('agent-browser', ['--session', sessionId, 'set', 'viewport', String(viewport.width), String(viewport.height)]);
-    run('agent-browser', ['--session', sessionId, 'open', pathToFileURL(absoluteFixture).href]);
-    run('agent-browser', ['--session', sessionId, 'screenshot', absoluteScreenshot]);
+    await call('open', pathToFileURL(absoluteFixture).href);
+    await call('screenshot', absoluteScreenshot);
     fixture.observation = fixture.id === 'c13-2-scroll-containers-v1'
-      ? evaluateJson(sessionId, scrollContainerCapture)
-      : evaluateJson(sessionId, rootOwnerCapture);
+      ? await evaluate(scrollContainerCapture)
+      : await evaluate(rootOwnerCapture);
     fixture.sha256 = sha256(await readFile(absoluteFixture));
     fixture.screenshotSha256 = sha256(await readFile(absoluteScreenshot));
   }
 
-  const cdpUrl = run('agent-browser', ['--session', sessionId, 'get', 'cdp-url']);
-  const cdp = new URL(cdpUrl);
-  const versionUrl = new URL('/json/version', cdp);
-  versionUrl.protocol = 'http:';
-  browserVersion = await fetch(versionUrl).then((response) => {
-    assert.equal(response.ok, true, 'agent-browser DevTools version endpoint must respond');
-    return response.json();
-  });
-  assert.equal(browserVersion.Browser, 'Chrome/155.0.8059.40');
-  assert.match(browserVersion['WebKit-Version'], /cfaadc5a132d78e1828635aa8405a499f3e14864/);
-
-  const sourceCommit = run('git', ['rev-parse', 'HEAD']);
+  const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   const observation = {
     schema: 'spinon-css-c13-2-scroll-container-precomparison/v1',
     capturedAt: new Date().toISOString(),
@@ -209,10 +181,4 @@ try {
   };
   await writeFile(referencePath, `${JSON.stringify(observation, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify({ reference: path.relative(root, referencePath), sha256: sha256(await readFile(referencePath)), fixtures: fixtureDefinitions.map(({ id, sha256: fixtureSha, screenshotSha256 }) => ({ id, sha256: fixtureSha, screenshotSha256 })) }, null, 2)}\n`);
-} finally {
-  try {
-    run('agent-browser', ['--session', sessionId, 'close']);
-  } catch {
-    // Closing the dedicated capture session is best-effort after a failed capture.
-  }
-}
+});

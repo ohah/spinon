@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { pinnedSession } from './pinned-session.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -18,68 +18,20 @@ const referencePath = path.join(
 );
 const viewport = { width: 400, height: 240, deviceScaleFactor: 1 };
 
-function run(command, args, input) {
-  return execFileSync(command, args, {
-    cwd: root,
-    encoding: 'utf8',
-    input,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  }).trim();
-}
-
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-const sessionId = run('agent-browser', [
-  'session', 'id', '--scope', 'worktree', '--prefix', 'c13-3-style-invalidation-oracle',
-]);
-let ws;
-let browserOpened = false;
-
-try {
+await pinnedSession('c13-3-style', viewport, { exactBuild: true }, async ({
+  call, connect, browser, toolVersion: agentBrowserVersion,
+}) => {
   await mkdir(evidenceDirectory, { recursive: true });
   const fixtureUrl = pathToFileURL(path.join(root, fixturePath)).href;
-  run('agent-browser', [
-    '--session', sessionId, 'set', 'viewport', String(viewport.width), String(viewport.height),
-  ]);
-  run('agent-browser', ['--session', sessionId, 'open', fixtureUrl]);
-  browserOpened = true;
-  run('agent-browser', ['--session', sessionId, 'wait', '--load', 'domcontentloaded']);
-  run('agent-browser', ['--session', sessionId, 'screenshot', screenshotPath]);
+  await call('open', fixtureUrl);
+  await call('wait', '--load', 'domcontentloaded');
+  await call('screenshot', screenshotPath);
 
-  const agentBrowserVersion = run('agent-browser', ['--version']);
-  const cdpUrl = run('agent-browser', ['--session', sessionId, 'get', 'cdp-url']);
-  const cdpPort = new URL(cdpUrl).port;
-  assert.ok(cdpPort, `Agent Browser CDP URL에 port가 없습니다: ${cdpUrl}`);
-  const browser = await fetch(`http://127.0.0.1:${cdpPort}/json/version`).then((r) => r.json());
-  assert.equal(browser.Browser, 'Chrome/155.0.8059.40');
-  assert.match(browser['WebKit-Version'], /cfaadc5a132d78e1828635aa8405a499f3e14864/);
-  const targets = await fetch(`http://127.0.0.1:${cdpPort}/json/list`).then((r) => r.json());
-  const page = targets.find((target) => target.type === 'page' && target.url === fixtureUrl);
-  assert.ok(page, 'Agent Browser C13.3 precomparison fixture tab이 없습니다');
-
-  ws = new WebSocket(page.webSocketDebuggerUrl);
-  let nextCommandId = 0;
-  const pending = new Map();
-  ws.addEventListener('message', (event) => {
-    const message = JSON.parse(event.data);
-    if (!message.id || !pending.has(message.id)) return;
-    const waiter = pending.get(message.id);
-    pending.delete(message.id);
-    if (message.error) waiter.reject(new Error(`${waiter.method}: ${message.error.message}`));
-    else waiter.resolve(message.result ?? {});
-  });
-  await new Promise((resolve, reject) => {
-    ws.addEventListener('open', resolve, { once: true });
-    ws.addEventListener('error', reject, { once: true });
-  });
-
-  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
-    const id = ++nextCommandId;
-    pending.set(id, { resolve, reject, method });
-    ws.send(JSON.stringify({ id, method, params }));
-  });
+  const cdp = await connect(url => url === fixtureUrl);
   const evaluate = async (expression) => {
     const response = await cdp('Runtime.evaluate', {
       expression,
@@ -178,9 +130,4 @@ try {
     activeOverscrollMutation: mutation.finalOffsets,
     policyAfterMutation: mutation.policyAfterMutation,
   }, null, 2));
-} finally {
-  ws?.close();
-  if (browserOpened) {
-    try { run('agent-browser', ['--session', sessionId, 'close']); } catch {}
-  }
-}
+});

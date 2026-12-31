@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { pinnedSession } from './pinned-session.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -32,32 +32,17 @@ const samples = [
   { id: 'borderInterior', x: 256, y: 80, rgba: [32, 49, 75, 255] },
 ];
 
-function run(command, args, input) {
-  return execFileSync(command, args, {
-    cwd: root,
-    encoding: 'utf8',
-    input,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  }).trim();
-}
-
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-function evaluateJson(sessionId, source) {
-  const output = run('agent-browser', ['--session', sessionId, 'eval', '--stdin'], source);
-  return JSON.parse(JSON.parse(output));
-}
+await pinnedSession('c19-2-box', viewport, { exactBuild: false }, async ({
+  call, evaluate, browser: browserInfo, toolVersion,
+}) => {
+  await call('open', pathToFileURL(path.join(root, htmlPath)).href);
+  await call('wait', '--load', 'networkidle');
 
-const sessionId = run('agent-browser', ['session', 'id', '--scope', 'worktree', '--prefix', 'c19-2-mobile-oracle']);
-try {
-  const toolVersion = run('agent-browser', ['--version']);
-  run('agent-browser', ['--session', sessionId, 'set', 'viewport', String(viewport.width), String(viewport.height)]);
-  run('agent-browser', ['--session', sessionId, 'open', pathToFileURL(path.join(root, htmlPath)).href]);
-  run('agent-browser', ['--session', sessionId, 'wait', '--load', 'networkidle']);
-
-  const report = evaluateJson(sessionId, `JSON.stringify((() => {
+  const report = await evaluate(`JSON.stringify((() => {
     const nodes = window.spinonC192Nodes;
     const computed = Object.fromEntries(Object.entries(nodes).map(([id, element]) => {
       const style = getComputedStyle(element);
@@ -73,21 +58,13 @@ try {
     }));
     return { viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio }, computed, hitTests };
   })())`);
-  const cdpUrl = run('agent-browser', ['--session', sessionId, 'get', 'cdp-url']);
-  const versionUrl = new URL('/json/version', cdpUrl);
-  versionUrl.protocol = 'http:';
-  const browserInfo = await fetch(versionUrl).then((response) => {
-    assert.equal(response.ok, true, 'Agent Browser DevTools version endpoint 응답이 필요합니다');
-    return response.json();
-  });
   const screenshotPath = path.join(root, screenshotRelative);
   await mkdir(path.dirname(screenshotPath), { recursive: true });
-  run('agent-browser', ['--session', sessionId, 'screenshot', screenshotPath]);
+  await call('screenshot', screenshotPath);
   const screenshotBytes = await readFile(screenshotPath);
   const image = decodeRgbaPng(screenshotBytes);
   const fixtureBytes = await readFile(path.join(root, fixturePath));
   const htmlBytes = await readFile(path.join(root, htmlPath));
-  assert.match(browserInfo.Browser, /^Chrome\/155\./);
   assert.deepEqual(report.viewport, { width: 360, height: 240, dpr: 1 });
   assert.equal(image.width, viewport.width);
   assert.equal(image.height, viewport.height);
@@ -131,10 +108,4 @@ try {
   process.stdout.write(`${JSON.stringify({ observation: observationRelative, screenshot: screenshotRelative,
     browser: browserInfo.Browser, sampleCount: observedSamples.length,
     screenshotSha256: observation.screenshot.sha256 }, null, 2)}\n`);
-} finally {
-  try {
-    run('agent-browser', ['--session', sessionId, 'close']);
-  } catch {
-    // 캡처가 실패해도 소유한 브라우저 세션 닫기를 시도한다.
-  }
-}
+});

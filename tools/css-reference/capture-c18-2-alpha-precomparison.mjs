@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { pinnedSession } from './pinned-session.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -25,43 +25,20 @@ const samplePoints = [
   { id: 'after-image-anchor', x: 34, y: 20 },
 ];
 
-function run(command, args, input) {
-  return execFileSync(command, args, {
-    cwd: root,
-    encoding: 'utf8',
-    input,
-    stdio: ['pipe', 'pipe', 'pipe'],
-  }).trim();
-}
-
 function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-function evaluateJson(sessionId, source) {
-  const output = run('agent-browser', ['--session', sessionId, 'eval', '--stdin'], source);
-  return JSON.parse(JSON.parse(output));
-}
-
-const sessionId = run('agent-browser', ['session', 'id', '--scope', 'worktree', '--prefix', 'c18-2-alpha-oracle']);
-let sessionStarted = true;
-try {
-  const toolVersion = run('agent-browser', ['--version']);
-  run('agent-browser', ['--session', sessionId, 'set', 'viewport', String(viewport.width), String(viewport.height)]);
-  run('agent-browser', ['--session', sessionId, 'open', pathToFileURL(path.join(root, fixturePath)).href]);
-  run('agent-browser', ['--session', sessionId, 'wait', '--load', 'networkidle']);
+await pinnedSession('c18-2-alpha', viewport, { exactBuild: false }, async ({
+  call, evaluate, browser: browserInfo, toolVersion,
+}) => {
+  await call('open', pathToFileURL(path.join(root, fixturePath)).href);
+  await call('wait', '--load', 'networkidle');
   const screenshotPath = path.join(root, screenshotRelative);
   const observationPath = path.join(root, observationRelative);
   await mkdir(path.dirname(screenshotPath), { recursive: true });
-  const page = evaluateJson(sessionId, 'JSON.stringify(window.read_c18_2_oracle())');
-  const cdpUrl = run('agent-browser', ['--session', sessionId, 'get', 'cdp-url']);
-  const versionUrl = new URL('/json/version', cdpUrl);
-  versionUrl.protocol = 'http:';
-  const browserInfo = await fetch(versionUrl).then((response) => {
-    assert.equal(response.ok, true, 'Agent Browser DevTools version endpoint 응답이 필요합니다');
-    return response.json();
-  });
-  const screenshotBytes = Buffer.from(run('agent-browser', ['--session', sessionId, 'screenshot', screenshotPath]));
+  const page = await evaluate('JSON.stringify(window.read_c18_2_oracle())');
+  const screenshotBytes = Buffer.from(await call('screenshot', screenshotPath));
   const screenshotFile = await readFile(screenshotPath);
   const screenshotPng = decodeRgbaPng(screenshotFile);
   const imageBytes = await readFile(path.join(root, pngPath));
@@ -78,7 +55,6 @@ try {
     ...sample,
     rgba: screenshotPng.getPixel(sample.x, sample.y),
   }));
-  assert.match(browserInfo.Browser, /^Chrome\/155\./, '고정 Chrome 155 oracle이 필요합니다');
   const observation = {
     schemaVersion: 1,
     browser: {
@@ -105,12 +81,4 @@ try {
   };
   await writeFile(observationPath, `${JSON.stringify(observation, null, 2)}\n`);
   process.stdout.write(`${JSON.stringify({ observation: observationRelative, screenshot: screenshotRelative, sha256: sha256(screenshotFile), samples }, null, 2)}\n`);
-} finally {
-  if (sessionStarted) {
-    try {
-      run('agent-browser', ['--session', sessionId, 'close']);
-    } catch {
-      // 실패한 캡처도 전용 Agent Browser 세션 정리를 시도한다.
-    }
-  }
-}
+});

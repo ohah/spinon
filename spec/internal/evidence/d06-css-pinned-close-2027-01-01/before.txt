@@ -1,0 +1,5 @@
+✖ c13-3-style-invalidation 첫 설정 도중 중단해도 전용 세션을 닫는다 (521.356583ms)
+    actual: [ 'set' ],
+    expected: [ 'list', 'set', 'returned', 'close', 'list' ],
+
+    ✗ Session name 'spinon-c13-3-style-invalidation-oracle-4c5fb1cd-5212-4870-866e-4f94b3f8d8a3' is too long. Socket path would be 109 bytes (max 103).

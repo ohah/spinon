@@ -23,6 +23,7 @@ mise exec -- bun run test:ci
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [웹 기록 저장과 라우터](../../spec/internal/evidence/u10-history-write-2026-12-31/README.md) | Node에서 쓰기 취소, 중첩 이동, 기록 소유권과 복귀, 메모리 기록과 Svelte 구독·링크를 검사한다. 실제 Chrome의 navigate 취소는 별도 실행한다. |
+| [Chrome 155 수집 명령의 종료](../../spec/internal/evidence/d06-css-pinned-close-2027-01-01/README.md) | 여섯 명령의 버전 검사 순서, 첫 요청과 연결 중단, 보관한 이미지로 출력하는 경로를 대역으로 검증한다. |
 | [CSS 비교 명령의 종료](../../spec/internal/evidence/d06-css-capture-close-2027-01-01/README.md) | 일곱 명령의 첫 요청 도중 종료, 조회 중 신호와 오류를 대역으로 재현한다. 실제 Chrome 대조는 링크의 실행 절차를 따른다. |
 | [JS 호환성 도구의 종료](../../spec/internal/evidence/d06-js-compat-close-2027-01-01/README.md) | 기본 검사에서 브라우저를 여는 중의 신호, 조회와 종료 실패를 확인한다. 모듈과 번들까지 포함할 때는 [전체 중단 검사](../../spikes/js-compat/README.md#브라우저-종료-검사)를 실행한다. |
 | [외부 링크 비교의 웹 종료](../../spec/internal/evidence/d06-external-close-2027-01-01/README.md) | Chrome을 닫은 뒤 Android 포트를 예약한다. 등록 실패와 모바일 빌드 실패를 구분해 해제를 확인한다. CI는 명령 기록기를 쓰며 로컬에서는 `node packages/cli/test/local-web-close.test.mjs --chrome`으로 웹 앱을 직접 연다. |

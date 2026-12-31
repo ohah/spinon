@@ -62,7 +62,7 @@ export async function browserSession(prefix,open,observe,cleanup=[],onInterrupt,
       const stdout=await command(...args);
       signal.throwIfAborted();
       return stdout;
-    });
+    }, {name,signal,version:()=>run('--version')});
   }catch(error){errors.push(error);}
   finally{await finish(errors,opening?[close,...cleanup]:cleanup,onInterrupt);}
   // 번들러의 신호 처리기가 남아 있으면 재전송한 신호가 이벤트 루프에서
