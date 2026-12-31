@@ -1,0 +1,326 @@
+{
+  "beforeMock": [
+    {
+      "mode": "open",
+      "bundler": "vite",
+      "code": null,
+      "reason": "SIGTERM",
+      "actions": [
+        "open"
+      ],
+      "remaining": 1,
+      "servers": [
+        "server"
+      ],
+      "mobile": false
+    }
+  ],
+  "afterChrome": [
+    {
+      "mode": "open",
+      "bundler": "vite",
+      "option": "styles",
+      "code": null,
+      "reason": "SIGTERM",
+      "actions": [
+        "open",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server"
+      ],
+      "mobile": false
+    },
+    {
+      "mode": "eval",
+      "bundler": "vite",
+      "option": "styles",
+      "code": null,
+      "reason": "SIGINT",
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": false
+    },
+    {
+      "mode": "close",
+      "bundler": "vite",
+      "option": "styles",
+      "code": null,
+      "reason": "SIGHUP",
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": false
+    },
+    {
+      "mode": "normal",
+      "bundler": "vite",
+      "option": "styles",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "vite",
+      "option": "default",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "vite",
+      "option": "structural",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "vite",
+      "option": "media",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "vite",
+      "option": "inherited",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "rspack",
+      "option": "styles",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "rspack",
+      "option": "default",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "rspack",
+      "option": "structural",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "rspack",
+      "option": "media",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    },
+    {
+      "mode": "normal",
+      "bundler": "rspack",
+      "option": "inherited",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "wait",
+        "click",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "servers": [
+        "server",
+        "mcp"
+      ],
+      "mobile": true
+    }
+  ],
+  "sha256": {
+    "packages/cli/scripts/check-rules.mjs": "83e47fdcf505678fce27fc789abefa0c7eafeea9937b71d2a00c0d796c008ca2",
+    "packages/cli/test/rules-close.test.mjs": "b7c9d2b14e8305bb7f60e39f4a170e9c640000f19a2f0202b41e8525dd63199f",
+    "packages/cli/scripts/browser-session.mjs": "85264f3e273145e576f933934b1dbe8327beb806f7c5588224734142696adcb2",
+    "packages/cli/scripts/dev-interrupt.mjs": "6acdaa677e7e503581293d35d96b9c594be7b5a1893c2fa1b3c5445fe8ca163e"
+  }
+}

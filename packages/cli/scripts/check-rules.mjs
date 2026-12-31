@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync,spawn,spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { spawn,spawnSync } from 'node:child_process';
+import { browserSession } from './browser-session.mjs';
 import { once } from 'node:events';
 import { mkdirSync,writeFileSync } from 'node:fs';
 import { join,resolve } from 'node:path';
@@ -108,44 +108,64 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   writeFileSync(script,before);
   const log=[];
   const child=spawn(process.execPath,[cli,'dev',...flags,'--pick','--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
-  const exit=once(child,'exit');
+  let failure,signal;
+  const exit=once(child,'exit').catch(error=>{failure=error;});
   child.stderr.resume();
   createInterface({input:child.stdout}).on('line',line=>{
-    const data=JSON.parse(line).data;
-    if(data) log.push(data);
+    try {
+      const data=JSON.parse(line).data;
+      if(data)log.push(data);
+    }catch(error){failure=error;}
   });
-  const browser='spinon-rules-'+randomUUID();
-  const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',browser,...args],options);
   const client=new Client({name:'spinon-declarations',version:'0.1.0'});
-  let open=false;
   async function until(label,fn,timeout=30000){
     const end=Date.now()+timeout;
     do {
+      signal?.throwIfAborted();
+      if(failure)throw failure;
       const value=fn();
       if (value) return value;
-      if (child.exitCode!==null) break;
-      await sleep(260);
+      if (child.exitCode!==null||child.signalCode!==null) break;
+      await sleep(260,undefined,{signal});
     } while (Date.now()<end);
     assert.fail(platform+' '+label+' '+log.slice(-6).map(item=>item.type).join(','));
   }
-  try {
-    const {url,app:appId,session}=await until('ready',()=>log.find(e=>e.type==='ready'),900000);
-    const host=web?null:mobileInput(platform,appId,id,socket);
-    if (web) {
-      open=true;
-      agent('open',url);
-      agent('wait','#target');
+  const ready=()=>until('ready',()=>log.find(e=>e.type==='ready'),900000);
+  async function stop(){
+    if (child.exitCode===null && !child.signalCode) child.kill('SIGINT');
+    await exit;
+  }
+  if(web){
+    let session;
+    await browserSession('spinon-rules',async interrupt=>{
+      signal=interrupt;
+      const info=await ready();
+      session=info.session;
+      return ['open',info.url];
+    },async agent=>{
+      await agent('wait','#target');
+      await observe(session,null,agent);
+    },[stop,()=>client.close()],undefined,{timeout:options.timeout});
+  }else{
+    try {
+      const {app:appId,session}=await ready();
+      await observe(session,mobileInput(platform,appId,id,socket));
+    } finally {
+      await Promise.all([stop(),client.close()]);
     }
+  }
+
+  async function observe(session,host,agent){
     const inspect=(kind,...extra)=>{
       const result=spawnSync(process.execPath,[cli,'inspect',kind,...flags,'--session',session,...extra,'--json'],options);
       const data=JSON.parse(result.stdout||result.stderr);
       if (!data.ok) assert.equal(data.error.code,'STALE');
       return data;
     };
-    await client.connect(new StdioClientTransport({command:process.execPath,args:[server,app],env:options.env}));
+    await client.connect(new StdioClientTransport({command:process.execPath,args:[server,app],env:options.env}),{signal});
     const call=async (revision,node)=>{
       const result=await client.callTool({name:node?'inspect_node':'inspect_selected',
-        arguments:{session,revision:String(revision),...(styles&&{styles:true}),...(node&&{node:String(node)})}});
+        arguments:{session,revision:String(revision),...(styles&&{styles:true}),...(node&&{node:String(node)})}},undefined,{signal});
       assert.deepEqual(result.structuredContent,JSON.parse(result.content[0].text));
       return result.structuredContent;
     };
@@ -161,7 +181,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         assert.equal(inspect('selected','--revision',String(previous)).error.code,'STALE');
         assert.equal((await call(previous)).error.code,'STALE');
       }
-      if (web) agent('click','#target');
+      if (web) await agent('click','#target');
       else {
         const {frame}=await until('label',()=>host.observe('조사 대상').find(r=>r.label==='조사 대상'));
         const {x,y,width,height}=frame;
@@ -181,7 +201,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         assert.deepEqual(mcp.data,selected);
         assert.deepEqual(single.data,item);
         const [picked]=selected.nodes;
-        const oracle=web?JSON.parse(agent('eval',`(()=>{
+        const oracle=web?JSON.parse(await agent('eval',`(()=>{
           const style=getComputedStyle(document.querySelector('#target'));
           const names=['display','box-sizing','width','height','font-size','position','visibility','pointer-events',
             'color','background-color','opacity','z-index','overflow','overflow-x','overflow-y','margin','padding','border-width'];
@@ -193,7 +213,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
           return Object.fromEntries(names.map(key=>[key,style.getPropertyValue(key)]));
         })()`)):null;
         save(name,{platform,bundler,generation,node:picked,mcp:single.data.nodes[0],oracle,stale:!!previous});
-        if (web) agent('screenshot',join(root,name+'.png'));
+        if (web) await agent('screenshot',join(root,name+'.png'));
         else host.capture(join(root,name+'.png'));
         assert.equal(selected.generation,generation);
         assert.equal(picked.tag,'p');
@@ -205,7 +225,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         continue;
       }
       const [node]=data.nodes;
-      const oracle=web?JSON.parse(agent('eval',`(()=>{
+      const oracle=web?JSON.parse(await agent('eval',`(()=>{
         const e=document.querySelector('#target'),style=getComputedStyle(e);
         const css=Array.from(document.styleSheets[0].cssRules);
         const check=css.some(r=>r instanceof CSSMediaRule)?
@@ -214,7 +234,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         return {...check,color:style.color,fontSize:style.fontSize};
       })()`)):null;
       save(name,{platform,bundler,generation,node,mcp:mcp.data?.nodes[0],oracle,stale:!!previous});
-      if (web) agent('screenshot',join(root,name+'.png'));
+      if (web) await agent('screenshot',join(root,name+'.png'));
       else host.capture(join(root,name+'.png'));
       assert.deepEqual(mcp.data,data);
       assert.equal(data.generation,generation);
@@ -280,10 +300,5 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       previous=data.revision;
       console.log(platform,generation,node.declarations.length);
     }
-  } finally {
-    if (child.exitCode===null && !child.signalCode) child.kill('SIGINT');
-    if (open) agent('close');
-    await client.close();
-    await exit;
   }
 }
