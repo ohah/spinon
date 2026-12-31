@@ -58,7 +58,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | 버튼·링크·이미지·목록·문단의 프로퍼티 | [요소별 41개](api/html-observations.md#요소별-속성-읽기와-쓰기)의 읽기, 쓰기와 속성 변환을 확인했다. 개별 요소의 기본 동작은 별도다. |
 | `role`, `ariaLabel` 등 | [문자열 프로퍼티 44개](internal/0159-dom-aria.md)에서 DOM 속성의 읽기·변경·삭제를 제공한다. OS의 지원 역할과 발화는 별도다. |
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |
-| `classList` | [비공개 DOMTokenList](internal/0138-class-list.md)에서 원문과 토큰, 변경·반복을 동기화한다 |
+| `classList`, `relList` | [DOMTokenList](internal/0138-class-list.md)로 원문과 토큰, 변경·반복을 동기화한다. [링크 관계와 본문](api/html-observations.md#링크-관계와-본문)의 변경은 서로 독립적이다. |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
 | `addEventListener()` 등 DOM 이벤트 | [JS가 보낸 Event와 CustomEvent의 전파·캡처·취소](internal/0143-dom-events.md)를 확인했다. 내부 앱은 [활성 버튼의 탭과 UIKit 동작](internal/0144-button-click.md)에도 click을 보낸다. 기본 동작·포인터와 공개 계약은 [이벤트 계약](0002-ui-tree-events.md)에서 별도로 다룬다. |
 | `:read-only`, `:read-write`, `:placeholder-shown` | [한 줄 입력의 편집 가능 여부와 안내 문구](api/html-observations.md#편집-가능-여부와-안내-문구)를 문서·요소 검색과 CSS에서 확인한다. 키보드 편집 중에는 새 값이 비었는지 조회한다. |

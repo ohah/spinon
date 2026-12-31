@@ -12,6 +12,8 @@ console.log(classes.value, classes.length)
 console.log(classes.toggle('선택', true), el.getAttribute('class'))
 ```
 
+[링크의 relList](0109-document-controls.md#링크의-관계와-본문)는 별도의 목록이다. classList와 relList에 값을 대입하면 해당 목록의 value로 전달한다. 앱이 목록에 자체 value 설정 함수를 정의한 경우 그 함수가 변환 전 인수를 받는다. [대조 결과](evidence/r01-link-relations-2026-12-31/README.md)에 두 속성의 전달과 변경 사례가 있다.
+
 - value와 문자열 변환은 class 원문을 반환한다. 속성이 없을 때는 빈 문자열이다. classList 대입은 value 대입처럼 원문을 쓴다. className, setAttribute와 removeAttribute도 같은 호스트 속성에 접근한다. 캐시한 토큰 집합을 따로 유지하지 않는다.
 - 공백, 탭, LF, FF, CR로 나눈 뒤 빈 문자열을 버리고 처음 나온 순서로 중복을 뺀다. 대소문자를 구분한다. length, item, 숫자 인덱스, entries, keys, values, forEach, 반복을 지원한다. [자식 목록](0137-dom-collections.md)과 같이 없는 순번은 item으로 읽으면 null, 속성으로 읽으면 undefined다. contains는 빈 값이나 공백 포함 문자열에 false를 반환한다.
 - add와 remove는 받은 인수를 모두 문자열로 변환한 후 검증한다. 기존 토큰을 읽어 한 번만 속성을 설정하고 undefined를 반환한다. 표준의 갱신 단계와 달리 Chrome 159처럼 속성이 없을 때 add()는 빈 속성을 만든다. 이때 remove()나 없는 토큰 제거는 속성을 만들지 않는다.

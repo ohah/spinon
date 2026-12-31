@@ -1,7 +1,7 @@
 const html = 'http://www.w3.org/1999/xhtml';
 const fields = new Map([
   ['div', ['dir']], ['button', ['disabled', 'name']], ['span', []], ['input', ['type', 'value', 'disabled', 'required', 'placeholder', 'name']],
-  ['img', ['src', 'alt', 'width', 'height']], ['p', ['dir']], ['a', ['href']], ['ul', []], ['li', []],
+  ['img', ['src', 'alt', 'width', 'height']], ['p', ['dir']], ['a', ['href', 'rel']], ['ul', []], ['li', []],
 ]);
 
 // 문법을 제한해 변수 값이 다른 선언을 만들지 못하도록 한다. 계산은 Stylo가 맡는다.

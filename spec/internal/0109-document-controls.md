@@ -49,6 +49,14 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 정수 속성은 앞의 ASCII 공백과 선택적 부호 다음의 연속된 10진 숫자만 읽는다. 해석할 수 없거나 범위 밖이면 0이다. 프로퍼티 대입은 먼저 32비트 정수로 변환한다. 이미지의 두 간격은 부호 없는 정수로 변환한 결과가 상한을 넘으면 0을 기록한다. 값 변환 자체가 실패하면 기존 속성을 보존한다.
 
+## 링크의 관계와 본문
+
+2026-12-31 · 0.1.0-draft · R01·J10·J11 · [사용 예](../api/html-observations.md#링크-관계와-본문) · [실행 결과](evidence/r01-link-relations-2026-12-31/README.md)
+
+- HTMLAnchorElement의 relList는 같은 링크에서 같은 DOMTokenList를 반환한다. rel의 원문을 읽고 [classList와 같은 토큰 연산](0138-class-list.md)을 제공한다. 두 목록은 서로 다른 속성을 변경한다. supports는 Chrome 159와 대조한 이름 중 noopener, noreferrer, opener만 ASCII 대소문자를 무시해 인식한다. contains는 대소문자를 구분한다. supports가 거짓이어도 문자열을 저장할 수 있다.
+- text는 자손의 텍스트를 문서 순서대로 합친다. 문자열을 대입하면 자식을 한 번에 교체한다. 빈 문자열은 자식을 모두 제거한다. null과 undefined는 각각 "null"과 "undefined"로 변환한다. 공개 textContent 접근자를 덮어써도 이 동작을 유지한다.
+- 다른 종류의 수신자와 Symbol 변환은 TypeError다. 렌더러가 소유한 링크에 직접 rel을 쓰면 InvalidCharacterError, 자식 본문을 교체하면 InvalidStateError가 발생한다. 직접 만든 사본에는 이 제한이 없다. 본문의 길이와 변경 묶음 한도는 textContent와 같다.
+
 ## HTML 공통 속성과 입력 속성
 
 2026-12-31 추가 · 0.1.0-draft · [비교 기준](../../plan/u06-input-properties.md) · [사용 예](../api/html-observations.md#입력-프로퍼티와-속성) · [실행 기록](evidence/u06-input-properties-2026-12-31/README.md)

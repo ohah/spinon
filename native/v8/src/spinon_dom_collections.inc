@@ -208,10 +208,10 @@ R"SPINONJS(
   }
 
   function classesFilter(name) {
-    const required = classTokens(name);
+    const required = splitTokens(name);
     if (!required.size) return () => false;
     return id => {
-      const actual = classTokens(read(query.attribute, id, 0, "class").text);
+      const actual = splitTokens(read(query.attribute, id, 0, "class").text);
       for (const token of required) if (!actual.has(token)) return false;
       return true;
     };

@@ -1,9 +1,19 @@
 R"SPINONJS(
   const classLists = new WeakMap();
+  const relLists = new WeakMap();
+  const linkRelations = new Set(["noopener", "noreferrer", "opener"]);
   const tokenOwners = new WeakMap();
   const asciiSpace = /[\t\n\f\r ]/;
 
-  function classTokens(raw) {
+  function tokenValue(state) {
+    return exactAttributeValue(state.element, state.name);
+  }
+
+  function tokenSet(state) {
+    return splitTokens(tokenValue(state));
+  }
+
+  function splitTokens(raw) {
     return new Set((raw || "").split(/[\t\n\f\r ]+/).filter(Boolean));
   }
 
@@ -13,22 +23,22 @@ R"SPINONJS(
   }
 
   function changeTokens(list, values, adding) {
-    const element = owner(tokenOwners, list);
+    const state = owner(tokenOwners, list);
     // 변환 중 다른 속성 변경이 일어날 수 있다. 모든 변환과 검증 뒤에 현재 값을 읽는다.
     const tokens = values.map(toDOMString);
     for (const token of tokens) validateToken(token);
-    const raw = getAttributeValue(element, "class");
+    const raw = tokenValue(state);
     if (raw === null && !adding) return;
-    const next = classTokens(raw);
+    const next = splitTokens(raw);
     for (const token of tokens) {
       if (adding) next.add(token);
       else next.delete(token);
     }
-    setAttributeValue(element, "class", Array.from(next).join(" "));
+    setAttributeValue(state.element, state.name, Array.from(next).join(" "));
   }
 
-  function tokenAt(element, index) {
-    const tokens = classTokens(getAttributeValue(element, "class"));
+  function tokenAt(state, index) {
+    const tokens = tokenSet(state);
     if (index >= tokens.size) return null;
     for (const token of tokens) if (index-- === 0) return token;
     return null;
@@ -37,73 +47,80 @@ R"SPINONJS(
   class DOMTokenList {
     constructor() { throw new TypeError("DOMTokenList는 직접 만들 수 없습니다"); }
 
-    get length() { return classTokens(getAttributeValue(owner(tokenOwners, this), "class")).size; }
-    get value() { return getAttributeValue(owner(tokenOwners, this), "class") || ""; }
-    set value(value) { setAttributeValue(owner(tokenOwners, this), "class", value); }
-    toString() { return getAttributeValue(owner(tokenOwners, this), "class") || ""; }
+    get length() { return tokenSet(owner(tokenOwners, this)).size; }
+    get value() { return tokenValue(owner(tokenOwners, this)) || ""; }
+    set value(value) {
+      const {element, name} = owner(tokenOwners, this);
+      setAttributeValue(element, name, value);
+    }
+    toString() { return tokenValue(owner(tokenOwners, this)) || ""; }
 
     item(index) {
-      const element = owner(tokenOwners, this);
+      const state = owner(tokenOwners, this);
       requireArguments(arguments.length, 1, "item");
-      return tokenAt(element, index >>> 0);
+      return tokenAt(state, index >>> 0);
     }
 
     contains(value) {
-      const element = owner(tokenOwners, this);
+      const state = owner(tokenOwners, this);
       requireArguments(arguments.length, 1, "contains");
       const token = toDOMString(value);
-      return classTokens(getAttributeValue(element, "class")).has(token);
+      return tokenSet(state).has(token);
     }
 
     add(...values) { changeTokens(this, values, true); }
     remove(...values) { changeTokens(this, values, false); }
 
     toggle(value, force = undefined) {
-      const element = owner(tokenOwners, this);
+      const state = owner(tokenOwners, this);
       requireArguments(arguments.length, 1, "toggle");
       const token = toDOMString(value);
       validateToken(token);
-      const tokens = classTokens(getAttributeValue(element, "class"));
+      const tokens = tokenSet(state);
       const present = tokens.has(token);
       if (force !== undefined && !!force === present) return present;
       if (present) tokens.delete(token);
       else tokens.add(token);
-      setAttributeValue(element, "class", Array.from(tokens).join(" "));
+      setAttributeValue(state.element, state.name, Array.from(tokens).join(" "));
       return !present;
     }
 
     replace(value, replacement) {
-      const element = owner(tokenOwners, this);
+      const state = owner(tokenOwners, this);
       requireArguments(arguments.length, 2, "replace");
       const token = toDOMString(value);
       const next = toDOMString(replacement);
       if (!token || !next) fail("SyntaxError", "교체할 토큰이 비어 있습니다");
       validateToken(token);
       validateToken(next);
-      const tokens = classTokens(getAttributeValue(element, "class"));
+      const tokens = tokenSet(state);
       if (!tokens.has(token)) return false;
       // 두 토큰이 이미 있으면 앞선 자리 하나만 남긴다.
       const result = new Set();
       for (const name of tokens) result.add(name === token ? next : name);
-      setAttributeValue(element, "class", Array.from(result).join(" "));
+      setAttributeValue(state.element, state.name, Array.from(result).join(" "));
       return true;
     }
 
     supports(value) {
-      owner(tokenOwners, this);
+      const {name} = owner(tokenOwners, this);
       requireArguments(arguments.length, 1, "supports");
-      toDOMString(value);
+      const token = toDOMString(value);
+      if (name === "rel") return linkRelations.has(asciiLower(token));
       throw new TypeError("class에는 지원 토큰 집합이 없습니다");
     }
   }
 
-  function classListFor(element) {
-    let list = classLists.get(element);
+  function tokenListFor(element, name) {
+    const cache = name === "rel" ? relLists : classLists;
+    let list = cache.get(element);
     if (list) return list;
+    // 속성 이름과 소유 요소만 보관한다. 렌더러가 다른 경로로 고친 원문도 즉시 읽어야 한다.
+    const state = {element, name};
     list = indexed(Object.create(DOMTokenList.prototype),
-      () => classTokens(getAttributeValue(element, "class")).size, index => tokenAt(element, index));
-    tokenOwners.set(list, element);
-    classLists.set(element, list);
+      () => tokenSet(state).size, index => tokenAt(state, index));
+    tokenOwners.set(list, state);
+    cache.set(element, list);
     return list;
   }
   installCollection(DOMTokenList, ["entries", "forEach", "keys", "values"]);

@@ -503,11 +503,12 @@ R"SPINONJS(
 
     get classList() {
       requireNodeType(this, 1, "Element");
-      return classListFor(this);
+      return tokenListFor(this, "class");
     }
 
     set classList(value) {
-      setAttributeValue(this, "class", value);
+      requireNodeType(this, 1, "Element");
+      Reflect.set(this.classList, "value", value);
     }
 
     get className() {

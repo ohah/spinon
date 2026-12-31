@@ -1,0 +1,2076 @@
+{
+  "clone": [
+    true,
+    true,
+    "변환 독립",
+    "D opener 사본",
+    "변환",
+    "D opener"
+  ],
+  "compat": "CSS1Compat",
+  "descriptors": [
+    [
+      "relList",
+      true,
+      true,
+      "get relList",
+      "set relList",
+      0,
+      1,
+      [
+        "error",
+        "TypeError"
+      ],
+      [
+        "error",
+        "TypeError"
+      ],
+      0
+    ],
+    [
+      "text",
+      true,
+      true,
+      "get text",
+      "set text",
+      0,
+      1,
+      [
+        "error",
+        "TypeError"
+      ],
+      [
+        "error",
+        "TypeError"
+      ],
+      0
+    ],
+    [
+      true,
+      true,
+      true,
+      "[object DOMTokenList]",
+      true
+    ]
+  ],
+  "failures": [
+    [
+      [
+        "error",
+        "SyntaxError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "InvalidCharacterError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "InvalidCharacterError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "SyntaxError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "TypeError"
+      ],
+      "지금 이후",
+      "지금 이후",
+      "D opener"
+    ],
+    [
+      [
+        "error",
+        "RangeError"
+      ],
+      "변환",
+      "변환",
+      "D opener"
+    ]
+  ],
+  "forward": [
+    [
+      "relList",
+      true,
+      [
+        "ok",
+        null
+      ],
+      "가림",
+      true,
+      [
+        "ok",
+        null
+      ]
+    ],
+    [
+      "classList",
+      true,
+      [
+        "ok",
+        null
+      ],
+      "가림",
+      true,
+      [
+        "ok",
+        null
+      ]
+    ]
+  ],
+  "mutations": [
+    [
+      "처음",
+      [
+        "ok",
+        null
+      ],
+      "",
+      null,
+      "",
+      "",
+      0,
+      null,
+      null,
+      [],
+      [],
+      [],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "인수 없는 추가",
+      [
+        "ok",
+        null
+      ],
+      "",
+      "",
+      "",
+      "",
+      0,
+      null,
+      null,
+      [],
+      [],
+      [],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "원문",
+      [
+        "ok",
+        null
+      ],
+      "  nofollow\topener  nofollow\nOPENER\f한글\r두 단어 ",
+      "  nofollow\topener  nofollow\nOPENER\f한글\r두 단어 ",
+      "  nofollow\topener  nofollow\nOPENER\f한글\r두 단어 ",
+      "  nofollow\topener  nofollow\nOPENER\f한글\r두 단어 ",
+      5,
+      "nofollow",
+      "opener",
+      [
+        "nofollow",
+        "opener",
+        "OPENER",
+        "한글",
+        "두 단어"
+      ],
+      [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      [
+        [
+          0,
+          "nofollow"
+        ],
+        [
+          1,
+          "opener"
+        ],
+        [
+          2,
+          "OPENER"
+        ],
+        [
+          3,
+          "한글"
+        ],
+        [
+          4,
+          "두 단어"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "여러 토큰 추가",
+      [
+        "ok",
+        null
+      ],
+      "nofollow opener OPENER 한글 두 단어 noopener",
+      "nofollow opener OPENER 한글 두 단어 noopener",
+      "nofollow opener OPENER 한글 두 단어 noopener",
+      "nofollow opener OPENER 한글 두 단어 noopener",
+      6,
+      "nofollow",
+      "opener",
+      [
+        "nofollow",
+        "opener",
+        "OPENER",
+        "한글",
+        "두 단어",
+        "noopener"
+      ],
+      [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      [
+        [
+          0,
+          "nofollow"
+        ],
+        [
+          1,
+          "opener"
+        ],
+        [
+          2,
+          "OPENER"
+        ],
+        [
+          3,
+          "한글"
+        ],
+        [
+          4,
+          "두 단어"
+        ],
+        [
+          5,
+          "noopener"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "제거",
+      [
+        "ok",
+        null
+      ],
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      4,
+      "nofollow",
+      "OPENER",
+      [
+        "nofollow",
+        "OPENER",
+        "두 단어",
+        "noopener"
+      ],
+      [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      [
+        [
+          0,
+          "nofollow"
+        ],
+        [
+          1,
+          "OPENER"
+        ],
+        [
+          2,
+          "두 단어"
+        ],
+        [
+          3,
+          "noopener"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "강제 추가",
+      [
+        "ok",
+        true
+      ],
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      "nofollow OPENER 두 단어 noopener",
+      4,
+      "nofollow",
+      "OPENER",
+      [
+        "nofollow",
+        "OPENER",
+        "두 단어",
+        "noopener"
+      ],
+      [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      [
+        [
+          0,
+          "nofollow"
+        ],
+        [
+          1,
+          "OPENER"
+        ],
+        [
+          2,
+          "두 단어"
+        ],
+        [
+          3,
+          "noopener"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "반전",
+      [
+        "ok",
+        false
+      ],
+      "nofollow 두 단어 noopener",
+      "nofollow 두 단어 noopener",
+      "nofollow 두 단어 noopener",
+      "nofollow 두 단어 noopener",
+      3,
+      "nofollow",
+      "두 단어",
+      [
+        "nofollow",
+        "두 단어",
+        "noopener"
+      ],
+      [
+        "0",
+        "1",
+        "2"
+      ],
+      [
+        [
+          0,
+          "nofollow"
+        ],
+        [
+          1,
+          "두 단어"
+        ],
+        [
+          2,
+          "noopener"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "교체",
+      [
+        "ok",
+        true
+      ],
+      "noopener 두 단어",
+      "noopener 두 단어",
+      "noopener 두 단어",
+      "noopener 두 단어",
+      2,
+      "noopener",
+      "두 단어",
+      [
+        "noopener",
+        "두 단어"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "noopener"
+        ],
+        [
+          1,
+          "두 단어"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "없는 이름 교체",
+      [
+        "ok",
+        false
+      ],
+      "noopener 두 단어",
+      "noopener 두 단어",
+      "noopener 두 단어",
+      "noopener 두 단어",
+      2,
+      "noopener",
+      "두 단어",
+      [
+        "noopener",
+        "두 단어"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "noopener"
+        ],
+        [
+          1,
+          "두 단어"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "value 대입",
+      [
+        "ok",
+        null
+      ],
+      "새  값 새",
+      "새  값 새",
+      "새  값 새",
+      "새  값 새",
+      2,
+      "새",
+      "값",
+      [
+        "새",
+        "값"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "새"
+        ],
+        [
+          1,
+          "값"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "목록 대입",
+      [
+        "ok",
+        null
+      ],
+      "A B C",
+      "A B C",
+      "A B C",
+      "A B C",
+      3,
+      "A",
+      "B",
+      [
+        "A",
+        "B",
+        "C"
+      ],
+      [
+        "0",
+        "1",
+        "2"
+      ],
+      [
+        [
+          0,
+          "A"
+        ],
+        [
+          1,
+          "B"
+        ],
+        [
+          2,
+          "C"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "순회 시작",
+      [
+        "ok",
+        [
+          "A",
+          false
+        ]
+      ],
+      "A B C",
+      "A B C",
+      "A B C",
+      "A B C",
+      3,
+      "A",
+      "B",
+      [
+        "A",
+        "B",
+        "C"
+      ],
+      [
+        "0",
+        "1",
+        "2"
+      ],
+      [
+        [
+          0,
+          "A"
+        ],
+        [
+          1,
+          "B"
+        ],
+        [
+          2,
+          "C"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "순회 중 원문 교체",
+      [
+        "ok",
+        [
+          "E",
+          false
+        ]
+      ],
+      "D E",
+      "D E",
+      "D E",
+      "D E",
+      2,
+      "D",
+      "E",
+      [
+        "D",
+        "E"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "D"
+        ],
+        [
+          1,
+          "E"
+        ]
+      ],
+      true,
+      " 메뉴  메뉴\t링크 ",
+      [
+        "메뉴",
+        "링크"
+      ],
+      "/help"
+    ],
+    [
+      "클래스 추가",
+      [
+        "ok",
+        null
+      ],
+      "D E",
+      "D E",
+      "D E",
+      "D E",
+      2,
+      "D",
+      "E",
+      [
+        "D",
+        "E"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "D"
+        ],
+        [
+          1,
+          "E"
+        ]
+      ],
+      true,
+      "메뉴 링크 opener",
+      [
+        "메뉴",
+        "링크",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "클래스 교체",
+      [
+        "ok",
+        true
+      ],
+      "D E",
+      "D E",
+      "D E",
+      "D E",
+      2,
+      "D",
+      "E",
+      [
+        "D",
+        "E"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "D"
+        ],
+        [
+          1,
+          "E"
+        ]
+      ],
+      true,
+      "메뉴 D opener",
+      [
+        "메뉴",
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "클래스 제거",
+      [
+        "ok",
+        null
+      ],
+      "D E",
+      "D E",
+      "D E",
+      "D E",
+      2,
+      "D",
+      "E",
+      [
+        "D",
+        "E"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "D"
+        ],
+        [
+          1,
+          "E"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "속성 제거",
+      [
+        "ok",
+        null
+      ],
+      "",
+      null,
+      "",
+      "",
+      0,
+      null,
+      null,
+      [],
+      [],
+      [],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록 null",
+      [
+        "ok",
+        null
+      ],
+      "null",
+      "null",
+      "null",
+      "null",
+      1,
+      "null",
+      null,
+      [
+        "null"
+      ],
+      [
+        "0"
+      ],
+      [
+        [
+          0,
+          "null"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록 undefined",
+      [
+        "ok",
+        null
+      ],
+      "undefined",
+      "undefined",
+      "undefined",
+      "undefined",
+      1,
+      "undefined",
+      null,
+      [
+        "undefined"
+      ],
+      [
+        "0"
+      ],
+      [
+        [
+          0,
+          "undefined"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록 false",
+      [
+        "ok",
+        null
+      ],
+      "false",
+      "false",
+      "false",
+      "false",
+      1,
+      "false",
+      null,
+      [
+        "false"
+      ],
+      [
+        "0"
+      ],
+      [
+        [
+          0,
+          "false"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록 0",
+      [
+        "ok",
+        null
+      ],
+      "0",
+      "0",
+      "0",
+      "0",
+      1,
+      "0",
+      null,
+      [
+        "0"
+      ],
+      [
+        "0"
+      ],
+      [
+        [
+          0,
+          "0"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록 ",
+      [
+        "ok",
+        null
+      ],
+      "",
+      "",
+      "",
+      "",
+      0,
+      null,
+      null,
+      [],
+      [],
+      [],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "목록   ",
+      [
+        "ok",
+        null
+      ],
+      "  ",
+      "  ",
+      "  ",
+      "  ",
+      0,
+      null,
+      null,
+      [],
+      [],
+      [],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "인수 생략",
+      [
+        "ok",
+        null
+      ],
+      "undefined",
+      "undefined",
+      "undefined",
+      "undefined",
+      1,
+      "undefined",
+      null,
+      [
+        "undefined"
+      ],
+      [
+        "0"
+      ],
+      [
+        [
+          0,
+          "undefined"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ],
+    [
+      "변환 중 변경",
+      [
+        "ok",
+        null
+      ],
+      "지금 이후",
+      "지금 이후",
+      "지금 이후",
+      "지금 이후",
+      2,
+      "지금",
+      "이후",
+      [
+        "지금",
+        "이후"
+      ],
+      [
+        "0",
+        "1"
+      ],
+      [
+        [
+          0,
+          "지금"
+        ],
+        [
+          1,
+          "이후"
+        ]
+      ],
+      true,
+      "D opener",
+      [
+        "D",
+        "opener"
+      ],
+      "/help"
+    ]
+  ],
+  "shadow": [
+    "변환 가림",
+    "변환 가림",
+    "목록 대입",
+    "D opener"
+  ],
+  "supported": [
+    [
+      "noopener",
+      true,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "NOOPENER",
+      true,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "noreferrer",
+      true,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "NOREFERRER",
+      true,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "opener",
+      true,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "OPENER",
+      true,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "nofollow",
+      false,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "NOFOLLOW",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "alternate",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "ALTERNATE",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "author",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "AUTHOR",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "bookmark",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "BOOKMARK",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "canonical",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "CANONICAL",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "dns-prefetch",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "DNS-PREFETCH",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "external",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "EXTERNAL",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "help",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "HELP",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "icon",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "ICON",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "license",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "LICENSE",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "manifest",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "MANIFEST",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "me",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "ME",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "modulepreload",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "MODULEPRELOAD",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "next",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "NEXT",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "ping",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PING",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "preconnect",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PRECONNECT",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "prefetch",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PREFETCH",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "preload",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PRELOAD",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "prev",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PREV",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "search",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "SEARCH",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "stylesheet",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "STYLESHEET",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "tag",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "TAG",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "privacy-policy",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "PRIVACY-POLICY",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "terms-of-service",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "TERMS-OF-SERVICE",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "expect",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "EXPECT",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "compression-dictionary",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "COMPRESSION-DICTIONARY",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "sponsored",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "SPONSORED",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "ugc",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "UGC",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "OpEnEr",
+      true,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "OPENER",
+      true,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      " noopener ",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      " NOOPENER ",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "한글",
+      false,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "한글",
+      false,
+      true,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "no opener",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ],
+    [
+      "NO OPENER",
+      false,
+      false,
+      [
+        "error",
+        "TypeError"
+      ]
+    ]
+  ],
+  "text": [
+    [
+      "중첩",
+      "ok",
+      "앞 안쪽 뒤",
+      "앞 안쪽 뒤",
+      3,
+      true,
+      [
+        [
+          3,
+          "앞 "
+        ],
+        [
+          1,
+          "안쪽"
+        ],
+        [
+          3,
+          " 뒤"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "중첩 변경",
+      "ok",
+      "앞 변경 뒤",
+      "앞 변경 뒤",
+      3,
+      true,
+      [
+        [
+          3,
+          "앞 "
+        ],
+        [
+          1,
+          "변경"
+        ],
+        [
+          3,
+          " 뒤"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "복제",
+      "앞 변경 뒤",
+      3,
+      "opener"
+    ],
+    [
+      "복제 변경",
+      "ok",
+      "앞 변경 뒤",
+      "앞 변경 뒤",
+      3,
+      true,
+      [
+        [
+          3,
+          "앞 "
+        ],
+        [
+          1,
+          "변경"
+        ],
+        [
+          3,
+          " 뒤"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "사본",
+      "독립",
+      1,
+      "opener"
+    ],
+    [
+      "대입 새 본문",
+      "ok",
+      "새 본문",
+      "새 본문",
+      1,
+      false,
+      [
+        [
+          3,
+          "새 본문"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 null",
+      "ok",
+      "null",
+      "null",
+      1,
+      false,
+      [
+        [
+          3,
+          "null"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 undefined",
+      "ok",
+      "undefined",
+      "undefined",
+      1,
+      false,
+      [
+        [
+          3,
+          "undefined"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 false",
+      "ok",
+      "false",
+      "false",
+      1,
+      false,
+      [
+        [
+          3,
+          "false"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 123",
+      "ok",
+      "123",
+      "123",
+      1,
+      false,
+      [
+        [
+          3,
+          "123"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 ",
+      "ok",
+      "",
+      "",
+      0,
+      false,
+      [],
+      "opener"
+    ],
+    [
+      "대입 원문",
+      "ok",
+      "원문",
+      "원문",
+      1,
+      false,
+      [
+        [
+          3,
+          "원문"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "대입 Symbol()",
+      "TypeError",
+      "원문",
+      "원문",
+      1,
+      false,
+      [
+        [
+          3,
+          "원문"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "인수 생략",
+      "ok",
+      "undefined",
+      "undefined",
+      1,
+      false,
+      [
+        [
+          3,
+          "undefined"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "변환 오류",
+      "RangeError",
+      "undefined",
+      "undefined",
+      1,
+      false,
+      [
+        [
+          3,
+          "undefined"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "재진입",
+      "ok",
+      "바깥",
+      "바깥",
+      1,
+      false,
+      [
+        [
+          3,
+          "바깥"
+        ]
+      ],
+      "opener"
+    ],
+    [
+      "본문 제거",
+      "ok",
+      "",
+      "",
+      0,
+      false,
+      [],
+      "opener"
+    ],
+    [
+      "가림",
+      "가림",
+      1,
+      "가림"
+    ]
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

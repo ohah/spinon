@@ -715,3 +715,16 @@ test('이미지 크기는 속성 원문을 유지하고 같은 노드에서 바�
   }
   assert.throws(()=>fixture().root.render(h('div',{width:'72'})),/지원하지 않는 속성/);
 });
+
+test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에서 변경·제거한다', () => {
+  const {root,batches} = fixture();
+  for (const rel of [' 링크  링크 ','opener',null]) root.render(h('a',{href:'/visit',rel},'안내'));
+  const changes = batches.map(ops=>ops.filter(op=>op.name==='rel'));
+  const id = batches[0].find(op=>op.type==='createElement'&&op.name==='a').id;
+  assert.deepEqual(changes,[
+    [{type:'setAttribute',node:id,name:'rel',value:' 링크  링크 '}],
+    [{type:'setAttribute',node:id,name:'rel',value:'opener'}],
+    [{type:'removeAttribute',node:id,name:'rel'}],
+  ]);
+  assert.ok(batches.slice(1).every(ops=>ops.length===1));
+});

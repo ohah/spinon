@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { compile } from 'svelte/compiler';
 
 const variants = {
+  relations:'<script>let rel=$state(" 링크  링크 ");export function change(v){rel=v}</script><a href="/visit" {rel}>안내</a>',
   focus:'<script>let {receive}=$props();</script><input readonly onfocus={receive} onblur={receive} oninput={receive}/>',
   editor:'<script>let {receive}=$props();</script><input value="" oninput={receive}/>',
   mounted:`<script>
@@ -421,4 +422,21 @@ test('컴파일한 읽기 전용 입력의 포커스와 해제를 전달하고 �
   dispatch(1,undefined,undefined,enter);
   assert.deepEqual(seen,[enter,leave]);
   assert.equal(seen[0],enter);
+});
+
+test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에서 변경·제거한다', async () => {
+  const {root,batches} = fixture();
+  const view = root.mount(examples.relations);
+  for (const value of ['opener',null]) {
+    view.change(value);
+    await root.flush();
+  }
+  const changes = batches.map(ops=>ops.filter(op=>op.name==='rel'));
+  const id = batches[0].find(op=>op.type==='createElement'&&op.name==='a').id;
+  assert.deepEqual(changes,[
+    [{type:'setAttribute',node:id,name:'rel',value:' 링크  링크 '}],
+    [{type:'setAttribute',node:id,name:'rel',value:'opener'}],
+    [{type:'removeAttribute',node:id,name:'rel'}],
+  ]);
+  assert.ok(batches.slice(1).every(ops=>ops.length===1));
 });

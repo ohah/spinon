@@ -355,3 +355,21 @@ test('읽기 전용 입력의 포커스 처리기를 바꾸고 제거한다',asy
   assert.deepEqual(seen,[enter,leave]);
   assert.equal(seen[1],leave);
 });
+
+test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에서 변경·제거한다', async () => {
+  const {root,batches} = fixture();
+  const rel = ref(' 링크  링크 ');
+  root.mount({render:()=>h('a',{href:'/visit',rel:rel.value},'안내')});
+  for (const value of ['opener',null]) {
+    rel.value = value;
+    await root.flush();
+  }
+  const changes = batches.map(ops=>ops.filter(op=>op.name==='rel'));
+  const id = batches[0].find(op=>op.type==='createElement'&&op.name==='a').id;
+  assert.deepEqual(changes,[
+    [{type:'setAttribute',node:id,name:'rel',value:' 링크  링크 '}],
+    [{type:'setAttribute',node:id,name:'rel',value:'opener'}],
+    [{type:'removeAttribute',node:id,name:'rel'}],
+  ]);
+  assert.ok(batches.slice(1).every(ops=>ops.length===1));
+});
