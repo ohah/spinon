@@ -28,12 +28,12 @@ const stop=reason=>{writeFileSync('stopped',reason);process.exit(0);};
 process.once('SIGINT',()=>stop('SIGINT'));
 setInterval(()=>{if(existsSync('cleanup'))stop('cleanup');},50);
 setTimeout(()=>stop('timeout'),40000);
-const app=createServer((req,res)=>res.end('<!doctype html><button>Spinon</button>'));
+const app=createServer((req,res)=>res.end('<!doctype html><style>button{}</style><button>Spinon</button>'));
 app.listen(0,'127.0.0.1',()=>{
   const url='http://127.0.0.1:'+app.address().port+'/';
   writeFileSync('url',url);
   if(process.env.STAGE==='before')return;
-  emit({type:'built',generation:1,bundler:'vite'});
+  emit({type:'built',generation:1,bundler:'vite',sha256:'fixture'});
   emit({type:'ready',generation:1,url});
 });
 `;
@@ -46,6 +46,13 @@ if(${live}){
   const r=spawnSync(${JSON.stringify(bin)},args,{stdio:'inherit',timeout:20000});
   if(r.status!==0)process.exit(r.status??9);
 }
+if(existsSync('fail-both')&&['open','close'].includes(args[2])){
+  console.error('failure-'+args[2]);
+  process.exit(7);
+}
+if(!${live}&&args[1].startsWith('css-counter-')&&args[2]==='eval'){
+  console.log(JSON.stringify(args[3].includes('style')?'button{}':'test'));
+}
 if(args[2]==='open'){
   writeFileSync('opened','');
   if(existsSync('hold')){
@@ -55,10 +62,35 @@ if(args[2]==='open'){
 }
 `;
 
+// CSS 검사는 스타일을 읽은 뒤 첫 문서 프레임에서 기다린다. 빌드와 화면 비교는 별도로 실행한다.
+function prepareCss(root,put) {
+  mkdirSync(join(root,'examples/counter'),{recursive:true});
+  put('examples/counter/App.css','button{}');
+  put('examples/counter/App.jsx','');
+  put('src/bundle.mjs','export function compile(){}');
+  put('src/common.mjs','export const projectInfo=()=>({}),simctl=[];');
+  put('src/graph-files.mjs','export const digest=()=>"fixture";');
+  put('src/refresh.mjs',`export const devCompiler=()=>async()=>({
+    css:'button{}',shell:'<style>button{}</style>',code:'',
+    report:{modules:[],files:[{name:'app.js',sha256:'fixture'}]},
+  });`);
+  const observers={utilities:'Utilities',clip:'Clip',nested:'Nested',frames:'Frames',form:'Form',
+    type:'Type',measured:'List',grid:'Layout',async:'Order'};
+  for(const [dir,method] of Object.entries(observers)){
+    mkdirSync(join(root,'scripts',dir));
+    put('scripts/'+dir+'/observe.mjs',
+      'export function observe'+method+'(){throw Error("예상하지 않은 화면 검사");} export function stale(){}');
+  }
+}
+
 const scenarios=live?[['opened','SIGINT'],['opening','SIGTERM']]:
   [['before','SIGTERM'],['opening','SIGINT'],['opened','SIGHUP'],['opened','SIGTERM']];
 
-for(const name of ['check-hot','check-framework-dev'])for(const [stage,signal] of scenarios){
+const cases = ['check-hot','check-framework-dev','check-css-counter'].flatMap(name=>
+  scenarios.map(([stage,signal])=>[name,stage,signal]));
+if(!live)cases.push(['check-css-counter','fail-both',null]);
+for(const [name,stage,signal] of cases){
+  const css=name==='check-css-counter';
   test('개발 검사 종료 · '+[name,stage,signal].join(' '),async t=>{
     const root=mkdtempSync(join(tmpdir(),'spinon-dev-interrupt-'));
     t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -70,6 +102,8 @@ for(const name of ['check-hot','check-framework-dev'])for(const [stage,signal] o
     copy('scripts/'+name+'.mjs');
     copy('scripts/dev-interrupt.mjs');
     if(name==='check-hot')copy('examples/hot');
+    if(css)prepareCss(root,put);
+    if(stage==='fail-both')put('fail-both','');
     put('scripts/record-host.mjs','export function mobileInput(){throw Error("모바일 실행");}');
     put('src/main.mjs',server);
     put('agent.cjs',agent);
@@ -77,23 +111,29 @@ for(const name of ['check-hot','check-framework-dev'])for(const [stage,signal] o
     if(stage==='opening')put('hold','');
     const before=live?sessions():[];
     const env={...process.env,STAGE:stage,SPINON_SIM_DEVICE_SET:root,AGENT_BROWSER_BIN:join(root,'agent.cjs')};
-    const child=spawn(process.execPath,['scripts/'+name+'.mjs','out','emulator-5554',
-      '00000000-0000-0000-0000-000000000000','unused'],{cwd:root,env,stdio:['ignore','ignore','pipe']});
+    const flags=css?['vite','web']:['emulator-5554','00000000-0000-0000-0000-000000000000','unused'];
+    const child=spawn(process.execPath,['scripts/'+name+'.mjs','out',...flags],
+      {cwd:root,env,stdio:['ignore','ignore','pipe']});
     let errors='',ended=false;
     child.stderr.on('data',b=>{errors+=b;});
-    const exit=once(child,'close').then(result=>{ended=true;return result;});
+    // CSS 서버가 표준 오류를 공유한다. 검사 프로세스 종료와 서버 종료를 별도로 관찰한다.
+    const exit=once(child,css&&signal?'exit':'close').then(result=>{ended=true;return result;});
     const timer=setTimeout(()=>child.kill('SIGKILL'),35000);
     const actions=()=>read('actions').split('\n').filter(Boolean).map(s=>JSON.parse(s));
     const owned=()=>actions().filter(([flag,n,cmd])=>flag==='--session'&&cmd==='open'&&
-      /^spinon-(hot|dev)-[a-f0-9-]{36}$/.test(n)&&!before.includes(n)).map(a=>a[1]);
+      /^(?:spinon-(?:hot|dev)|css-counter)-[a-f0-9-]{36}$/.test(n)&&!before.includes(n)).map(a=>a[1]);
     async function wait(condition,ms){
       const end=Date.now()+ms;
       while(!condition()&&Date.now()<end)await sleep(25);
       return condition();
     }
     try{
-      assert.ok(await wait(()=>ended||has(stage==='before'?'url':'opened'),25000));
-      if(stage==='opened')await sleep(180);
+      const marker=stage==='before'?'url':css&&stage==='opened'?'out/build.json':'opened';
+      if(signal) {
+        assert.ok(await wait(()=>ended||has(marker),25000),errors);
+        assert.ok(has(marker),errors);
+        if(stage==='opened'&&!css)await sleep(180);
+      }
       let version=null;
       if(live){
         const [id]=owned();
@@ -104,7 +144,7 @@ for(const name of ['check-hot','check-framework-dev'])for(const [stage,signal] o
         version=page.userAgent.match(/Chrome\/[0-9.]+/)?.[0];
         assert.ok(version);
       }
-      assert.ok(child.kill(signal),errors);
+      if(signal)assert.ok(child.kill(signal),errors);
       if(stage==='opening'){await sleep(100);put('release','');}
       const [code,stop]=await exit;
       const stopped=await wait(()=>has('stopped'),1200)?read('stopped'):null;
@@ -114,6 +154,11 @@ for(const name of ['check-hot','check-framework-dev'])for(const [stage,signal] o
       const absent=live?await wait(gone,3500):null;
       t.diagnostic(JSON.stringify({name,stage,signal,code,stop,stopped,commands,absent,version}));
       assert.equal(stop,signal,errors);
+      if(!signal){
+        assert.equal(code,1,errors);
+        assert.match(errors,/failure-open/);
+        assert.match(errors,/failure-close/);
+      }
       assert.equal(stopped,'SIGINT',errors);
       assert.equal(names.length,stage==='before'?0:1);
       assert.deepEqual(closed,names.map(n=>['--session',n,'close']));

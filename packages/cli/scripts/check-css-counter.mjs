@@ -12,6 +12,7 @@ import {compile} from '../src/bundle.mjs';
 import {devCompiler} from '../src/refresh.mjs';
 import {digest} from '../src/graph-files.mjs';
 import {mobileInput} from './record-host.mjs';
+import {watchInterrupt} from './dev-interrupt.mjs';
 import {observeUtilities} from './utilities/observe.mjs';
 import {observeClip} from './clip/observe.mjs';
 import {observeNested} from './nested/observe.mjs';
@@ -71,6 +72,7 @@ const flags=['--project',project,'--platform',platform,...(web?[]:['--device',id
 const events=[],steps=[];
 const child=spawn(process.execPath,[cli,'dev',...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','inherit']});
 const done=once(child,'exit');
+const {signal,finish}=watchInterrupt(web);
 createInterface({input:child.stdout}).on('line',line=>{
   const data=JSON.parse(line).data;
   if(data) events.push(data);
@@ -78,16 +80,18 @@ createInterface({input:child.stdout}).on('line',line=>{
 async function until(label,fn,timeout=20000){
   const end=Date.now()+timeout;
   do {
+    signal.throwIfAborted();
     const value=fn();
     if(value) return value;
     if(child.exitCode!==null) break;
-    await sleep(180);
+    await sleep(180,undefined,{signal});
   }while(Date.now()<end);
   assert.fail(label+' '+events.slice(-8).map(e=>e.type).join(','));
 }
 const browser='css-counter-'+randomUUID();
 const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',browser,...args],opts);
 let opened=false;
+const failures=[];
 try {
   const {app,session,url}=await until('시작',()=>events.find(e=>e.type==='ready'),1200000);
   const built=events.find(e=>e.type==='built');
@@ -98,6 +102,8 @@ try {
   if(web) {
     opened=true;
     agent('open',url);
+    // 열기 중 받은 신호는 다음 동기 브라우저 명령 전에 처리한다.
+    await sleep(0,undefined,{signal});
     agent('set','viewport','360','640');
     assert.equal(js("document.querySelector('style').textContent"),css);
   }
@@ -144,7 +150,7 @@ try {
         agent('mouse','up','left');
       } else host.tap(...point);
     }
-    await sleep(500);
+    await sleep(500,undefined,{signal});
     let rows,scene;
     try {
       await until(stage,()=>{
@@ -158,8 +164,10 @@ try {
     } finally {
       save(stage,{rows,scene:scene&&{...scene,id:undefined,session:undefined}});
       const png=join(root,stage+'.png');
-      if(web) agent('screenshot',png);
-      else host.capture(png);
+      if(!signal.aborted){
+        if(web) agent('screenshot',png);
+        else host.capture(png);
+      }
     }
     button=rows.find(x=>web?x.tag==='button':x.role?.endsWith('Button'));
     console.log(platform,stage,rows.map(r=>r.label).filter(Boolean).join('|'));
@@ -175,10 +183,15 @@ try {
   }
   assert.ok(!events.some(e=>e.type.endsWith('-error')||e.type==='style-fallback'));
   assert.equal(events.filter(e=>e.type==='reloaded').length,order||layout?1:0);
+} catch(error) {
+  failures.push(error);
 } finally {
-  if(child.exitCode===null&&child.signalCode===null) child.kill('SIGINT');
-  if(opened) agent('close');
-  const [code]=await done;
-  assert.equal(code,0);
-  if(order&&events.some(e=>e.type==='ready'))save('closed',stale(events.find(e=>e.type==='ready').session));
+  const stop=async()=>{
+    if(child.exitCode===null&&child.signalCode===null) child.kill('SIGINT');
+    const [code]=await done;
+    assert.equal(code,0);
+    if(order&&events.some(e=>e.type==='ready'))save('closed',stale(events.find(e=>e.type==='ready').session));
+  };
+  const close=()=>{if(opened)agent('close');};
+  await finish(failures,[stop,close]);
 }

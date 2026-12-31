@@ -1,0 +1,2 @@
+{"name":"check-css-counter","stage":"opened","signal":"SIGINT","code":null,"stop":"SIGINT","stopped":"SIGINT","commands":["open","set","eval","eval","close"],"absent":true,"version":"Chrome/159.0.0.0"}
+{"name":"check-css-counter","stage":"opening","signal":"SIGTERM","code":null,"stop":"SIGTERM","stopped":"SIGINT","commands":["open","close"],"absent":true,"version":"Chrome/159.0.0.0"}

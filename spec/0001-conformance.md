@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+D06 [CSS 예제 검사 종료](../plan/d06-css-browser.md)는 열기 중과 스타일 확인 뒤 종료 신호를 보냈을 때 해당 검사만의 브라우저와 서버가 정리되는지 확인한다.
+
 E05 [프레임 신호 교체와 대기 순서](../plan/e05-frame-coalescing.md)는 일반 명령이 계속 들어올 때 프레임의 첫 대기 위치와 마지막 신호의 시간을 독립적으로 대조한다.
 
 D06 [웹 예제 검사에서 여는 브라우저](../plan/d06-example-browsers.md)는 열기와 동작 도중의 종료 신호, 예외와 정상 종료 뒤 전용 세션의 회수를 대조한다. [실행 기록](internal/evidence/d06-example-browsers-2026-12-31/README.md)은 명령 기록기와 Chrome을 구분한다.

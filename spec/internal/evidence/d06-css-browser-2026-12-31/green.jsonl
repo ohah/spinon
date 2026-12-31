@@ -1,0 +1,5 @@
+{"name":"check-css-counter","stage":"before","signal":"SIGTERM","code":null,"stop":"SIGTERM","stopped":"SIGINT","commands":[],"absent":null,"version":null}
+{"name":"check-css-counter","stage":"opening","signal":"SIGINT","code":null,"stop":"SIGINT","stopped":"SIGINT","commands":["open","close"],"absent":null,"version":null}
+{"name":"check-css-counter","stage":"opened","signal":"SIGHUP","code":null,"stop":"SIGHUP","stopped":"SIGINT","commands":["open","set","eval","eval","close"],"absent":null,"version":null}
+{"name":"check-css-counter","stage":"opened","signal":"SIGTERM","code":null,"stop":"SIGTERM","stopped":"SIGINT","commands":["open","set","eval","eval","close"],"absent":null,"version":null}
+{"name":"check-css-counter","stage":"fail-both","signal":null,"code":1,"stop":null,"stopped":"SIGINT","commands":["open","close"],"absent":null,"version":null}
