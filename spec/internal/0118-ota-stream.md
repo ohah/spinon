@@ -100,6 +100,7 @@
 [장애 재현](../../plan/d04-download-destination.md) · [수신기](../../packages/cli/src/transfer.mjs) · [전후 대조](evidence/d04-download-destination-2026-12-29/README.md)
 
 - pull-url은 주소와 옵션을 검사한 뒤, 빌드와 HTTP 요청에 앞서 출력 이름을 lstat으로 확인한다. 마지막 경로가 존재하면 빈 디렉터리나 대상이 사라진 심볼릭 링크여도 거부한다. 없는 경로를 나타내는 ENOENT 외의 조회 오류도 거부한다. 저장 위치를 쓸 수 없으면 PROJECT의 TransportOrStorage와 종료 코드 3을 반환한다.
+- 수신 임시 폴더 생성, 출력 폴더 예약과 이동에서 ENOSPC 또는 EDQUOT가 발생하면 PROJECT(3)의 `InsufficientSpace`다. 권한 오류나 기존 경로 충돌은 `TransportOrStorage`를 유지한다. 전송량 정책은 바뀌지 않는다. [저장 단계별 재시도](evidence/d03-publish-output-2027-01-01/README.md)에서 실행 도구의 임시 공간과 구분했다.
 - 첫 확인은 경로를 예약하지 않는다. 정상 수신 및 검증 후에도 mkdir로 이름을 먼저 확보한다. 수신 중 같은 이름이 생기면 실패하며 다운로드용 임시 폴더를 정리한다. 신뢰하는 로컬 상위 디렉터리를 사용해야 한다. 아직 없는 이름에 대한 동시 요청을 하나로 합치거나 상위 경로의 변경을 통제하지 않는다.
 
 ## 앱이 지정하는 전송량 한도

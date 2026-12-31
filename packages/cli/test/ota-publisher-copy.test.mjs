@@ -25,7 +25,7 @@ fs.mkdtempSync=function(prefix,...args){
 fs.copyFileSync=function(src,dest,flags){
   if(src!==PROGRAM)return copy(src,dest,flags);
   fs.appendFileSync(TRACK,'c');
-  if(MODE==='EACCES'||MODE==='ENOSPC')throw Object.assign(new Error(src),{code:MODE});
+  if(['EACCES','ENOSPC','EDQUOT'].includes(MODE))throw Object.assign(new Error(src),{code:MODE});
   if(MODE==='occupied')fs.writeFileSync(dest,'이미 있음',{flag:'wx'});
   if(++attempt>Number(GAPS))return copy(src,dest,flags);
   fs.renameSync(src,src+'.next');
@@ -41,7 +41,7 @@ require('node:module').syncBuiltinESMExports();
 for(const [mode,gaps,copies,reason] of [
   ['normal',0,1,null],['first',1,2,null],['four',4,5,null],['missing',5,5,'Prepare'],
   ['folder',0,0,'Prepare'],['occupied',0,1,'Prepare'],['EACCES',0,1,'Prepare'],
-  ['ENOSPC',0,1,'Prepare'],['empty',1,2,'EmptyReport'],
+  ['ENOSPC',0,1,'Prepare'],['EDQUOT',0,1,'Prepare'],['empty',1,2,'EmptyReport'],
 ]){
   test('발행기 준비 중 복사와 명령 실행 횟수 · '+mode,t=>{
     const root=mkdtempSync(join(tmpdir(),'spinon-copy-'));
@@ -70,6 +70,8 @@ for(const [mode,gaps,copies,reason] of [
     assert.equal(response.status,reason?4:0);
     if(reason){
       assert.equal(packet.error.code,'TOOLCHAIN');
+      if(['ENOSPC','EDQUOT'].includes(mode))assert.match(packet.error.message,/임시 저장 공간/);
+      else assert.doesNotMatch(packet.error.message,/임시 저장 공간/);
       assert.deepEqual(packet.error.details,reason==='Prepare'?{reason}:{reason,exitCode:0});
     }else assert.deepEqual(packet.data,result);
   });

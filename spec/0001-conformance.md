@@ -37,6 +37,8 @@ X16 [이메일 입력의 세션 재검사](../plan/x16-email-validity.md)는 주
 
 X16 [주소 입력의 세션 재검사](../plan/x16-url-validity.md)는 형식 오류, 복제, 이벤트 관찰값을 비교 코드와 연결하고 양쪽 모바일의 실행 기록을 대조한다.
 
+D03 [파일과 그래프 출력의 중단](../plan/d03-publish-output.md)은 공간 부족과 이름 충돌에서 다른 작업의 결과 보존과 재시도를 확인한다. [저장 단계 대조](internal/evidence/d03-publish-output-2027-01-01/README.md)
+
 D03 [헤더에서 거부한 전송의 종료](../plan/d03-download-entry.md)는 실제 검증기가 응답 종료 전에 거부한 후보에서 연결과 임시 폴더 정리를 확인한다. [분할 전송과 길이를 선언한 입력](internal/evidence/d03-download-entry-2027-01-01/README.md)
 
 D02·D04 [서명된 후보와 앱 진입점](../plan/d04-release-entry.md)은 매니페스트에서 구분되는 후보 오류를 새 객체의 첫 바이트 전에 판정하는지 확인한다. [설치·추출과 C 콜백 대조](internal/evidence/d04-release-entry-2027-01-01/README.md)

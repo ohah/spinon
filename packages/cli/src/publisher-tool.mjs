@@ -2,8 +2,8 @@
 import {constants,copyFileSync,existsSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {isAbsolute,join,resolve} from 'node:path';
-import {root,run} from './common.mjs';
-import {checkExecution,failed,publisherText} from './publisher-report.mjs';
+import {Diagnostic,root,run} from './common.mjs';
+import {checkExecution,failed,publisherText,storageFull} from './publisher-report.mjs';
 
 function build(){
   const result=run('cargo',['build','--locked','-p','spinon-ota','--features','local-publisher',
@@ -56,8 +56,10 @@ export function openPublisher(){
     const binary=join(folder,process.platform==='win32'?'spinon-publish.exe':'spinon-publish');
     copyPublisher(source,folder,binary);
     return {binary,close};
-  }catch{
+  }catch(error){
     close();
+    if(storageFull(error))throw new Diagnostic('TOOLCHAIN',
+      '발행 도구를 복사할 임시 저장 공간이 부족합니다. 임시 폴더의 여유 공간과 할당량을 확인하세요.',{reason:'Prepare'});
     failed('Prepare');
   }
 }

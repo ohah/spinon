@@ -67,6 +67,10 @@ const ioKinds=[
 ];
 const io=new Set(ioKinds.flatMap(k=>['Io('+k+')','Graph(Read('+k+'))']));
 
+export function storageFull(error){
+  return error?.code==='ENOSPC'||error?.code==='EDQUOT';
+}
+
 export function failed(reason,exitCode){
   const details={reason};
   if(Number.isSafeInteger(exitCode)&&exitCode>=0)details.exitCode=exitCode;

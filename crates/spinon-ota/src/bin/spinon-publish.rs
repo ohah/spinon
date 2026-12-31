@@ -126,25 +126,13 @@ fn run() -> Result<Value> {
     let config = config(Path::new(store), Path::new(target), Path::new(base))?;
     let now = clock()?;
     match command.to_str() {
-        Some("pack-local") => {
-            let mut file = File::create_new(path)?;
-            let result = transfer::pack_with_limit(
-                &config,
-                Path::new(store),
-                &mut file,
-                now,
-                limit.unwrap_or(transfer::MAX_WIRE),
-            )
-            .and_then(|report| {
-                file.sync_all()?;
-                Ok(report)
-            });
-            if result.is_err() {
-                drop(file);
-                let _ = std::fs::remove_file(path);
-            }
-            Ok(json!(result?))
-        }
+        Some("pack-local") => Ok(json!(publisher::pack_file(
+            &config,
+            Path::new(store),
+            Path::new(path),
+            now,
+            limit.unwrap_or(transfer::MAX_WIRE),
+        )?)),
         Some("unpack-stdin") => {
             let millis = store
                 .to_str()

@@ -1,0 +1,4 @@
+저장 폴더=false 오류=StorageFull 작성중노출=false 잔여=0 재시도=Ok(())
+저장 폴더=false 오류=QuotaExceeded 작성중노출=false 잔여=0 재시도=Ok(())
+저장 폴더=true 오류=StorageFull 작성중노출=false 잔여=0 재시도=Ok(())
+저장 폴더=true 오류=QuotaExceeded 작성중노출=false 잔여=0 재시도=Ok(())

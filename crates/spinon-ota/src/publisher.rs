@@ -1,8 +1,11 @@
 //! 개발용 발행 저장소. 검증된 그래프와 객체를 먼저 저장하고 이력 하나를 교체한다.
 mod collection;
+mod output;
 #[cfg(test)]
 mod tests;
 pub use collection::reclaim;
+pub use output::pack_file;
+pub(crate) use output::write_graph;
 
 use crate::release::{Release, Signed, digest};
 use crate::storage::{self, Store};
@@ -11,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use spinon_graph::{Loader, MAX_MANIFEST};
 use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize)]
@@ -258,13 +261,6 @@ fn publish_inner(
     })
 }
 
-fn output(path: &Path, data: &[u8]) -> Result<()> {
-    let mut f = File::create_new(path)?;
-    f.write_all(data)?;
-    f.sync_all()?;
-    Ok(())
-}
-
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Pulled {
@@ -324,25 +320,4 @@ pub fn pull(config: &Config, out: &Path, now: u64) -> Result<Option<Pulled>> {
         fetched_objects: graph.object_count() - reused,
         reused_objects: reused,
     }))
-}
-
-pub(crate) fn write_graph(
-    out: &Path,
-    graph: &spinon_graph::Snapshot,
-    manifest: &[u8],
-    signed: &Signed,
-) -> Result<()> {
-    fs::create_dir(out)?;
-    let objects = out.join("objects");
-    fs::create_dir(&objects)?;
-    for (id, data) in graph.objects() {
-        output(&objects.join(&id[7..]), data)?;
-    }
-    File::open(&objects)?.sync_all()?;
-    output(&out.join("manifest.json"), manifest)?;
-    output(&out.join("release.sig"), &signed.signature)?;
-    // 설치기가 먼저 읽는 파일을 마지막에 기록한다.
-    output(&out.join("release.json"), signed.body.as_bytes())?;
-    File::open(out)?.sync_all()?;
-    Ok(())
 }

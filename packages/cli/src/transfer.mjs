@@ -8,8 +8,8 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import {openPublisher} from './publisher-tool.mjs';
 import { demand, Diagnostic, toolOutputLimit } from './common.mjs';
-import { checkExecution, failed } from './publisher-report.mjs';
-import { readReport, wireBudget } from './publisher.mjs';
+import { checkExecution, failed, storageFull } from './publisher-report.mjs';
+import { insufficientSpace, readReport, wireBudget } from './publisher.mjs';
 
 const networkError = reason => new Diagnostic('PROJECT','OTA 전송을 완료하지 못했습니다.', {reason});
 
@@ -139,6 +139,12 @@ async function verifyResponse(child,closed,reply,signal,deadline,maxBytes,interr
   return report;
 }
 
+// 디스크에 쓰는 단계에서만 공간 부족을 판정한다. 네트워크나 검증기 오류와 구분한다.
+function outputFailure(error){
+  if (storageFull(error)) throw insufficientSpace();
+  throw error;
+}
+
 export async function pullUrl(options,cancel=new AbortController().signal) {
   demand(['config','base','out','url'].every(key=>options[key]?.trim()),'USAGE',
     'pull-url에는 --config, --base, --url, --out 옵션이 필요합니다.');
@@ -160,17 +166,17 @@ export async function pullUrl(options,cancel=new AbortController().signal) {
     if (existing) throw networkError('TransportOrStorage');
     checkCancellation(cancel);
     tool = openPublisher();
-    scratch = await mkdtemp(join(dirname(out),'.spinon-download-'));
+    scratch = await mkdtemp(join(dirname(out),'.spinon-download-')).catch(outputFailure);
     const path = join(scratch,'graph');
     checkCancellation(cancel);
     const report = await receive(tool.binary,url,options,path,Number(timeout),maxBytes,cancel);
     checkCancellation(cancel);
     // 대상이 이미 있으면 빈 디렉터리라도 교체하지 않는다.
-    await mkdir(out,{mode:0o700});
+    await mkdir(out,{mode:0o700}).catch(outputFailure);
     try {
       // 이동을 요청한 뒤에는 정상 설치 원본을 취소 처리로 지우지 않는다.
       checkCancellation(cancel);
-      await rename(path,out);
+      await rename(path,out).catch(outputFailure);
     } catch (error) {
       await rmdir(out).catch(()=>{});
       throw error;

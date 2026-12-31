@@ -462,3 +462,32 @@ mod limit;
 #[cfg(unix)]
 #[path = "stream/restart.rs"]
 mod restart;
+
+#[test]
+fn finished_file_matches_the_stream_and_a_refused_limit_leaves_no_output() {
+    use spinon_ota::publisher::pack_file;
+    let app = App::new();
+    let dir = app.release("B", "A", 1);
+    let (body, report) = bundle(&app, "A", &dir);
+    let config = app.config();
+    let path = app.dir.join("release.spu");
+    let entries = || fs::read_dir(&app.dir).unwrap().count();
+    let before = entries();
+    assert_eq!(
+        pack_file(&config, &dir, &path, 10, report.wire_bytes - 1),
+        Err(Error::Size)
+    );
+    assert!(!path.try_exists().unwrap());
+    assert_eq!(entries(), before);
+    assert_eq!(
+        pack_file(&config, &dir, &path, 10, report.wire_bytes).unwrap(),
+        report
+    );
+    assert_eq!(fs::read(&path).unwrap(), body);
+    assert!(matches!(
+        pack_file(&config, &dir, &path, 10, MAX_WIRE),
+        Err(Error::Io(io::ErrorKind::AlreadyExists))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), body);
+    assert_eq!(entries(), before + 1);
+}

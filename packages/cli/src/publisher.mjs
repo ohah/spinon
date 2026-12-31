@@ -52,10 +52,16 @@ export function localRelease(command, options) {
   return {...report,dryRun:true,maxWireBytes:limit,remainingBytes:limit-wireBytes};
 }
 
+export function insufficientSpace(){
+  return new Diagnostic('PROJECT','OTA 파일을 쓸 저장 공간이 부족합니다. 저장 위치의 여유 공간과 할당량을 확인하세요.',
+    {reason:'InsufficientSpace'});
+}
+
 export function readReport(result,command,apply=false) {
   const report = publisherReport(result,command,apply);
   if (report.ok) return report.data;
   const reason = report.error;
+  if (reason === 'InsufficientSpace') throw insufficientSpace();
   if (reason === 'Size') {
     throw new Diagnostic('PROJECT','OTA 묶음이 전송량 상한을 넘습니다.',{reason});
   }

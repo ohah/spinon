@@ -1,0 +1,7 @@
+{"step":"mkdtemp","code":"ENOSPC","steps":"fail","calls":0,"reason":"InsufficientSpace","visible":false}
+{"step":"mkdir","code":"EDQUOT","steps":"done fail","calls":1,"reason":"InsufficientSpace","visible":false}
+{"step":"rename","code":"ENOSPC","steps":"done fail","calls":1,"reason":"InsufficientSpace","visible":false}
+{"step":"rename","code":"EACCES","steps":"done fail","calls":1,"reason":"TransportOrStorage","visible":false}
+{"step":"validator","code":"InsufficientSpace","steps":"done","calls":1,"reason":"InsufficientSpace","visible":false}
+{"mode":"ENOSPC","steps":"bdc","status":4}
+{"mode":"EDQUOT","steps":"bdc","status":4}
