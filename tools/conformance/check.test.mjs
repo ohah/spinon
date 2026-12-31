@@ -80,9 +80,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,16);
-  assert.equal(keys.files,4363);
-  assert.equal(keys.checks,19);
+  assert.equal(keys.paths.length,19);
+  assert.equal(keys.files,4372);
+  assert.equal(keys.checks,20);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -104,9 +104,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,113);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13361);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),195);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,116);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13370);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),196);
 });
 
 test('HTML·클릭 세션의 실행 순서와 로그, 입력과 일치하지 않는 Chrome 기준을 거부한다',t=>{
@@ -925,6 +925,59 @@ test('웹 터치에서 링크 교체와 주소 변경 전후의 호출·기본 �
       ['after/rspack-svelte-default',r=>{r.handler=null;}],
       ['sources',r=>{r['packages/platform/src/touch.mjs']='';}],
     ],'SC-INPUT-001');
+});
+
+test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드의 훼손을 거부한다',t=>{
+  const script='packages/cli/scripts/input-range/verify-values.mjs';
+  const row=catalog.find(item=>item.id==='SC-KEYBOARD-001');
+  const paths=[
+    "spec/internal/evidence/u06-range-text-2026-12-31",
+    "spec/internal/evidence/c20-custom-validity-2026-12-31",
+    "spec/internal/evidence/u06-input-default-value-2027-01-01"
+];
+  assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,...paths]]);
+  const dir=workspace(t);
+  const copies=paths.map((path,i)=>{
+    const copy=join(dir,String(i));
+    cpSync(join(root,path),copy,{recursive:true});
+    assert.deepEqual(fingerprint(copy),pinned[path]);
+    return copy;
+  });
+  const run=(status,inputs=copies)=>{
+    const r=spawnSync(process.execPath,[join(root,script),...inputs],{encoding:'utf8',timeout:30000});
+    assert.ifError(r.error);
+    assert.equal(r.status,status,r.stderr);
+    if(status)assert.match(r.stderr,/ERR_ASSERTION/);
+  };
+  run(0);
+  run(1,[copies[0],copies[2],copies[1]]);
+  for(const [index,base,change] of [
+    [0,'chrome',o=>o.observation.results[33][4]--],
+    [0,'sessions',o=>o.sessions.reverse()],
+    [0,'sessions',o=>o.fixtureSha256=o.bundleSha256],
+    [1,'chrome',o=>o.rows[11][1]=o.rows[10][1]],
+    [1,'chrome',o=>o.rows[22][4].reverse()],
+    [1,'sessions',o=>o.runs[0].stdout='browser_apis=matched'],
+    [1,'sessions',o=>o.sha256['custom.js']=o.sha256['limits.js']],
+    [2,'chrome',o=>o.rows[12][3]=o.rows[12][2]],
+    [2,'chrome',o=>o.rows[18][3]='preset'],
+    [2,'sessions',o=>o.runs.pop()],
+    [2,'sessions',o=>o.runs[3].round=2],
+    [2,'sessions',o=>o.runs[4].executable='android-session'],
+    [2,'sessions',o=>o.runs[5].script='value.js'],
+    [2,'sessions',o=>o.sha256['range.js']=o.sha256['validity.js']],
+    [2,'sessions',o=>o.sha256['ios-session']=o.sha256['android-session']],
+    [2,'sessions',o=>o.v8='0'.repeat(40)],
+  ]){
+    const file=join(copies[index],base+'.json');
+    const original=readFileSync(file);
+    const data=JSON.parse(original);
+    change(data);
+    writeFileSync(file,JSON.stringify(data,null,2)+'\n');
+    try{run(1);}finally{writeFileSync(file,original);}
+  }
+  for(const [i,path] of paths.entries())assert.deepEqual(fingerprint(copies[i]),pinned[path]);
+  run(0);
 });
 
 function checkInputRecords(t,path,script,count,mutations,scenario='SC-KEYBOARD-001'){

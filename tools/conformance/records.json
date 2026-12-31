@@ -450,5 +450,17 @@
   "spec/internal/evidence/j12-event-handlers-2026-12-31": {
     "files": 4,
     "sha256": "3db0b8f224a3490376da9c30e96a1f78d2f8a1f0a2bebc2cbef4ef0506741916"
+  },
+  "spec/internal/evidence/u06-range-text-2026-12-31": {
+    "files": 2,
+    "sha256": "7c8dcd4be8e91f8e6be9cb6e3fb5a0033e614b222e3db9165899af10655dd304"
+  },
+  "spec/internal/evidence/c20-custom-validity-2026-12-31": {
+    "files": 3,
+    "sha256": "7ff4109af8844701e7a760aa47db26915970f939496bc2e7e638af5e05000a6d"
+  },
+  "spec/internal/evidence/u06-input-default-value-2027-01-01": {
+    "files": 4,
+    "sha256": "f18bd8dd96061db10f271e3446e97be11481e1cb75a6212b066469288c44032b"
   }
 }
