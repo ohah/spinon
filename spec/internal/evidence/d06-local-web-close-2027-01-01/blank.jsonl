@@ -1,0 +1,5 @@
+{"entry":"dom","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"dom","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"css-diagnostics","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"css-diagnostics","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"dom","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","eval","close","open","eval","eval","eval","close","open","eval","eval","eval","close"],"remaining":0,"saved":true}

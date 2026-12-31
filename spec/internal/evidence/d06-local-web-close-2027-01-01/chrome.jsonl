@@ -1,0 +1,12 @@
+{"entry":"incoming","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"incoming","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"incoming","mode":"normal","code":1,"reason":null,"actions":["open","eval","screenshot","reload","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"platform","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"platform","mode":"eval","code":null,"reason":"SIGINT","actions":["open","wait","fill","wait","eval","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"platform","mode":"normal","code":1,"reason":null,"actions":["open","wait","fill","wait","eval","screenshot","tab","tab","wait","wait","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"integrated","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"integrated","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"integrated","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","screenshot","click","eval","screenshot","tab","tab","eval","screenshot","click","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"apis","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"apis","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"apis","mode":"normal","code":0,"reason":null,"actions":["open","eval","eval","close"],"remaining":0,"reachedMobileBoundary":false}

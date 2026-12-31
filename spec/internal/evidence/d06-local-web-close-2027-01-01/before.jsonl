@@ -1,0 +1,6 @@
+{"entry":"incoming","mode":"open","code":null,"reason":"SIGTERM","actions":["open"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"incoming","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"platform","mode":"open","code":null,"reason":"SIGTERM","actions":["open"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"platform","mode":"eval","code":null,"reason":"SIGINT","actions":["open","wait","fill","wait","eval"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"integrated","mode":"open","code":null,"reason":"SIGTERM","actions":["open"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"integrated","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval"],"remaining":1,"reachedMobileBoundary":false}

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFile,execFileSync} from 'node:child_process';
+import {execFileSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {once} from 'node:events';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -7,7 +7,7 @@ import {createServer} from 'node:http';
 import {join,resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {promisify} from 'node:util';
+import {localBrowser} from './browser-session.mjs';
 import {mobile} from './record-host.mjs';
 import {createProject} from './integrated-project.mjs';
 import {adb,simctl} from '../src/common.mjs';
@@ -26,13 +26,10 @@ const sim=(action,...args)=>execFileSync('xcrun',[...simctl,action,ios,...args],
 const reverse=(...args)=>execFileSync(adb,['-s',android,'reverse',...args],restricted);
 const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
 
-function browser(origin,token) {
-  const agent=async(...args)=>(await promisify(execFile)(process.env.AGENT_BROWSER_BIN||'agent-browser',
-    ['--session','spinon-host-'+token,...args],restricted)).stdout;
+function browser(agent) {
   const js=async code=>JSON.parse(await agent('eval',code));
   return {
     async start(){
-      await agent('open',origin+'/');
       return js('({version:navigator.userAgent,locale:navigator.language,scale:devicePixelRatio,viewport:[innerWidth,innerHeight]})');
     },
     observe:()=>js("Array.from(document.querySelectorAll('#app p,button'),el=>({tag:el.localName,label:el.textContent,enabled:!el.disabled}))"),
@@ -43,7 +40,6 @@ function browser(origin,token) {
       await sleep(500);
       await agent('tab','t1');
     },
-    close:()=>agent('close'),
   };
 }
 
@@ -86,7 +82,24 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       reverse('--no-rebind',forward,forward);
       connected=true;
     }
-    host=web?browser(origin,token):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
+    if(web){
+      await localBrowser('spinon-host',server,'/',agent=>inspect(browser(agent),config,result));
+    }else{
+      host=mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
+      await inspect(host,config,result);
+    }
+  } finally {
+    try {if(host) await host.close();}
+    finally {
+      if(server.listening){
+        server.close();
+        server.closeAllConnections();
+      }
+      if (connected) reverse('--remove',forward);
+    }
+  }
+
+  async function inspect(host,config,result) {
     const device=await host.start();
     save(platform+'-build',{device,framework,bundler,config,files:result.files});
     async function observe(stage,message,enabled) {
@@ -132,12 +145,5 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       {method:'GET',path:'/retry',body:''},
       {method:'POST',path:'/note?q=%EC%84%9C%EC%9A%B8+73',body:'0001497fff'},
     ]);
-  } finally {
-    try {if(host) await host.close();}
-    finally {
-      server.close();
-      server.closeAllConnections();
-      if (connected) reverse('--remove',forward);
-    }
   }
 }

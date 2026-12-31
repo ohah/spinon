@@ -1,13 +1,12 @@
+import {localBrowser} from './browser-session.mjs';
 import assert from 'node:assert/strict';
-import { execFile, execFileSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
 import { cpSync,mkdirSync,readFileSync,symlinkSync,writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve,join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { simctl } from '../src/common.mjs';
 import { digest } from '../src/graph-files.mjs';
 import { mobile } from './record-host.mjs';
@@ -34,7 +33,6 @@ writeFileSync(config,JSON.stringify({...JSON.parse(readFileSync(config)),linkSch
 const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
 const {PATH,USER,HOME,TMPDIR,IDB}=process.env;
 const restricted={env:{PATH,USER,HOME,TMPDIR},timeout:30000,encoding:'utf8',stdio:'pipe'};
-const chrome=['--session',scheme];
 const ui=(...args)=>execFileSync(IDB||'idb',['--companion',socket,'ui',...args],restricted);
 const sim=(action,...args)=>execFileSync('xcrun',[...simctl,action,ios,...args],restricted);
 const first='/feed/42?tab=comments', list='/feed?q=1&q=2#list';
@@ -58,11 +56,7 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
       else if(req.url==='/feed/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(load('app.js'));
       else res.writeHead(404).end();
     });
-    const agent=async(...args)=>(await promisify(execFile)('agent-browser',[...chrome,...args],restricted)).stdout;
-    try{
-      server.listen(0,'127.0.0.1');
-      await once(server,'listening');
-      await agent('open','http://127.0.0.1:'+server.address().port+first);
+    await localBrowser('spinon-test',server,first,async agent=>{
       let previous;
       for(const stage of ['direct','reload']){
         if(previous) await agent('reload');
@@ -94,7 +88,7 @@ for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
         }
       }
       save('build',{bundler,files:build.files});
-    } finally {server.close();await agent('close');}
+    });
     continue;
   }
   const pkg=JSON.parse(load('preview.json')), apple=platform==='ios';

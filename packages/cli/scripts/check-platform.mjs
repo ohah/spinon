@@ -1,13 +1,11 @@
+import {localBrowser} from './browser-session.mjs';
 import assert from 'node:assert/strict';
-import {execFileSync,execFile} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
-import {once} from 'node:events';
+import {execFileSync} from 'node:child_process';
 import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {join,resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
-import {promisify} from 'node:util';
 import {mobile} from './record-host.mjs';
 import {simctl} from '../src/common.mjs';
 import {digest} from '../src/graph-files.mjs';
@@ -45,12 +43,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       else if(req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(load('app.js'));
       else res.writeHead(404).end();
     });
-    const session='state-'+randomUUID();
-    const agent=async(...args)=>(await promisify(execFile)('agent-browser',['--session',session,...args],restricted)).stdout;
-    try {
-      server.listen(0,'127.0.0.1');
-      await once(server,'listening');
-      await agent('open','http://127.0.0.1:'+server.address().port+'/');
+    await localBrowser('state',server,'/',async agent=>{
       for(const stage of ['initial','resume']){
         if (stage==='resume') {
           await agent('tab','new','about:blank');
@@ -69,7 +62,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         console.log('web',stage,state.labels[4]);
       }
       save('web-build',{bundler,files:result.files});
-    } finally {server.close();await agent('close');}
+    });
     continue;
   }
   const apple=platform==='ios';
