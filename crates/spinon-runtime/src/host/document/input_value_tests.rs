@@ -164,7 +164,7 @@ fn edited_text_survives_default_changes_and_has_a_separate_budget() {
         value: value.encode_utf16().collect(),
     };
     b.commit(&[attr("value", "ab")]).unwrap();
-    let current = [65, 66, 67, 68];
+    let current = [49, 50, 51, 52];
     assert_eq!(run(&mut b, 0, &[replace(&current, 1, 4)]).0, 0);
     assert_eq!(b.string_units, base + 5 + 2 + 4);
     b.commit(&[attr("value", "x")]).unwrap();
@@ -189,8 +189,9 @@ fn edited_text_survives_default_changes_and_has_a_separate_budget() {
     b.commit(&[attr("type", "number")]).unwrap();
     assert_eq!(b.input_value(1).unwrap().0.as_ref(), current);
     b.commit(&[attr("type", "hidden")]).unwrap();
-    assert_eq!(b.string_units, base + 4 + 6);
-    assert!(b.input_value(1).unwrap().0.is_empty());
+    assert_eq!(b.string_units, base + 4 + 6 + 5 + current.len());
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), current);
+    assert!(b.edited_value(1).is_none());
     b.commit(&[attr("type", "text")]).unwrap();
     assert_eq!(run(&mut b, 0, &[replace(&current, 0, 4)]).0, 0);
     assert_eq!(b.collect_unreachable(&[]).unwrap(), 1);

@@ -1,0 +1,11 @@
+571114782 기준 Rust 검사
+---- host::document::input_kind_tests::switching_input_mode_reserves_the_missing_attribute_name_atomically stdout ----
+assertion failed: b.commit(&[attr("type", "hidden")]).is_err()
+---- host::document::input_kind_tests::switching_to_an_attribute_mode_keeps_the_value_in_the_same_budget stdout ----
+assertion `left == right` failed
+  left: 51
+ right: 57
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 865 filtered out; finished in 0.00s
+
+수정 전 iOS Simulator 세션에서 첫 불일치
+[["hidden-edited",["hidden"," AB\ud800 "," AB\ud800 "," AB\ud800 ",["value","type"],null,null,null],["hidden"," AB\ud800 "," AB\ud800 "," AB\ud800 ",["value","type"],null,null,null],["text"," AB\ud800 "," AB\ud800 "," AB\ud800 ",["value","type"],0,0,"none"],["text"," AB\ud800 "," AB\ud800 "," AB\ud800 ",["value"],0,0,"none"],"new","copy"],["hidden-edited",["hidden"," old\r\n "," old\r\n "," old\r\n ",["value","type"],null,null,null],["hidden"," old\r\n "," old\r\n "," old\r\n ",["value","type"],null,null,null],["text"," old "," old\r\n "," old\r\n ",["value","type"],0,0,"none"],["text"," old "," old\r\n "," old\r\n ",["value"],0,0,"none"],"new","copy"]]

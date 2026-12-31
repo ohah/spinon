@@ -258,9 +258,8 @@ impl HostDocumentBridge {
             return Ok((std::borrow::Cow::Borrowed(&edit.value), edit.composing));
         }
         Ok((
-            el.current_input_value().unwrap_or_else(|| {
-                std::borrow::Cow::Borrowed(attribute(el, "value").unwrap_or_default())
-            }),
+            el.current_input_value()
+                .unwrap_or_else(|| std::borrow::Cow::Borrowed(el.reflected_input_value())),
             false,
         ))
     }

@@ -474,5 +474,9 @@
   "spec/internal/evidence/c20-email-validity-2027-01-01": {
     "files": 4,
     "sha256": "d036778a823ccddb380f051aca41073bc32de7d206753fd47b4807ee6f20d606"
+  },
+  "spec/internal/evidence/u06-input-modes-2027-01-01": {
+    "files": 4,
+    "sha256": "fcb77b0949d309cb5adfbcdcf37c4eeb254a3addf64b6ffa9f0e3b974df93b24"
   }
 }

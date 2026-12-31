@@ -659,7 +659,13 @@ R"SPINONJS(
       const text = value === null ? "" : toDOMString(value);
       const old = positions(id);
       const current = read(query.inputValue, id);
-      if (old[0] === null && !(current.value & 2)) return setAttributeValue(this, "value", text);
+      if (old[0] === null && !(current.value & 2)) {
+        if (asciiLower(exactAttributeValue(this, "type") || "") === "file") {
+          if (text !== "") fail("InvalidStateError", "파일 입력에는 빈 문자열만 지정할 수 있습니다");
+          return;
+        }
+        return setAttributeValue(this, "value", text);
+      }
       const line = inputLine(this, text);
       if (old[0] === null || (line === current.text && !(current.value & 4))) {
         // 빈 값과 같은 값도 이후 초기값 변경을 따라가지 않는다. 선택 방향은 보존한다.

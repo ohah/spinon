@@ -13,9 +13,9 @@ const revision=readFileSync(join(root,'tools/v8/v8-revision.txt'),'utf8').trim()
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
 const folders=process.argv.slice(2);
-assert.ok([3,4,5,6].includes(folders.length));
-const [range,custom,current,kinds,urls,emails]=folders.map(dir=>read(dir,'sessions'));
-const [first,second,third,selection,address,mail]=folders.map(dir=>read(dir,'chrome'));
+assert.ok([3,4,5,6,7].includes(folders.length));
+const [range,custom,current,kinds,urls,emails,modes]=folders.map(dir=>read(dir,'sessions'));
+const [first,second,third,selection,address,mail,transitions]=folders.map(dir=>read(dir,'chrome'));
 
 function checkRows(rows,size){
   assert.equal(rows.length,size);
@@ -151,6 +151,40 @@ function emailObservations(){
   }
 }
 
+function modeObservations(){
+  browser(transitions,90);
+  const {rows}=transitions;
+  const types=['hidden','button','reset','submit','image','checkbox','radio','file'];
+  const states=['absent','clean','edited','empty','remove','next','same','cleared','list','address'];
+  function field(kind,raw,names){
+    const missing=kind==='checkbox'||kind==='radio'?'on':'';
+    const value=kind==='file'?'':raw??missing;
+    return [kind,value,raw??'',raw,names,null,null,null];
+  }
+  let i=0;
+  for(const kind of types){
+    for(const state of states){
+      const previous=' old\r\n ';
+      const original={absent:null,cleared:'',remove:null,next:'later'};
+      const edited={edited:' AB\ud800 ',remove:' AB\ud800 ',next:' AB\ud800 ',same:' old ',list:'a@b,c@d'};
+      const initial=Object.hasOwn(original,state)?original[state]:previous;
+      const raw=kind==='file'?initial:edited[state]??initial;
+      const names=raw===null?['type']:state==='remove'?['type','value']:
+        state==='list'?['value','multiple','type']:['value','type'];
+      const before=field(kind,raw,names);
+      const after=['text',(raw??'').replace(/[\r\n]/g,''),raw??'',raw];
+      assert.deepEqual(rows[i++],[kind+'-'+state,before,before,
+        [...after,names,0,0,'none'],[...after,names.filter(n=>n!=='type'),0,0,'none'],'new','copy']);
+    }
+    const absent=field(kind,null,['type']);
+    const writes=['a\r\nb','','','x'].map(value=>[
+      kind==='file'&&value?'InvalidStateError':'',field(kind,kind==='file'?'seed':value,['type','value'])]);
+    assert.deepEqual(rows[i++],[kind+'-write',absent,...writes,absent]);
+  }
+  assert.deepEqual(rows[i++],['convert-kind',field('checkbox','bar',['type','value'])]);
+  assert.deepEqual(rows[i],['convert-value','InvalidStateError',field('file','bar',['type','value'])]);
+}
+
 function checkRange(){
   assert.equal(range.v8Revision,revision);
   assert.equal(range.fixtureSha256,hash(join(root,'examples/bootstrap/range-text.fixture.mjs')));
@@ -222,7 +256,14 @@ function bundles(){
           if(!key.endsWith('-session'))assert.equal(emails.sha256[key],sha,key);
         }
       }
-      const binaries=[custom,current,kinds,urls,emails].filter(Boolean).flatMap(r=>[
+      if(modes){
+        make('modes.js','input-modes.mjs',['session'],transitions.rows,modes);
+        assert.equal(modes.sha256['value-limits.js'],hash(join(scripts,'input-modes-limits.js')));
+        for(const [key,sha] of Object.entries(emails.sha256)){
+          if(!key.endsWith('-session'))assert.equal(modes.sha256[key],sha,key);
+        }
+      }
+      const binaries=[custom,current,kinds,urls,emails,modes].filter(Boolean).flatMap(r=>[
         r.sha256['ios-session'],r.sha256['android-session']]);
       assert.equal(new Set(binaries).size,binaries.length);
     }
@@ -248,6 +289,12 @@ if(emails){
   checkRuns(emails,['email.js','mail-limits.js','url.js','limits.js','kinds.js','value.js','range.js',
     'validity.js','previous.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
 }
+if(modes){
+  modeObservations();
+  checkRuns(modes,['modes.js','value-limits.js','email.js','mail-limits.js','url.js','limits.js',
+    'kinds.js','value.js','range.js','validity.js','previous.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
+}
 bundles();
-console.log(emails?'한 줄 입력 462행과 모바일 세션 실행 114건 대조':urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
+console.log(modes?'한 줄 입력 552행과 모바일 세션 실행 158건 대조':
+  emails?'한 줄 입력 462행과 모바일 세션 실행 114건 대조':urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
   '한 줄 입력 117행과 모바일 세션 실행 26건 대조');

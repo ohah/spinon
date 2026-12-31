@@ -9,6 +9,8 @@ validity=session::ua_cascade::partial_layout_tests::validity::validity_updates_s
 url=session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity
 email_state=host::document::query::validity_tests::email_type_mismatch_matches_chrome_for_single_and_multiple_values
 email_layout=session::ua_cascade::partial_layout_tests::validity::email_format_repaints_the_sibling_on_multiple_and_value_changes
+input_mode=host::document::input_kind_tests::switching_to_an_attribute_mode_keeps_the_value_in_the_same_budget
+input_cost=host::document::input_kind_tests::switching_input_mode_reserves_the_missing_attribute_name_atomically
 email_units=host::document::input_kind_tests::email_list_releases_only_actual_padding_and_rejects_invalid_writes
 email_multiple=host::document::input_kind_tests::email_multiple_preserves_clean_default_until_the_attribute_is_written
 url_state=host::document::query::validity_tests::url_type_mismatch_matches_chrome_for_current_utf16_values
@@ -62,7 +64,7 @@ if ! printf '%s\n' "$output" | grep -Fx "test $edited ... ok" >/dev/null; then
     printf '%s\n' '현재 값에 따른 형제 배치 검사 기록이 없습니다.' >&2
     exit 1
 fi
-for test_name in "$kind" "$url" "$url_state" "$url_layout" "$email_state" "$email_layout" "$email_units" "$email_multiple"; do
+for test_name in "$kind" "$url" "$url_state" "$url_layout" "$email_state" "$email_layout" "$email_units" "$email_multiple" "$input_mode" "$input_cost"; do
     if ! printf '%s\n' "$output" | grep -Fx "test $test_name ... ok" >/dev/null; then
         printf '입력 종류 검사 기록이 없습니다. %s\n' "$test_name" >&2
         exit 1

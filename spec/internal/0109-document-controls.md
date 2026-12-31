@@ -174,9 +174,18 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 2027-01-01 추가 · 0.1.0-draft · [공개 예제](../api/html-observations.md#한-줄-입력의-초기값과-현재-값) · [실행 자료](evidence/u06-input-default-value-2027-01-01/README.md)
 
 - [입력 상태](../../crates/spinon-core/src/document/input.rs)는 HTML의 value 속성과 별도로 현재 값을 보관한다. 별도 값이 없을 때 초기값을 읽고 CR과 LF를 제외한다. 직접 대입한 빈 값도 보관한다. value에 null을 쓰면 빈 문자열이 된다. defaultValue는 DOMString으로 바꾸므로 null은 네 글자다. 앱 렌더러가 소유한 입력의 현재 값과 초기값을 DOM에서 바꿀 수 없다.
-- [조회 17](../../crates/spinon-runtime/src/host/document/query.rs)은 index 0일 때 현재 값과 함께 비트 1에 값 분리 방식인지, 비트 2에 현재 값과 초기값이 모두 없었는지를 담는다. index 1의 편집 중 플래그는 유지한다. index 2는 직접 대입한 값이 있으면 exists 1과 UTF-16 본문을 돌려준다. 직접 쓴 값이 없으면 exists 0이고 [주소에서 보정한 초기값](#입력-종류와-선택)일 때 value 1을 함께 보낸다. [복제](../../native/v8/src/spinon_dom_clone.inc)는 이 값과 속성을 한 묶음으로 복사한다. 현재 편집 중인 임시 관찰, 선택 요청과 앱 오류는 복사하지 않는다.
+- [조회 17](../../crates/spinon-runtime/src/host/document/query.rs)은 index 0일 때 현재 값과 함께 비트 1에 값 분리 방식인지, 비트 2에 현재 값과 초기값이 모두 없었는지를 담는다. index 1의 편집 중 플래그는 유지한다. index 2는 직접 대입한 값이 있으면 exists 1과 UTF-16 본문을 돌려준다. 직접 쓴 값이 없으면 exists 0이고 [주소 바깥 공백 보정](#입력-종류와-선택)은 value 1, [이메일 목록의 항목별 보정](#이메일-입력과-주소-목록)은 value 2를 함께 보낸다. [복제](../../native/v8/src/spinon_dom_clone.inc)는 이 값과 속성을 한 묶음으로 복사한다. 현재 편집 중인 임시 관찰, 선택 요청과 앱 오류는 복사하지 않는다.
 - [변경 15](../../crates/spinon-runtime/src/host/document/batch.rs)는 위치 지정 없이 새 노드를 초기화하거나 일반 DOM 입력에 한 건만 대입한다. 선택 가능한 기존 입력에서는 같은 값일 때만 허용한다. 그 외 값과 선택은 [변경 13](#한-줄-범위-교체)으로 함께 처리한다. 속성과 현재 값은 UTF-16 보유량을 각각 차지한다. 거절된 묶음의 값과 선택, 문자열 비용은 공개하지 않는다.
-- 지원 범위는 한 줄 텍스트 입력이다. 값과 속성을 분리하는 다른 유형에서도 이 저장 방식을 쓰며, text에서 number로 바꿨다가 돌아오는 유효한 숫자 문자열 한 건을 확인했다. 종류별 문법과 기본값 보정, 속성이 곧 값인 종류로 전환할 때 기존 문자를 속성에 옮기는 규칙, 파일 입력, 폼 초기화는 별도 범위다. 일반 DOM 입력의 모바일 화면 표시 제한은 유지한다.
+- 지원 범위는 한 줄 텍스트 입력이다. 값과 속성을 분리하는 다른 유형에서도 이 저장 방식을 쓰며, text에서 number로 바꿨다가 돌아오는 유효한 숫자 문자열 한 건을 확인했다. [속성이 곧 값인 종류로 전환](#입력-종류를-바꿀-때의-값)하는 경우는 아래 규칙을 적용한다. 숫자·날짜의 자체 문법과 보정, 실제 파일 선택과 폼 초기화는 별도 범위다. 일반 DOM 입력의 모바일 화면 표시 제한은 유지한다.
+
+### 입력 종류를 바꿀 때의 값
+
+2027-01-01 · 0.1.0-draft · [비교 기준](../../plan/u06-input-modes.md) · [원본과 세션](evidence/u06-input-modes-2027-01-01/README.md) · [앱 예제](../api/html-observations.md#입력-종류-전환과-속성-값)
+
+- [입력 상태](../../crates/spinon-core/src/document/input.rs)에서 종류가 hidden, button, submit, reset, image, checkbox, radio로 바뀌면 편집한 현재 값이 비어 있지 않을 때만 value 속성에 옮긴다. 속성이 이미 있으면 순서를 유지하고 없으면 끝에 붙인다. 빈 편집값이나 초기값을 따르던 상태에서는 기존 원문과 속성 유무를 유지한다. 두 경우 모두 별도 값과 선택 상태를 없앤다. 다시 text로 돌아오면 원문을 따라간다.
+- [값 조회](../../crates/spinon-runtime/src/host/document/selection.rs)는 이 일곱 종류에서 속성의 UTF-16 원문을 돌려준다. 속성이 없으면 checkbox와 radio는 on이고 나머지는 빈 문자열이다. 명시한 빈 값은 모두 빈 문자열이다. 이 기본값은 속성을 만들지 않는다. 복제도 같은 규칙을 적용한다.
+- file로 전환하면 이전 현재 값을 속성에 옮기지 않는다. 파일이 선택되지 않은 상태에서 속성 원문은 defaultValue로만 읽고 현재 값은 비어 있다. [V8 대입](../../native/v8/src/spinon_dom_facade.inc)은 인수 변환 뒤의 종류를 기준으로 file에서 비어 있지 않은 문자열을 InvalidStateError로 거부한다. 빈 문자열과 null은 원문을 바꾸지 않는다. 파일 선택과 FileList는 미지원이다.
+- [문서 변경](../../crates/spinon-runtime/src/host/document/batch.rs)에서 속성으로 옮긴 문자는 한 번만 센다. 기존 value 속성 비용을 빼고 새 속성 이름과 내용까지 합산한다. 한도 초과나 뒤이은 명령 실패 시 값, 선택과 문자열 보유량을 모두 유지한다. 앱이 소유한 입력을 다른 작성자가 변경할 수 없다.
 
 ### 합성 이벤트와 제한
 
@@ -247,7 +256,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 
 - [조회 25·26](#유효성-조회와-검사)의 형식 오류 비트는 비어 있지 않은 값에서 단일 주소 검사에 실패하면 켠다. 목록은 한 항목이라도 비었거나 틀리면 켠다. 빈 값 자체는 필수 여부로만 판정한다. 앱 오류를 우선하고 형식 오류 안내는 “이메일 주소를 입력하세요.”다. OS 편집 중 종류가 바뀌어 값을 확인할 수 없거나 pattern·minlength가 있으면 유효성을 제공하지 않는다.
 - [변경 묶음](../../crates/spinon-runtime/src/host/document/batch.rs)에서 일반 DOM이 기존 이메일 입력의 multiple을 한 건 쓰거나 실제로 제거하면 보정된 현재 값을 기본값과 독립시킨다. 값과 속성 비용을 한 번에 검사한다. 초기 속성 묶음과 복제는 이 직접 편집이 아니다. 이미 편집한 값은 종류와 목록을 바꿀 때 실제 제거된 공백만큼 보유량에서 한 번만 뺀다.
-- [현재 값 조회](../../crates/spinon-runtime/src/host/document/query.rs) 인덱스 2에서 exists가 0이면 value 0은 줄바꿈 처리만, 1은 바깥 공백 보정, 2는 항목별 보정을 뜻한다. [복제](../../native/v8/src/spinon_dom_clone.inc) 시 원래 종류와 multiple 유무를 복원한다. 복제 뒤에도 초기값을 따르는 상태를 유지한다. 다른 종류로 바꿀 때 이미 보정된 값은 유지하되 hidden·file 등 다른 값 모드로 넘어갈 때의 전체 변환은 보장하지 않는다.
+- [현재 값 조회](../../crates/spinon-runtime/src/host/document/query.rs) 인덱스 2에서 exists가 0이면 value 0은 줄바꿈 처리만, 1은 바깥 공백 보정, 2는 항목별 보정을 뜻한다. [복제](../../native/v8/src/spinon_dom_clone.inc) 시 원래 종류와 multiple 유무를 복원한다. 복제 뒤에도 초기값을 따르는 상태를 유지한다. 다른 종류로 바꿀 때 이미 보정된 값은 유지하되 속성이나 파일 입력으로 전환할 때는 [종류별 규칙](#입력-종류를-바꿀-때의-값)을 적용한다.
 
 ## 편집 가능 여부와 안내 문구
 

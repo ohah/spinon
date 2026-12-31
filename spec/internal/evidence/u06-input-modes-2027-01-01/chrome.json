@@ -1,0 +1,5234 @@
+{
+  "compat": "CSS1Compat",
+  "rows": [
+    [
+      "hidden-absent",
+      [
+        "hidden",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-clean",
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-edited",
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-empty",
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-remove",
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-next",
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-same",
+      [
+        "hidden",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-cleared",
+      [
+        "hidden",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-list",
+      [
+        "hidden",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-address",
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "hidden",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "hidden-write",
+      [
+        "hidden",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "hidden",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "hidden",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "hidden",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "hidden",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "hidden",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "button-absent",
+      [
+        "button",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-clean",
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-edited",
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-empty",
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-remove",
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-next",
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-same",
+      [
+        "button",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-cleared",
+      [
+        "button",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-list",
+      [
+        "button",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-address",
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "button",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "button-write",
+      [
+        "button",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "button",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "button",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "button",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "button",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "button",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "reset-absent",
+      [
+        "reset",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-clean",
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-edited",
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-empty",
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-remove",
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-next",
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-same",
+      [
+        "reset",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-cleared",
+      [
+        "reset",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-list",
+      [
+        "reset",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-address",
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "reset",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "reset-write",
+      [
+        "reset",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "reset",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "reset",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "reset",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "reset",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "reset",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "submit-absent",
+      [
+        "submit",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-clean",
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-edited",
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-empty",
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-remove",
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-next",
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-same",
+      [
+        "submit",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-cleared",
+      [
+        "submit",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-list",
+      [
+        "submit",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-address",
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "submit",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "submit-write",
+      [
+        "submit",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "submit",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "submit",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "submit",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "submit",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "submit",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "image-absent",
+      [
+        "image",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-clean",
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-edited",
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-empty",
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-remove",
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-next",
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-same",
+      [
+        "image",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-cleared",
+      [
+        "image",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-list",
+      [
+        "image",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-address",
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "image",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "image-write",
+      [
+        "image",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "image",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "image",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "image",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "image",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "image",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "checkbox-absent",
+      [
+        "checkbox",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-clean",
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-edited",
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-empty",
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-remove",
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-next",
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-same",
+      [
+        "checkbox",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-cleared",
+      [
+        "checkbox",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-list",
+      [
+        "checkbox",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-address",
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "checkbox",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "checkbox-write",
+      [
+        "checkbox",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "checkbox",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "checkbox",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "checkbox",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "checkbox",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "checkbox",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "radio-absent",
+      [
+        "radio",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-clean",
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-edited",
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-empty",
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-remove",
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "type",
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-next",
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        " AB\ud800 ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-same",
+      [
+        "radio",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old ",
+        " old ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-cleared",
+      [
+        "radio",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-list",
+      [
+        "radio",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "a@b,c@d",
+        "a@b,c@d",
+        "a@b,c@d",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-address",
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "radio",
+        " old\r\n ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "radio-write",
+      [
+        "radio",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "",
+        [
+          "radio",
+          "a\r\nb",
+          "a\r\nb",
+          "a\r\nb",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "radio",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "radio",
+          "",
+          "",
+          "",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "radio",
+          "x",
+          "x",
+          "x",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "radio",
+        "on",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "file-absent",
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-clean",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-edited",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-empty",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-remove",
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        null,
+        [],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-next",
+      [
+        "file",
+        "",
+        "later",
+        "later",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        "later",
+        "later",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "later",
+        "later",
+        "later",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "later",
+        "later",
+        "later",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-same",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-cleared",
+      [
+        "file",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        "",
+        "",
+        "",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-list",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "multiple",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "multiple"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-address",
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "file",
+        "",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value",
+          "type"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      [
+        "text",
+        " old ",
+        " old\r\n ",
+        " old\r\n ",
+        [
+          "value"
+        ],
+        0,
+        0,
+        "none"
+      ],
+      "new",
+      "copy"
+    ],
+    [
+      "file-write",
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ],
+      [
+        "InvalidStateError",
+        [
+          "file",
+          "",
+          "seed",
+          "seed",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "file",
+          "",
+          "seed",
+          "seed",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "",
+        [
+          "file",
+          "",
+          "seed",
+          "seed",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "InvalidStateError",
+        [
+          "file",
+          "",
+          "seed",
+          "seed",
+          [
+            "type",
+            "value"
+          ],
+          null,
+          null,
+          null
+        ]
+      ],
+      [
+        "file",
+        "",
+        "",
+        null,
+        [
+          "type"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "convert-kind",
+      [
+        "checkbox",
+        "bar",
+        "bar",
+        "bar",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ]
+    ],
+    [
+      "convert-value",
+      "InvalidStateError",
+      [
+        "file",
+        "",
+        "bar",
+        "bar",
+        [
+          "type",
+          "value"
+        ],
+        null,
+        null,
+        null
+      ]
+    ]
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

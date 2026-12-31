@@ -468,6 +468,27 @@ console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search Se
 
 불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
 
+## 입력 종류 전환과 속성 값
+
+2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#입력-종류를-바꿀-때의-값) · [Chrome과 두 모바일 V8의 기록](../internal/evidence/u06-input-modes-2027-01-01/README.md)
+
+직접 만든 DOM 입력을 hidden, button, submit, reset, image, checkbox 또는 radio로 바꾸면 직접 대입한 비어 있지 않은 값이 `value` 속성에 남는다. 현재 값이 비어 있거나 초기값을 따르고 있었다면 기존 속성을 그대로 쓴다. 다시 문자 입력으로 바꾼 뒤에는 기본값이 바뀔 때 현재 값도 따라간다.
+
+```js
+const field = document.createElement('input')
+field.defaultValue = '처음'
+field.value = '수정'
+field.type = 'hidden'
+console.log(field.getAttribute('value')) // 수정
+field.type = 'checkbox'
+field.removeAttribute('value')
+console.log(field.value, field.hasAttribute('value')) // on false
+field.value = ''
+console.log(field.value === '') // true
+```
+
+체크박스와 라디오는 속성이 없을 때만 `on`을 돌려준다. 파일 입력으로 전환할 때는 편집값을 옮기지 않는다. 파일 선택이 없는 상태에서 `value`는 빈 문자열이다. 비어 있지 않은 문자열을 지정하면 `InvalidStateError`가 발생한다. 이 예제는 모바일에서 파일 선택기나 체크박스를 표시하지 않는다.
+
 ## 종류별 입력 선택
 
 2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#입력-종류와-선택) · [Chrome과 모바일 V8 비교](../internal/evidence/u06-input-kinds-2027-01-01/README.md)

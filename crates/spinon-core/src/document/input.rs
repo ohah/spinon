@@ -14,10 +14,16 @@ enum InputKind {
     Url,
     Email,
     NoSelection,
-    AttributeOrFile,
+    Attribute,
+    DefaultOn,
+    File,
 }
 
 impl InputKind {
+    fn has_current_value(self) -> bool {
+        !matches!(self, Self::Attribute | Self::DefaultOn | Self::File)
+    }
+
     fn from_units(value: &[u16]) -> Self {
         // 가장 긴 등록 이름은 datetime-local이다. 긴 속성 전체를 매번 변환하지 않는다.
         if value.len() > "datetime-local".len() {
@@ -29,9 +35,9 @@ impl InputKind {
         {
             "text" => Self::Text,
             "url" => Self::Url,
-            "button" | "checkbox" | "hidden" | "image" | "radio" | "reset" | "submit" | "file" => {
-                Self::AttributeOrFile
-            }
+            "button" | "hidden" | "image" | "reset" | "submit" => Self::Attribute,
+            "checkbox" | "radio" => Self::DefaultOn,
+            "file" => Self::File,
             "email" => Self::Email,
             "date" | "month" | "week" | "time" | "datetime-local" | "number" | "range"
             | "color" => Self::NoSelection,
@@ -91,11 +97,28 @@ impl HostElement {
     }
 
     pub fn uses_current_input_value(kind: &[u16]) -> bool {
-        InputKind::from_units(kind) != InputKind::AttributeOrFile
+        InputKind::from_units(kind).has_current_value()
     }
 
     pub fn has_input_value_mode(&self) -> bool {
-        !matches!(self.input_kind(), None | Some(InputKind::AttributeOrFile))
+        self.input_kind().is_some_and(InputKind::has_current_value)
+    }
+
+    /// 속성을 값으로 읽는 종류로 전환할 때만 편집한 값을 속성으로 옮긴다.
+    pub fn reflects_input_value(kind: &[u16]) -> bool {
+        matches!(
+            InputKind::from_units(kind),
+            InputKind::Attribute | InputKind::DefaultOn
+        )
+    }
+
+    /// 파일 선택을 제공하지 않으므로 value 속성의 원문을 파일명으로 노출하지 않는다.
+    pub fn reflected_input_value(&self) -> &[u16] {
+        match self.input_kind() {
+            Some(InputKind::Attribute) => self.input_attribute("value").unwrap_or_default(),
+            Some(InputKind::DefaultOn) => self.input_attribute("value").unwrap_or(&[111, 110]),
+            _ => &[],
+        }
     }
 
     /// 주소 종류로 전환할 때 현재 값의 양 끝에서 HTML 공백만 제외한다.
@@ -204,11 +227,24 @@ impl HostElement {
         match name.local_name() {
             "type" => {
                 self.selection = None;
-                if self.input_kind() == Some(InputKind::AttributeOrFile) {
-                    self.input_value = None;
-                    self.input_trim = InputTrim::None;
-                } else {
+                let Some(kind) = self.input_kind() else {
+                    return;
+                };
+                if kind.has_current_value() {
                     self.adjust_input_value();
+                } else {
+                    self.input_trim = InputTrim::None;
+                    if let Some(value) = self.input_value.take()
+                        && kind != InputKind::File
+                        && !value.code_units().is_empty()
+                    {
+                        let name = AttributeName::new(None, "value").expect("고정 속성 이름");
+                        if !self.attributes.contains_key(&name) {
+                            self.attribute_order.push(name.clone());
+                        }
+                        self.attributes
+                            .insert(name, std::sync::Arc::unwrap_or_clone(value));
+                    }
                 }
             }
             "multiple" if self.is_email_input() => self.adjust_input_value(),

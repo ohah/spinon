@@ -224,11 +224,20 @@ impl HostDocumentBridge {
                     .string_usage
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
+                let old_units = usage.attributes.get(name).copied().unwrap_or(0);
+                stage.string_units = stage.string_units.saturating_sub(old_units);
                 if name == "type" {
                     usage.email = value.len() == 5
                         && String::from_utf16_lossy(value).eq_ignore_ascii_case("email");
                     if !HostElement::uses_current_input_value(value) {
-                        stage.string_units -= std::mem::take(&mut usage.input_value_units);
+                        let moved = std::mem::take(&mut usage.input_value_units);
+                        stage.string_units -= moved;
+                        if moved != 0 && HostElement::reflects_input_value(value) {
+                            let units = "value".len() + moved;
+                            stage.string_units -=
+                                usage.attributes.insert("value".into(), units).unwrap_or(0);
+                            add_string_units(&mut stage.string_units, units).map_err(at)?;
+                        }
                         usage.input_padding_units = 0;
                         usage.list_padding_units = 0;
                     } else if usage.email
@@ -244,11 +253,9 @@ impl HostDocumentBridge {
                     usage.trim_input(&mut stage.string_units, true);
                 }
                 let name_units = name.encode_utf16().count();
-                let old_units = usage.attributes.get(name).copied().unwrap_or(0);
                 if name.eq_ignore_ascii_case("media") {
                     stage.string_units -= std::mem::take(&mut usage.media_units);
                 }
-                stage.string_units = stage.string_units.saturating_sub(old_units);
                 add_string_units(&mut stage.string_units, name_units + value.len()).map_err(at)?;
                 usage
                     .attributes

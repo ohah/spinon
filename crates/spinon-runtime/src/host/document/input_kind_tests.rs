@@ -228,3 +228,64 @@ fn email_multiple_preserves_clean_default_until_the_attribute_is_written() {
     b.collect_unreachable(&[]).unwrap();
     assert_eq!(b.string_units, 0);
 }
+
+#[test]
+fn switching_to_an_attribute_mode_keeps_the_value_in_the_same_budget() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field(), attr("type", "password"), attr("value", "old")])
+        .unwrap();
+    b.set_input_value(1, text("new value"), 2, 4).unwrap();
+    let before = b.snapshot();
+    let size = b.string_units;
+    assert!(
+        b.commit(&[attr("type", "hidden"), Op::Append { parent: 1, node: 1 }])
+            .is_err()
+    );
+    assert_eq!(b.snapshot(), before);
+    assert_eq!(b.string_units, size);
+    assert_eq!(range(&b), [Some(2), Some(4), Some(0)]);
+    b.commit(&[attr("type", "hidden")]).unwrap();
+    assert_eq!(b.string_units, size - 5);
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), text("new value"));
+    assert!(b.edited_value(1).is_none());
+    assert_eq!(range(&b), [None; 3]);
+    b.commit(&[attr("type", "radio"), attr("value", "")])
+        .unwrap();
+    assert!(b.input_value(1).unwrap().0.is_empty());
+    b.commit(&[Op::RemoveAttribute {
+        node: 1,
+        name: "value".into(),
+    }])
+    .unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), text("on"));
+    b.commit(&[attr("type", "text"), attr("value", "next")])
+        .unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), text("next"));
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}
+
+#[test]
+fn switching_input_mode_reserves_the_missing_attribute_name_atomically() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field()]).unwrap();
+    b.set_input_value(1, vec![0xd800], 0, 0).unwrap();
+    let size = b.string_units;
+    let before = b.snapshot();
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS - 14;
+    assert!(b.commit(&[attr("type", "hidden")]).is_err());
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS - 14);
+    assert_eq!(b.snapshot(), before);
+    b.string_units -= 1;
+    b.commit(&[attr("type", "hidden")]).unwrap();
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), [0xd800]);
+    b.string_units = size + 15;
+    b.commit(&[attr("type", "text"), attr("type", "file")])
+        .unwrap();
+    assert!(b.input_value(1).unwrap().0.is_empty());
+    b.commit(&[attr("type", "text")]).unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), [0xd800]);
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}

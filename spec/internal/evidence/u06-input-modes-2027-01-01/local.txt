@@ -1,0 +1,27 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 2.57s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+
+rust2
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 1.12s
+
+ci
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+test host::document::input_kind_tests::switching_input_mode_reserves_the_missing_attribute_name_atomically ... ok
+test host::document::input_kind_tests::switching_to_an_attribute_mode_keeps_the_value_in_the_same_budget ... ok
+test result: ok. 127 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.19s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 7.10s
+
+js
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodec
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0
