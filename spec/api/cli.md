@@ -4,7 +4,7 @@
 
 `@spinon/cli`는 Node 24에서 실행한다. `create <새 경로>`는 React 19.2.8 예제를 만든다. `--project <경로>`의 기본값은 현재 디렉터리다. `build --platform web|android|ios --out <새 경로>`는 기본 Vite 8.3.1 또는 [선택한 번들러](#번들러-선택)로 현재 프로젝트를 빌드한다. `dev --platform web|android|ios`는 변경 감지와 전체 리로드를 제공한다. `doctor`는 읽기 전용 환경 확인, `devices`는 로컬 기기 목록을 제공한다. `--device <ID>`는 한 기기를 고른다. 개발용 Android ARM64 에뮬레이터와 iOS 시뮬레이터를 대상으로 한다.
 
-결과는 `--json`일 때 한 줄에 한 JSON 객체다. schemaVersion, command, ok와 data 또는 error를 포함한다. 성공 0, 잘못된 인자 2, 프로젝트 3, 도구 4, 기기 5, 빌드 6, 앱 실행 7, 상태 불일치 8, 내부 오류 1로 종료한다. 대화형 진단에는 대상과 실패 원인·조치가 있어야 한다.
+결과는 `--json`일 때 한 줄에 한 JSON 객체다. [pull-url 명령을 신호로 중단](#ota-변경-파일-전송)하면 결과를 출력하지 않고 신호로 종료한다. schemaVersion, command, ok와 data 또는 error를 포함한다. 성공 0, 잘못된 인자 2, 프로젝트 3, 도구 4, 기기 5, 빌드 6, 앱 실행 7, 상태 불일치 8, 내부 오류 1로 종료한다. 대화형 진단에는 대상과 실패 원인·조치가 있어야 한다.
 
 [analyze 명령](analysis.md)은 앱을 설치하지 않고 개발용 JS·소스맵의 파일별 크기와 시간, [문서 앱에 포함된 CSS와 PNG](analysis.md#문서-앱에-포함된-자원)의 크기를 기록한다.
 
@@ -516,6 +516,7 @@ node packages/cli/src/main.mjs pull-url --config ./target.json --base ./builtin 
 - 예를 들어 [측정한 묶음](../internal/evidence/d03-measure-2026-12-29/README.md)이 99,285바이트이고 지정한 한도가 99,284바이트면 종료 코드는 3이다. error.details에 reason이 Size, wireBytes가 99285, maxWireBytes가 99284, excessBytes가 1로 나온다. 형식 한도 이내에서 측정을 마친 경우에만 초과량을 계산한다. 실제 저장은 상한을 넘기기 전에 멈춘다.
 - pack-local은 기존 [서명](ota-recovery.md#개발용-서명-예제)과 기준을 확인한 뒤 변경된 객체를 새 파일에 묶는다. 채널 발행과 서버 업로드는 별도다.
 - pull-url의 [로컬 검증 도구](../internal/0110-local-publisher.md#수신-도구의-출력-크기)가 8 MiB를 넘는 결과를 출력하면 수신을 중단한다. TOOLCHAIN(4)과 `error.details.reason`의 `OutputLimit`은 검증 도구를 확인해야 한다는 뜻이다. `--max-wire-bytes`를 높여도 이 한도는 바뀌지 않는다.
+- 2026-12-31 · macOS와 Linux에서 위 pull-url 명령의 수신을 Ctrl+C로 중단하거나 프로세스에 SIGINT, SIGTERM 또는 SIGHUP을 보내면 [검증기와 임시 폴더를 정리](../internal/0118-ota-stream.md#수신-명령을-직접-취소할-때)한 뒤 처음 받은 신호로 종료한다. --json을 지정해도 이때는 응답이 없다. 이동 직전에 취소를 확인하면 결과를 공개하지 않는다. 이동 요청 뒤에는 완료된 파일이 남을 수 있다. 재시도 전에는 --out 경로를 확인한다.
 - pull-url은 [수신이 중단되면](../internal/0118-ota-stream.md#수신을-중단할-때) 해당 검증기를 종료하고 임시 폴더를 정리한다. 기한 초과는 Timeout, 본문이 끝나기 전 연결이 끊기면 Interrupted다. 먼저 확인한 크기 초과나 서명 거절 사유는 유지한다. 검증기 실행 파일이 없거나 실행 권한이 없으면 TOOLCHAIN(4)의 Unavailable이다. 실패한 뒤 해당 경로에 파일이나 폴더가 없으면 같은 경로로 다시 요청할 수 있다. 자동으로 다시 받지 않는다.
 - pull-url에서 [전송량 한도로 수신을 멈추면](../internal/0118-ota-stream.md#수신-중단-시점의-크기) error.details에 reason이 Size로 표시된다. maxWireBytes는 적용한 한도다. source가 content-length이면 declaredBytes는 서버의 선언값이며 안전한 정수로 표시할 수 있을 때만 제공한다. source가 body이면 observedBytes는 한도를 넘긴 조각까지 확인한 본문 크기다. 예를 들어 7바이트 한도로 8바이트를 확인했다면 최종 파일 길이는 아직 알 수 없다.
 - pull-url은 환경 변수 UPDATE_URL에 지정한 묶음 한 개를 받아 기준의 객체와 합친다. 신뢰 설정과 기준은 로컬에서 지정한다. 인증 정보·조각이 없는 HTTPS와 시험용 127.0.0.1 또는 [::1]의 HTTP만 받는다. HTTP 200과 원본 전송만 허용한다. 부분 응답·리디렉션·HTTP 수준 압축은 거부한다. 제한 시간은 기본 30,000밀리초이며 1~300,000 사이 정수다. Rust 도구 빌드 시간은 별도다. 전송과 검증이 끝나면 새 폴더에 설치 원본을 공개한다. 이미 사용 중인 출력 경로는 [요청 전 확인](../internal/0118-ota-stream.md#수신-경로-확인)에서 PROJECT와 종료 코드 3으로 거절한다. 수신 도중 같은 경로가 생겨도 덮어쓰지 않는다. 자동 활성화하지 않는다.

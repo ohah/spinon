@@ -1,0 +1,12 @@
+✔ vite android 그래프의 발행, 재발행 거절과 수신 원본 검증 (16260.083208ms)
+ℹ {"cancel":"SIGINT","sent":99285,"validator":"closed","leftovers":0,"published":false}
+✔ vite ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (11733.22825ms)
+ℹ {"cancel":"SIGINT","sent":99277,"validator":"closed","leftovers":0,"published":false}
+✔ rspack android 그래프의 발행, 재발행 거절과 수신 원본 검증 (12328.600125ms)
+ℹ {"cancel":"SIGINT","sent":2448,"validator":"closed","leftovers":0,"published":false}
+✔ rspack ios 그래프의 발행, 재발행 거절과 수신 원본 검증 (11323.820375ms)
+ℹ {"cancel":"SIGINT","sent":2440,"validator":"closed","leftovers":0,"published":false}
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ duration_ms 55435.695041

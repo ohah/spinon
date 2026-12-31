@@ -1,0 +1,23 @@
+✖ URL 수신 명령 취소와 종료 확인 · headers (398.926208ms)
+ℹ {"step":"headers","signal":"SIGINT","calls":1,"closed":1,"started":false,"alive":false,"leftovers":2,"out":false,"published":false}
+✖ URL 수신 명령 취소와 종료 확인 · starting (494.350875ms)
+ℹ {"step":"starting","signal":"SIGTERM","calls":1,"closed":1,"started":true,"alive":true,"leftovers":2,"out":false,"published":false}
+✖ URL 수신 명령 취소와 종료 확인 · body (396.648542ms)
+ℹ {"step":"body","signal":"SIGHUP","calls":1,"closed":1,"started":true,"alive":false,"leftovers":2,"out":false,"published":false}
+✖ URL 수신 명령 취소와 종료 확인 · reported (416.08725ms)
+ℹ {"step":"reported","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":true,"leftovers":2,"out":false,"published":false}
+✖ URL 수신 명령 취소와 종료 확인 · reserve (529.865292ms)
+ℹ {"step":"reserve","signal":"SIGTERM","calls":1,"closed":1,"started":true,"alive":false,"leftovers":2,"out":true,"published":false}
+✖ URL 수신 명령 취소와 종료 확인 · moved (625.458917ms)
+ℹ {"step":"moved","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":false,"leftovers":2,"out":true,"published":true}
+✖ URL 수신 명령 취소와 종료 확인 · twice (555.809334ms)
+✖ URL 수신 명령 취소와 종료 확인 · other (412.656125ms)
+ℹ {"step":"other","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":true,"leftovers":2,"out":true,"published":false}
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3877.151334

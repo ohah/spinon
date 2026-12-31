@@ -100,8 +100,8 @@ export default function App() {
     return previewCommand(command,o,emit);
   }
   if (command === 'pull-url') {
-    const {pullUrl} = await import('./transfer.mjs');
-    return emit(await pullUrl(o));
+    const {pullUrlCommand} = await import('./transfer.mjs');
+    return pullUrlCommand(o,emit);
   }
   if (['publish-local','pull-local','pack-local','gc-local'].includes(command)) {
     const {localRelease} = await import('./publisher.mjs');

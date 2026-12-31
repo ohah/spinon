@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {setTimeout as sleep} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { execFile, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -166,6 +167,63 @@ function readSizes(raw,base,directory,manifest) {
   return {metadataBytes,payloadBytes,reusedBytes,targetBytes,gzipSavingsBytes};
 }
 
+// 실제 unpack-stdin에 묶음 전체를 보낸 뒤 HTTP 응답의 끝만 보류한다.
+// CLI의 종료와 별개로 실제 검증기 PID, 전용 실행 파일과 임시 폴더를 확인한다.
+async function interruptTransfer(t,root,url,args,out,bytes){
+  const temp=mkdtempSync(join(root,'취소-'));
+  const marker=join(root,'sent');
+  const hook=join(root,'watch.cjs');
+  writeFileSync(hook,`
+    const cp=require('node:child_process'),fs=require('node:fs');
+    const spawn=cp.spawn;
+    cp.spawn=function(binary,args,...rest){
+      const child=spawn.call(this,binary,args,...rest);
+      if(args[0]==='unpack-stdin'){
+        let sent=0;
+        const write=child.stdin.write;
+        child.stdin.write=function(chunk,...options){
+          const result=write.call(this,chunk,...options);
+          sent+=chunk.length;
+          if(sent===${bytes}){
+            fs.writeFileSync(process.env.MARKER+'.new',JSON.stringify({pid:child.pid,sent}));
+            fs.renameSync(process.env.MARKER+'.new',process.env.MARKER);
+          }
+          return result;
+        };
+      }
+      return child;
+    };
+    require('node:module').syncBuiltinESMExports();
+  `);
+  let cliProcess;
+  const env={...process.env,MARKER:marker,TMPDIR:temp,TMP:temp,TEMP:temp};
+  const done=new Promise(resolve=>{
+    cliProcess=execFile(process.execPath,['--require',hook,cli,'pull-url',...args,
+      '--url',url+'/cancel','--out',out,'--json'],{env,timeout:200000},
+      (error,stdout,stderr)=>resolve({signal:error?.signal,stdout,stderr}));
+  });
+  try{
+    const deadline=Date.now()+190000;
+    while(!existsSync(marker)&&cliProcess.exitCode===null&&cliProcess.signalCode===null&&Date.now()<deadline)
+      await sleep(20);
+    assert.ok(existsSync(marker),'검증기에 묶음을 보내지 못했습니다');
+    const {pid,sent}=JSON.parse(readFileSync(marker));
+    assert.ok(Number.isSafeInteger(pid)&&pid>0);
+    assert.equal(sent,bytes);
+    assert.equal(process.kill(pid,0),true);
+    assert.ok(cliProcess.kill('SIGINT'));
+    assert.deepEqual(await done,{signal:'SIGINT',stdout:'',stderr:''});
+    assert.throws(()=>process.kill(pid,0),{code:'ESRCH'});
+    assert.equal(existsSync(out),false);
+    assert.deepEqual(readdirSync(temp),[]);
+    assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+    t.diagnostic(JSON.stringify({cancel:'SIGINT',sent,validator:'closed',leftovers:0,published:false}));
+  }finally{
+    if(cliProcess.exitCode===null&&cliProcess.signalCode===null)cliProcess.kill('SIGTERM');
+    await done;
+  }
+}
+
 async function checkTransfer(t,root,base,config,directory,manifest,reused,negative) {
   const archive = join(root,'delta.spu');
   const args=['--config',config,'--base',base];
@@ -243,6 +301,7 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
     calls.push(req.url);
     assert.equal(req.headers['accept-encoding'],'identity');
     switch(req.url) {
+      case '/cancel': res.write(raw); return;
       case '/stall': res.write(raw.subarray(0,12)); return;
       case '/headers': return;
       case '/declared?private=unused':
@@ -345,6 +404,8 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
       assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
       rmSync(out,{recursive:true});
     }
+    await interruptTransfer(t,root,url,args,out,raw.length);
+    assert.equal(calls.filter(path=>path==='/cancel').length,1);
     assert.deepEqual(await pull(0,'/file'),report);
     const sent=calls.length;
     assert.equal((await pull(3,'/file')).code,'PROJECT');

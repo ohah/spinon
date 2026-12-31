@@ -25,6 +25,8 @@ fs.mkdirSync(dir);
 fs.writeFileSync(dir+'/result',MODE);
 mark('started');
 const timer=setTimeout(()=>{mark('fallback');process.exit(99);},4000);
+// 호출자가 본문을 보낸 상태와 검증기가 첫 바이트를 읽은 상태를 구별한다.
+if(MODE==='starting')return;
 process.stdin.on('data',bytes=>{
   mark('read'+bytes.length);
   if(MODE==='reject'||MODE==='early'){
@@ -57,6 +59,8 @@ JSON.parse=function(...args){
 `;
 
 const cases=[
+  ['headers',3,{reason:'Timeout'}],
+  ['starting',3,{reason:'Timeout'}],
   ['during',3,{reason:'Timeout'}],
   ['after',3,{reason:'Timeout'}],
   ['size',3,{reason:'Size',source:'body',maxWireBytes:1,observedBytes:2}],
@@ -83,6 +87,7 @@ for(const [mode,status,details] of cases){
       const track=join(root,action);
       let poll;
       res.on('close',()=>{closed++;clearInterval(poll);});
+      if(action==='headers')return;
       if(action==='success'||action==='after'||action==='parse')return res.end('a');
       res.write('a');
       if(action!=='size'&&action!=='disconnect')return;
@@ -121,13 +126,17 @@ for(const [mode,status,details] of cases){
       assert.equal(leftovers,0);
       assert.equal(published,action==='success');
       assert.deepEqual([calls,closed],[n,n]);
-      if(action==='unavailable')assert.deepEqual(marks,[]);
-      else{
+      if(action==='unavailable'||action==='headers'){
+        assert.deepEqual(marks,[]);
+        assert.equal(existsSync(track+'.pid'),false);
+      }else{
+        assert.ok(existsSync(track+'.pid'),action+' 검증기 시작 기록이 없습니다');
         const pid=Number(readFileSync(track+'.pid','utf8'));
         assert.ok(Number.isSafeInteger(pid)&&pid>0);
         assert.throws(()=>process.kill(pid,0),{code:'ESRCH'});
         assert.equal(marks.filter(s=>s==='started').length,1);
-        assert.ok(marks.includes('read1'));
+        if(action==='starting')assert.deepEqual(marks,['started']);
+        else assert.ok(marks.includes('read1'));
         if(['after','success','parse'].includes(action))assert.ok(marks.includes('eof'));
         if(action==='parse')assert.ok(marks.includes('parse'));
       }
@@ -139,7 +148,7 @@ for(const [mode,status,details] of cases){
     assert.equal(first.code,status);
     assert.ok(!first.marks.includes('fallback'));
     assert.ok(!first.marks.includes('read2'));
-    assert.equal(first.marks.filter(s=>s==='read1').length,mode==='unavailable'?0:1);
+    assert.equal(first.marks.filter(s=>s==='read1').length,['unavailable','headers','starting'].includes(mode)?0:1);
     const second=await invoke('success',2);
     assert.equal(second.code,0);
     assert.deepEqual(second.packet.data,data);

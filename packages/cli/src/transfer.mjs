@@ -25,11 +25,18 @@ function response(url,signal) {
   });
 }
 
-async function receive(binary,url,options,path,timeout,maxBytes) {
+function checkCancellation(cancel) {
+  if (cancel.aborted) throw networkError('Interrupted');
+}
+
+async function receive(binary,url,options,path,timeout,maxBytes,cancel) {
   const deadline = performance.now()+timeout;
-  const signal = AbortSignal.timeout(timeout);
+  // 취소와 기한 만료 중 먼저 도착한 신호만 수신과 검증을 중단한다.
+  const timer = AbortSignal.timeout(timeout);
+  const signal = AbortSignal.any([cancel,timer]);
+  const interruption = ()=>networkError(timer.aborted && signal.reason===timer.reason ? 'Timeout' : 'Interrupted');
   const reply = await response(url,signal).catch(error=>{
-    if (signal.aborted) throw networkError('Timeout');
+    if (signal.aborted) throw interruption();
     throw error;
   });
   if (reply.statusCode !== 200 || reply.headers['content-range'] !== undefined ||
@@ -47,7 +54,7 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
   }
   if (signal.aborted || performance.now()>=deadline) {
     reply.destroy();
-    throw networkError('Timeout');
+    throw signal.aborted ? interruption() : networkError('Timeout');
   }
   let child;
   try {
@@ -67,10 +74,10 @@ async function receive(binary,url,options,path,timeout,maxBytes) {
     checkExecution(await closed);
     failed('Execution');
   }
-  return verifyResponse(child,closed,reply,signal,deadline,maxBytes);
+  return verifyResponse(child,closed,reply,signal,deadline,maxBytes,interruption);
 }
 
-async function verifyResponse(child,closed,reply,signal,deadline,maxBytes) {
+async function verifyResponse(child,closed,reply,signal,deadline,maxBytes,interruption) {
   // 한 요청에 전용으로 띄운 검증기다. 종료를 기다리는 사이에 최초 중단 사유를 바꾸지 않는다.
   let stopped;
   function stop(reason) {
@@ -80,8 +87,8 @@ async function verifyResponse(child,closed,reply,signal,deadline,maxBytes) {
     child.stdout.destroy();
     if (child.exitCode===null && child.signalCode===null) child.kill('SIGKILL');
   }
-  const expire = ()=>stop(networkError('Timeout'));
-  signal.addEventListener('abort',expire,{once:true});
+  const abort = ()=>stop(interruption());
+  signal.addEventListener('abort',abort,{once:true});
   reply.once('error',()=>{
     // 검증기가 먼저 입력을 닫았다면 파이프가 응답도 닫는다. 이때는 도구 진단이 우선이다.
     if (!reply.complete && !signal.aborted && !child.stdin.destroyed) stop(networkError('Interrupted'));
@@ -116,7 +123,7 @@ async function verifyResponse(child,closed,reply,signal,deadline,maxBytes) {
   const [error,status] = await Promise.all([
     pipeline(reply,limit,child.stdin,{signal}).then(()=>null,reason=>reason),closed,
   ]);
-  signal.removeEventListener('abort',expire);
+  signal.removeEventListener('abort',abort);
   if (stopped==='OutputLimit') failed('OutputLimit');
   if (stopped) throw stopped;
   checkExecution(status);
@@ -132,7 +139,7 @@ async function verifyResponse(child,closed,reply,signal,deadline,maxBytes) {
   return report;
 }
 
-export async function pullUrl(options) {
+export async function pullUrl(options,cancel=new AbortController().signal) {
   demand(['config','base','out','url'].every(key=>options[key]?.trim()),'USAGE',
     'pull-url에는 --config, --base, --url, --out 옵션이 필요합니다.');
   const maxBytes = wireBudget(options);
@@ -151,14 +158,23 @@ export async function pullUrl(options) {
       if (error.code !== 'ENOENT') throw error;
     });
     if (existing) throw networkError('TransportOrStorage');
+    checkCancellation(cancel);
     tool = openPublisher();
     scratch = await mkdtemp(join(dirname(out),'.spinon-download-'));
     const path = join(scratch,'graph');
-    const report = await receive(tool.binary,url,options,path,Number(timeout),maxBytes);
+    checkCancellation(cancel);
+    const report = await receive(tool.binary,url,options,path,Number(timeout),maxBytes,cancel);
+    checkCancellation(cancel);
     // 대상이 이미 있으면 빈 디렉터리라도 교체하지 않는다.
     await mkdir(out,{mode:0o700});
-    try { await rename(path,out); }
-    catch (error) { await rmdir(out).catch(()=>{}); throw error; }
+    try {
+      // 이동을 요청한 뒤에는 정상 설치 원본을 취소 처리로 지우지 않는다.
+      checkCancellation(cancel);
+      await rename(path,out);
+    } catch (error) {
+      await rmdir(out).catch(()=>{});
+      throw error;
+    }
     return report;
   } catch (error) {
     if (error instanceof Diagnostic) throw error;
@@ -166,5 +182,27 @@ export async function pullUrl(options) {
   } finally {
     try { if (scratch) await rm(scratch,{force:true,recursive:true}); }
     finally { tool?.close(); }
+  }
+}
+
+// 이 명령만 종료 신호를 보류한다. 이미 확인한 첫 신호를 정리 뒤 부모에 그대로 전달한다.
+export async function pullUrlCommand(options,emit) {
+  const controller = new AbortController();
+  const signals = ['SIGINT','SIGTERM','SIGHUP'];
+  let stopped;
+  function stop(signal) {
+    if (stopped) return;
+    stopped = signal;
+    controller.abort();
+  }
+  for (const signal of signals) process.on(signal,stop);
+  try {
+    const report = await pullUrl(options,controller.signal);
+    if (!stopped) emit(report);
+  } catch (error) {
+    if (!stopped) throw error;
+  } finally {
+    for (const signal of signals) process.off(signal,stop);
+    if (stopped) process.kill(process.pid,stopped);
   }
 }

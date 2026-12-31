@@ -1,0 +1,63 @@
+✔ URL 수신 명령 취소와 종료 확인 · headers (638.839333ms)
+ℹ {"step":"headers","signal":"SIGINT","calls":1,"closed":1,"started":false,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · starting (590.317958ms)
+ℹ {"step":"starting","signal":"SIGTERM","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · body (581.137917ms)
+ℹ {"step":"body","signal":"SIGHUP","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · reported (587.195417ms)
+ℹ {"step":"reported","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · reserve (702.732791ms)
+ℹ {"step":"reserve","signal":"SIGTERM","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · moved (498.7435ms)
+ℹ {"step":"moved","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":true,"published":true}
+✔ URL 수신 명령 취소와 종료 확인 · twice (750.98375ms)
+ℹ {"step":"twice","signal":"SIGTERM","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":false,"published":false}
+✔ URL 수신 명령 취소와 종료 확인 · other (570.3575ms)
+ℹ {"step":"other","signal":"SIGINT","calls":1,"closed":1,"started":true,"alive":false,"leftovers":0,"out":true,"published":false}
+✔ 동기 도구의 표준 출력은 8 MiB까지만 허용한다 (59.115167ms)
+exact 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · exact (790.996875ms)
+excess 본문 1바이트, 결과 4 OutputLimit
+ordinary 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · excess (605.022917ms)
+stream 본문 1바이트, 결과 4 OutputLimit
+ordinary 본문 1바이트, 결과 0 정상
+✔ 수신 검증기의 응답 크기와 HTTP 전송량 구별 · stream (566.392333ms)
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · headers (2416.127208ms)
+ℹ {"mode":"headers","action":"headers","code":3,"details":{"reason":"Timeout"},"marks":[],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"headers","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · starting (2246.803958ms)
+ℹ {"mode":"starting","action":"starting","code":3,"details":{"reason":"Timeout"},"marks":["started"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"starting","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · during (2228.984833ms)
+ℹ {"mode":"during","action":"during","code":3,"details":{"reason":"Timeout"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"during","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · after (2238.020542ms)
+ℹ {"mode":"after","action":"after","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"after","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · size (572.48025ms)
+ℹ {"mode":"size","action":"size","code":3,"details":{"reason":"Size","source":"body","maxWireBytes":1,"observedBytes":2},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"size","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · disconnect (581.493916ms)
+ℹ {"mode":"disconnect","action":"disconnect","code":3,"details":{"reason":"Interrupted"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"disconnect","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · reject (600.048708ms)
+ℹ {"mode":"reject","action":"reject","code":3,"details":{"reason":"Signature"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"reject","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · early (588.416417ms)
+ℹ {"mode":"early","action":"early","code":3,"details":{"reason":"Interrupted"},"marks":["started","read1"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"early","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · parse (2712.671042ms)
+ℹ {"mode":"parse","action":"parse","code":3,"details":{"reason":"Timeout"},"marks":["started","read1","eof","parse"],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"parse","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+✔ OTA 수신 중단과 같은 경로의 명시적 재시도 · unavailable (431.984ms)
+ℹ {"mode":"unavailable","action":"unavailable","code":4,"details":{"reason":"Unavailable"},"marks":[],"calls":1,"closed":1,"leftovers":0,"published":false}
+ℹ {"mode":"unavailable","action":"success","code":0,"marks":["started","read1","eof"],"calls":2,"closed":2,"leftovers":0,"published":true}
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21688.989292

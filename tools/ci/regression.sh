@@ -37,6 +37,15 @@ printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀
 bun run test:js
 # 브라우저 명령 모형이 여는 자식 프로세스는 OTA 전송 기한을 재는 검사와 겹치지 않게 한다.
 node --test packages/cli/test/record-close.test.mjs
+# 기한을 검사하는 수신 시험은 다른 도구 빌드와 겹치지 않게 한다. 나머지 OTA 검사도 한 번씩 실행한다.
+node --test --test-concurrency=1 packages/cli/test/ota-download-*.test.mjs
+set --
+for file in packages/cli/test/ota-*.test.mjs; do
+    case "$file" in
+        packages/cli/test/ota-download-*.test.mjs) continue ;;
+    esac
+    set -- "$@" "$file"
+done
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs packages/router/test/*.test.mjs \
     packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs packages/cli/test/hot-close.test.mjs \
@@ -47,7 +56,7 @@ node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs pac
     packages/cli/test/css-classes.test.mjs packages/cli/test/css-compose-files.test.mjs \
     packages/cli/test/script-styles.test.mjs packages/cli/test/deferred-styles.test.mjs packages/cli/test/plugins.test.mjs \
     packages/cli/test/module-contract.test.mjs packages/cli/test/volume-paths.test.mjs \
-    packages/cli/test/touch.test.mjs packages/cli/test/custom-event.test.mjs packages/cli/test/resize-batches.test.mjs packages/cli/test/ota-*.test.mjs packages/cli/test/publisher.test.mjs
+    packages/cli/test/touch.test.mjs packages/cli/test/custom-event.test.mjs packages/cli/test/resize-batches.test.mjs "$@" packages/cli/test/publisher.test.mjs
 
 printf '\n기존 모바일·웹 기록의 재현 및 엄격 판정 비교\n'
 node --test packages/docs/rust-inventory.test.mjs packages/cli/test/recorded-host.test.mjs
