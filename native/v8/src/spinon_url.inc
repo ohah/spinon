@@ -34,6 +34,7 @@ extern "C" int32_t spinon_v8_runtime_enable_url(
       !script->Run(context).ToLocal(&setup) || !setup->IsFunction() ||
       !v8::Function::New(context, TransformURL).ToLocal(&transform)) return -1;
   runtime->url = callback;
-  v8::Local<v8::Value> args[] = {transform};
-  return setup.As<v8::Function>()->Call(context, context->Global(), 1, args).IsEmpty() ? -1 : 0;
+  v8::Local<v8::Value> args[] = {transform, runtime->install_dom_addresses.Get(iso)};
+  runtime->install_dom_addresses.Reset();
+  return setup.As<v8::Function>()->Call(context, context->Global(), 2, args).IsEmpty() ? -1 : 0;
 }

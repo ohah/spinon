@@ -1,4 +1,4 @@
-R"SPINONJS((function(transform) {
+R"SPINONJS((function(transform, installAddresses) {
   'use strict';
   const stringify = String, quote = JSON.stringify, parse = JSON.parse;
   const wellFormed = Function.call.bind(String.prototype.toWellFormed);
@@ -163,6 +163,7 @@ R"SPINONJS((function(transform) {
   }
   const names = ['href','origin','protocol','username','password','host','hostname','port',
                  'pathname','search','hash'];
+  installAddresses(names, read, request, usv);
   names.forEach((name, index) => {
     Object.defineProperty(URL.prototype, name, {
       configurable:true, enumerable:true,

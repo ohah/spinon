@@ -873,6 +873,7 @@ R"SPINONJS(
 #include "spinon_dom_image.inc"
 #include "spinon_dom_html_elements.inc"
 #include "spinon_dom_reflection.inc"
+#include "spinon_dom_addresses.inc"
 #include "spinon_dom_validity.inc"
 #include "spinon_dom_rule_style.inc"
 #include "spinon_dom_tokens.inc"
@@ -948,6 +949,7 @@ R"SPINONJS(
   });
   nodeIds.set(document, 0);
   installNodeEvents.observers = installObservers;
+  installNodeEvents.addresses = installAddresses;
   return installNodeEvents;
 })();
 )SPINONJS"

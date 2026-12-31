@@ -43,6 +43,6 @@ export function documentContext(namespace = "http://www.w3.org/1999/xhtml", name
   };
   const context = createContext({spinon:{__internal:api}});
   const run = (source:string) => runInContext(source, context);
-  run(readFacade());
-  return {run, attrs};
+  const install = run(readFacade());
+  return {run, attrs, install};
 }

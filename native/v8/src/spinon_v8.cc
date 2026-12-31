@@ -128,6 +128,7 @@ struct SpinonV8Runtime {
   v8::Global<v8::Context> context;
   v8::Global<v8::Function> event_handler;
   v8::Global<v8::Function> install_dom_events;
+  v8::Global<v8::Function> install_dom_addresses;
   v8::Global<v8::Function> activate_control;
   SpinonNodeCallback node_callback = nullptr;
   SpinonTextCallback text_callback = nullptr;
@@ -1112,15 +1113,18 @@ extern "C" SpinonV8Runtime *spinon_v8_runtime_new(
 #endif
     auto source = v8::String::NewFromUtf8(runtime->isolate, kDomFacadeSource);
     v8::Local<v8::Script> script;
-    v8::Local<v8::Value> install, observers;
+    v8::Local<v8::Value> install, observers, addresses;
     if (source.IsEmpty() ||
         !v8::Script::Compile(context, source.ToLocalChecked()).ToLocal(&script) ||
         !script->Run(context).ToLocal(&install) || !install->IsFunction() ||
         !install.As<v8::Function>()->Get(context, v8::String::NewFromUtf8Literal(
-            runtime->isolate, "observers")).ToLocal(&observers) || !observers->IsFunction()) {
+            runtime->isolate, "observers")).ToLocal(&observers) || !observers->IsFunction() ||
+        !install.As<v8::Function>()->Get(context, v8::String::NewFromUtf8Literal(
+            runtime->isolate, "addresses")).ToLocal(&addresses) || !addresses->IsFunction()) {
       facade_initialized = false;
     } else {
       runtime->install_dom_events.Reset(runtime->isolate, install.As<v8::Function>());
+      runtime->install_dom_addresses.Reset(runtime->isolate, addresses.As<v8::Function>());
       runtime->layout_observers.Reset(runtime->isolate, observers.As<v8::Function>());
       facade_initialized = true;
     }
@@ -1398,6 +1402,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->node_wrappers.clear();
     runtime->event_handler.Reset();
     runtime->install_dom_events.Reset();
+    runtime->install_dom_addresses.Reset();
     runtime->activate_control.Reset();
     runtime->waiting_modules.clear();
     runtime->modules.clear();

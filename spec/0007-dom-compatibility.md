@@ -54,6 +54,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | `namespaceURI`, `prefix`, `localName`, `getElementsByTagNameNS()` | HTML 요소의 [이름공간과 로컬 이름](internal/0137-dom-collections.md#이름공간과-로컬-이름)을 읽고 자손을 검색한다. 외부 요소 생성은 별도다. |
 | `createElementNS()`, `lookupNamespaceURI()`, `lookupPrefix()`, `isDefaultNamespace()` | [접두사 없는 HTML 요소](internal/0137-dom-collections.md#html-이름공간에서-요소-만들기)의 이름을 그대로 유지하고 현재 연결에서 이름공간을 조회한다. |
 | `getAttributeNS()`, `hasAttributeNS()`, `removeAttributeNS()` | [일반 속성의 이름공간과 철자](internal/0154-dom-copy.md#이름공간으로-속성-조회와-제거)를 구별한다. 이름공간이 있는 속성의 생성은 별도다. |
+| 링크와 이미지 주소 | [링크 주소와 구성 요소, 이미지 주소](api/html-observations.md#링크와-이미지-주소)를 빈 문서에서 비교했다. |
 | 버튼·링크·이미지·목록·문단의 프로퍼티 | [요소별 41개](api/html-observations.md#요소별-속성-읽기와-쓰기)의 읽기, 쓰기와 속성 변환을 확인했다. 개별 요소의 기본 동작은 별도다. |
 | `role`, `ariaLabel` 등 | [문자열 프로퍼티 44개](internal/0159-dom-aria.md)에서 DOM 속성의 읽기·변경·삭제를 제공한다. OS의 지원 역할과 발화는 별도다. |
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |

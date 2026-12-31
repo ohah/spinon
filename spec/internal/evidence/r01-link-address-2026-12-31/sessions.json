@@ -1,0 +1,158 @@
+{
+  "v8": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "sha256": {
+    "address.js": "1ba084f4f47808da62cb275a6c0a67ac3dc8b3552296fbd9ae8adb674241eb2b",
+    "android-session": "c05ec866659814107542c398181d4e600ed2bd04e477a903025e9374ec59fe5e",
+    "android.gn": "9985b82c92610dc937abdae37bad085c368904ef70fd6471358798bf7f886751",
+    "attributes.js": "6ec6c07d7ad0f9c6e42d4b44bd19d1105bc4210560b9fd3c79faec3041181827",
+    "element.js": "4e6a7dbe1f03812e3d9fe73c59512cd61f630617d49da4404496413d9d17c036",
+    "input.js": "72b6b25ca876343bd896fbbab0e38bbd011cafbc3dd881e4fc76082e1dade699",
+    "ios-session": "53f399205b2cc553a38c90a10836dd6a248b048a5a606ae39536c64bcb787456",
+    "ios.gn": "b3f8d74fc26fda2af7927b45d12284418d92482a889b455c74bfb6d9a45deb46",
+    "examples/bootstrap/link-address.fixture.mjs": "5f3a13af8961c3ae4c89da9e24ac8540a20dfaf026b7dc0e330f69d27f381864",
+    "packages/cli/scripts/element-types/address.mjs": "6a9f184caa8c3c3ae8829d7d444978a576cfce7125e0bd91c87b72dcf472dc24",
+    "spec/internal/evidence/r01-link-address-2026-12-31/chrome.json": "f87a12347c76bb5649b22deac2e0809e213acfff8fd1effe20cc04ffdcd57b5c",
+    "native/v8/src/spinon_url.inc": "1e361aad53e9842d3872b020cec58374218a4839b7f8a826ecd10fb0f5561b76",
+    "native/v8/src/spinon_url_facade.inc": "e0244f46be9e83abaf06b87edb51d2a716a1ae156c6a8e7aa3600359eaa0ae12",
+    "native/v8/src/spinon_dom_addresses.inc": "e1631740c092a771ab3678437d2d9403196c6e1bad7093ac992f8a6da179107c",
+    "crates/spinon-runtime/src/url_api.rs": "c0be0ee850da030eaeee02969097bc4850566a3ac89d8f29b07b13ed17e035dc",
+    "packages/renderer/src/document.mjs": "6cc17de82021a08b6d95a2adaf2eda42e19af8a8707e3fb8bf1060cf5b88c16b",
+    "examples/bootstrap/html-attributes.fixture.mjs": "e532d74471267a498fd6256ccb56e47d365181799fde7ce1301fe7031b3f0f89",
+    "packages/cli/scripts/element-types/attributes.mjs": "83f9b4f7b6bbe2523f5ca734951992c658cf24db8f241cabc66c66543cc66407",
+    "spec/internal/evidence/r01-html-attributes-2026-12-31/chrome.json": "86b136fdf73a7988ebbfc17186c4bce86743693da390a5ef1406c13292f84295",
+    "examples/bootstrap/input-properties.fixture.mjs": "a6dafa872dc1c935ad3cf240480e37da734e88307552315daeef9b7215d04ecb",
+    "packages/cli/scripts/input-reflection/session.mjs": "0f7505ac01f039b81736bf88c41472b67226f28f0581e9f1bbe0da1ff97b4f13",
+    "examples/bootstrap/element-types.fixture.mjs": "c49bd96a41d2afd309eaad8a8ce637988c4fc161e53310ccea07bd0ce2a7b0cc",
+    "packages/cli/scripts/element-types/session.mjs": "37d65efd29e054288d3df855da9fbddb026494973178c9aeb4f152bc18e45f0c",
+    "spikes/js-compat/session.cc": "0c2a128c73dfad1c8b5f1d3c6531edb5e967de071a1067f6455b776b5e66186c",
+    "native/v8/src/spinon_v8.cc": "e8d1e1e424d3cd704658b1dc90726a912fc9e4e4f4ebf6ebae7f26c3d451dbeb",
+    "native/v8/src/spinon_dom_aria.inc": "76239e7918b618a28b4060770176839a8a5efd38be3fc8cf112beb96600a1486",
+    "native/v8/src/spinon_dom_attribute_namespace.inc": "eb461758f72f607b4f350b25840ccd311d60f48f7ce64da1f8a355caa2fed081",
+    "native/v8/src/spinon_dom_characters.inc": "a2def48dacf6f002944bb4e8ce594728c8ca50cc1a8abf017ed6204d30560a8c",
+    "native/v8/src/spinon_dom_children.inc": "d58a35dbb27852dc6d837b252513ed971ab9e6e8328b12bc85943397843bcedb",
+    "native/v8/src/spinon_dom_clone.inc": "085414f597bdfb6a87cc20315dbfa81025e172c0d1b697d7de16bdc936d35f7b",
+    "native/v8/src/spinon_dom_collections.inc": "6bc9e8608b478a36b74b3883bbdbdd97d7d9df344fec9d4f2089978029d4fa7d",
+    "native/v8/src/spinon_dom_constructed.inc": "f93ba223810401705a5d29e37c177bd124adbca0273bd3abc8b0e688a79ec466",
+    "native/v8/src/spinon_dom_dataset.inc": "66da914b0916b582c5d46abc59b4bea9fc5f3a7c21f9de2cb83a789a56f723d0",
+    "native/v8/src/spinon_dom_editing.inc": "cc5079bfab1789a771695f1c652ca70f365378b87e9bc49f348ab9a351fc4da0",
+    "native/v8/src/spinon_dom_element_namespace.inc": "95e0ea0a434bbccce87d21a8356ea8ce508a03015346251578d8dfa474927134",
+    "native/v8/src/spinon_dom_events.inc": "2712808eb0c43774e534edbcf84f6e1fa9b6b19ae26175708656c7f709cf2376",
+    "native/v8/src/spinon_dom_facade.inc": "5654ca3444b82d263461f50daa8664ce00e6bd2144643aa9f59b9087b4d6f0d6",
+    "native/v8/src/spinon_dom_html_elements.inc": "d656de245fcb61d419c679c0d1e71d0c38ac3424e99edeee9fd4ae3490ede3ad",
+    "native/v8/src/spinon_dom_image.inc": "cdf8e9f77ae9ace4941354adbc8ca94ff017f9bed0df4a9db19947864602a7b5",
+    "native/v8/src/spinon_dom_inline_style.inc": "820391a9f74b01bb654a2a6503857a1271e507a542167ad89dfc954cbe9a32dc",
+    "native/v8/src/spinon_dom_layout.inc": "3d764f4bd471f1ecc329bd49a54e8edf3cf97d24741d3771a2f1f656bf7a1c88",
+    "native/v8/src/spinon_dom_media.inc": "0d756ff3908670b721873aef1c65091bb70767978b2ab00003101fdb2c6b2a56",
+    "native/v8/src/spinon_dom_nested_rules.inc": "7adc75eb51f58422a3a05a974890490891e0f84930109b28d1dfcb697c6dfbc6",
+    "native/v8/src/spinon_dom_observers.inc": "f689b7f635fd8b744bdfd24c52b262ff5c7432618cdf56612d0fd959a1a2720c",
+    "native/v8/src/spinon_dom_order.inc": "7ede43388e1c4c3875dcc34ff518872dd6a6ca6af1a78ecc2542cc37c1abc48c",
+    "native/v8/src/spinon_dom_reflection.inc": "c0067cb704d4aa254ae2f88fd2dff2533013fae939e414cff9ba3072f2774aa3",
+    "native/v8/src/spinon_dom_rule_style.inc": "e25d9161524f62361b04f48da58a657ca5b4ae67cb4f27ab7bc122e11a75e5fc",
+    "native/v8/src/spinon_dom_selectors.inc": "3f1492fd47bd424b32ebf454bd193e70258b49dc1704a83fd66b3722888b94e4",
+    "native/v8/src/spinon_dom_sheets.inc": "16d239b4e1f3e769bce55fed400929ce1d990566dcd74b3e52c04aa2f4706836",
+    "native/v8/src/spinon_dom_tokens.inc": "03f37e085648470b512d5452b4d8646d9b57adfebb4c19e01f1b26518924e435",
+    "native/v8/src/spinon_dom_validity.inc": "742c1e9f5926df54369dc9356b18dfda0c8bb8d09c288e146e23e16ec246ae5f"
+  },
+  "platforms": [
+    {
+      "system": "iOS 26.2 Simulator arm64",
+      "runs": [
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "address.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "address.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "attributes.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "element.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "input.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        }
+      ]
+    },
+    {
+      "system": "Android API 37 AVD arm64-v8a",
+      "runs": [
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "address.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "address.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "attributes.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "element.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "input.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        }
+      ]
+    }
+  ]
+}

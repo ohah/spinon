@@ -15,7 +15,7 @@
 | input | [필수 입력 검사](#한-줄-입력의-유효성), [포커스 이동](#한-줄-입력의-포커스), 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), [길이 제한](#한-줄-입력의-길이-제한), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
 | img | 출석 앱에서 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. [별도 앱](../internal/evidence/r01-image-dimensions-2026-12-31/README.md)에서 [너비와 높이, 자연 크기](../internal/0142-layout-read.md#이미지의-자연-크기와-표시-크기)를 원본 교체와 복원 전후에 대조했다. [숨긴 경우와 빈 상자](../internal/0142-layout-read.md#그리지-않은-이미지)도 검사했다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
-| a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
+| a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. [주소 읽기와 변경](#링크와-이미지-주소)도 대조했다. | 앱의 기준 주소, 외부 URL 정책과 기본 이동 |
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
 
@@ -46,6 +46,30 @@ copy instanceof HTMLUListElement // false
 ```
 
 요소를 만들 때는 document.createElement를 사용한다. 생성자를 직접 호출하거나 new로 만들면 TypeError가 발생한다. 타입을 구별해도 링크의 기본 이동이나 버튼의 폼 제출 등 개별 기능은 위 표의 검증 범위를 따른다. 모바일에서 다른 이름공간으로 요소를 새로 만드는 기능은 제공하지 않는다.
+
+## 링크와 이미지 주소
+
+2026-12-31 · 0.1.0-draft · [변환과 오류](../internal/0093-url.md#html-요소의-주소) · [Chrome과 모바일 실행](../internal/evidence/r01-link-address-2026-12-31/README.md)
+
+주소 전체를 대입하면 HTML 속성에 원문이 남고, 프로퍼티는 해석할 수 있는 주소를 정규화해서 반환한다. 주소 일부를 변경하면 직렬화한 주소가 새 속성 값이 된다.
+
+```js
+const link = document.createElement("a")
+link.href = "https://EXAMPLE.org:443/old"
+link.getAttribute("href") // "https://EXAMPLE.org:443/old"
+link.href // "https://example.org/old"
+link.pathname = "/next"
+link.hash = "top"
+link.getAttribute("href") // "https://example.org/next#top"
+String(link) // "https://example.org/next#top"
+
+const icon = document.createElement("img")
+icon.src = " image.png "
+icon.getAttribute("src") // " image.png "
+icon.src // 모바일의 빈 문서에서 "image.png"
+```
+
+웹은 페이지의 기준 주소를 사용한다. 모바일 지속 세션은 빈 HTML 문서와 같이 상대 경로를 절대 경로로 바꾸지 않는다. 해시만 지정한 경우에는 about:blank에 붙인다. 이 비교에는 외부 이동, 앱 경로 처리, 이미지 다운로드가 포함되지 않는다. 컴포넌트가 소유한 요소의 주소는 해당 컴포넌트의 href 또는 src로 갱신한다.
 
 ## 요소별 속성 읽기와 쓰기
 
