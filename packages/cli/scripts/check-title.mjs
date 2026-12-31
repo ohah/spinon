@@ -1,13 +1,10 @@
+import {browser as openBrowser} from './record-host.mjs';
 import assert from 'node:assert/strict';
-import { execFile,execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { once } from 'node:events';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync,readFileSync,writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { join,resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 
 const [directory,bundler='vite']=process.argv.slice(2);
 assert.ok(directory && ['vite','rspack'].includes(bundler));
@@ -16,15 +13,8 @@ mkdirSync(root,{mode:0o700});
 const local=name=>fileURLToPath(new URL(name,import.meta.url));
 const build=JSON.parse(execFileSync(process.execPath,[local('../src/main.mjs'),'build','--platform','web',
   '--project',local('../examples/history'),'--bundler',bundler,'--out',out,'--json'])).data;
-const server=createServer((req,res)=>{
-  if(req.url==='/') res.writeHead(200,{'Content-Type':'text/html'}).end(readFileSync(join(out,'index.html')));
-  else if(req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(readFileSync(join(out,'app.js')));
-  else res.writeHead(404).end();
-});
-const {PATH,USER,HOME,TMPDIR}=process.env;
-const session='spinon-title-'+randomUUID();
-const agent=async(...args)=>(await promisify(execFile)('agent-browser',['--session',session,...args],
-  {timeout:20000,env:{PATH,USER,HOME,TMPDIR}})).stdout;
+const page=await openBrowser(file=>readFileSync(join(out,file)));
+const agent=page.action;
 const results=[];
 async function frame(name,title,url) {
   const code='({title:document.title,heading:document.querySelector("#spinon-screen-title")?.textContent,path:location.pathname+location.search+location.hash,state:history.state})';
@@ -47,9 +37,7 @@ async function frame(name,title,url) {
   console.log(name,info.title,info.path);
 }
 try {
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  await agent('open','http://127.0.0.1:'+server.address().port+'/');
+  await page.start();
   await frame('initial','처음 목록','/feed?q=1&q=2#list');
   await agent('find','role','button','click','--name','상세 열기');
   await frame('pushed','상세 42','/feed/42?tab=comments');
@@ -58,4 +46,6 @@ try {
   await agent('back');
   await frame('returned','처음 목록','/feed?q=1&q=2#list');
   assert.deepEqual(results.at(-1).state,results[0].state);
-} finally {server.close();await agent('close');}
+} finally {
+  page.close();
+}

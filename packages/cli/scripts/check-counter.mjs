@@ -1,10 +1,9 @@
 // 전용 가상 기기와 CLI로 직접 빌드한 기본 예제에서만 실행한다.
+import {browser as openBrowser} from './record-host.mjs';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -27,18 +26,10 @@ for (const file of files) {
 const run = async(bin,args)=>(await promisify(execFile)(bin,args,{timeout:30000})).stdout.trim();
 const frames = [];
 async function browser() {
-  const agent = (...args)=>run(process.env.AGENT_BROWSER_BIN || 'agent-browser',
-    ['--session','spinon-build-'+process.pid,...args]);
-  const html=load('index.html'), code=load('app.js');
-  const server=createServer((req,res)=>{
-    if(req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(code);
-    else if(req.url==='/') res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
-    else res.writeHead(404).end();
-  });
+  const page=await openBrowser(load);
+  const agent=async(...args)=>(await page.action(...args)).trim();
   try {
-    server.listen(0,'127.0.0.1');
-    await once(server,'listening');
-    await agent('open','http://127.0.0.1:'+server.address().port+'/');
+    await page.start();
     for (let n=0;n<=3;n++) {
       const tree=await agent('snapshot','-i');
       const matches=[...tree.matchAll(/button "([^"]*)" \[ref=(e\d+)\]/g)];
@@ -51,8 +42,7 @@ async function browser() {
       if(n<3) await agent('click','@'+ref);
     }
   } finally {
-    server.close();
-    await agent('close');
+    page.close();
   }
 }
 async function mobile() {

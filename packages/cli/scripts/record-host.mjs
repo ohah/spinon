@@ -16,7 +16,7 @@ function run(bin,args,input,encoding='utf8') {
     maxBuffer:16*1024*1024,timeout:30000,stdio:['pipe','pipe','pipe']});
 }
 
-// 수집기는 여러 문서를 열 수 있다. 열기 요청이 끝나기 전에 닫으면 뒤늦게 Chrome이 남는다.
+// 수집기는 여러 문서를 열 수 있다. 진행 중인 명령이 끝나기 전에 닫으면 뒤늦게 Chrome이 남는다.
 const activeBrowsers = new Set();
 const signals = ['SIGINT','SIGTERM','SIGHUP'];
 let stopping;
@@ -33,7 +33,7 @@ function releaseBrowsers() {
 
 function interrupted(signal) {
   stopping ??= signal;
-  if ([...activeBrowsers].some(session=>session.opening)) return;
+  if ([...activeBrowsers].some(session=>session.busy)) return;
   releaseBrowsers();
   // 정리한 뒤 원래 종료 신호를 호출자에게 돌려준다.
   const original=stopping;
@@ -96,7 +96,7 @@ export async function browser(load) {
   }
   let started=false,closed=false,closeRequested=false;
   const session={
-    opening:false,
+    busy:false,
     close() {
       if (closed) return;
       closed=true;
@@ -108,30 +108,39 @@ export async function browser(load) {
     },
   };
   const agent=(...args)=>{
-    assert.ok(!closed && !stopping && !session.opening && activeBrowsers.has(session),'열린 브라우저가 없습니다');
+    assert.ok(!closed && !stopping && !session.busy && activeBrowsers.has(session),'열린 브라우저가 없습니다');
     return command(...args);
   };
+  // 서버의 요청을 처리하는 동안에도 종료 신호를 받는다. 명령이 끝나면 같은 이름을 닫는다.
+  async function request(...args) {
+    assert.ok(!closed && !stopping && !session.busy && activeBrowsers.has(session),'열린 브라우저가 없습니다');
+    const {PATH,HOME,USER,TMPDIR} = process.env;
+    session.busy=true;
+    try {
+      const {stdout}=await promisify(execFile)(bin,['--session',name,...args],
+        {env:{PATH,HOME,USER,TMPDIR},timeout:30000});
+      return stdout;
+    } finally {
+      session.busy=false;
+      if (stopping) interrupted(stopping);
+      else if (closeRequested) session.close();
+    }
+  }
   const evaluate = js => JSON.parse(agent('eval',js));
   return {
     evaluate,
+    action(command,...args) {
+      assert.ok(['back','click','eval','find','get','press','screenshot','set','snapshot','wait'].includes(command));
+      return request(command,...args);
+    },
     async start() {
       assert.ok(!started && !closed && !stopping);
       started=true;
       server.listen(0,'127.0.0.1');
       await once(server,'listening');
       assert.ok(!closed && !stopping && !listed(),'사용 중인 브라우저 세션입니다');
-      session.opening=true;
       track(session);
-      try {
-        // 초기 문서와 번들은 이 프로세스에서 제공하므로 로딩 중 이벤트 루프를 비워 둔다.
-        const {PATH,HOME,USER,TMPDIR} = process.env;
-        await promisify(execFile)(bin,['--session',name,'open','http://127.0.0.1:'+server.address().port+'/'],
-          {env:{PATH,HOME,USER,TMPDIR},timeout:30000});
-      } finally {
-        session.opening=false;
-        if (stopping) interrupted(stopping);
-        else if (closeRequested) session.close();
-      }
+      await request('open','http://127.0.0.1:'+server.address().port+'/');
       return evaluate('({scale:devicePixelRatio,version:navigator.userAgent,locale:navigator.language,viewport:[innerWidth,innerHeight],dark:matchMedia("(prefers-color-scheme: dark)").matches})');
     },
     observe() {
@@ -156,7 +165,7 @@ export async function browser(load) {
       agent('mouse','up');
     },
     close() {
-      if (session.opening) closeRequested=true;
+      if (session.busy) closeRequested=true;
       else session.close();
     },
   };

@@ -7,7 +7,7 @@ import {digest} from '../../src/graph-files.mjs';
 
 const [dir,base,inspection,android,ios,socket]=process.argv.slice(2);
 const output=resolve(dir);
-const input=['App.jsx','App.css','spinon.json','web.mjs','names.mm','../android-link/Inspector.java','../activation/check.mjs'];
+const input=['App.jsx','App.css','spinon.json','web.mjs','../record-host.mjs','names.mm','../android-link/Inspector.java','../activation/check.mjs'];
 const source=Object.fromEntries(input.map(name=>[name,digest(readFileSync(new URL(name,import.meta.url)))]));
 const run=(file,...args)=>execFileSync(file,args,{encoding:'utf8',stdio:'pipe',timeout:30000}).trim();
 const expected=['Continue',null,null,'Fallback','Space','','Named'];
@@ -54,12 +54,20 @@ if(base!=='--verify'){
 }
 
 const info=json('metadata.json');
-// 12월 28일의 두 원본은 UIKit 수집기가 클릭 앱의 지문을 기록하기 전에 생성됐다.
-const recorded=base==='--verify'&&[
+// 28일과 29일에 보관한 네 원본만 공통 브라우저 수집기 도입 전의 지문을 쓴다.
+const recorded=base==='--verify'?digest(raw('metadata.json')):null;
+const beforeActivation=[
   '59bfbe4d11e68f3270c447cf62e88b97164714c040b942bd1f599153e5c78b71',
   '8e9f8cda592bc1e607fbac701c37d5680d290c6cba81bf59b4b2643319bab1ce',
-].includes(digest(raw('metadata.json')));
-if(recorded)source['../activation/check.mjs']='04ecd2ef294a09ce4b384cce4083759839d37db457c12cbbb75cd193bb3ef9d3';
+].includes(recorded);
+if(beforeActivation)source['../activation/check.mjs']='04ecd2ef294a09ce4b384cce4083759839d37db457c12cbbb75cd193bb3ef9d3';
+if(beforeActivation||[
+  'f95cd322ee68dde00aaed2abe476ab388bafceb0b30ec6269aba391ddc42bee8',
+  'cfde5278fe3811a0143bc3108f0c8a945860f00d86313a27fbac3d912826acbe',
+].includes(recorded)){
+  source['web.mjs']='a5ae80de8024a7757c350cbf6148deeef2412481b327933eae63791dcd52aa0d';
+  delete source['../record-host.mjs'];
+}
 assert.deepEqual(info.source,source);
 assert.equal(info.scenario,'SC-A11Y-001');
 assert.equal(info.version,'0.1.0-draft');

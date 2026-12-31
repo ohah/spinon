@@ -1,13 +1,10 @@
 // 모바일과 같은 앱의 경계값을 독립된 Chrome 세션에서 확인한다.
+import {browser as openBrowser} from '../record-host.mjs';
 import assert from 'node:assert/strict';
-import {execFile,execFileSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
-import {once} from 'node:events';
+import {execFileSync} from 'node:child_process';
 import {cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {createServer} from 'node:http';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {promisify} from 'node:util';
 import {digest} from '../../src/graph-files.mjs';
 
 const [dir,bundler]=process.argv.slice(2);
@@ -21,20 +18,11 @@ const result=JSON.parse(execFileSync(process.execPath,[cli,'build','--project',p
 const load=file=>readFileSync(join(out,file));
 assert.equal(result.bundler,bundler);
 for(const file of result.files) assert.equal(digest(load(file.name)),file.sha256);
-const server=createServer((req,res)=>{
-  if(req.url==='/') res.writeHead(200,{'Content-Type':'text/html'}).end(load('index.html'));
-  else if(req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(load('app.js'));
-  else res.writeHead(404).end();
-});
-const session='rotation-'+randomUUID();
-const {HOME,USER,TMPDIR,PATH}=process.env;
-const agent=async(...args)=>(await promisify(execFile)(process.env.AGENT_BROWSER_BIN||'agent-browser',
-  ['--session',session,...args],{env:{HOME,USER,TMPDIR,PATH},timeout:30000,encoding:'utf8'})).stdout;
+const page=await openBrowser(load);
+const agent=page.action;
 const steps=[];
 try {
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  await agent('open','http://127.0.0.1:'+server.address().port+'/');
+  await page.start();
   for(const width of [599,600,599]) {
     await agent('set','viewport',String(width),'420');
     await agent('click','button');
@@ -57,7 +45,5 @@ try {
     console.log(bundler,width,w,h,step.color,expected);
   }
 } finally {
-  server.close();
-  server.closeAllConnections();
-  await agent('close');
+  page.close();
 }

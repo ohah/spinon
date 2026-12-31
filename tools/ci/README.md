@@ -25,6 +25,7 @@ mise exec -- bun run test:ci
 | [웹 기록 저장과 라우터](../../spec/internal/evidence/u10-history-write-2026-12-31/README.md) | Node에서 쓰기 취소, 중첩 이동, 기록 소유권과 복귀, 메모리 기록과 Svelte 구독·링크를 검사한다. 실제 Chrome의 navigate 취소는 별도 실행한다. |
 | [입력 기준 수집기 종료](../../spec/internal/evidence/d06-input-close-2026-12-31/README.md) | 두 기준의 정상 저장, 기존 파일 보존과 열기 응답 대기 중 종료를 명령 기록기로 검사한다. 로컬에서는 `node packages/cli/test/input-close.test.mjs --chrome`으로 실제 세션 종료와 기존 Chrome 출력 일치를 확인한다. |
 | [Chrome 종료 재확인과 문자열 보존](../../spec/internal/evidence/d06-record-retry-2026-12-31/README.md) | 두 종료 검사에서 전용 세션의 재시도와 원래 오류, 짝 없는 서로게이트의 전달을 확인한다. |
+| [기본 카운터·제목·폭 변경·버튼 이름](../../spec/internal/evidence/d06-example-browsers-2026-12-31/README.md) | 전용 브라우저의 열기와 동작 중 신호, 동작과 종료 실패, 이전 버튼 이름 수집기의 지문을 확인한다. CI는 명령 기록기를 쓰고 실제 Chrome 중단 검사는 로컬에서 실행한다. |
 | [공통 웹 수집기 종료](../../spec/internal/evidence/d06-record-close-2026-12-31/README.md) | 전용 세션의 생성과 종료, 신호 처리, 중복 호출과 목록 오류를 대조한다. CI에서는 명령 기록기를 쓴다. 로컬에서 `node packages/cli/test/record-close.test.mjs --chrome`으로 Chrome에서 종료와 중단을 확인한다. |
 | [Android 표면 연결의 입력 거절](../../spec/internal/evidence/d06-attach-exit-2026-12-31/README.md) | 잘못된 관찰값과 깨진 JSON, 누락 파일의 진단 및 종료 경로를 구별한다. |
 | [개발 검사 중단](../../spec/internal/evidence/d06-dev-interrupt-2026-12-31/README.md) | 모듈 교체와 Vue·Svelte 개발 검사를 중단할 때 해당 세션만 닫고 개발 서버에 종료를 요청한다. 실제 Chrome 검사는 `node packages/cli/test/dev-interrupt.test.mjs --chrome`으로 실행한다. |

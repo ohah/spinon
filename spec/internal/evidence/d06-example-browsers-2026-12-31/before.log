@@ -1,0 +1,40 @@
+✖ check-counter 브라우저 정리 opening (594.868833ms)
+ℹ {"script":"check-counter","mode":"opening","code":null,"reason":"SIGTERM","close":-1,"remaining":true}
+✖ check-counter 브라우저 정리 action (596.647958ms)
+ℹ {"script":"check-counter","mode":"action","code":null,"reason":"SIGINT","close":-1,"remaining":true}
+✖ check-counter 브라우저 정리 failure (484.714084ms)
+ℹ {"script":"check-counter","mode":"failure","code":1,"reason":null,"close":4,"remaining":false}
+✖ check-counter 브라우저 정리 close (527.046666ms)
+ℹ {"script":"check-counter","mode":"close","code":1,"reason":null,"close":4,"remaining":false}
+✖ check-title 브라우저 정리 opening (489.10925ms)
+ℹ {"script":"check-title","mode":"opening","code":null,"reason":"SIGTERM","close":-1,"remaining":true}
+✖ check-title 브라우저 정리 action (486.994ms)
+ℹ {"script":"check-title","mode":"action","code":null,"reason":"SIGINT","close":-1,"remaining":true}
+✖ check-title 브라우저 정리 failure (391.642459ms)
+ℹ {"script":"check-title","mode":"failure","code":1,"reason":null,"close":4,"remaining":false}
+✖ check-title 브라우저 정리 close (363.654166ms)
+ℹ {"script":"check-title","mode":"close","code":1,"reason":null,"close":4,"remaining":false}
+✖ rotation/web 브라우저 정리 opening (427.317166ms)
+ℹ {"script":"rotation/web","mode":"opening","code":null,"reason":"SIGTERM","close":-1,"remaining":true}
+✖ rotation/web 브라우저 정리 action (470.721584ms)
+ℹ {"script":"rotation/web","mode":"action","code":null,"reason":"SIGINT","close":-1,"remaining":true}
+✖ rotation/web 브라우저 정리 failure (632.631334ms)
+ℹ {"script":"rotation/web","mode":"failure","code":1,"reason":null,"close":4,"remaining":false}
+✖ rotation/web 브라우저 정리 close (424.997583ms)
+ℹ {"script":"rotation/web","mode":"close","code":1,"reason":null,"close":4,"remaining":false}
+✖ button-name/web 브라우저 정리 opening (474.644ms)
+ℹ {"script":"button-name/web","mode":"opening","code":null,"reason":"SIGTERM","close":-1,"remaining":true}
+✖ button-name/web 브라우저 정리 action (471.441833ms)
+ℹ {"script":"button-name/web","mode":"action","code":null,"reason":"SIGINT","close":-1,"remaining":true}
+✖ button-name/web 브라우저 정리 failure (330.687333ms)
+ℹ {"script":"button-name/web","mode":"failure","code":1,"reason":null,"close":4,"remaining":false}
+✖ button-name/web 브라우저 정리 close (320.589375ms)
+ℹ {"script":"button-name/web","mode":"close","code":1,"reason":null,"close":4,"remaining":false}
+ℹ tests 16
+ℹ suites 0
+ℹ pass 0
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7545.696375

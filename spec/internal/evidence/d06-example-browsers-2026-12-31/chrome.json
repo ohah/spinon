@@ -1,0 +1,454 @@
+{
+  "interruptions": [
+    {
+      "command": "open",
+      "signal": "SIGTERM",
+      "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "closed": true,
+      "remaining": false,
+      "server": false
+    },
+    {
+      "command": "snapshot",
+      "signal": "SIGINT",
+      "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "closed": true,
+      "remaining": false,
+      "server": false
+    }
+  ],
+  "checks": [
+    {
+      "script": "counter",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 496527,
+          "sha256": "37e4baf5285e70fc4964b116425216269bd359c6423f268302a259dae95ad7fb"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 850086,
+          "sha256": "2d3ee9c200df74dc77370c97edd59d41f054922186dab79e5fb2bf117aa07397"
+        },
+        {
+          "name": "index.html",
+          "bytes": 206,
+          "sha256": "1724f7dd32a70b039223864fd317315df62bd68a41e5efaa7536cbc9cdf92f16"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "close"
+      ],
+      "result": [
+        {
+          "value": 0,
+          "name": "0"
+        },
+        {
+          "value": 1,
+          "name": "1"
+        },
+        {
+          "value": 2,
+          "name": "2"
+        },
+        {
+          "value": 3,
+          "name": "3"
+        }
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "button-name",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 500632,
+          "sha256": "6942e9d1548bb225f1fa497d1bc4564429f2838bb4912fb6d62fef83c7b3c74a"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 857184,
+          "sha256": "5595c57fc5da6b30bedf6d3b2172e73a9801903b8909b9e4861c99c46f6e81c2"
+        },
+        {
+          "name": "index.html",
+          "bytes": 435,
+          "sha256": "af9858f82ceada8bec695a710057f2416b21e29e658a1ce53e8ba26c733bc6d2"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "eval",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "press",
+        "eval",
+        "press",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "단계 0 호출 0 [\"Continue\"]",
+        "단계 1 호출 1 []",
+        "단계 2 호출 1 []",
+        "단계 3 호출 1 [\"Fallback\"]",
+        "단계 4 호출 1 [\"Space\"]",
+        "단계 5 호출 1 [\"\"]",
+        "단계 6 호출 1 [\"Named\"]"
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "title",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 510529,
+          "sha256": "ebb5ec94f5e71105392918c894aab248ec5cbcc5b9de91d4220b3adec65dc14d"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 881466,
+          "sha256": "69c77bca39a55d67f31aa60570374b36e7a49c10917139162d9ac0ebe81c180d"
+        },
+        {
+          "name": "index.html",
+          "bytes": 555,
+          "sha256": "05d47a5a434c71381fd325bf34d8f96ac798e5489fec2c5679a2328c84e9b5d7"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "find",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "find",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "back",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "initial 처음 목록 /feed?q=1&q=2#list",
+        "pushed 상세 42 /feed/42?tab=comments",
+        "replaced 상세 43 /feed/43?tab=next",
+        "returned 처음 목록 /feed?q=1&q=2#list"
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "rotation",
+      "bundler": "vite",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 503244,
+          "sha256": "48f464ad61a75b0974fd5fdafbf7f60898200e650acb3f7ce27af2f714abf6da"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 866906,
+          "sha256": "9502edcf3b65dedaa7063e6657aa27f948813f1179ce43eb907fcfa9900eb05c"
+        },
+        {
+          "name": "index.html",
+          "bytes": 605,
+          "sha256": "f86a8a54b984428f53306af8ca8b99691f441ffb76fbbc931564c4dfc39123b3"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "vite 599 551 48 rgb(36, 79, 202) 입력 1 1 1",
+        "vite 600 552 56 rgb(5, 122, 66) 입력 2 2 2",
+        "vite 599 551 48 rgb(36, 79, 202) 입력 3 3 3"
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "counter",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 575631,
+          "sha256": "5e67d8df72fd065b86e6ed2638886431bd242a352aede7ab104aa434806c549b"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 689191,
+          "sha256": "1cb52a3253f802b794092c4cdb1f75ce514413986e80f3fe24f1779f17d9ae41"
+        },
+        {
+          "name": "index.html",
+          "bytes": 206,
+          "sha256": "1724f7dd32a70b039223864fd317315df62bd68a41e5efaa7536cbc9cdf92f16"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "click",
+        "snapshot",
+        "get",
+        "close"
+      ],
+      "result": [
+        {
+          "value": 0,
+          "name": "0"
+        },
+        {
+          "value": 1,
+          "name": "1"
+        },
+        {
+          "value": 2,
+          "name": "2"
+        },
+        {
+          "value": 3,
+          "name": "3"
+        }
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "button-name",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 581469,
+          "sha256": "52c77bb2ad1b247c257e217db1fa4a5583619b209b185054fa865827f79d919c"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 696684,
+          "sha256": "eaab086443ab134a8b634c8b50cebf128268aaf8c1558e977e8b4c8754362de9"
+        },
+        {
+          "name": "index.html",
+          "bytes": 435,
+          "sha256": "af9858f82ceada8bec695a710057f2416b21e29e658a1ce53e8ba26c733bc6d2"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "eval",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "press",
+        "eval",
+        "press",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "wait",
+        "snapshot",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "단계 0 호출 0 [\"Continue\"]",
+        "단계 1 호출 1 []",
+        "단계 2 호출 1 []",
+        "단계 3 호출 1 [\"Fallback\"]",
+        "단계 4 호출 1 [\"Space\"]",
+        "단계 5 호출 1 [\"\"]",
+        "단계 6 호출 1 [\"Named\"]"
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "title",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 612855,
+          "sha256": "9b4bc7ad05bd4fd3ab0eb38f6d67cee92e9e3c06149353ebba40862500a0f728"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 744341,
+          "sha256": "76a75f3370b73614f9a0252d9ebf5bd39640ae6ac54d36470bc0b20a950df60d"
+        },
+        {
+          "name": "index.html",
+          "bytes": 555,
+          "sha256": "05d47a5a434c71381fd325bf34d8f96ac798e5489fec2c5679a2328c84e9b5d7"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "find",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "find",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "back",
+        "eval",
+        "snapshot",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "initial 처음 목록 /feed?q=1&q=2#list",
+        "pushed 상세 42 /feed/42?tab=comments",
+        "replaced 상세 43 /feed/43?tab=next",
+        "returned 처음 목록 /feed?q=1&q=2#list"
+      ],
+      "sessionsAfter": []
+    },
+    {
+      "script": "rotation",
+      "bundler": "rspack",
+      "files": [
+        {
+          "name": "app.js",
+          "bytes": 591088,
+          "sha256": "7f3106ea7601824fee1b75079c33a2ead70c16ca2dacc8348ab7cbac6db79c4b"
+        },
+        {
+          "name": "app.js.map",
+          "bytes": 711329,
+          "sha256": "6455741bcdbcc3412735cdd96f07696a5c0eaac4d4a005adb14df8e3b66741fd"
+        },
+        {
+          "name": "index.html",
+          "bytes": 605,
+          "sha256": "f86a8a54b984428f53306af8ca8b99691f441ffb76fbbc931564c4dfc39123b3"
+        }
+      ],
+      "commands": [
+        "open",
+        "eval",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "set",
+        "click",
+        "wait",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "result": [
+        "rspack 599 551 48 rgb(36, 79, 202) 입력 1 1 1",
+        "rspack 600 552 56 rgb(5, 122, 66) 입력 2 2 2",
+        "rspack 599 551 48 rgb(36, 79, 202) 입력 3 3 3"
+      ],
+      "sessionsAfter": []
+    }
+  ],
+  "otherInput": {
+    "project": "packages/cli/examples/counter",
+    "bundler": "vite",
+    "exit": 1,
+    "actual": "추가",
+    "expected": "0",
+    "sessionsAfter": []
+  }
+}
