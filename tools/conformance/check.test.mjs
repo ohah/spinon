@@ -1515,6 +1515,40 @@ test('숨긴 이미지의 상자와 원본 크기를 구분하고 빈 상태의 
   ]);
 });
 
+test('Android 화면 연결 기록의 불일치와 읽기 오류를 구별하고 정상 종료 경로로 거절한다',t=>{
+  const dir=workspace(t);
+  const path=join(dir,'vite/home/home.json');
+  const source='spec/internal/evidence/s11-android-attach-2026-12-31';
+  const script='packages/cli/scripts/lifecycle/attach/verify.mjs';
+  cpSync(join(root,source),dir,{recursive:true});
+  const raw=readFileSync(path);
+  // 감시자는 예외의 기본 동작이나 종료 값을 바꾸지 않는다.
+  const probe="process.on('uncaughtExceptionMonitor',()=>console.error('UNCAUGHT_ATTACH'))";
+  function run(){
+    const child=spawnSync(process.execPath,['--import','data:text/javascript,'+encodeURIComponent(probe),
+      script,dir,'--recorded'],{cwd:root,encoding:'utf8',timeout:30000});
+    assert.ifError(child.error);
+    assert.equal(child.signal,null);
+    assert.equal(child.status,1,child.stderr);
+    assert.equal(child.stdout,'');
+    return child.stderr;
+  }
+  const data=JSON.parse(raw);
+  data.steps[1].point[0]++;
+  writeFileSync(path,JSON.stringify(data));
+  const mismatch=run();
+  assert.match(mismatch,/AssertionError/);
+  assert.doesNotMatch(mismatch,/UNCAUGHT_ATTACH/);
+  writeFileSync(path,'{');
+  const broken=run();
+  assert.match(broken,/SyntaxError/);
+  assert.match(broken,/UNCAUGHT_ATTACH/);
+  rmSync(path);
+  const missing=run();
+  assert.match(missing,/ENOENT/);
+  assert.match(missing,/UNCAUGHT_ATTACH/);
+});
+
 test('Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다',t=>{
   const extra='spec/internal/evidence/s11-android-attach-2026-12-31';
   const before='before/run.json',vite='vite/run.json',rspack='rspack/run.json',home='vite/home/home.json';

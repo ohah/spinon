@@ -1,0 +1,60 @@
+✔ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (3377.520583ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3442.371875
+✔ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (3194.5545ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3256.526042
+✔ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (3105.492291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3168.347458
+✔ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (8208.274ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8274.657584
+✖ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (37082.208959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37179.492125
+
+test at tools/conformance/check.test.mjs:1518:1
+✖ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (37082.208959ms)
+  AssertionError [ERR_ASSERTION]: ifError got unwanted exception: spawnSync <node>/24.20.0/bin/node ETIMEDOUT
+
+test at tools/conformance/check.test.mjs:1518:1
+✖ Android 화면 연결 기록의 불일치와 읽기 오류를 구별하고 정상 종료 경로로 거절한다 (93.674125ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /UNCAUGHT_ATTACH/. Input:
+
+  'UNCAUGHT_ATTACH\n' +
+    'node:internal/modules/run_main:107\n' +
+    '    triggerUncaughtException(\n' +
+    '    ^\n' +
+    '\n' +
+    'AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n' +

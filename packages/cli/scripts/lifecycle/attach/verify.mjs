@@ -90,41 +90,52 @@ function home(folder,app){
   }
 }
 
-const results=[];
-for(const folder of ['before','vite','rspack']){
-  const run=json(folder,'run.json'),before=folder==='before';
-  assert.equal(run.version,expected.version);
-  assert.equal(run.bundler,before?'vite':folder);
-  assert.deepEqual(run.environment,{api:'37',os:'17',abi:'arm64-v8a'});
-  assert.deepEqual(run.inputs,before?{...inputs,...originals}:inputs);
-  for(const name of ['dex','native','manifest'])assert.match(run.app[name],sha);
-  assert.deepEqual(run.app,run.target);
-  assert.match(run.test.dex,sha);
-  assert.notEqual(run.test.dex,run.app.dex);
-  assert.deepEqual(run.runs.map(r=>r.path),expected.paths);
-  for(const item of run.runs)check(item,before);
-  if(!before)home(folder,run.app);
-  results.push(run);
+function verify(){
+  const results=[];
+  for(const folder of ['before','vite','rspack']){
+    const run=json(folder,'run.json'),before=folder==='before';
+    assert.equal(run.version,expected.version);
+    assert.equal(run.bundler,before?'vite':folder);
+    assert.deepEqual(run.environment,{api:'37',os:'17',abi:'arm64-v8a'});
+    assert.deepEqual(run.inputs,before?{...inputs,...originals}:inputs);
+    for(const name of ['dex','native','manifest'])assert.match(run.app[name],sha);
+    assert.deepEqual(run.app,run.target);
+    assert.match(run.test.dex,sha);
+    assert.notEqual(run.test.dex,run.app.dex);
+    assert.deepEqual(run.runs.map(r=>r.path),expected.paths);
+    for(const item of run.runs)check(item,before);
+    if(!before)home(folder,run.app);
+    results.push(run);
+  }
+  const [before,vite,rspack]=results;
+  const initial=json('before','initial.json');
+  assert.deepEqual(initial.environment,before.environment);
+  assert.equal(initial.version,expected.version);
+  assert.equal(initial.bundler,'vite');
+  assert.deepEqual(initial.inputs,{...before.inputs,
+    'expected.json':'bccf263bb4ae3fa8102c91ffcb402c5b4d81504207c24b8b5f1adbdfd65c936f',
+    'AttachCheck.java':'e338fca901c94aacfb3f4ed97f1bfb904f7cca29178291f89bb318436aa78247'});
+  assert.equal(initial.test.dex,'6e55223c4d4d9ed6d88ad06bba63abac0aaad41af40d868a9010a49479d3953c');
+  assert.deepEqual(initial.app,initial.target);
+  assert.equal(initial.app.native,before.app.native);
+  assert.equal(initial.app.dex,before.app.dex);
+  assert.deepEqual(initial.runs.map(r=>r.path),expected.paths.slice(0,3));
+  for(const item of initial.runs)check(item,true,true);
+  assert.notEqual(before.app.dex,vite.app.dex);
+  assert.equal(vite.app.dex,rspack.app.dex);
+  assert.deepEqual(vite.test,before.test);
+  assert.deepEqual(rspack.test,before.test);
+  assert.deepEqual(vite.runs,rspack.runs);
+  assert.equal(new Set(results.map(r=>r.app.native)).size,3);
+  assert.equal(new Set(buttons.values()).size,3);
+  console.log('Android 최초 대조 27단계, 연결 순서 15회 135단계와 원본 앱 Home 복귀 10단계 · 버튼 이미지 8장 일치');
 }
-const [before,vite,rspack]=results;
-const initial=json('before','initial.json');
-assert.deepEqual(initial.environment,before.environment);
-assert.equal(initial.version,expected.version);
-assert.equal(initial.bundler,'vite');
-assert.deepEqual(initial.inputs,{...before.inputs,
-  'expected.json':'bccf263bb4ae3fa8102c91ffcb402c5b4d81504207c24b8b5f1adbdfd65c936f',
-  'AttachCheck.java':'e338fca901c94aacfb3f4ed97f1bfb904f7cca29178291f89bb318436aa78247'});
-assert.equal(initial.test.dex,'6e55223c4d4d9ed6d88ad06bba63abac0aaad41af40d868a9010a49479d3953c');
-assert.deepEqual(initial.app,initial.target);
-assert.equal(initial.app.native,before.app.native);
-assert.equal(initial.app.dex,before.app.dex);
-assert.deepEqual(initial.runs.map(r=>r.path),expected.paths.slice(0,3));
-for(const item of initial.runs)check(item,true,true);
-assert.notEqual(before.app.dex,vite.app.dex);
-assert.equal(vite.app.dex,rspack.app.dex);
-assert.deepEqual(vite.test,before.test);
-assert.deepEqual(rspack.test,before.test);
-assert.deepEqual(vite.runs,rspack.runs);
-assert.equal(new Set(results.map(r=>r.app.native)).size,3);
-assert.equal(new Set(buttons.values()).size,3);
-console.log('Android 최초 대조 27단계, 연결 순서 15회 135단계와 원본 앱 Home 복귀 10단계 · 버튼 이미지 8장 일치');
+
+try{
+  verify();
+}catch(error){
+  if(!(error instanceof assert.AssertionError))throw error;
+  // 기록 불일치는 예상한 실패다. 진단을 보존하고 Node가 남은 작업을 마친 뒤 종료하게 한다.
+  console.error(error);
+  process.exitCode=1;
+}

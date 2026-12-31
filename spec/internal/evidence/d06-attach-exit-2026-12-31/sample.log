@@ -1,0 +1,57 @@
+Analysis of sampling node (pid 4497) every 3 milliseconds
+Process:         node [4497]
+Version:         0
+Code Type:       ARM64
+Date/Time:       2026-12-31 20:49:46.364 +0900
+Launch Time:     2026-12-31 20:49:29.753 +0900
+OS Version:      macOS 26.5.1 (25F80)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+Call graph:
+    270 Thread_4926665   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 270 start  (in dyld) + 6992  [0x185adfe00]
+    +   270 node::Start(int, char**)  (in node) + 604  [0x100dfa538]
+    +     270 node::NodeMainInstance::Run()  (in node) + 168  [0x100ea904c]
+    +       270 node::LoadEnvironment(node::Environment*, std::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>, std::function<void (node::Environment*, v8::Local<v8::Value>, v8::Local<v8::Value>)>)  (in node) + 388  [0x100d318a0]
+    +         270 node::StartExecution(node::Environment*, std::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>)  (in node) + 700  [0x100df65e8]
+    +           270 node::InternalCallbackScope::~InternalCallbackScope()  (in node) + 20  [0x100d2aa90]
+    +             270 node::InternalCallbackScope::Close()  (in node) + 324  [0x100d2b0b8]
+    +               270 v8::internal::MicrotaskQueue::PerformCheckpoint(v8::Isolate*)  (in node) + 132  [0x1012a0024]
+    +                 270 v8::internal::MicrotaskQueue::RunMicrotasks(v8::internal::Isolate*)  (in node) + 356  [0x10129f6c4]
+    +                   270 v8::internal::Execution::TryRunMicrotasks(v8::internal::Isolate*, v8::internal::MicrotaskQueue*)  (in node) + 56  [0x101270920]
+    +                     270 v8::internal::(anonymous namespace)::InvokeWithTryCatch(v8::internal::Isolate*, v8::internal::(anonymous namespace)::InvokeParams const&)  (in node) + 88  [0x1012707e4]
+    +                       270 v8::internal::(anonymous namespace)::Invoke(v8::internal::Isolate*, v8::internal::(anonymous namespace)::InvokeParams const&)  (in node) + 1580  [0x10126ff70]
+    +                         270 Builtins_JSRunMicrotasksEntry  (in node) + 176  [0x101d567b0]
+    +                           270 Builtins_RunMicrotasks  (in node) + 740  [0x101d86c84]
+    +                             270 Builtins_PromiseRejectReactionJob  (in node) + 56  [0x101e6cfb8]
+    +                               270 Builtins_AsyncFunctionAwaitRejectClosure  (in node) + 68  [0x101d97744]
+    +                                 270 Builtins_InterpreterEntryTrampoline  (in node) + 268  [0x101d58bec]
+    +                                   270 Builtins_CallApiCallbackGeneric  (in node) + 152  [0x101d5a818]
+    +                                     270 node::errors::TriggerUncaughtException(v8::FunctionCallbackInfo<v8::Value> const&)  (in node) + 304  [0x100e4fd70]
+    +                                       270 node::errors::TriggerUncaughtException(v8::Isolate*, v8::Local<v8::Value>, v8::Local<v8::Message>, bool)  (in node) + 492  [0x100e4f258]
+    +                                         270 node::Environment::Exit(node::ExitCode)  (in node) + 392  [0x100dc7f0c]
+    +                                           270 node::DefaultProcessExitHandlerInternal(node::Environment*, node::ExitCode)  (in node) + 72  [0x100d33a98]
+    +                                             270 node::DisposePlatform()  (in node) + 40  [0x100d33ae8]
+    +                                               270 node::NodePlatform::Shutdown()  (in node) + 68  [0x100eeafc4]
+    +                                                 270 node::WorkerThreadsTaskRunner::Shutdown()  (in node) + 76  [0x100ee9d14]
+    +                                                   270 uv_thread_join  (in node) + 20  [0x101d44c6c]
+    +                                                     270 _pthread_join  (in libsystem_pthread.dylib) + 616  [0x185ea0114]
+    +                                                       270 __ulock_wait  (in libsystem_kernel.dylib) + 8  [0x185e5baf8]
+    270 Thread_4926677: V8Worker
+    + 270 thread_start  (in libsystem_pthread.dylib) + 8  [0x185e98c1c]
+    +   270 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x185e9dc58]
+    +     270 node::(anonymous namespace)::PlatformWorkerThread(void*)  (in node) + 532  [0x100ee9948]
+    +       270 v8::platform::DefaultJobWorker::Run()  (in node) + 216  [0x102224910]
+    +         270 v8::internal::baseline::ConcurrentBaselineCompiler::JobDispatcher::Run(v8::JobDelegate*)  (in node) + 296  [0x1018ba514]
+    +           270 v8::internal::baseline::BaselineBatchCompilerJob::Compile(v8::internal::LocalIsolate*)  (in node) + 104  [0x1018ba6c8]
+    +             270 v8::internal::baseline::BaselineCompilerTask::Compile(v8::internal::LocalIsolate*)  (in node) + 96  [0x1018ba788]
+    +               270 v8::internal::baseline::BaselineCompiler::Build()  (in node) + 268  [0x1018bc2c4]
+    +                 270 v8::internal::Factory::CodeBuilder::BuildInternal(bool)  (in node) + 196  [0x1012fec60]
+    +                   270 v8::internal::HeapAllocator::AllocateRawWithLightRetrySlowPath(int, v8::internal::AllocationType, v8::internal::AllocationOrigin, v8::internal::AllocationAlignment)  (in node) + 1768  [0x10131dc00]
+    +                     270 v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*)  (in node) + 428  [0x1012c11e4]
+    +                       270 PushAllRegistersAndIterateStack  (in node) + 40  [0x101d06440]
+    +                         270 heap::base::Stack::SetMarkerForBackgroundThreadAndCallbackImpl<void v8::internal::LocalHeap::ExecuteWhileParked<v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*)::$_0>(v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*)::$_0)::'lambda'()>(heap::base::Stack*, void*, void const*)  (in node) + 472  [0x1012c1768]
+    +                           270 absl::CondVar::WaitCommon(absl::Mutex*, absl::synchronization_internal::KernelTimeout)  (in node) + 204  [0x1030bbb6c]
+    +                             270 AbslInternalPerThreadSemWait  (in node) + 76  [0x1026b7890]
+    +                               270 absl::synchronization_internal::PthreadWaiter::Wait(absl::synchronization_internal::KernelTimeout)  (in node) + 236  [0x1026b7a78]
+    +                                 270 _pthread_cond_wait  (in libsystem_pthread.dylib) + 980  [0x185e9e128]

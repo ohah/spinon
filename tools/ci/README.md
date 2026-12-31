@@ -26,6 +26,7 @@ mise exec -- bun run test:ci
 | [입력 기준 수집기 종료](../../spec/internal/evidence/d06-input-close-2026-12-31/README.md) | 두 기준의 정상 저장, 기존 파일 보존과 열기 응답 대기 중 종료를 명령 기록기로 검사한다. 로컬에서는 `node packages/cli/test/input-close.test.mjs --chrome`으로 실제 세션 종료와 기존 Chrome 출력 일치를 확인한다. |
 | [Chrome 종료 재확인과 문자열 보존](../../spec/internal/evidence/d06-record-retry-2026-12-31/README.md) | 두 종료 검사에서 전용 세션의 재시도와 원래 오류, 짝 없는 서로게이트의 전달을 확인한다. |
 | [공통 웹 수집기 종료](../../spec/internal/evidence/d06-record-close-2026-12-31/README.md) | 전용 세션의 생성과 종료, 신호 처리, 중복 호출과 목록 오류를 대조한다. CI에서는 명령 기록기를 쓴다. 로컬에서 `node packages/cli/test/record-close.test.mjs --chrome`으로 Chrome에서 종료와 중단을 확인한다. |
+| [Android 표면 연결의 입력 거절](../../spec/internal/evidence/d06-attach-exit-2026-12-31/README.md) | 잘못된 관찰값과 깨진 JSON, 누락 파일의 진단 및 종료 경로를 구별한다. |
 | [개발 검사 중단](../../spec/internal/evidence/d06-dev-interrupt-2026-12-31/README.md) | 모듈 교체와 Vue·Svelte 개발 검사를 중단할 때 해당 세션만 닫고 개발 서버에 종료를 요청한다. 실제 Chrome 검사는 `node packages/cli/test/dev-interrupt.test.mjs --chrome`으로 실행한다. |
 | [모듈 교체 검사 종료](../../spec/internal/evidence/d06-hot-close-2026-12-31/README.md) | 브라우저를 열기 전후와 기록 저장·닫기 실패에서 수집기가 해당 세션에만 종료를 요청하고 시험 서버를 정리한다. CI에서는 명령을 기록하는 시험 도구를 사용한다. 실제 Chrome 검사는 별도다. |
 | [일반 요소 생성](../../spec/internal/evidence/j10-element-names-2026-12-29/README.md) | 유니코드 이름과 옵션, 이름공간 생성과의 차이를 두 번들러와 세 플랫폼의 기록에서 확인 |

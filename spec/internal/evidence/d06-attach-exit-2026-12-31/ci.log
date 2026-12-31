@@ -1,0 +1,17 @@
+2026-12-31T11:48:18.6015999Z ℹ pass 76
+2026-12-31T11:48:18.6016170Z ℹ fail 1
+2026-12-31T11:48:18.6016358Z ℹ cancelled 0
+2026-12-31T11:48:18.6016553Z ℹ skipped 0
+2026-12-31T11:48:18.6016730Z ℹ todo 0
+2026-12-31T11:48:18.6016941Z ℹ duration_ms 333467.095887
+2026-12-31T11:48:18.6023944Z
+2026-12-31T11:48:18.6024375Z ✖ failing tests:
+2026-12-31T11:48:18.6024658Z
+2026-12-31T11:48:18.6024849Z test at tools/conformance/check.test.mjs:1518:1
+2026-12-31T11:48:18.6025596Z ✖ Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 전달한 결과를 대조한다 (32183.709884ms)
+2026-12-31T11:48:18.6026019Z   AssertionError [ERR_ASSERTION]: ifError got unwanted exception: spawnSync /opt/hostedtoolcache/node/24.20.0/x64/bin/node ETIMEDOUT
+2026-12-31T11:48:18.6026459Z       at run (file:///home/runner/work/spinon/spinon/tools/conformance/check.test.mjs:1293:12)
+2026-12-31T11:48:18.6026751Z       at Object.spawnSync (node:internal/child_process:1160:20)
+2026-12-31T11:48:18.6026962Z       at spawnSync (node:child_process:928:24)
+2026-12-31T11:48:18.6027255Z       at run (file:///home/runner/work/spinon/spinon/tools/conformance/check.test.mjs:1292:18)
+2026-12-31T11:48:18.6027623Z       at checkAppEvidence (file:///home/runner/work/spinon/spinon/tools/conformance/check.test.mjs:1308:5)
