@@ -1,0 +1,185 @@
+{
+  "v8": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "sha256": {
+    "android-session": "1b4b1aa7cdd94b1c1655b6c9b1fa3ffbbbfc0183f54640c2f535dc73be614e4d",
+    "android.gn": "9985b82c92610dc937abdae37bad085c368904ef70fd6471358798bf7f886751",
+    "ios-session": "8fa8aa3f121ea7844ccb5ef410aa0f9543692f76f1cea3dd31712bc027c3bc92",
+    "ios.gn": "b3f8d74fc26fda2af7927b45d12284418d92482a889b455c74bfb6d9a45deb46",
+    "kinds.js": "ecaa6f885166e59e88247b777b52a26f6aee91901574dbcff4f92d3fb216e2a8",
+    "limits.js": "15c57db1857ad580863d795bea2471d51eeda160009887f033f55047843b41a5",
+    "previous.js": "69dafbb020b636538c8b060acd9499da490ad19347bc384477acbbdb89d0fca4",
+    "range.js": "1440e0678f944493fcbcf8f8e20805b37c6ca3a9a732491f3651524f5b1e78d1",
+    "validity.js": "854a78607c8f3f01ee7f385435d59b9b18d000991a797cfb822e2398bc4cbdb2",
+    "value.js": "d24af6057e2855fea0b42769061bfb54bb48e6ab845b1b105a92ea2071ac1ea8"
+  },
+  "runs": [
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "kinds.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "value.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "range.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "validity.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 1,
+      "executable": "ios-session",
+      "script": "previous.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "kinds.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "value.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "range.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "validity.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "iPhone 16 · iOS 26.2 Simulator",
+      "round": 2,
+      "executable": "ios-session",
+      "script": "previous.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "kinds.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "value.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "range.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "validity.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 1,
+      "executable": "android-session",
+      "script": "previous.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "kinds.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "value.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "range.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "validity.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "limits.js",
+      "stdout": "browser_apis=matched\n"
+    },
+    {
+      "device": "Pixel 7 · Android API 37 arm64-v8a AVD",
+      "round": 2,
+      "executable": "android-session",
+      "script": "previous.js",
+      "stdout": "browser_apis=matched\n"
+    }
+  ]
+}

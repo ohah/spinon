@@ -208,6 +208,11 @@ fn read_query(
             if let Some(value) = bridge.edited_value(query.node_id) {
                 result.exists = 1;
                 output.extend_from_slice(value);
+            } else if bridge
+                .input_element(query.node_id)
+                .is_some_and(|el| el.has_trimmed_input_default())
+            {
+                result.value = 1;
             }
         }
         QUERY_INPUT_VALUE => {

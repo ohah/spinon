@@ -36,6 +36,17 @@ R"SPINONJS(
           const current = read(query.inputValue, id, 2);
           if (current.exists) {
             add({ type: "preserveInputValue", node: index, value: current.text }, current.text.length);
+          } else if (current.value === 1) {
+            // 초기값을 계속 따라가도록 같은 묶음 안에서 주소 보정만 재현한다.
+            const original = read(query.attribute, id, 0, "type");
+            if (!original.exists || asciiLower(original.text) !== "url") {
+              add({ type: "setAttribute", node: index, name: "type", value: "url" }, 7);
+              if (original.exists) {
+                add({ type: "setAttribute", node: index, name: "type", value: original.text }, 4 + original.text.length);
+              } else {
+                add({ type: "removeAttribute", node: index, name: "type" }, 4);
+              }
+            }
           }
         }
         if (deep) {

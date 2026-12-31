@@ -35,6 +35,9 @@ pub(super) unsafe fn select_input(
     let node = bridge
         .handle(operation.node_id)
         .ok_or("선택할 노드를 찾지 못했습니다")?;
+    bridge
+        .selectable_input(operation.node_id)
+        .ok_or("선택할 수 있는 입력이 아닙니다")?;
     let owner = bridge
         .document
         .node(node)

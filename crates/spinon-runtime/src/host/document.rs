@@ -17,6 +17,8 @@ mod collection;
 mod custom_validity;
 mod ids;
 #[cfg(test)]
+mod input_kind_tests;
+#[cfg(test)]
 mod input_value_tests;
 mod query;
 mod root_html;
@@ -101,6 +103,8 @@ struct NodeStringUsage {
     base_units: usize,
     text_units: usize,
     input_value_units: usize,
+    // 주소로 바꾸면 이미 집계한 현재 값에서 이만큼 빠진다.
+    input_padding_units: usize,
     custom_validity_units: usize,
     sheet_units: usize,
     media_units: usize,

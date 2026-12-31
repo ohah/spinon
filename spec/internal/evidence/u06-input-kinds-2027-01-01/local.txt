@@ -1,0 +1,27 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 19.28s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.94s
+
+ci2
+    Finished `test` profile [unoptimized] target(s) in 0.14s
+test host::document::input_kind_tests::url_padding_is_reusable_in_the_same_batch_but_not_after_rejection ... ok
+test host::document::input_kind_tests::trimmed_default_keeps_following_the_raw_attribute ... ok
+test host::document::input_kind_tests::changing_to_url_trims_once_and_releases_only_the_removed_units ... ok
+test host::document::input_kind_tests::selection_kind_is_distinct_from_the_native_editor ... ok
+test host::document::input_kind_tests::non_selectable_kinds_do_not_acquire_or_retain_positions ... ok
+test session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity ... ok
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.31s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 22.73s
+
+js
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodeci2
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

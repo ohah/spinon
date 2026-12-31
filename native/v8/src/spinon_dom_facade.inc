@@ -613,8 +613,7 @@ R"SPINONJS(
   }
 
   function writeSelection(element, id, first, last, requested) {
-    const kind = exactAttributeValue(element, "type");
-    if (kind !== null && asciiLower(kind) !== "text") {
+    if (readSelection(id, 0) === null) {
       fail("InvalidStateError", "한 줄 텍스트 입력에서만 선택 범위를 지정할 수 있습니다");
     }
     // ABI의 양수 범위는 한 입력에 허용하는 최대 문자열 길이보다 크다.
@@ -624,6 +623,17 @@ R"SPINONJS(
       end: Math.min(last, 0x7fffffff), direction}]);
     // 실제 길이에 맞게 줄인 결과로 비교한다. 같은 요청을 다시 보내도 알림은 늘리지 않는다.
     if (old && old.some((part, i) => part !== readSelection(id, i))) notifySelection(element, true);
+  }
+
+  // 주소의 앞뒤에서는 HTML 공백만 뺀다. 인수의 문자열 변환이 끝난 시점의 종류를 쓴다.
+  function inputLine(element, raw) {
+    const line = raw.replace(/[\r\n]/g, "");
+    const kind = exactAttributeValue(element, "type");
+    if (kind === null || asciiLower(kind) !== "url") return line;
+    let start = 0, end = line.length;
+    while (start < end && asciiSpace.test(line[start])) start++;
+    while (end > start && asciiSpace.test(line[end - 1])) end--;
+    return line.slice(start, end);
   }
 
   function writeInputValue(element, id, old, value, start, end, select) {
@@ -644,7 +654,7 @@ R"SPINONJS(
       const old = positions(id);
       const current = read(query.inputValue, id);
       if (old[0] === null && !(current.value & 2)) return setAttributeValue(this, "value", text);
-      const line = text.replace(/[\r\n]/g, "");
+      const line = inputLine(this, text);
       if (old[0] === null || (line === current.text && !(current.value & 4))) {
         // 빈 값과 같은 값도 이후 초기값 변경을 따라가지 않는다. 선택 방향은 보존한다.
         commit([{type: "preserveInputValue", node: id, value: checkedText(line)}]);
@@ -702,7 +712,7 @@ R"SPINONJS(
       start = Math.min(start, value.length);
       end = Math.min(end, value.length);
       // 한 줄 입력은 개행을 버리지만 위치 이동은 교체 문자열 원래 길이를 기준으로 한다.
-      const line = (value.slice(0, start) + text + value.slice(end)).replace(/[\r\n]/g, "");
+      const line = inputLine(this, value.slice(0, start) + text + value.slice(end));
       const after = start + text.length;
       let first = start, last = after;
       if (mode === "start") last = start;

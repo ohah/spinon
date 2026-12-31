@@ -171,6 +171,8 @@ impl HostDocumentBridge {
                 stage.string_units -= usage.input_value_units;
                 add_string_units(&mut stage.string_units, value.len()).map_err(at)?;
                 usage.input_value_units = value.len();
+                usage.input_padding_units =
+                    value.len() - spinon_core::HostElement::trim_url_value(value).len();
                 Ok(DocumentOperation::SetInputValue {
                     node: handle,
                     value: DomString::from_utf16(value.clone()).into(),
@@ -187,11 +189,17 @@ impl HostDocumentBridge {
                     .string_usage
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
-                if name == "type"
-                    && usage.input_value_units != 0
-                    && !spinon_core::HostElement::uses_current_input_value(value)
-                {
-                    stage.string_units -= std::mem::take(&mut usage.input_value_units);
+                if name == "type" && usage.input_value_units != 0 {
+                    if !spinon_core::HostElement::uses_current_input_value(value) {
+                        stage.string_units -= std::mem::take(&mut usage.input_value_units);
+                        usage.input_padding_units = 0;
+                    } else if value.len() == 3
+                        && String::from_utf16_lossy(value).eq_ignore_ascii_case("url")
+                    {
+                        let removed = std::mem::take(&mut usage.input_padding_units);
+                        stage.string_units -= removed;
+                        usage.input_value_units -= removed;
+                    }
                 }
                 let name_units = name.encode_utf16().count();
                 let old_units = usage.attributes.get(name).copied().unwrap_or(0);

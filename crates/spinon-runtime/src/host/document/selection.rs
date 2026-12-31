@@ -1,7 +1,7 @@
 //! JS가 읽는 범위와 편집기에 보낼 요청을 분리한다. 관측만으로 장면 번호를 바꾸지 않는다.
 use super::{DocumentBatchOperation as Op, HostDocumentBridge, is_text_input};
 use spinon_core::{HostElement, HostNodeKind};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 struct Range {
@@ -109,9 +109,19 @@ impl HostDocumentBridge {
         }
     }
 
-    pub(super) fn current_value(&self, id: i32) -> Option<std::borrow::Cow<'_, [u16]>> {
+    pub(super) fn selectable_input(&self, id: i32) -> Option<&HostElement> {
         let el = self.input_element(id)?;
-        el.is_text_input().then_some(())?;
+        // 일반 DOM의 선택 지원을 네이티브 편집기 종류로 확대하지 않는다.
+        let allowed = if self.document.node(self.handle(id)?)?.owner() == self.owner {
+            el.supports_input_selection()
+        } else {
+            el.is_text_input()
+        };
+        allowed.then_some(el)
+    }
+
+    pub(super) fn current_value(&self, id: i32) -> Option<std::borrow::Cow<'_, [u16]>> {
+        let el = self.selectable_input(id)?;
         el.current_input_value()
     }
 
@@ -141,10 +151,9 @@ impl HostDocumentBridge {
         id: i32,
         component: i32,
     ) -> Result<Option<i32>, String> {
-        let el = self
-            .input_element(id)
-            .ok_or("선택을 읽을 입력이 없습니다")?;
-        if !is_text_input(el) {
+        if self.selectable_input(id).is_none() {
+            self.input_element(id)
+                .ok_or("선택을 읽을 입력이 없습니다")?;
             return Ok(None);
         }
         let range = self.selections.current(id);
@@ -323,8 +332,8 @@ impl HostDocumentBridge {
     }
 
     // 동일 값 대입은 유지한다. 한 묶음에서 중간에 바뀌었다가 돌아온 경우도 포함한다.
-    pub(super) fn changed_inputs(&self, ops: &[Op]) -> BTreeSet<i32> {
-        let mut changed = BTreeSet::new();
+    pub(super) fn changed_inputs(&self, ops: &[Op]) -> BTreeMap<i32, Option<usize>> {
+        let mut changed = BTreeMap::new();
         for op in ops {
             let (id, name, value) = match op {
                 Op::SetAttribute { node, name, value } => {
@@ -349,13 +358,28 @@ impl HostDocumentBridge {
             if matches!(name, "value" | "type")
                 && self.input_element(id).and_then(|el| attribute(el, name)) != value
             {
-                changed.insert(id);
+                // 일반 DOM의 문자 종류만 바꿀 때는 길이가 달라지는 주소 보정을 구분한다.
+                let previous = if name == "type"
+                    && self
+                        .handle(id)
+                        .and_then(|h| self.document.node(h))
+                        .is_some_and(|n| n.owner() == self.owner)
+                {
+                    self.current_value(id).map(|v| v.len())
+                } else {
+                    None
+                };
+                if previous.is_none() {
+                    changed.insert(id, None);
+                } else {
+                    changed.entry(id).or_insert(previous);
+                }
             }
         }
         changed
     }
 
-    pub(super) fn accept_input_changes(&mut self, changed: BTreeSet<i32>) {
+    pub(super) fn accept_input_changes(&mut self, changed: BTreeMap<i32, Option<usize>>) {
         // 비활성화되거나 분리된 편집기는 포커스 해제 응답을 보낼 수 없다.
         if let Some(id) = self.selections.focused
             && (!self
@@ -367,16 +391,20 @@ impl HostDocumentBridge {
         {
             self.selections.focused = None;
         }
-        for id in changed {
+        for (id, previous) in changed {
             let Some(value) = self.current_value(id) else {
                 self.selections.forget(id);
                 continue;
             };
-            // 렌더러가 현재 편집을 그대로 받으면 실제 커서를 보존한다.
-            let end = if self
-                .handle(id)
-                .and_then(|h| self.document.node(h))
-                .is_some_and(|n| n.owner() == self.renderer)
+            if previous == Some(value.len()) {
+                continue;
+            }
+            // 주소로 전환하며 공백을 지우면 새 끝에 놓고, 값이 같은 경우 기존 선택은 보존한다.
+            let end = if previous.is_some()
+                || self
+                    .handle(id)
+                    .and_then(|h| self.document.node(h))
+                    .is_some_and(|n| n.owner() == self.renderer)
             {
                 value.len() as u32
             } else {

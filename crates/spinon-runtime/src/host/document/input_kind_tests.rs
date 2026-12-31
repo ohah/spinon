@@ -1,0 +1,160 @@
+use super::{
+    DocumentBatchOperation as Op, HostDocumentBridge, SpinonDocumentOperation as Raw,
+    SpinonDocumentReceipt, commit_callback,
+};
+
+fn text(s: &str) -> Vec<u16> {
+    s.encode_utf16().collect()
+}
+
+fn field() -> Op {
+    Op::CreateElement {
+        id: 1,
+        namespace: "http://www.w3.org/1999/xhtml".into(),
+        name: "input".into(),
+    }
+}
+
+fn attr(name: &str, s: &str) -> Op {
+    Op::SetAttribute {
+        node: 1,
+        name: name.into(),
+        value: text(s),
+    }
+}
+
+fn select(b: &mut HostDocumentBridge) -> i32 {
+    let direction = text("backward");
+    let request = Raw {
+        kind: 9,
+        node_id: 1,
+        parent_id: 1,
+        before_id: 100,
+        name: direction.as_ptr(),
+        name_length: direction.len(),
+        ..Raw::default()
+    };
+    let mut receipt = SpinonDocumentReceipt::default();
+    let mut error = [0; 256];
+    // 9번 명령과 포인터가 가리키는 문자열은 콜백이 반환할 때까지 유지한다.
+    unsafe {
+        commit_callback(
+            std::ptr::from_mut(b).cast(),
+            0,
+            &request,
+            1,
+            &mut receipt,
+            error.as_mut_ptr(),
+            error.len(),
+        )
+    }
+}
+
+fn range(b: &HostDocumentBridge) -> [Option<i32>; 3] {
+    [0, 1, 2].map(|i| b.selection_component(1, i).unwrap())
+}
+
+#[test]
+fn selection_kind_is_distinct_from_the_native_editor() {
+    for kind in [
+        "search", "TeL", "PASSWORD", "URL", "", "unknown", " number ", "tİme",
+    ] {
+        let mut b = HostDocumentBridge::new().unwrap();
+        let ops = [field(), attr("type", kind), attr("value", "a\u{1f4a1}b")];
+        b.commit(&ops).unwrap();
+        assert!(!b.input_element(1).unwrap().is_text_input());
+        assert_eq!(select(&mut b), 0, "{kind}");
+        assert_eq!(range(&b), [Some(1), Some(4), Some(-1)]);
+        let mut renderer = HostDocumentBridge::new().unwrap();
+        renderer.commit_renderer(&ops).unwrap();
+        let before = renderer.snapshot();
+        assert_ne!(select(&mut renderer), 0);
+        assert_eq!(range(&renderer), [None; 3]);
+        assert_eq!(renderer.snapshot(), before);
+    }
+}
+
+#[test]
+fn non_selectable_kinds_do_not_acquire_or_retain_positions() {
+    for kind in "hidden email date month week time datetime-local number range color checkbox radio file submit image reset button".split_whitespace(){
+        let mut b=HostDocumentBridge::new().unwrap();
+        b.commit(&[field(),attr("value","123")]).unwrap();
+        assert_eq!(select(&mut b),0);
+        b.commit(&[attr("type",&kind.to_ascii_uppercase())]).unwrap();
+        let before=b.snapshot();
+        assert_eq!(range(&b),[None;3]);
+        assert_ne!(select(&mut b),0,"{kind}");
+        assert_eq!(b.snapshot(),before);
+        b.commit(&[attr("type","search")]).unwrap();
+        assert_eq!(range(&b),[Some(0);3]);
+    }
+}
+
+#[test]
+fn changing_to_url_trims_once_and_releases_only_the_removed_units() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field(), attr("type", "text")]).unwrap();
+    let base = b.string_units - 8;
+    let value = [9, 32, 0xd83d, 65, 32, 66, 12, 32];
+    b.set_input_value(1, value.to_vec(), 1, 3).unwrap();
+    b.commit(&[attr("type", "tel")]).unwrap();
+    assert_eq!(range(&b), [Some(1), Some(3), Some(0)]);
+    let before = b.snapshot();
+    let size = b.string_units;
+    assert!(
+        b.commit(&[attr("type", "url"), Op::Append { parent: 1, node: 1 }])
+            .is_err()
+    );
+    assert_eq!(b.snapshot(), before);
+    assert_eq!(b.string_units, size);
+    assert_eq!(range(&b), [Some(1), Some(3), Some(0)]);
+    b.commit(&[attr("type", "UrL")]).unwrap();
+    assert_eq!(b.edited_value(1), Some(&value[2..6]));
+    assert_eq!(range(&b), [Some(4), Some(4), Some(0)]);
+    assert_eq!(b.string_units, base + 7 + 4);
+    assert_eq!(select(&mut b), 0);
+    b.commit(&[attr("type", "search"), attr("type", "URL")])
+        .unwrap();
+    assert_eq!(range(&b), [Some(1), Some(4), Some(-1)]);
+    assert_eq!(b.string_units, base + 7 + 4);
+    assert!(b.set_input_value(1, text(" bad"), 1, 1).is_err());
+    assert_eq!(b.edited_value(1), Some(&value[2..6]));
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}
+
+#[test]
+fn trimmed_default_keeps_following_the_raw_attribute() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    let raw = " \r\nabc\t ";
+    b.commit(&[field(), attr("value", raw)]).unwrap();
+    let size = b.string_units;
+    b.commit(&[attr("type", "url"), attr("type", "tel")])
+        .unwrap();
+    assert_eq!(b.input_value(1).unwrap().0, text("abc"));
+    assert!(b.edited_value(1).is_none());
+    assert_eq!(b.string_units, size + 7);
+    b.commit(&[attr("value", raw)]).unwrap();
+    assert_eq!(b.input_value(1).unwrap().0, text(" abc\t "));
+    assert_eq!(b.string_units, size + 7);
+}
+
+#[test]
+fn url_padding_is_reusable_in_the_same_batch_but_not_after_rejection() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field(), attr("type", "tel")]).unwrap();
+    b.set_input_value(1, text("  abc "), 2, 4).unwrap();
+    let size = b.string_units;
+    let before = b.snapshot();
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS;
+    assert!(b.commit(&[attr("type", "url"), attr("id", "ab")]).is_err());
+    assert_eq!(b.snapshot(), before);
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    assert_eq!(b.edited_value(1), Some(text("  abc ").as_slice()));
+    b.commit(&[attr("type", "url"), attr("id", "a")]).unwrap();
+    assert_eq!(b.string_units, super::MAX_DOCUMENT_STRING_UNITS);
+    assert_eq!(b.edited_value(1), Some(text("abc").as_slice()));
+    b.string_units = size;
+    b.collect_unreachable(&[]).unwrap();
+    assert_eq!(b.string_units, 0);
+}

@@ -163,3 +163,77 @@ fn edited_input_repaints_the_sibling_without_overwriting_default_value() {
         );
     }
 }
+
+#[test]
+fn leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity() {
+    let mut doc = HostDocumentBridge::new_with_root_html(&PAGE.replace(
+        r#"<input type="text">"#,
+        r#"<input type="text" style="display:none" required placeholder="이름" value=" ">"#,
+    ))
+    .unwrap();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(doc.snapshot().node(doc.handle(id).unwrap()).unwrap().kind(),
+            HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (name, value, hint, width) in [
+        ("type", "text", false, 40.),
+        ("type", "url", true, 10.),
+        ("type", "search", true, 72.),
+        ("value", " ", false, 40.),
+    ] {
+        let previous = doc.snapshot();
+        doc.commit(&[DocumentBatchOperation::SetAttribute {
+            node,
+            name: name.into(),
+            value: value.encode_utf16().collect(),
+        }])
+        .unwrap();
+        if name == "value" {
+            use super::super::invalidation::{
+                RuntimeStyleInvalidation, classify_style_invalidation,
+            };
+            assert_eq!(
+                classify_style_invalidation(Some(&previous), &doc.snapshot()),
+                RuntimeStyleInvalidation::Full
+            );
+        }
+        for (selector, found) in [
+            ("input:placeholder-shown", hint),
+            ("input:invalid", width == 72.),
+            ("input:valid", width == 40.),
+        ] {
+            let actual = spinon_style::query_dom(
+                doc.snapshot(),
+                None,
+                spinon_style::DomQuery::All,
+                selector,
+            )
+            .unwrap();
+            assert_eq!(
+                actual.len(),
+                usize::from(found),
+                "{name}={value} {selector}"
+            );
+        }
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(
+            result.frames,
+            publish(&cold, &doc, 320.).frames,
+            "{name}={value}"
+        );
+        assert_eq!(
+            result
+                .frames
+                .iter()
+                .find(|f| f.node_id == sibling.id().get())
+                .unwrap()
+                .width,
+            width
+        );
+    }
+}

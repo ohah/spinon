@@ -365,7 +365,7 @@ input.selectionStart = 4
 
 - selectionDirection에 forward, backward를 지정할 수 있다. 그 밖의 문자열은 none으로 처리한다. 모바일은 [편집기 응답과 포커스](#선택-방향과-포커스)에 따라 표시 방향을 정한다.
 - 선택이나 커서가 이동하면 모바일 앱은 UI 스레드에서 전달받은 최근 위치를 읽는다. 입력 처리 중에는 그 편집과 함께 전달된 위치가 우선이다. [모바일 편집 이벤트](#편집-중인-입력과-이벤트) 안에서는 event.target으로도 같은 노드를 읽는다.
-- selectionEnd를 시작보다 작게 설정하면 새 끝에 커서를 둔다. 읽기 전용에서도 선택을 읽을 수 있다. 모바일에서 type이 없거나 text인 입력 이외에는 세 조회가 null이고, 값을 쓰면 InvalidStateError가 발생한다. 입력이 아닌 요소를 수신 객체로 쓰면 TypeError가 발생한다.
+- selectionEnd를 시작보다 작게 설정하면 새 끝에 커서를 둔다. 읽기 전용에서도 선택을 읽을 수 있다. [선택할 수 없는 종류](#종류별-입력-선택)에서는 세 조회가 null이고, 값을 쓰면 InvalidStateError가 발생한다. 입력이 아닌 요소를 수신 객체로 쓰면 TypeError가 발생한다.
 - 다른 입력 종류와 여러 줄에 걸친 선택은 검증 범위에 포함하지 않는다.
 
 ## 선택 방향과 포커스
@@ -400,7 +400,7 @@ input.addEventListener('selectionchange', event => {
 input.select()
 ```
 
-- select()는 문자열 전체를 선택하고 undefined를 반환한다. 모바일에서는 새로 키보드를 열거나 포커스를 요청하지 않는다. type을 생략하거나 text로 지정한 입력을 지원한다. 다른 종류의 입력은 그대로 두고 입력이 아닌 객체로 호출하면 TypeError가 발생한다.
+- select()는 문자열 전체를 선택하고 undefined를 반환한다. 모바일에서는 새로 키보드를 열거나 포커스를 요청하지 않는다. [문자 선택을 지원하는 입력](#종류별-입력-선택)에 적용한다. 다른 종류의 입력은 그대로 두고 입력이 아닌 객체로 호출하면 TypeError가 발생한다.
 - 앱이 위치나 방향을 바꾸면 select와 selectionchange를 비동기로 받는다. 같은 범위와 방향을 다시 지정하면 알림이 늘지 않는다. 두 번 연달아 바꾸면 select는 두 번, 대기 중이던 selectionchange는 한 번 받을 수 있다.
 - 편집기에서 왼쪽 키로 커서만 움직이면 selectionchange가 온다. 다음 문자를 입력해 커서가 움직이면 input 뒤에 selectionchange가 온다. 편집기에서 범위를 펼치면 select도 온다.
 - 전체 선택에서 Chrome은 select를 먼저 보내고 두 모바일은 selectionchange를 먼저 보냈다. 두 이벤트의 상대 순서에 의존하지 않는다. 문서 전체의 선택이나 앱이 값 속성만 바꿨을 때의 알림은 여기서 다루지 않는다.
@@ -426,6 +426,32 @@ console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search Se
 
 불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
 
+## 종류별 입력 선택
+
+2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#입력-종류와-선택) · [Chrome과 모바일 V8 비교](../internal/evidence/u06-input-kinds-2027-01-01/README.md)
+
+모바일에서 직접 만든 일반 DOM 입력에는 다음 규칙을 적용한다. 이름은 ASCII 대소문자를 구분하지 않는다.
+
+| type | 선택과 범위 교체 |
+| --- | --- |
+| text, search, tel, password, url | 선택 위치와 방향을 읽고 쓰며 select(), setSelectionRange(), setRangeText()를 호출할 수 있다. |
+| 누락, 빈 문자열, 미등록 키워드 | text로 처리한다. 속성에 쓴 원래 문자열은 그대로 남는다. |
+| email, number, 날짜·시간, 파일, 체크 상자, 버튼 등 나머지 등록 종류 | 선택 위치와 방향을 읽으면 null이다. 선택 프로퍼티 대입과 두 범위 메서드는 InvalidStateError를 낸다. select()는 선택을 바꾸지 않는다. |
+
+```js
+const field = document.createElement('input')
+field.type = 'search'
+field.value = ' 서울 '
+field.setSelectionRange(1, 3, 'backward')
+field.type = 'tel' // 같은 문자열과 선택 방향을 유지한다.
+field.setRangeText('부산')
+field.type = 'url' // 현재 값은 '부산'이고 커서는 2에 있다.
+```
+
+url은 줄바꿈을 뺀 뒤 양 끝의 HTML 공백도 제거한다. 중간 공백과 줄 바꿈 없는 공백(U+00A0)은 남는다. 종류 변경으로 현재 값이 짧아지면 새 끝에 커서를 놓는다. 속성 원문과 defaultValue는 그대로다. [초기값과 현재 값](#한-줄-입력의-초기값과-현재-값)의 분리 여부는 복제 후에도 유지한다.
+
+앱 렌더러가 소유한 모바일 편집기는 계속 type을 생략하거나 text로 지정해야 한다. password는 일반 DOM의 값과 선택만 검증했다. 화면의 비밀번호 가림이나 OS 보안 입력 용도로 사용할 수 없다. URL 유효성 검사와 폼 전송도 이번 범위에서 제외한다.
+
 ## 한 줄 입력의 초기값과 현재 값
 
 2027-01-01 추가 · 0.1.0-draft · [모바일 문서의 값과 선택](../internal/0109-document-controls.md#현재-값과-초기값)
@@ -445,7 +471,7 @@ field.cloneNode().value // '새 이름'
 - 처음에는 초기값을 따라간다. 현재 값에서 줄바꿈을 제거하고 속성에는 원문을 남긴다.
 - 빈 문자열이나 같은 값이라도 직접 대입하거나 [선택한 글자를 바꾸면](#선택한-글자-바꾸기) 그 뒤부터 초기값을 바꾸거나 지워도 편집한 값을 유지한다. `value = null`은 비우고 `defaultValue = null`은 문자열 `"null"`을 저장한다.
 - 필수 입력 검사와 안내 문구는 현재 값을 사용한다. CSS의 `[value]`는 초기값 속성의 존재를 확인한다. 복제본은 두 값을 물려받고 선택 위치는 0부터 시작한다.
-- 모바일에서는 type을 생략하거나 text로 지정한 일반 DOM 입력을 대상으로 한다. 앱 렌더러 소유 입력에 직접 쓰면 거절된다. 제어 입력의 값을 바꾸려면 앱 상태를 갱신한다. 폼 초기화, 다른 종류의 값 변환과 실기기 입력은 [비교 범위](../internal/evidence/u06-input-default-value-2027-01-01/README.md)에 포함하지 않았다.
+- 모바일에서 [문자 선택이 가능한 일반 DOM 입력](#종류별-입력-선택)을 대상으로 한다. 앱 렌더러 소유 입력에 직접 쓰면 거절된다. 제어 입력의 값을 바꾸려면 앱 상태를 갱신한다. 폼 초기화, 다른 종류의 값 변환과 실기기 입력은 [비교 범위](../internal/evidence/u06-input-default-value-2027-01-01/README.md)에 포함하지 않았다.
 
 ## 선택한 글자 바꾸기
 
@@ -462,7 +488,7 @@ field.setRangeText('별') // 선택한 두 글자를 별로 바꿔 a별bc가 된
 
 위치는 UTF-16 코드 단위로 센다. 예제의 이모지는 두 칸이다. select는 새 글자를 선택하고 start와 end는 각각 새 글자의 앞과 뒤에 커서를 둔다. 기본값인 preserve는 원래 선택을 교체 길이에 맞춰 조정한다. 시작이 끝보다 크면 IndexSizeError가 발생한다.
 
-모바일에서는 type을 생략하거나 text로 지정한 HTML input을 지원한다. React 같은 렌더러가 관리하는 입력은 앱 상태에서 값을 바꾸고 필요할 때 [선택만 요청한다](#앱에서-선택-범위-지정).
+모바일에서는 [문자 선택이 가능한 HTML input](#종류별-입력-선택)을 지원한다. React 같은 렌더러가 관리하는 입력은 앱 상태에서 값을 바꾸고 필요할 때 [선택만 요청한다](#앱에서-선택-범위-지정).
 
 ## 앱에서 선택 범위 지정
 
@@ -478,7 +504,7 @@ field.setSelectionRange(1, 3)
 
 - 위치는 UTF-16 코드 단위다. 끝 위치에 있는 문자는 포함하지 않는다. 값을 벗어난 끝은 문자열 길이로 줄이고 시작이 끝보다 크면 끝에 커서를 둔다. (3, 1)은 위치 1에 커서를 놓는다.
 - 선택만 요청해도 기존 포커스가 유지되며 새로 포커스를 요청하지 않는다. 모바일에서 버튼을 터치하면 기존 동작에 따라 입력란이 포커스를 잃을 수 있다. 요청 자체는 onChange를 보내지 않는다.
-- 모바일은 type이 없거나 text인 HTML input을 지원한다. 두 위치가 필요하며 생략하면 TypeError, 다른 입력 종류이면 InvalidStateError가 발생한다. 선택 방향은 세 번째 인수로 지정할 수 있다. Android는 backward의 양끝을 뒤집어 전달하고 iOS는 문서 순서로 전달한다.
+- 모바일 앱의 편집기는 type이 없거나 text인 HTML input을 지원한다. 직접 만든 DOM 입력의 [종류별 범위](#종류별-입력-선택)는 더 넓다. 두 위치가 필요하며 생략하면 TypeError, 다른 입력 종류이면 InvalidStateError가 발생한다. 선택 방향은 세 번째 인수로 지정할 수 있다. Android는 backward의 양끝을 뒤집어 전달하고 iOS는 문서 순서로 전달한다.
 - [웹과 모바일에서 확인한 결과](../internal/evidence/u06-input-range-2026-12-30/README.md)는 React 문서 앱에서 수집했다. 웹은 브라우저의 입력란을 그대로 쓴다. [선택 조회](#한-줄-선택-읽기)는 요청 직후와 편집기 응답 이후를 구분한다.
 
 ## 한 줄 입력의 길이 제한

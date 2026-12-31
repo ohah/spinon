@@ -1,0 +1,29 @@
+1bddc722f · iOS 26.2 Simulator · --browser-apis
+cb94702aa5130dc422beb9a7897857372264d6773d8db2f480644082baae99bf
+error=InvalidStateError: 한 줄 텍스트 입력에서만 선택 범위를 지정할 수 있습니다
+
+1bddc722f · 입력 종류
+---- host::document::input_kind_tests::changing_to_url_trims_once_and_releases_only_the_removed_units stdout ----
+assertion `left == right` failed
+  left: [None, None, None]
+ right: [Some(1), Some(3), Some(0)]
+---- host::document::input_kind_tests::non_selectable_kinds_do_not_acquire_or_retain_positions stdout ----
+assertion `left == right` failed
+  left: [None, None, None]
+ right: [Some(0), Some(0), Some(0)]
+---- host::document::input_kind_tests::selection_kind_is_distinct_from_the_native_editor stdout ----
+assertion `left == right` failed: search
+  left: -2
+ right: 0
+---- host::document::input_kind_tests::trimmed_default_keeps_following_the_raw_attribute stdout ----
+assertion `left == right` failed
+  left: [32, 97, 98, 99, 9, 32]
+ right: [97, 98, 99]
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 853 filtered out; finished in 0.00s
+
+주소 값 보정 후 · 스타일 변경 판정 수정 전
+---- session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity stdout ----
+assertion `left == right` failed
+  left: Unchanged { generation: 2, from_document_revision: DocumentRevision(3) }
+ right: Full
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 854 filtered out; finished in 1.25s

@@ -174,7 +174,7 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 2027-01-01 추가 · 0.1.0-draft · [공개 예제](../api/html-observations.md#한-줄-입력의-초기값과-현재-값) · [실행 자료](evidence/u06-input-default-value-2027-01-01/README.md)
 
 - [입력 상태](../../crates/spinon-core/src/document/input.rs)는 HTML의 value 속성과 별도로 현재 값을 보관한다. 별도 값이 없을 때 초기값을 읽고 CR과 LF를 제외한다. 직접 대입한 빈 값도 보관한다. value에 null을 쓰면 빈 문자열이 된다. defaultValue는 DOMString으로 바꾸므로 null은 네 글자다. 앱 렌더러가 소유한 입력의 현재 값과 초기값을 DOM에서 바꿀 수 없다.
-- [조회 17](../../crates/spinon-runtime/src/host/document/query.rs)은 index 0일 때 현재 값과 함께 비트 1에 값 분리 방식인지, 비트 2에 현재 값과 초기값이 모두 없었는지를 담는다. index 1의 편집 중 플래그는 유지한다. index 2는 직접 대입한 값의 존재와 UTF-16 본문만 돌려준다. [복제](../../native/v8/src/spinon_dom_clone.inc)는 이 값과 속성을 한 묶음으로 복사한다. 현재 편집 중인 임시 관찰, 선택 요청과 앱 오류는 복사하지 않는다.
+- [조회 17](../../crates/spinon-runtime/src/host/document/query.rs)은 index 0일 때 현재 값과 함께 비트 1에 값 분리 방식인지, 비트 2에 현재 값과 초기값이 모두 없었는지를 담는다. index 1의 편집 중 플래그는 유지한다. index 2는 직접 대입한 값이 있으면 exists 1과 UTF-16 본문을 돌려준다. 직접 쓴 값이 없으면 exists 0이고 [주소에서 보정한 초기값](#입력-종류와-선택)일 때 value 1을 함께 보낸다. [복제](../../native/v8/src/spinon_dom_clone.inc)는 이 값과 속성을 한 묶음으로 복사한다. 현재 편집 중인 임시 관찰, 선택 요청과 앱 오류는 복사하지 않는다.
 - [변경 15](../../crates/spinon-runtime/src/host/document/batch.rs)는 위치 지정 없이 새 노드를 초기화하거나 일반 DOM 입력에 한 건만 대입한다. 선택 가능한 기존 입력에서는 같은 값일 때만 허용한다. 그 외 값과 선택은 [변경 13](#한-줄-범위-교체)으로 함께 처리한다. 속성과 현재 값은 UTF-16 보유량을 각각 차지한다. 거절된 묶음의 값과 선택, 문자열 비용은 공개하지 않는다.
 - 지원 범위는 한 줄 텍스트 입력이다. 값과 속성을 분리하는 다른 유형에서도 이 저장 방식을 쓰며, text에서 number로 바꿨다가 돌아오는 유효한 숫자 문자열 한 건을 확인했다. 종류별 문법과 기본값 보정, 속성이 곧 값인 종류로 전환할 때 기존 문자를 속성에 옮기는 규칙, 파일 입력, 폼 초기화는 별도 범위다. 일반 DOM 입력의 모바일 화면 표시 제한은 유지한다.
 
@@ -259,11 +259,21 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - 앱의 clearTimeout으로는 내부 작업을 취소할 수 없다. 작업 대기열이 가득 차면 오류를 보고한다. 이미 적용한 선택을 되돌리거나 누락된 알림을 재전송하지 않는다. 앱이 직접 만든 이벤트를 보내는 경우에는 신뢰 플래그를 부여하지 않는다.
 - 전체 선택 시 포커스 획득과 두 이벤트 사이의 상대 순서는 Chrome과 같다고 보장하지 않는다. 값 속성 변경만으로 생기는 선택, 문서 전체 Selection, 여러 줄 입력과 실기기는 이 범위에 포함하지 않는다.
 
+## 입력 종류와 선택
+
+2027-01-01 추가 · 0.1.0-draft · [사용 예](../api/html-observations.md#종류별-입력-선택) · [사전 판정](../../plan/u06-input-kinds.md) · [실행 자료](evidence/u06-input-kinds-2027-01-01/README.md)
+
+- [코어](../../crates/spinon-core/src/document/input.rs)는 HTML input의 이름공간이 없는 type을 판정한다. supports_input_selection은 text와 search, tel, password, url, 생략과 미등록 키워드에서 참이다. is_text_input은 생략과 text에서만 참이다. [문서 소유자](../../crates/spinon-runtime/src/host/document/selection.rs)가 일반 DOM일 때만 앞의 범위를 허용한다. 렌더러 입력은 읽기와 변경 모두 뒤의 제한을 적용한다. JS의 공개 type 접근자를 가려도 판정은 달라지지 않는다.
+- [범위 교체](#한-줄-범위-교체)와 값 대입에서 인수 변환이 끝난 뒤 현재 종류를 읽는다. url은 CR·LF를 제외하고 양 끝의 탭, 폼 피드, 공백을 제거한다. 위치 이동량은 원래 교체 문자열의 UTF-16 길이로 계산하고 최종 문자열 안으로 제한한다. 변경 13과 15는 보정을 마친 값을 받는다. 주소에 양 끝 공백이 남은 명령은 거절한다.
+- 선택 가능한 종류끼리 바꾸면 일반 DOM에서 마지막 선택을 유지한다. 주소 보정으로 길이가 줄면 끝으로 옮기고 방향을 none으로 바꾼다. 선택할 수 없는 종류를 거치면 다음 선택은 0부터 시작한다. 문자 종류 전환과 값 대입이 같은 내부 묶음에 섞인 경우와 다른 종류의 값 변환 전반은 이 규칙의 비교 범위 밖이다.
+- 직접 쓴 값이 있으면 공백을 제외한 만큼 보유량을 줄인다. [묶음 작성](../../crates/spinon-runtime/src/host/document/batch.rs) 중에 계산하고 실패하면 기존 비용을 유지한다. 초기값을 따를 때는 별도 문자열을 저장하지 않는다. URL 보정 여부를 기록해 종류를 되돌려도 현재 값은 유지하고 초기값을 다시 쓰면 그 원문으로 갱신한다.
+- [복제](../../native/v8/src/spinon_dom_clone.inc)는 초기값을 따르는 보정 상태를 복사할 때 같은 묶음 안에서 필요하면 type을 url로 설정하고 복원한다. 이때 추가한 명령과 문자열도 기존 한도에 포함한다. 속성 값이 그대로여도 이 보정 상태가 달라지면 [스타일](../../crates/spinon-runtime/src/session/ua_cascade/invalidation.rs)을 다시 계산한다. url의 안내 문구는 현재 값으로 판정하며 URL 형식 검사는 제공하지 않는다.
+
 ## 한 줄 범위 교체
 
 2026-12-31 추가 · 0.1.0-draft · [비교 기준](../../plan/u06-range-text.md) · [사용 예](../api/html-observations.md#선택한-글자-바꾸기) · [검증 기록](evidence/u06-range-text-2026-12-31/README.md)
 
-- [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)의 일반 HTML input은 type이 없거나 text일 때 setRangeText를 지원한다. 문자열 하나만 넘기면 현재 선택을 교체한다. 시작과 끝을 명시하면 unsigned long으로 변환한 다음 두 위치를 비교한다. 역순이면 IndexSizeError다. 그 다음 기존 값의 UTF-16 길이로 각각 제한한다. 인수 변환 중 일어난 값과 선택 변경은 변환이 끝난 시점에 읽는다.
+- [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)의 일반 HTML input은 [문자 선택을 허용하는 종류](#입력-종류와-선택)에서 setRangeText를 지원한다. 문자열 하나만 넘기면 현재 선택을 교체한다. 시작과 끝을 명시하면 unsigned long으로 변환한 다음 두 위치를 비교한다. 역순이면 IndexSizeError다. 그 다음 기존 값의 UTF-16 길이로 각각 제한한다. 인수 변환 중 일어난 값과 선택 변경은 변환이 끝난 시점에 읽는다.
 - 인수가 없거나 둘이면 TypeError다. 네 번째 인수는 select, start, end, preserve만 허용한다. 다른 문자열이면 TypeError다. 입력 종류가 지원 범위를 벗어나면 위치의 대소 관계를 확인하기 전에 InvalidStateError를 낸다. 성공하면 undefined를 반환한다.
 - preserve에서는 교체 시작 이하의 위치는 그대로 둔다. 교체 끝보다 뒤에 있는 위치는 길이 차이만큼 옮긴다. 두 경계 사이와 교체 끝에 있던 시작점은 교체 시작으로, 끝점은 새 끝으로 옮긴다. 새 끝과 이동량은 교체 문자열 원래 길이로 계산한다. 결과값에서 CR과 LF를 제거하고 최종 위치를 그 길이 안으로 줄인다. 교체 뒤 방향은 none이다.
 - value 프로퍼티에 쓸 때는 CR과 LF를 뺀 뒤 현재 값과 다르면 커서를 새 끝에 둔다. 이미 저장된 값과 같으면 기존 선택을 유지한다. 최초의 빈 문자열 대입과 같은 값의 반복 대입을 구분한다. 선택이 달라졌을 때만 [알림](#선택-변경-알림)을 예약한다. 직접 대입은 selectionchange를, 범위 교체는 select와 selectionchange를 요청한다. 이 경로에서는 사용자 편집 이벤트를 만들지 않는다.
@@ -277,7 +287,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [V8 변경 경계](../../native/v8/include/spinon_v8.h)에서 kind 9는 DOM이 한 건으로 보낸 경우만 허용한다. node_id는 외부 노드 키, parent_id와 before_id는 음수가 아닌 UTF-16 시작·끝 위치다. 방향은 name에 forward, backward 또는 none으로 보낸다. JS는 32비트 부호 있는 정수의 상한으로 먼저 줄인다. 문서가 허용하는 입력 길이는 이보다 작다.
 - [편집 요청 처리](../../crates/spinon-runtime/src/host/document/callback.rs)는 현재 노드 소유자의 선택 명령 하나만 만든다. 렌더러가 소유한 입력에도 적용할 수 있다. 다른 변경과 섞거나 알 수 없는 키, 잘못된 방향 또는 다른 요소를 지정하면 거부한다. [코어](../../crates/spinon-core/src/document/mutation.rs)는 문자열 길이에 맞춰 범위를 줄이고, 요청 전 문서 번호를 함께 저장한다. 같은 위치를 다시 요청해도 번호가 달라진다. 일반 DOM 속성과 복제 목록에는 선택이 나타나지 않는다.
 - [편집기 정보](../../crates/spinon-ffi/src/runtime_gpu/ffi/controls.rs)의 selection에는 revision의 10진 문자열과 start, end, backward를 넣는다. [Android](../../packages/cli/native/SpinonActivity.java)와 [iOS](../../packages/cli/native/ios.mm)는 같은 편집기에 적용한 번호를 기억한다. 사용자가 선택을 옮긴 뒤 다른 문단이 바뀌어도 같은 번호를 다시 적용하지 않는다. 새 편집기에서는 현재 노드의 요청을 읽는다. 다른 노드의 요청을 복사하지 않는다.
-- value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. UI 스레드에 대한 동기 조회와 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
+- 렌더러 입력의 value나 type 속성이 달라지거나 제거되면 기존 요청을 지운다. 값을 바꾼 뒤 새로 요청하면 값을 반영하고 선택한다. 조합 중에는 적용을 보류하고 [조합 종료](#조합-종료) 시 아직 유효한 마지막 응답을 사용한다. Android는 뒤로 선택한 방향을 보존한다. UIKit의 selectedTextRange에는 문서 순서로 양끝을 넘긴다. UI 스레드에 대한 동기 조회와 모바일의 결합 문자 내부 위치 보정 및 다중 행은 확인 범위 밖이다.
 
 ## 선택과 화면 이동
 

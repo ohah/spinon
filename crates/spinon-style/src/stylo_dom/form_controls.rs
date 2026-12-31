@@ -223,8 +223,15 @@ impl<'a> StyloElement<'a> {
         {
             return edit.value_is_empty;
         }
-        if let Some(value) = self.host_element().and_then(|el| el.edited_input_value()) {
-            return value.code_units().is_empty();
+        if let Some(el) = self.host_element() {
+            if let Some(value) = el.edited_input_value() {
+                return value.code_units().is_empty();
+            }
+            if el.has_trimmed_input_default() {
+                return el
+                    .current_input_value()
+                    .is_some_and(|value| value.is_empty());
+            }
         }
         let value = self.html_attribute("value").unwrap_or_default();
         value.bytes().all(|ch| matches!(ch, b'\n' | b'\r'))

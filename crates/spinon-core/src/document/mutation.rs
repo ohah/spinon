@@ -65,6 +65,7 @@ pub(super) fn apply_operation(
                         states: BTreeSet::new(),
                         selection: None,
                         input_value: None,
+                        trimmed_input_default: false,
                         custom_validity: None,
                         stylesheet: None,
                     }),
@@ -140,7 +141,10 @@ pub(super) fn apply_operation(
                             element.attribute_order.push(name.clone());
                         }
                     }
-                    if changed {
+                    // URL에서 넘어온 값은 원문을 그대로 재지정해도 다시 초기값을 따른다.
+                    if changed
+                        || (element.has_trimmed_input_default() && name.local_name() == "value")
+                    {
                         element.changed_input_attribute(name);
                     }
                     Ok(())
