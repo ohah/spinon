@@ -1,0 +1,8 @@
+{"entry":"dom","mode":"open","code":null,"reason":"SIGTERM","actions":["open"],"remaining":1,"saved":false}
+{"entry":"dom","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval"],"remaining":1,"saved":false}
+{"entry":"css-diagnostics","mode":"open","code":null,"reason":"SIGTERM","actions":["open"],"remaining":1,"saved":false}
+{"entry":"css-diagnostics","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval"],"remaining":1,"saved":false}
+{"entry":"dom","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","eval","close","open","eval","eval","eval","close","open","eval","eval","eval","close"],"remaining":0,"saved":true}
+{"entry":"dom","mode":"double","code":1,"reason":null,"actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"dom","mode":"bad-list","code":1,"reason":null,"actions":["open","eval","eval","eval","close","open","eval","eval","eval","close","open","eval","eval","eval","close"],"remaining":0,"saved":true}
+{"entry":"dom","mode":"retry","code":1,"reason":null,"actions":["open","eval","eval","eval","close","open","close"],"remaining":1,"saved":true}

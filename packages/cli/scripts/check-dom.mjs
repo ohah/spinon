@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {changeData,dataMarkup,dataTemplate} from './dom/data-input.mjs';
 import {isContainerInput,containerTemplate,containerMarkup} from './dom/container-input.mjs';
 import {execFileSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
+import {blankBrowser} from './blank-browser.mjs';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -41,29 +41,25 @@ function checkNames(checks) {
   assert.ok(checks.length);
   assert.equal(new Set(checks.map(row=>row[0])).size,checks.length,'비교 항목의 이름이 중복되었습니다');
 }
-function collect(scale) {
-  // 한 배율의 종료 처리가 다음 Chrome의 제어 소켓을 지우지 않게 세션 이름을 분리한다.
-  const session='dom-'+randomUUID();
-  const agent=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',session,...args],opts);
-  try {
-    const flags=layout?['--args','--force-device-scale-factor='+scale]:[];
-    agent(...flags,'open','about:blank');
+async function collect(scale) {
+  const result=await blankBrowser('dom',layout?scale:undefined,async evaluate=>{
     const html=image?'<style>'+css+'</style>'+imageMarkup:names?'<style>'+css+'</style>'+namesMarkup:kind==='displays'?'<style>'+css+'</style>'+displayMarkup:dataset?'<style>'+css+'</style>'+dataMarkup:nested?'<style>'+css+'</style>'+containerMarkup(kind):layout?'<style>'+css+'</style><main id="app"><div class="page"><div id="box" class="start"></div><div id="hidden"></div><div id="empty"></div></div></main>':'<main id="app"><div></div></main>';
     // about:blank의 기본 호환 모드에서는 클래스와 ID가 대소문자를 무시한다.
     const markup=JSON.stringify('<!doctype html>'+(inline?html.replace('id="box"','id="box" style="height:44px"'):html));
-    const mode=agent('eval','document.open();document.write('+markup+');document.close();document.compatMode');
-    assert.equal(JSON.parse(mode),'CSS1Compat');
+    const mode=await evaluate('document.open();document.write('+markup+');document.close();document.compatMode');
+    assert.equal(mode,'CSS1Compat');
     const change=image?changeImage:names?changeNames:dataset?changeData:inline?'next=>document.getElementById("box").style.height=next?"68px":"44px"':'next=>document.getElementById("box").className=next?"next":"start"';
     const code=layout?'(async()=>{'+source+'\nconst result=await compareDom('+change+');return {browser:navigator.userAgent,checks:result.checks};})()':'(async()=>{'+source+'\nconst result=compareDom();await new Promise(done=>setTimeout(done,20));result.later();return {browser:navigator.userAgent,checks:result.checks};})()';
-    const reference=JSON.parse(agent('eval',code));
+    const reference=await evaluate(code);
     checkNames(reference.checks);
     if(layout) {
-      reference.scale=JSON.parse(agent('eval','devicePixelRatio'));
+      reference.scale=await evaluate('devicePixelRatio');
       assert.equal(reference.scale,scale);
     }
-    save(scale===1?'chrome':'chrome-'+scale,reference);
     return reference;
-  } finally {agent('close');}
+  });
+  save(scale===1?'chrome':'chrome-'+scale,result);
+  return result;
 }
 // 묶음 포인터 조회는 보안 컨텍스트에서만 보인다. 앱을 싣지 않은 루프백 페이지에서 수집한다.
 async function collectInputs(){
@@ -79,8 +75,8 @@ async function collectInputs(){
     return reference;
   } finally {page.close();}
 }
-const base=kind==='inputs'?await collectInputs():collect(1);
-const references=layout?{web:base,android:collect(2.625),ios:collect(3)}:null;
+const base=kind==='inputs'?await collectInputs():await collect(1);
+const references=layout?{web:base,android:await collect(2.625),ios:await collect(3)}:null;
 writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx'}));
 writeFileSync(join(app,'App.css'),css);
 const raw=readFileSync(new URL(kind==='aria'?'./dom/aria.jsx':inline?'./dom/inline.jsx':layout?'./dom/layout.jsx':'./dom/compare.jsx',import.meta.url),'utf8');

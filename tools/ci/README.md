@@ -23,6 +23,7 @@ mise exec -- bun run test:ci
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [웹 기록 저장과 라우터](../../spec/internal/evidence/u10-history-write-2026-12-31/README.md) | Node에서 쓰기 취소, 중첩 이동, 기록 소유권과 복귀, 메모리 기록과 Svelte 구독·링크를 검사한다. 실제 Chrome의 navigate 취소는 별도 실행한다. |
+| [빈 문서의 브라우저 종료](../../spec/internal/evidence/d06-blank-browser-2026-12-31/README.md) | DOM 배율과 CSS 진단 수집을 중단하면 전용 Chrome만 닫고 목록에서 사라졌는지 검사한다. CI는 명령 기록기를 사용한다. 로컬 Chrome은 `node packages/cli/test/blank-close.test.mjs --chrome`으로 확인한다. |
 | [입력 기준 수집기 종료](../../spec/internal/evidence/d06-input-close-2026-12-31/README.md) | 두 기준의 정상 저장, 기존 파일 보존과 열기 응답 대기 중 종료를 명령 기록기로 검사한다. 로컬에서는 `node packages/cli/test/input-close.test.mjs --chrome`으로 실제 세션 종료와 기존 Chrome 출력 일치를 확인한다. |
 | [Chrome 종료 재확인과 문자열 보존](../../spec/internal/evidence/d06-record-retry-2026-12-31/README.md) | 두 종료 검사에서 전용 세션의 재시도와 원래 오류, 짝 없는 서로게이트의 전달을 확인한다. |
 | [기본 카운터·제목·폭 변경·버튼 이름](../../spec/internal/evidence/d06-example-browsers-2026-12-31/README.md) | 전용 브라우저의 열기와 동작 중 신호, 동작과 종료 실패, 이전 버튼 이름 수집기의 지문을 확인한다. CI는 명령 기록기를 쓰고 실제 Chrome 중단 검사는 로컬에서 실행한다. |

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
-import {execFileSync,spawnSync} from 'node:child_process';
+import {blankBrowser} from './blank-browser.mjs';
+import {spawnSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -37,19 +37,14 @@ function expected(name,profile){
   }
 }
 function browser(){
-  const {PATH,HOME,USER,TMPDIR}=process.env;
-  const name='sc-diag-'+randomUUID();
-  const run=(...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',['--session',name,...args],
-    {env:{PATH,HOME,USER,TMPDIR},timeout:30000,encoding:'utf8'});
-  try {
-    run('open','about:blank');
+  return blankBrowser('sc-diag',undefined,evaluate=>{
     const values=['unsupported-sticky.css','supported.css'].map(file=>readFileSync(join(fixtures,file),'utf8'));
-    return JSON.parse(run('eval','({version:navigator.userAgent,styles:'+JSON.stringify(values)+
+    return evaluate('({version:navigator.userAgent,styles:'+JSON.stringify(values)+
       '.map(css=>{const el=document.body.appendChild(document.createElement("div"));'+
-      'el.style.cssText=css;const s=getComputedStyle(el);return [s.position,s.top,s.display];})})'));
-  } finally {run('close');}
+      'el.style.cssText=css;const s=getComputedStyle(el);return [s.position,s.top,s.display];})})');
+  });
 }
-function collect(){
+async function collect(){
   const rows=[];
   for(const [platform,profile] of targets)for(const file of Object.keys(files)){
     const result=spawnSync(process.execPath,[cli,'check-css','--file',join(fixtures,file),
@@ -60,13 +55,13 @@ function collect(){
     rows.push({exit:result.status,response:JSON.parse(result.stdout)});
   }
   return {scenario:'SC-DIAG-001',version:'0.1.0-draft',node:process.versions.node,
-    fixtures:digest(hashList),browser:browser(),rows};
+    fixtures:digest(hashList),browser:await browser(),rows};
 }
 if(!verify)mkdirSync(output,{mode:0o700});
 let previous;
 for(const name of ['first','second']){
   const path=join(output,name+'.json');
-  if(!verify)writeFileSync(path,JSON.stringify(collect(),null,2)+'\n',{flag:'wx'});
+  if(!verify)writeFileSync(path,JSON.stringify(await collect(),null,2)+'\n',{flag:'wx'});
   const input=JSON.parse(readFileSync(path,'utf8'));
   assert.equal(input.fixtures,digest(hashList));
   assert.equal(input.scenario,'SC-DIAG-001');
