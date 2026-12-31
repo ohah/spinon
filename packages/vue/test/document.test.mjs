@@ -199,6 +199,33 @@ test('읽기 전용의 빈 속성과 해제를 실제 입력 처리기에 반영
   root.unmount();
 });
 
+test('필수 입력에 빈 값 이외의 문자열을 전달하거나 다른 요소에 쓰면 거절한다',()=>{
+  for(const [tag,required] of [['input','false'],['input','true'],['button','']]){
+    const {root,batches}=fixture();
+    assert.throws(()=>root.mount({render:()=>h(tag,{required})}),TypeError);
+    assert.deepEqual(batches,[]);
+  }
+});
+
+test('필수 입력은 속성을 제거하고 복원해도 편집을 유지한다',async()=>{
+  const {root,batches,dispatch}=fixture();
+  const needed=ref(''), values=[];
+  root.mount({render:()=>h('input',{required:needed.value,onInput:e=>values.push(e.target.value)})});
+  const change=v=>{needed.value=v;};
+  const op=batches[0].find(v=>v.name==='required');
+  assert.deepEqual(op,{type:'setAttribute',node:1,name:'required',value:''});
+  change(false);
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'removeAttribute',node:1,name:'required'}]);
+  change(true);
+  await root.flush();
+  assert.deepEqual(batches[2],[op]);
+  dispatch(1,'7');
+  await root.flush();
+  assert.deepEqual(values,['7']);
+  root.unmount();
+});
+
 test('입력 길이 제한을 0으로 설정하고 해제해도 긴 앱 값과 같은 입력을 유지한다',async()=>{
   const {root,batches}=fixture();
   const limit=ref('003');

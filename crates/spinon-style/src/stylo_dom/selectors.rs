@@ -150,6 +150,8 @@ impl SelectorsElement for StyloElement<'_> {
                     && !self.has_state(stylo_dom::ElementState::DISABLED)
                     && !self.is_disabled()
             }
+            NonTSPseudoClass::Required => self.required_state() == Some(true),
+            NonTSPseudoClass::Optional => self.required_state() == Some(false),
             NonTSPseudoClass::ReadOnly => !self.is_read_write(),
             NonTSPseudoClass::ReadWrite => self.is_read_write(),
             NonTSPseudoClass::PlaceholderShown => self.placeholder_shown(),

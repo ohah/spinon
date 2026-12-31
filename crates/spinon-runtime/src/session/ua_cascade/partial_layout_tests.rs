@@ -6,6 +6,7 @@ mod editor_focus;
 mod filtered_position;
 mod grid_implicit;
 mod grid_repeat;
+mod required;
 mod tap;
 
 const HTML: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>

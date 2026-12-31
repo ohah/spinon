@@ -9,7 +9,7 @@ function visible(node) {
     const props = Object.create(null);
     for (const [key, value] of Object.entries(node.props)) {
       if (key === 'class') props.className = value;
-      else if ((key === 'disabled' || key === 'readonly') && value === '') props[key] = true;
+      else if ((key === 'disabled' || key === 'readonly' || key === 'required') && value === '') props[key] = true;
       else if (key === 'onInput' && node.type === 'input') props.onChange = value;
       else if (key === 'className' || key === 'onChange' || key === 'children') {
         throw new TypeError('지원하지 않는 Vue 속성 ' + key);

@@ -99,6 +99,28 @@ impl<'a> StyloElement<'a> {
         }
     }
 
+    // HTML 버튼과 필수 조건을 지원하지 않는 입력도 :optional에는 해당한다.
+    // 읽기 전용과 비활성 여부는 필수 속성의 적용 여부를 바꾸지 않는다.
+    pub(super) fn required_state(self) -> Option<bool> {
+        if self.is_html_button() {
+            return Some(false);
+        }
+        if self.is_html("input") {
+            let kind = self.html_attribute("type").unwrap_or_default();
+            if [
+                "hidden", "range", "color", "button", "submit", "reset", "image",
+            ]
+            .iter()
+            .any(|name| kind.eq_ignore_ascii_case(name))
+            {
+                return Some(false);
+            }
+        } else if !self.is_html("select") && !self.is_html("textarea") {
+            return None;
+        }
+        Some(self.html_attribute("required").is_some())
+    }
+
     pub(super) fn is_read_write(self) -> bool {
         if self.is_html("input") || self.is_html("textarea") {
             return !self.has_state(stylo_dom::ElementState::DISABLED)

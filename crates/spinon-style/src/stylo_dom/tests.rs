@@ -1,5 +1,6 @@
 mod editability;
 mod name_matching;
+mod required;
 
 use selectors::Element;
 use selectors::matching::{

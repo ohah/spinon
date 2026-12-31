@@ -79,9 +79,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,14);
-  assert.equal(keys.files,3693);
-  assert.equal(keys.checks,17);
+  assert.equal(keys.paths.length,15);
+  assert.equal(keys.files,3965);
+  assert.equal(keys.checks,18);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
   assert.equal(dom.paths.length,13);
@@ -103,9 +103,9 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,105);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12672);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),187);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,106);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),12944);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),188);
 });
 
 test('빠진 자료와 실패한 검사기는 판정을 지우고 독립된 검사는 계속한다',t=>{
@@ -971,6 +971,37 @@ test('탭 복원 기록과 파일 해시가 맞아도 다른 배경색을 표시
   assert.equal(result.status,1);
   assert.match(result.stderr,/before-react-vite-android\/again 표시 복원/);
   assert.equal(result.stdout,'');
+});
+
+test('필수 속성과 선택자, 제출 여부와 독립적인 필수 표시를 대조한다',t=>{
+  checkInputRecords(t,'spec/internal/evidence/c20-required-2026-12-31',
+    'packages/cli/scripts/required/verify.mjs',272,[
+      ['chrome',r=>r.rows['type=hidden'][1]='101'],
+      ['react-vite-web/ready',r=>r.matches[1]=true],
+      ['react-vite-web/locked',r=>r.matches[0]=false],
+      ['react-vite-android/disabled',r=>r.tree.find(x=>x.label==='Code').enabled=true],
+      ['react-vite-ios/restored',label('State','101','010')],
+      ['vue-vite-android/build',r=>r.device.app='dev.spinon.preview.p0000000000000000'],
+      ['vue-rspack-ios/needed',r=>r.tree.find(x=>x.label==='Code').value=''],
+      ['svelte-rspack-ios/done',label('State','010','101')],
+    ]);
+});
+
+test('필수 입력의 상태와 지문이 맞아도 앞 단계의 배경색이 남으면 거부한다',t=>{
+  const dir=workspace(t);
+  cpSync(join(root,'spec/internal/evidence/c20-required-2026-12-31'),dir,{recursive:true});
+  const folder=join(dir,'react-vite-android');
+  const file=join(folder,'disabled.json');
+  const row=JSON.parse(readFileSync(file));
+  const other=JSON.parse(readFileSync(join(folder,'locked.json')));
+  writeFileSync(join(folder,'disabled.png'),readFileSync(join(folder,'locked.png')));
+  row.png=other.png;
+  writeFileSync(file,JSON.stringify(row));
+  const result=spawnSync(process.execPath,['packages/cli/scripts/required/verify.mjs',dir],
+    {cwd:root,encoding:'utf8',timeout:30000});
+  assert.ifError(result.error);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/react-vite-android\/disabled 표시 영역 Edit/);
 });
 
 test('읽기 전용, 비활성, 안내 문구 복원과 편집 중 조회가 다르면 거부한다',t=>{

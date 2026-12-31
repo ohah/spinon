@@ -1,0 +1,41 @@
+{
+  "framework": "vue",
+  "bundler": "rspack",
+  "platform": "ios",
+  "inputs": {
+    "spinon.json": "03c6aba50ff3a121a7c91b8b83cf3189793b775bbdb7ab6e24e96d27844e14f1",
+    "App.vue": "e0d84a76897ec1231163fd3479c50154060952e4e9915e26ba5e43bd5a3c5e00",
+    "trace.js": "9abb452a14a6449025e9f07f0c9ce7d2a9ea1561ba1134d0d5893fa977506dbf",
+    "App.css": "e0b817515a7ea981b107f5cce05fe65d7763df949bc92cdb7ee13459b0d321d7"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 365279,
+      "sha256": "779dfdfd47090b2e736ff08c7d925c14bff0d171989d99cac503f79e41d0f611"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 496148,
+      "sha256": "1c59f27cb43efbe4311ecc14f780782bd3786b972b5389ac7205545c246d7243"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 996,
+      "sha256": "1e44626ecbc869439928a2ce00c4fdb55b2872e4494df7081092347dd023f25d"
+    }
+  ],
+  "binary": "d3c0a5f5afb63e8707560b598c5f89cc0ae0dac8acebde061d865c28b585d8a8",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.pbce3aef3172d018b"
+  }
+}

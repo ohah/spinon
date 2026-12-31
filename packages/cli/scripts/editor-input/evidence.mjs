@@ -137,7 +137,7 @@ export function inputEvidence(sources,location,mode){
       const text=read(name+'.png.txt');
       assert.equal(digest(text),row.snapshot);
       for(const [i,label] of labels.entries()){
-        const role=i>0&&i<=fields.length?'textbox':mode==='eligibility'&&i===2?'button':'StaticText';
+        const role=i>0&&i<=fields.length?'textbox':(mode==='eligibility'||mode==='required')&&i===2?'button':'StaticText';
         assert.ok(text.includes(role+' "'+label+'"'));
       }
     }else assert.equal(row.snapshot,undefined);

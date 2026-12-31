@@ -1,0 +1,12 @@
+- main [ref=e1] clickable [onclick]
+  - paragraph
+    - StaticText "Check"
+  - textbox "Code" [disabled, required, ref=e2]: 7
+    - StaticText "7"
+  - button "Next" [ref=e3]
+  - paragraph
+    - StaticText "Rule"
+  - paragraph
+    - StaticText "Edit"
+  - paragraph
+    - StaticText "State 3 101"

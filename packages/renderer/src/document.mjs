@@ -1,6 +1,6 @@
 const html = 'http://www.w3.org/1999/xhtml';
 const fields = new Map([
-  ['div', ['dir']], ['button', ['disabled', 'name']], ['span', []], ['input', ['type', 'value', 'disabled', 'placeholder', 'name']],
+  ['div', ['dir']], ['button', ['disabled', 'name']], ['span', []], ['input', ['type', 'value', 'disabled', 'required', 'placeholder', 'name']],
   ['img', ['src', 'alt', 'width', 'height']], ['p', ['dir']], ['a', ['href']], ['ul', []], ['li', []],
 ]);
 
@@ -155,8 +155,8 @@ export function attributes(type, props, sourceAttribute) {
     if (value == null) continue;
     if (type === 'img' && (key === 'width' || key === 'height') && Number.isFinite(value)) {
       attrs.set(key, String(value));
-    } else if (key === 'disabled') {
-      if (typeof value !== 'boolean') throw new TypeError('disabled는 불리언이어야 합니다');
+    } else if (key === 'disabled' || key === 'required') {
+      if (typeof value !== 'boolean') throw new TypeError(key + '는 불리언이어야 합니다');
       if (value) attrs.set(key, '');
     } else {
       if (typeof value !== 'string') throw new TypeError(key + '에는 문자열이 필요합니다');

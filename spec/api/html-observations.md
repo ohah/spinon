@@ -85,6 +85,29 @@ document.addEventListener('focusin', event => {
 - `querySelectorAll()`로 저장한 결과의 항목은 이동 전 상태를 유지한다. 현재 상태는 다시 검색하거나 `matches()`로 확인한다. 잘못된 문법은 [선택자 조회 규칙](../internal/0140-selectors.md)에 따라 거부한다.
 - 한 줄 입력에서 관찰한 결과다. 버튼의 포커스 표시, 하드웨어 키보드의 이동 순서, 실기기에서 기본 강조선이 같은지는 확인하지 않았다.
 
+## 필수 입력과 선택 입력
+
+2026-12-31 · 0.1.0-draft · [폼 요소 판정](../internal/0109-document-controls.md#필수-여부와-선택자) · [세 프레임워크 비교](../internal/evidence/c20-required-2026-12-31/README.md)
+
+한 줄 입력에 반드시 값을 받아야 한다는 표시를 붙이려면 required를 켠다. 상태에 따라 안내 문구의 색을 바꾸거나 앱 코드에서 확인할 수 있다.
+
+```jsx
+<div>
+  <input type="text" aria-label="참가 코드" required={needsCode} value={code}
+    onChange={event => setCode(event.target.value)} />
+  <p className="hint">참가 코드</p>
+</div>
+```
+
+```css
+input:required ~ .hint { color: #983b00; }
+input:optional ~ .hint { color: #294969; }
+```
+
+- React에서는 불리언을 전달한다. Vue와 Svelte에서는 값 없이 적은 required도 참이다. false, null, undefined는 속성을 제거한다. 모바일 문서 앱에서 문자열 "false"를 전달하거나 버튼에 required를 넘기면 TypeError가 발생한다.
+- 입력에 값이 있거나 읽기 전용 또는 비활성 상태여도 필수 여부는 유지된다. 현재 상태는 `field.required` 또는 `field.matches(':required')`로 읽는다. 속성을 직접 지정할 때 `setAttribute('required', 'false')`는 속성이 있으므로 참이다.
+- 모바일 앱에서 빈 값으로 다음 단계로 이동하지 못하게 하려면 처리기에서 값을 확인한다. 자동 제출 차단과 브라우저의 유효성 안내창은 제공하지 않는다.
+
 ## 편집 가능 여부와 안내 문구
 
 2026-12-30 · 0.1.0-draft · [입력 처리 규칙](../internal/0109-document-controls.md#편집-가능-여부와-안내-문구) · [화면과 조회 결과](../internal/evidence/c20-editor-eligibility-2026-12-30/README.md)
@@ -329,7 +352,7 @@ iOS에서 inputMode를 search로 설정하면 기본적으로 이동 키가 있�
 </button>
 ```
 
-[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href는 문자열이다. disabled는 불리언이다. button과 a의 onClick은 [모바일 화면에서 승인한 클릭](../internal/0144-button-click.md#내부-링크와-처리기-인자)의 Event를 받는다. 숫자 ID만 전달한 경우 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
+[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href는 문자열이다. disabled와 [한 줄 입력의 required](#필수-입력과-선택-입력)는 불리언이다. button과 a의 onClick은 [모바일 화면에서 승인한 클릭](../internal/0144-button-click.md#내부-링크와-처리기-인자)의 Event를 받는다. 숫자 ID만 전달한 경우 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
 
 모바일에서 허용하지 않은 이름·값 형식, input·img의 자식, 잘못된 처리기는 TypeError로 보고한다. 렌더러 검증이나 문서 확정이 실패한 루트는 새로 시작한다. [구현](../../packages/react/src/document.mjs) · [오류와 수명 검사](../../packages/react/test/document.test.mjs) · [재실행 명령](../internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)
 

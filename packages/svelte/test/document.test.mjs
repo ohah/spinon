@@ -15,6 +15,8 @@ const variants = {
   </script><a id="visit" href="/" onclick={receive}>{status}</a>`,
   click:'<script>let {receive}=$props();</script><a href="/" onclick={receive}>링크</a>',
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
+  requiredStatic:'<input required/>',
+  required:'<script>let needed=$state(true);let value=$state("");export function change(v){needed=v}</script><input {value} required={needed} oninput={e=>value=e.target.value}/>',
   limited:'<script>let limit=$state("003");export function change(v){limit=v}</script><input value="A💙다" maxlength={limit}/>',
   mode:'<script>let mode=$state("email");export function change(v){mode=v}</script><input value="A73" inputmode={mode}/>',
   enter:'<script>let mode=$state("send");export function change(v){mode=v}</script><input value="A73" enterkeyhint={mode}/>',
@@ -242,6 +244,30 @@ test('컴파일한 읽기 전용 입력에서 해제한 동안만 이벤트를 �
   dispatch(1,'잠금');
   await root.flush();
   assert.equal(batches.length,4);
+  await root.unmount();
+});
+
+test('값 없이 적은 필수 입력 속성은 빈 문자열로 반영한다',async()=>{
+  const {root,batches}=fixture();
+  root.mount(examples.requiredStatic);
+  assert.ok(batches[0].some(op=>op.name==='required'&&op.value===''));
+  await root.unmount();
+});
+
+test('필수 입력은 속성을 제거하고 복원해도 편집을 유지한다',async()=>{
+  const {root,batches,dispatch}=fixture();
+  const {change}=root.mount(examples.required);
+  const op=batches[0].find(v=>v.name==='required');
+  assert.deepEqual(op,{type:'setAttribute',node:1,name:'required',value:''});
+  change(false);
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'removeAttribute',node:1,name:'required'}]);
+  change(true);
+  await root.flush();
+  assert.deepEqual(batches[2],[op]);
+  dispatch(1,'7');
+  await root.flush();
+  assert.deepEqual(batches[3],[{type:'setAttribute',node:1,name:'value',value:'7'}]);
   await root.unmount();
 });
 

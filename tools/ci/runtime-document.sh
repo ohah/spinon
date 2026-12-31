@@ -4,10 +4,11 @@ set -eu
 
 focus=session::ua_cascade::partial_layout_tests::editor_focus::focus_updates_ancestor_and_sibling_without_reusing_the_previous_style_or_layout
 position=session::ua_cascade::partial_layout_tests::filtered_position::filtered_child_positions_follow_sibling_changes_in_queries_and_layout
+required=session::ua_cascade::partial_layout_tests::required::required_updates_queries_and_sibling_width_after_attribute_changes
 tap=session::ua_cascade::partial_layout_tests::tap::tap_replaces_layout_and_restores_it_without_a_document_edit
 expiry=session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn
 exception=session::tests::button::touch_exception_releases_without_a_js_timer_or_another_command
-if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$tap" "$expiry" "$exception"); then
+if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$tap" "$expiry" "$exception"); then
     printf '%s\n' "$output"
 else
     status=$?
@@ -26,6 +27,10 @@ if ! printf '%s\n' "$output" | grep -Fx "test $focus ... ok" >/dev/null; then
 fi
 if ! printf '%s\n' "$output" | grep -Fx "test $position ... ok" >/dev/null; then
     printf '%s\n' '조건에 맞는 형제 순번 검사 기록이 없습니다.' >&2
+    exit 1
+fi
+if ! printf '%s\n' "$output" | grep -Fx "test $required ... ok" >/dev/null; then
+    printf '%s\n' '필수 입력에 따른 형제 배치 검사 기록이 없습니다.' >&2
     exit 1
 fi
 for test_name in "$tap" "$expiry" "$exception"; do

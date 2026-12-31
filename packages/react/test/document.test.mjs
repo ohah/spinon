@@ -494,6 +494,30 @@ test('읽기 전용 입력은 선택 가능한 같은 노드에서 이전 변경
   }
 });
 
+test('필수 입력은 편집과 별개로 속성만 바꾸고 문자열을 거부한다',()=>{
+  const {root,batches,event}=fixture();
+  const values=[];
+  const show=required=>root.render(h('input',{required,onChange:e=>values.push(e.target.value)}));
+  show(true);
+  const op={type:'setAttribute',node:1,name:'required',value:''};
+  assert.ok(batches[0].some(v=>v.name==='required'&&v.value===''));
+  event(1,'1');
+  for(const value of [false,null,undefined]){
+    show(value);
+    assert.deepEqual(batches.at(-1),[{type:'removeAttribute',node:1,name:'required'}]);
+    show(true);
+    assert.deepEqual(batches.at(-1),[op]);
+  }
+  event(1,'2');
+  assert.deepEqual(values,['1','2']);
+  root.unmount();
+  for(const [tag,required] of [['button',true],['p',false],...['','false','true',1,{}].map(v=>['input',v])]){
+    const f=fixture();
+    assert.throws(()=>f.root.render(h(tag,{required})),TypeError);
+    assert.deepEqual(f.batches,[]);
+  }
+});
+
 test('입력 길이 제한은 앱 값과 독립적으로 변경하고 잘못된 한도는 커밋 전에 거부한다',()=>{
   const {root,batches}=fixture();
   const show=props=>root.render(h('input',{value:'a💙b',...props}));

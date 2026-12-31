@@ -156,6 +156,15 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [스타일 계산](../../crates/spinon-runtime/src/session/ua_cascade.rs)은 포커스 전환마다 스타일 번호를 하나 올리고 조상과 형제까지 다시 계산한다. 이전 스타일 번호로 완성한 장면은 최신 문서의 결과로 쓰지 않는다. 스타일 사본을 접수하면 세션 잠금을 놓고 기존 호스트의 문서 갱신 함수를 깨운다. 포커스만으로 문서·렌더 트리 번호는 바뀌지 않는다. 선택 위치만 바뀌거나 동일한 포커스가 다시 오면 이 재계산을 요청하지 않는다.
 - [레이아웃 회귀 검사](../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/editor_focus.rs)는 일반 입력, 읽기 전용 입력, 복귀와 이탈에서 형제의 너비와 높이를 확인한다. 포커스 규칙이 없는 앱에서도 실제 이동은 스타일 계산을 요청한다. 스타일 의존성에 따른 생략, 다른 컨트롤과 키보드 탐색의 표시 규칙, OS의 포커스 표시 모양과 실기기 성능은 미검증이다.
 
+## 필수 여부와 선택자
+
+2026-12-31 · 0.1.0-draft · C20·U06 · [사용 예](../api/html-observations.md#필수-입력과-선택-입력) · [구현 전 비교](../../plan/c20-required.md)
+
+- [공통 렌더러](../../packages/renderer/src/document.mjs)는 input의 required를 불리언으로 받고 참일 때만 빈 문자열 속성을 쓴다. Vue와 Svelte의 빈 속성은 먼저 참으로 바꾼다. 속성만 바꾸면 기존 편집기와 입력 처리기는 유지한다. 문서 조회와 스타일 계산은 같은 [폼 상태](../../crates/spinon-style/src/stylo_dom/form_controls.rs)를 사용한다.
+- [Chrome 비교](evidence/c20-required-2026-12-31/README.md)에서 HTML input·textarea·select는 이름공간 없는 required 속성이 있으면 :required, 없으면 :optional에 해당했다. button 요소와 hidden, range, color, submit, image, reset, button 종류의 input은 속성 유무에 관계없이 :optional에만 해당했다. 종류는 ASCII 대소문자를 구분하지 않으며 잘못된 값은 텍스트 입력으로 판정한다. 다른 요소와 다른 이름공간의 요소는 두 선택자에 모두 해당하지 않는다.
+- 선택자 판정은 같은 이름의 라디오 그룹에서도 해당 노드의 속성을 따른다. disabled와 readonly, 현재 입력값으로 필수 여부를 바꾸지 않는다. [배치 검사](../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/required.rs)는 속성을 제거한 뒤 다시 넣을 때 문서 조회와 형제 너비를 매번 새로 계산한 결과와 대조한다.
+- 여러 입력 종류는 스타일 엔진에서 비교했다. 앱 편집기와 화면은 한 줄 텍스트 입력으로 확인했다. 폼 전송, 제약 검증 API, 보조 기술의 필수 항목 안내는 별도 범위다.
+
 ## 편집 가능 여부와 안내 문구
 
 2026-12-30 · 0.1.0-draft · C20·U06 · [사용 예](../api/html-observations.md#편집-가능-여부와-안내-문구) · [비교 기준](../../plan/c20-editor-eligibility.md) · [앱 실행](evidence/c20-editor-eligibility-2026-12-30/README.md)
