@@ -1479,6 +1479,7 @@ test('Android 표면 연결 요청과 응답, 분리 후 보류와 한 번만 �
     [[vite],r=>{r.runs[4].steps[4].camera=0;}],
     [[vite],r=>{r.runs[4].steps[6].ready=true;}],
     [[rspack],r=>{r.runs[0].steps[8].node++;}],
+    [[home],r=>{r.ui='0'.repeat(64);}],
     [[home],r=>{r.steps[1].point[0]++;}],
     [[home],r=>{r.steps[2].focused=true;}],
     [[home],r=>{r.steps[3].processId='0';}],

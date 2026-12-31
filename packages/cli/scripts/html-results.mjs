@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { previousCollector } from './burst/recorded-host.mjs';
 
 export const combinations=['web','android','ios'].flatMap(p=>['vite','rspack'].map(b=>[p,b]));
 const expected=[
@@ -90,6 +91,10 @@ function recordedInputs(framework,matrix,compiler) {
   const base = new URL('../../../spec/internal/evidence/x16-tools-2026-12-28/',import.meta.url);
   const archived = key=>digest(readFileSync(new URL(key+'.mjs.txt',base)));
   const id=digest(matrix);
+  if (compiler==='vite' && !framework && id==='d354ccd8b4028184f03c28646621ee1d4a66390f6d975453a6906a686881685a') {
+    hashes['../../scripts/record-host.mjs']=previousCollector;
+    return hashes;
+  }
   if (compiler==='vite' && !framework && id==='0a36a00cdabe0650804e3c3bdf268011891c57c446c3d52e0d754ca52f24c127') {
     hashes['../../scripts/record-host.mjs']=previousHost;
     return hashes;

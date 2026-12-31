@@ -1,0 +1,44 @@
+✖ 공통 웹 수집기 종료 · unused (417.226292ms)
+ℹ {"kind":"unused","code":0,"stop":null,"opened":0,"closed":1,"checks":0,"left":0,"version":null}
+✖ 공통 웹 수집기 종료 · collision (222.270125ms)
+ℹ {"kind":"collision","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · normal (447.9445ms)
+ℹ {"kind":"normal","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · open (447.539417ms)
+ℹ {"kind":"open","code":1,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":null}
+✖ 공통 웹 수집기 종료 · cancel (295.057209ms)
+ℹ {"kind":"cancel","code":0,"stop":null,"opened":1,"closed":2,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · write (468.596666ms)
+ℹ {"kind":"write","code":1,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · bad-after (254.385458ms)
+ℹ {"kind":"bad-after","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · repeat (463.041792ms)
+ℹ {"kind":"repeat","code":0,"stop":null,"opened":1,"closed":2,"checks":0,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · delay (470.317459ms)
+ℹ {"kind":"delay","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · stuck (469.218709ms)
+ℹ {"kind":"stuck","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · bad-list (475.19675ms)
+ℹ {"kind":"bad-list","code":0,"stop":null,"opened":1,"closed":1,"checks":0,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · close (452.611667ms)
+ℹ {"kind":"close","code":1,"stop":null,"opened":1,"closed":1,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · exit (455.752041ms)
+ℹ {"kind":"exit","code":8,"stop":null,"opened":1,"closed":0,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · SIGINT (484.434333ms)
+ℹ {"kind":"SIGINT","code":null,"stop":"SIGINT","opened":1,"closed":0,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · SIGTERM (462.952791ms)
+ℹ {"kind":"SIGTERM","code":null,"stop":"SIGTERM","opened":1,"closed":0,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · SIGHUP (462.957459ms)
+ℹ {"kind":"SIGHUP","code":null,"stop":"SIGHUP","opened":1,"closed":0,"checks":0,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · opening (542.270458ms)
+ℹ {"kind":"opening","code":null,"stop":"SIGTERM","opened":1,"closed":0,"checks":0,"left":0,"version":null}
+✖ 공통 웹 수집기 종료 · pair (527.654917ms)
+ℹ {"kind":"pair","code":null,"stop":"SIGTERM","opened":2,"closed":0,"checks":0,"left":2,"version":"stub"}
+ℹ tests 18
+ℹ suites 0
+ℹ pass 1
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7850.086292

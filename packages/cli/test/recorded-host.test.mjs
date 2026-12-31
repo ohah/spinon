@@ -124,6 +124,16 @@ test('문서 참조 이전 컨트롤은 보관된 기각 사유와 창 기록에
   }
 });
 
+test('이미지 크기를 수집한 당시의 도구는 종합 기록 전체가 같을 때만 쓴다',()=>{
+  const path=join(base,'r01-image-dimensions-2026-12-31','record');
+  const matrix=readFileSync(join(path,'matrix.json'));
+  const key='../../scripts/record-host.mjs';
+  const recorded=verifyMatrix(path,undefined,matrix);
+  assert.notEqual(recorded.hashes[key],recordInputs(undefined,'vite')[key]);
+  assert.throws(()=>verifyMatrix(path,undefined,Buffer.concat([matrix,Buffer.from(' ')])),assert.AssertionError);
+  assert.throws(()=>verifyMatrix(path),assert.AssertionError);
+});
+
 test('종합 기록 전체가 달라지면 과거 어댑터 지문을 허용하지 않는다',()=>{
   const group=join(base,'j18-frameworks-2026-12-28','vite');
   const original=readFileSync(join(group,'matrix.json'));

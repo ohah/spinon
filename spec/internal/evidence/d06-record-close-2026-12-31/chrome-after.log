@@ -1,0 +1,16 @@
+✔ 공통 웹 수집기 종료 · normal (1937.539ms)
+ℹ {"kind":"normal","code":0,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · write (1873.025667ms)
+ℹ {"kind":"write","code":1,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · SIGINT (2088.121292ms)
+ℹ {"kind":"SIGINT","code":null,"stop":"SIGINT","opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · SIGTERM (2409.077458ms)
+ℹ {"kind":"SIGTERM","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8309.944125

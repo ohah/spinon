@@ -1,10 +1,10 @@
 // 결과 기록의 순서에 맞추지 않고, 시험 입력과 각 작업의 제출 수에서 기대값을 만든다.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mjs';
-import {attachArchive,recordedHost} from '../../burst/recorded-host.mjs';
+import {attachArchive,previousCollector,recordedHost} from '../../burst/recorded-host.mjs';
 
 assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
 const dir=process.argv[2];
@@ -61,7 +61,7 @@ function home(folder,app){
   const run=json(folder,'home','home.json');
   assert.deepEqual(run.app,app);
   assert.equal(run.driver,digest(source('home.mjs')));
-  assert.equal(run.ui,digest(source('../../record-host.mjs')));
+  assert.equal(run.ui,resolve(reference)===attachArchive?previousCollector:digest(source('../../record-host.mjs')));
   assert.deepEqual(run.steps.map(s=>s.name),['start','pressed','home','returned','fresh']);
   const {processId}=run.steps[0];
   assert.match(processId,/^[1-9][0-9]*$/);

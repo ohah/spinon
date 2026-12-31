@@ -1,0 +1,14 @@
+✔ 공통 웹 수집기 종료 · collision (423.683291ms)
+ℹ {"kind":"collision","code":1,"stop":null,"opened":0,"closed":0,"checks":1,"left":0,"version":null}
+✖ 공통 웹 수집기 종료 · cancel (456.952208ms)
+ℹ {"kind":"cancel","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":1,"version":null}
+✔ 공통 웹 수집기 종료 · bad-after (511.984959ms)
+ℹ {"kind":"bad-after","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1426.163875

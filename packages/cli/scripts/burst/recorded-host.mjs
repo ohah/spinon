@@ -89,6 +89,8 @@ export const motionArchive=join(evidence,motion);
 const pending='s08-ios-pending-taps-2026-12-31';
 export const pendingArchive=join(evidence,pending);
 export const attachArchive=join(evidence,'s11-android-attach-2026-12-31');
+// 817afafbf부터 3990ad62b까지 Android 표면 연결과 이미지 크기를 수집한 공통 도구다.
+export const previousCollector='da7abdfd57034a923aa9560db4a2922ad53fdf1177143de776f781a43b1b849a';
 // 3e3c70469의 표면 연결과 b93dde653의 보류 탭 기록이다.
 add('android','27de8835cd8187136b35c7cf56272355f23504e6b1d2d1f8cb7f5c6b809341bb','s11-android-attach-2026-12-31');
 const tapControls=new Map([[motionArchive,'android'],[pendingArchive,'ios']]);

@@ -16,6 +16,46 @@ function run(bin,args,input,encoding='utf8') {
     maxBuffer:16*1024*1024,timeout:30000,stdio:['pipe','pipe','pipe']});
 }
 
+// 수집기는 여러 문서를 열 수 있다. 열기 요청이 끝나기 전에 닫으면 뒤늦게 Chrome이 남는다.
+const activeBrowsers = new Set();
+const signals = ['SIGINT','SIGTERM','SIGHUP'];
+let stopping;
+
+function releaseBrowsers() {
+  for (const session of [...activeBrowsers]) {
+    try { session.close(); }
+    catch (error) {
+      console.error(error);
+      if (!process.exitCode) process.exitCode=1;
+    }
+  }
+}
+
+function interrupted(signal) {
+  stopping ??= signal;
+  if ([...activeBrowsers].some(session=>session.opening)) return;
+  releaseBrowsers();
+  // 정리한 뒤 원래 종료 신호를 호출자에게 돌려준다.
+  const original=stopping;
+  stopping=undefined;
+  if (!process.listenerCount(original)) process.kill(process.pid,original);
+}
+
+function track(session) {
+  if (!activeBrowsers.size) {
+    process.on('exit',releaseBrowsers);
+    for (const signal of signals) process.on(signal,interrupted);
+  }
+  activeBrowsers.add(session);
+}
+
+function forget(session) {
+  if (activeBrowsers.delete(session) && !activeBrowsers.size) {
+    process.off('exit',releaseBrowsers);
+    for (const signal of signals) process.off(signal,interrupted);
+  }
+}
+
 export async function browser(load) {
   const html = load('index.html'), code = load('app.js');
   const server = createServer((req,res)=>{
@@ -25,17 +65,62 @@ export async function browser(load) {
   });
   const name = 'spinon-record-'+randomUUID();
   const bin = process.env.AGENT_BROWSER_BIN||'agent-browser';
-  const agent = (...args)=>run(bin,['--session',name,...args]);
+  const command = (...args)=>run(bin,['--session',name,...args]);
+  const listed = ()=>{
+    let reply;
+    try { reply=JSON.parse(run(bin,['session','list','--json'])); }
+    catch (cause) { throw new Error('브라우저 세션 목록을 읽지 못했습니다',{cause}); }
+    const sessions=reply?.data?.sessions;
+    assert.ok(reply?.success===true && Array.isArray(sessions) &&
+      sessions.every(id=>typeof id==='string'),'브라우저 세션 목록을 읽지 못했습니다');
+    return sessions.includes(name);
+  };
+  let started=false,closed=false,closeRequested=false;
+  const session={
+    opening:false,
+    close() {
+      if (closed) return;
+      closed=true;
+      server.close();
+      server.closeAllConnections();
+      if (!activeBrowsers.has(session)) return;
+      try {
+        command('close');
+        // 기존 수집기는 동기 close를 사용한다. 데몬이 목록을 갱신할 때까지만 기다린다.
+        const pause=new Int32Array(new SharedArrayBuffer(4));
+        const deadline=performance.now()+3000;
+        while (listed()) {
+          if (performance.now()>=deadline) throw Error('종료를 요청한 브라우저 세션이 남아 있습니다. '+name);
+          Atomics.wait(pause,0,0,100);
+        }
+      } finally { forget(session); }
+    },
+  };
+  const agent=(...args)=>{
+    assert.ok(!closed && !stopping && !session.opening && activeBrowsers.has(session),'열린 브라우저가 없습니다');
+    return command(...args);
+  };
   const evaluate = js => JSON.parse(agent('eval',js));
   return {
     evaluate,
     async start() {
+      assert.ok(!started && !closed && !stopping);
+      started=true;
       server.listen(0,'127.0.0.1');
       await once(server,'listening');
-      // 초기 문서와 번들은 이 프로세스에서 제공하므로 로딩 중 이벤트 루프를 비워 둔다.
-      const {PATH,HOME,USER,TMPDIR} = process.env;
-      await promisify(execFile)(bin,['--session',name,'open','http://127.0.0.1:'+server.address().port+'/'],
-        {env:{PATH,HOME,USER,TMPDIR},timeout:30000});
+      assert.ok(!closed && !stopping && !listed(),'사용 중인 브라우저 세션입니다');
+      session.opening=true;
+      track(session);
+      try {
+        // 초기 문서와 번들은 이 프로세스에서 제공하므로 로딩 중 이벤트 루프를 비워 둔다.
+        const {PATH,HOME,USER,TMPDIR} = process.env;
+        await promisify(execFile)(bin,['--session',name,'open','http://127.0.0.1:'+server.address().port+'/'],
+          {env:{PATH,HOME,USER,TMPDIR},timeout:30000});
+      } finally {
+        session.opening=false;
+        if (stopping) interrupted(stopping);
+        else if (closeRequested) session.close();
+      }
       return evaluate('({scale:devicePixelRatio,version:navigator.userAgent,locale:navigator.language,viewport:[innerWidth,innerHeight],dark:matchMedia("(prefers-color-scheme: dark)").matches})');
     },
     observe() {
@@ -59,7 +144,10 @@ export async function browser(load) {
       agent('mouse','down');
       agent('mouse','up');
     },
-    close() { server.close(); agent('close'); },
+    close() {
+      if (session.opening) closeRequested=true;
+      else session.close();
+    },
   };
 }
 
