@@ -3,15 +3,17 @@ import {constants,copyFileSync,existsSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {isAbsolute,join,resolve} from 'node:path';
 import {root,run} from './common.mjs';
-import {checkExecution,failed} from './publisher-report.mjs';
+import {checkExecution,failed,publisherText} from './publisher-report.mjs';
 
 function build(){
   const result=run('cargo',['build','--locked','-p','spinon-ota','--features','local-publisher',
-    '--bin','spinon-publish','--message-format=json'],{cwd:root,timeout:180000});
+    '--bin','spinon-publish','--message-format=json'],{cwd:root,timeout:180000,encoding:'buffer'});
   checkExecution(result.error);
   if(!result.ok)failed('BuildFailed',result.error);
   let binary;
-  for(const line of result.out.split('\n')){
+  const lines=publisherText(result.out,'BuildReport',result.error).split('\n');
+  if(lines.at(-1)==='')lines.pop();
+  for(const line of lines){
     let event;
     try{event=JSON.parse(line);}catch{failed('BuildReport',result.error);}
     if(event?.reason!=='compiler-artifact'||event.target?.name!=='spinon-publish'||

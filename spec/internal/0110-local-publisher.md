@@ -41,6 +41,14 @@ CLI는 Rust 발행기의 종료 코드 0과 `{"ok":true,"data":{...}}`, 종료 �
 
 `pull-url`은 별도 Cargo 빌드와 HTTP 수신을 거친다. 수신 검증기가 돌려준 결과를 읽을 때는 `unpack-stdin` 자료와 종료 상태를 대조한다. HTTP 상태, 전송 중단과 시간 제한은 기존 [스트림 명세](0118-ota-stream.md)를 따른다.
 
+## 응답의 UTF-8 원문
+
+[원문 비교](evidence/d03-publisher-utf8-2027-01-01/README.md)에서 다룬 CLI는 Cargo의 빌드 이벤트와 명령의 응답을 UTF-8로 엄격하게 읽는다. 실행 경로와 스냅샷 이름에서 올바르게 인코딩된 U+FFFD는 보존한다. 잘못된 바이트를 U+FFFD로 치환해 실행 파일을 고르거나 성공 응답으로 돌려주지 않는다.
+
+- 빌드 출력의 잘못된 바이트는 BuildReport다. 이 경우 발행기를 실행하지 않고 pull-url도 HTTP 요청을 보내지 않는다.
+- 발행기와 unpack-stdin의 응답이 잘못된 UTF-8이거나 JSON 앞에 BOM이 있거나 JSON 바깥에 U+00A0이 있으면 InvalidJson이다. 응답이 없거나 공백, 탭, CR, LF만 있는 경우는 EmptyReport다. 유효한 JSON 안의 중복 필드와 허용하지 않는 정수 표기는 기존 InvalidReport를 유지한다.
+- 응답은 원본 바이트 수로 제한하고, 나뉘어 도착한 조각을 연결한 뒤 디코딩한다. pull-url은 잘못된 응답이면 검증기 임시 폴더를 정리하고 지정한 출력 폴더로 옮기지 않는다. 동기 로컬 발행기의 저장 작업은 응답을 읽기 전에 이미 끝났을 수 있다. 자동 재실행과 저장소 변경 취소는 제공하지 않는다.
+
 ## 수신 도구의 출력 크기
 
 2026-12-30 · 0.1.0-draft · [경계와 미완료 수신](evidence/d03-download-report-2026-12-30/README.md)

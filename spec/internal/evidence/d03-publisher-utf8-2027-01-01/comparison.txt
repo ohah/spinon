@@ -1,0 +1,25 @@
+before
+pack-local ff 0 정상 false
+pack-local cargo 0 정상 false
+pull-url ff 0 정상 true
+pull-url cargo 0 정상 true
+
+after
+pack-local ff 4 InvalidJson false
+pack-local incomplete 4 InvalidJson false
+pack-local surrogate 4 InvalidJson false
+pack-local bom 4 InvalidJson false
+pack-local nbsp 4 InvalidJson false
+pack-local blank 4 EmptyReport false
+pack-local valid 0 정상 false
+pack-local cargo 4 BuildReport false
+pack-local retry 0 정상 false
+pull-url ff 4 InvalidJson false
+pull-url incomplete 4 InvalidJson false
+pull-url surrogate 4 InvalidJson false
+pull-url bom 4 InvalidJson false
+pull-url nbsp 4 InvalidJson false
+pull-url blank 4 EmptyReport false
+pull-url valid 0 정상 true
+pull-url cargo 4 BuildReport false
+pull-url retry 0 정상 true

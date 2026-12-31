@@ -39,9 +39,11 @@ export function run(bin, args, options = {}) {
   const result = spawnSync(bin, args, {
     encoding:'utf8', timeout:15000, maxBuffer:toolOutputLimit, ...options,
   });
-  return { ok:result.status === 0 && !result.error, out:result.stdout?.trim() || '',
+  // 원문을 검증하는 호출자는 잘못된 바이트와 앞뒤 공백까지 직접 판정한다.
+  const out = options.encoding === 'buffer' ? result.stdout ?? Buffer.alloc(0) : result.stdout?.trim() || '';
+  return { ok:result.status === 0 && !result.error, out,
     error:result.error?.code || (result.signal ? 'INTERRUPTED' : result.status),
-    stderr:result.stderr?.trim() || '' };
+    stderr:result.stderr?.toString().trim() || '' };
 }
 
 export function project(path) {

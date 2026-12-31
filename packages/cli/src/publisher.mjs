@@ -36,7 +36,7 @@ export function localRelease(command, options) {
     result = run(tool.binary,[operation,
       ...paths.map(key => resolve(options[key])),
       ...(limit && !measure ? [String(limit)] : []),
-      ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout});
+      ...(command === 'gc-local' ? [options.apply ? 'apply' : 'preview'] : [])],{cwd:root,timeout,encoding:'buffer'});
   } finally {
     tool.close();
   }

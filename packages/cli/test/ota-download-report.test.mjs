@@ -14,9 +14,14 @@ const cap=8*1024*1024;
 
 // CLI가 이미 동기 명령에 적용하는 바이트 수와 결과를 독립적으로 확인한다.
 test('동기 도구의 표준 출력은 8 MiB까지만 허용한다',()=>{
-  const emit=n=>run(process.execPath,['-e','process.stdout.write(Buffer.alloc('+n+',32))']);
+  const emit=(n,options)=>run(process.execPath,['-e','process.stdout.write(Buffer.alloc('+n+',32))'],options);
   assert.equal(emit(cap).ok,true);
   assert.equal(emit(cap+1).error,'ENOBUFS');
+  const raw=emit(cap,{encoding:'buffer'});
+  assert.equal(raw.ok,true);
+  assert.ok(Buffer.isBuffer(raw.out));
+  assert.equal(raw.out.length,cap);
+  assert.equal(emit(cap+1,{encoding:'buffer'}).error,'ENOBUFS');
 });
 
 for(const kind of ['exact','excess','stream']){

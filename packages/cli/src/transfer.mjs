@@ -127,10 +127,10 @@ async function verifyResponse(child,closed,reply,signal,deadline,maxBytes,interr
   if (stopped==='OutputLimit') failed('OutputLimit');
   if (stopped) throw stopped;
   checkExecution(status);
-  const out = Buffer.concat(chunks,reportBytes).toString('utf8');
+  const out = Buffer.concat(chunks,reportBytes);
   const ok = status === 0;
   const result = {ok,out,error:status};
-  if (!ok && out) return readReport(result,'unpack-stdin');
+  if (!ok && out.length) return readReport(result,'unpack-stdin');
   if (error || !reply.complete) throw networkError('Interrupted');
   const report = readReport(result,'unpack-stdin');
   // 큰 보고서를 동기로 검사하는 동안에는 시간 초과 이벤트가 실행될 수 없다.

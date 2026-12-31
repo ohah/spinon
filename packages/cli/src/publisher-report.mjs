@@ -1,6 +1,6 @@
 // 로컬 Rust 발행기와 CLI 사이의 응답이다. 알 수 없는 원문이나 경로는 진단에 싣지 않는다.
 import {Diagnostic} from './common.mjs';
-import {parseOtaJson} from './ota-json.mjs';
+import {parseOtaText} from './ota-json.mjs';
 
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 function fields(value,keys){
@@ -87,11 +87,19 @@ export function checkExecution(error){
   }
 }
 
+// 경로와 스냅샷 이름에서 깨진 바이트를 U+FFFD로 치환하지 않는다.
+// BOM도 원문에 남겨 JSON의 공백 규칙을 따른다.
+export function publisherText(bytes,reason,exitCode){
+  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);}
+  catch{failed(reason,exitCode);}
+}
+
 export function publisherReport({ok,out,error},command,apply=false){
   checkExecution(error);
-  if(!out?.trim())failed('EmptyReport',error);
+  if(typeof out!=='string')out=publisherText(out,'InvalidJson',error);
+  if(!/[^ \t\r\n]/.test(out))failed('EmptyReport',error);
   let report;
-  try{report=parseOtaJson(Buffer.from(out));}
+  try{report=parseOtaText(out);}
   catch{
     // 깨진 JSON과 JSON 문법은 맞지만 중복 키·정수가 아닌 값이 든 응답을 구분한다.
     try{JSON.parse(out);}catch{failed('InvalidJson',error);}

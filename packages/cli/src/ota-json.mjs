@@ -4,7 +4,10 @@ const maxU64='18446744073709551615';
 
 export function parseOtaJson(raw){
   // BOM을 제거하지 않아 선두 BOM도 JSON 문법 오류로 처리된다.
-  const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw);
+  return parseOtaText(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw));
+}
+
+export function parseOtaText(text){
   const result=JSON.parse(text);
   const scopes=[];
   for(let i=0;i<text.length;){
