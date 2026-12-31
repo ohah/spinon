@@ -60,6 +60,7 @@ Rust `HostDocument::reserve_node_handle()`는 ID만 예약하는 내부 단계�
 | `dataset` | [사용자 데이터 속성](internal/0158-dom-dataset.md)을 DOMStringMap으로 읽는다. 작성자 권한을 적용한다. |
 | `classList`, `relList` | [DOMTokenList](internal/0138-class-list.md)로 원문과 토큰, 변경·반복을 동기화한다. [링크 관계와 본문](api/html-observations.md#링크-관계와-본문)의 변경은 서로 독립적이다. |
 | `getElementById()`, `querySelector(All)` | [앱 문서의 ID 검색](internal/0137-dom-collections.md)을 제공한다. [비공개 Stylo 검색](internal/0140-selectors.md)은 querySelector, querySelectorAll, matches, closest를 제공한다. |
+| `HTMLElement.click()` | [스크립트가 요청한 클릭](api/html-observations.md#스크립트에서-클릭-호출)의 동기 전파와 비활성 상태, 중첩 호출을 대조했다. |
 | `addEventListener()` 등 DOM 이벤트 | [JS가 보낸 Event와 CustomEvent의 전파·캡처·취소](internal/0143-dom-events.md)를 확인했다. 내부 앱은 [활성 버튼의 탭과 UIKit 동작](internal/0144-button-click.md)에도 click을 보낸다. 기본 동작·포인터와 공개 계약은 [이벤트 계약](0002-ui-tree-events.md)에서 별도로 다룬다. |
 | `:read-only`, `:read-write`, `:placeholder-shown` | [한 줄 입력의 편집 가능 여부와 안내 문구](api/html-observations.md#편집-가능-여부와-안내-문구)를 문서·요소 검색과 CSS에서 확인한다. 키보드 편집 중에는 새 값이 비었는지 조회한다. |
 | `document.activeElement`, `FocusEvent` | [한 줄 입력 사이의 포커스 이동](api/html-observations.md#한-줄-입력의-포커스)과 활성 요소를 확인한다. [포커스 선택자](api/html-observations.md#포커스-선택자)를 조회하고 조상과 형제의 스타일을 갱신한다. 전체 문서의 포커스 이동 명령과 키보드 순회는 남아 있다. |

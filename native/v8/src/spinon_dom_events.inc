@@ -1,10 +1,22 @@
 R"SPINONJS(
   // 앱에는 설치 함수를 노출하지 않는다. 작업 세션에서 EventTarget을 만든 뒤 한 번만 연결한다.
-  function installNodeEvents(EventTarget, listeners, onSelection, onInvalid) {
+  function installNodeEvents(EventTarget, listeners, onSelection, onInvalid, onClick) {
     notifyInvalid = onInvalid;
     notifySelection = onSelection;
     Object.setPrototypeOf(Node.prototype, EventTarget.prototype);
     Object.setPrototypeOf(Node, EventTarget);
+
+    // 같은 요소의 중첩 요청만 막는다. 활성 여부는 호출 시점의 문서에서 읽는다.
+    const clicking = new WeakSet();
+    Object.assign(HTMLElement.prototype, {
+      click() {
+        if (!htmlElements.has(this)) throw new TypeError("HTMLElement 객체가 필요합니다");
+        if (clicking.has(this) || read(query.selector, nodeId(this), 2, ":disabled").exists) return;
+        clicking.add(this);
+        try { onClick(this); }
+        finally { clicking.delete(this); }
+      },
+    });
 
     // 연결된 리스너는 문서가 소유한다. 분리된 트리는 구성원 하나라도 JS에서 도달할 때만
     // 구성원끼리 참조한다. 숫자 키와 정리 표식은 wrapper와 콜백을 잡지 않는다.

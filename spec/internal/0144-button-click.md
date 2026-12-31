@@ -12,6 +12,17 @@
 
 [전파 함수](../../native/v8/src/spinon_abort_facade.inc)는 대상의 비캡처 리스너 뒤에 어댑터를 한 번 호출한다. 문서 캡처에서 전파를 멈추거나 대상 리스너가 즉시 중단을 요청하면 호출하지 않는다. 대상의 preventDefault는 defaultPrevented에 기록한다. 어댑터는 기존 숫자 ID와 이벤트를 받고, 어댑터 오류는 실행 결과로 전달한다. JS로 다시 보낸 이벤트는 신뢰를 잃으며 이 콜백을 실행하지 않는다.
 
+## 스크립트로 호출한 클릭
+
+2026-12-31 · 0.1.0-draft · J12·R01 · [사용 예](../api/html-observations.md#스크립트에서-클릭-호출) · [비교 근거](evidence/j12-script-click-2026-12-31/README.md)
+
+[모바일 문서의 이벤트 설치](../../native/v8/src/spinon_dom_events.inc)에서 HTMLElement에 click 메서드를 추가한다. 호출 시 다음 규칙을 적용한다.
+
+- HTML 요소의 실제 수신자를 확인한다. 다른 이름공간의 요소나 프로토타입만 같은 객체는 TypeError를 낸다. 문서의 현재 :disabled 판정을 사용한다. 비활성 컨트롤과 이미 같은 호출을 처리 중인 요소는 이벤트를 보내지 않는다. 첫 legend 예외가 적용되는 fieldset을 포함해 [폼 상태](../../crates/spinon-style/src/stylo_dom/form_controls.rs)를 따른다.
+- [비공개 전파 함수](../../native/v8/src/spinon_abort_facade.inc)는 새 [PointerEvent](0152-input-events.md)를 생성한다. 이름은 click, bubbles와 cancelable, composed는 참, isTrusted는 거짓이다. view는 현재 전역이고 pointerId는 -1, pointerType은 빈 문자열이다. 앱이 공개 생성자, matches 또는 dispatchEvent를 바꿔도 같은 경로를 사용한다.
+- [DOM 전파](0143-dom-events.md)는 동기적이다. preventDefault로 취소해도 반환값은 undefined다. 전파 중 다른 요소의 click 호출은 허용하고, 예외와 취소를 거친 뒤에는 같은 대상의 후속 호출도 허용한다. 분리한 요소는 현재 트리 안에서만 전파한다.
+- JS로 호출한 click과 dispatchEvent 재전송은 [승인된 입력의 앱 처리기](#내부-링크와-처리기-인자)를 요청하지 않는다. 모바일의 버튼·내부 링크에 대한 기기 입력은 기존 승인 경로를 사용한다. 스크립트에서 직접 PointerEvent를 보낸 경우에만 해당하는 필드 값을 OS 입력의 측정치로 해석하지 않는다.
+
 ## 내부 링크와 처리기 인자
 
 2026-12-29 · 0.1.0-draft · [계획](../../plan/j12-routed-click.md) · [세 어댑터 실행](evidence/j12-routed-click-2026-12-29/README.md) · [개발 앱](evidence/j12-routed-async-2026-12-29/README.md)

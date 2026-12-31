@@ -17,7 +17,17 @@ export function documentContext(namespace = "http://www.w3.org/1999/xhtml", name
       switch (kind) {
         case 1: return {value:1, text:field.name.toUpperCase()};
         case 2: return {exists:field.parent !== undefined, value:field.parent};
-        case 4: return {exists:id === 0 && index === 0, value:1};
+        case 3: return {value:[...nodes.values()].filter(node=>node.parent===id).length};
+        case 4: {
+          const value = id === 0 && index === 0 ? 1 :
+            [...nodes].filter(([,node])=>node.parent===id)[index]?.[0];
+          return {exists:value!==undefined,value};
+        }
+        // 분리한 단일 컨트롤만 대체한다. fieldset 상속은 기기용 문서에서 확인한다.
+        case 9:
+          assert.equal(index,2);
+          assert.equal(name,":disabled");
+          return {exists:["button","input"].includes(field.name) && field.attrs.has("disabled")};
         case 7: return {exists:field.attrs.has(name), text:field.attrs.get(name)};
         case 13: return {text:JSON.stringify([field.name,...field.attrs.keys()])};
         case 8: case 14: return {value:nodes.size + 1};
@@ -39,9 +49,10 @@ export function documentContext(namespace = "http://www.w3.org/1999/xhtml", name
           nodes.get(op.node)!.parent = op.parent;
         } else throw Error("예상하지 않은 변경");
       }
+      return {changed:true};
     },
   };
-  const context = createContext({spinon:{__internal:api}});
+  const context = createContext({performance,spinon:{__internal:api}});
   const run = (source:string) => runInContext(source, context);
   const install = run(readFacade());
   return {run, attrs, install};

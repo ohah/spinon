@@ -357,10 +357,19 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   // 입력을 검사하는 메서드만 신뢰된 invalid 이벤트를 보낼 수 있다.
   const nodes = installNodes?.(EventTarget, listeners, selection, target => {
     dispatch(target, new Event('invalid', {cancelable:true}), true);
-  });
+  }, scriptClick);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
-  const {InputEvent:EditorInput, FocusEvent:EditorFocus} = installInputs(Event, eventOf, listOf, text, fail);
+  const {InputEvent:EditorInput, FocusEvent:EditorFocus, PointerEvent:ScriptPointer} =
+    installInputs(Event, eventOf, listOf, text, fail);
+
+  // 스크립트의 요청은 DOM 리스너에만 전달한다. 플랫폼이 승인한 활성화 콜백은 연결하지 않는다.
+  function scriptClick(target) {
+    const click = new ScriptPointer('click', {
+      __proto__:null, bubbles:true, cancelable:true, composed:true, view:globalThis, pointerId:-1
+    });
+    dispatch(target, click, false);
+  }
   // 일반 숫자 ID 전송과 JS dispatchEvent에서는 접근할 수 없는 네이티브 전용 진입점이다.
   function activate(id, handler, value, to, selected) {
     if (typeof value === 'number') {

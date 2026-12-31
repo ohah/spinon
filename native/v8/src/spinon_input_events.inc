@@ -229,5 +229,5 @@ R"SPINONJS((function(Event, eventOf, listOf, text, fail) {
     Object.defineProperty(proto,Symbol.toStringTag,{value:ctor.name,configurable:true});
     Object.defineProperty(globalThis,ctor.name,{value:ctor,writable:true,configurable:true});
   }
-  return {InputEvent, FocusEvent};
+  return {InputEvent, FocusEvent, PointerEvent};
 }))SPINONJS"

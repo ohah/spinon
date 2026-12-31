@@ -120,6 +120,27 @@ row.getAttribute("value") // "3"
 - 다른 종류의 요소에 전용 접근자를 호출하면 TypeError가 발생한다. 모바일 렌더러가 허용하는 [컴포넌트 속성](#속성과-이벤트)은 별도로 정한다.
 - 웹에서는 브라우저가 폼 제출과 이미지 요청 같은 기본 동작을 처리한다. 모바일에서는 관련 설정을 읽고 쓸 수 있어도 폼 전송, 팝오버 표시, 이미지 후보 선택, 링크 이동이나 목록의 번호 배치를 보장하지 않는다.
 
+## 스크립트에서 클릭 호출
+
+2026-12-31 · 0.1.0-draft · [전파와 제한](../internal/0144-button-click.md#스크립트로-호출한-클릭) · [Chrome과 모바일 비교](../internal/evidence/j12-script-click-2026-12-31/README.md)
+
+모바일 지속 세션에서는 HTMLElement.click()으로 DOM 리스너를 동기 호출한다. 스크립트가 만든 이벤트이므로 isTrusted는 거짓이다.
+
+```js
+const button = document.createElement("button")
+const clicks = []
+button.addEventListener("click", event => {
+  clicks.push(event.isTrusted)
+  button.click() // 같은 요소가 이미 처리 중이므로 중복 호출하지 않는다.
+})
+button.click()
+button.disabled = true
+button.click()
+clicks // [false]
+```
+
+모바일에서 이 메서드는 플랫폼이 승인하는 버튼과 내부 링크의 프레임워크 처리기를 실행하지 않는다. React의 onClick이나 Vue·Svelte의 클릭 처리기가 필요하면 공통 동작을 함수로 분리해 명시적으로 호출한다. 웹은 각 브라우저와 프레임워크의 이벤트 경로를 따른다. 모바일에서 키보드 포커스, 체크 상태 변경, 폼 제출, 외부 이동 같은 기본 동작은 이 호출에 연결하지 않는다.
+
 ## 터치와 활성 표시
 
 `0.1.0-draft` · [모바일 탭의 처리 순서](../internal/0143-dom-events.md#터치로-활성화한-경로) · [플랫폼 비교](../internal/evidence/c20-tap-state-2026-12-30/README.md)
