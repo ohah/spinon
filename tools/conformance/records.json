@@ -466,5 +466,9 @@
   "spec/internal/evidence/u06-input-kinds-2027-01-01": {
     "files": 4,
     "sha256": "12c955aacace5ac60f7be507461c4cee7f26e2e5c4f7a40cb20c9bc97b537ca1"
+  },
+  "spec/internal/evidence/c20-url-validity-2027-01-01": {
+    "files": 4,
+    "sha256": "0b20a3752b2042a2709bcf2a11a2b12e3619701eea73b78aaf75c872d63b52b5"
   }
 }

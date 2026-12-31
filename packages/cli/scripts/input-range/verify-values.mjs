@@ -13,9 +13,9 @@ const revision=readFileSync(join(root,'tools/v8/v8-revision.txt'),'utf8').trim()
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
 const folders=process.argv.slice(2);
-assert.ok(folders.length===3||folders.length===4);
-const [range,custom,current,kinds]=folders.map(dir=>read(dir,'sessions'));
-const [first,second,third,selection]=folders.map(dir=>read(dir,'chrome'));
+assert.ok([3,4,5].includes(folders.length));
+const [range,custom,current,kinds,urls]=folders.map(dir=>read(dir,'sessions'));
+const [first,second,third,selection,address]=folders.map(dir=>read(dir,'chrome'));
 
 function checkRows(rows,size){
   assert.equal(rows.length,size);
@@ -87,6 +87,33 @@ function kindObservations(){
   }
 }
 
+function urlObservations(){
+  browser(address,61);
+  const mismatches=new Set([
+    'clean','relative','network','bad-scheme','empty-host','space-port','space-ip','space-ipv6',
+    'bad-space-escape','space-opaque','bad-port','bad-ipv6','ip','bad-host','nul',
+    'path-surrogate','host-surrogate','dirty','dirty-default','custom','copy','disabled',
+    'readonly','fieldset','legend','list','again',
+  ]);
+  const {rows}=address;
+  for(const [key,flags,message,units] of rows){
+    if(key==='events'||key==='getter')continue;
+    const eligible=!['disabled','readonly','fieldset','list'].includes(key);
+    const missing=['missing','empty','tab'].includes(key);
+    const mismatch=mismatches.has(key);
+    const customError=['custom','disabled','readonly','fieldset','legend','list'].includes(key);
+    const valid=!(missing||mismatch||customError);
+    assert.equal(flags,[eligible,missing,mismatch,customError,valid,eligible&&valid,eligible&&!valid,
+      !eligible||valid,true].map(Number).join(''),key);
+    assert.equal(message,!eligible||valid?'':customError?'다른 주소를 입력하세요.':'default',key);
+    assert.equal(units.length===0,missing||key==='optional',key);
+  }
+  assert.equal(rows[45][3].at(-1),0xd800);
+  assert.deepEqual(rows[50][3],rows[49][3]);
+  assert.deepEqual(rows[58],['events',false,true,[[true,false,true,true,true]]]);
+  assert.deepEqual(rows[60],['getter',true,true,false,'get typeMismatch',0,'TypeError']);
+}
+
 function checkRange(){
   assert.equal(range.v8Revision,revision);
   assert.equal(range.fixtureSha256,hash(join(root,'examples/bootstrap/range-text.fixture.mjs')));
@@ -143,7 +170,15 @@ function bundles(){
       for(const key of ['range.js','validity.js','value.js','ios.gn','android.gn']){
         assert.equal(kinds.sha256[key],current.sha256[key],key);
       }
-      const binaries=[custom,current,kinds].flatMap(r=>[
+      if(urls){
+        make('url.js','validity/url.mjs',['session'],address.rows,urls);
+        assert.equal(urls.sha256['limits.js'],hash(join(scripts,'validity/url-limits.js')));
+        assert.equal(urls.sha256['previous.js'],custom.sha256['limits.js']);
+        for(const key of ['kinds.js','range.js','validity.js','value.js','ios.gn','android.gn']){
+          assert.equal(urls.sha256[key],kinds.sha256[key],key);
+        }
+      }
+      const binaries=[custom,current,kinds,urls].filter(Boolean).flatMap(r=>[
         r.sha256['ios-session'],r.sha256['android-session']]);
       assert.equal(new Set(binaries).size,binaries.length);
     }
@@ -154,11 +189,16 @@ observations();
 checkRange();
 checkRuns(custom,['custom.js','limits.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
 checkRuns(current,['value.js','range.js','validity.js','limits.js'],'Pixel 7 · Android API 37 AVD');
-if(folders.length===4){
+if(kinds){
   kindObservations();
   checkRuns(kinds,['kinds.js','value.js','range.js','validity.js','limits.js','previous.js'],
     'Pixel 7 · Android API 37 arm64-v8a AVD');
 }
+if(urls){
+  urlObservations();
+  checkRuns(urls,['url.js','limits.js','kinds.js','value.js','range.js','validity.js','previous.js'],
+    'Pixel 7 · Android API 37 arm64-v8a AVD');
+}
 bundles();
-console.log(kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
+console.log(urls?'한 줄 입력 382행과 모바일 세션 실행 78건 대조':kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
   '한 줄 입력 117행과 모바일 세션 실행 26건 대조');

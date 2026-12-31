@@ -80,8 +80,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,20);
-  assert.equal(keys.files,4376);
+  assert.equal(keys.paths.length,21);
+  assert.equal(keys.files,4380);
   assert.equal(keys.checks,20);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
@@ -104,8 +104,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,117);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13374);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,118);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13378);
   assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),196);
 });
 
@@ -935,6 +935,7 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
     "spec/internal/evidence/c20-custom-validity-2026-12-31",
     "spec/internal/evidence/u06-input-default-value-2027-01-01",
     "spec/internal/evidence/u06-input-kinds-2027-01-01",
+    "spec/internal/evidence/c20-url-validity-2027-01-01",
   ];
   assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,...paths]]);
   const dir=workspace(t);
@@ -952,6 +953,8 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
   };
   run(0);
   run(0,copies.slice(0,3));
+  run(0,copies.slice(0,4));
+  run(1,[...copies.slice(0,3),copies[4],copies[3]]);
   run(1,copies.slice(0,2));
   run(1,[...copies,copies[3]]);
   run(1,[copies[0],copies[2],copies[1],copies[3]]);
@@ -997,6 +1000,29 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
       readFileSync(join(copies[2],'sessions.json'))).sha256['ios-session']],
     ...['kinds.js','limits.js','previous.js','range.js','validity.js','value.js','ios.gn','android.gn']
       .map(name=>[3,'sessions',o=>o.sha256[name]='0'.repeat(64)]),
+    [4,'chrome',o=>o.rows[1][1]='100011011'],
+    [4,'chrome',o=>o.rows[6][1]=o.rows[8][1]],
+    [4,'chrome',o=>o.rows[11][1]=o.rows[19][1]],
+    [4,'chrome',o=>o.rows[29][1]=o.rows[30][1]],
+    [4,'chrome',o=>o.rows[45][3].pop()],
+    [4,'chrome',o=>o.rows[49][2]='default'],
+    [4,'chrome',o=>o.rows[50][1]=o.rows[49][1]],
+    [4,'chrome',o=>o.rows[51][1]=o.rows[54][1]],
+    [4,'chrome',o=>o.rows[55][2]='default'],
+    [4,'chrome',o=>o.rows[56][1]=o.rows[57][1]],
+    [4,'chrome',o=>o.rows[58][3][0][0]=false],
+    [4,'chrome',o=>o.rows[59][3][2]=0],
+    [4,'chrome',o=>o.rows[60][6]='ok'],
+    [4,'sessions',o=>o.runs.pop()],
+    [4,'sessions',o=>o.runs[7].round=1],
+    [4,'sessions',o=>o.runs[14].executable='ios-session'],
+    [4,'sessions',o=>o.runs[20].script='kinds.js'],
+    [4,'sessions',o=>o.runs[27].stdout='browser_apis=matched'],
+    [4,'sessions',o=>o.v8='0'.repeat(40)],
+    [4,'sessions',o=>o.sha256['android-session']=JSON.parse(
+      readFileSync(join(copies[3],'sessions.json'))).sha256['ios-session']],
+    ...['url.js','kinds.js','limits.js','previous.js','range.js','validity.js','value.js','ios.gn','android.gn']
+      .map(name=>[4,'sessions',o=>o.sha256[name]='0'.repeat(64)]),
   ]){
     const file=join(copies[index],base+'.json');
     const original=readFileSync(file);
