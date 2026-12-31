@@ -63,14 +63,14 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 HTML 이름공간의 요소에 Element를 상속한 HTMLElement를 사용한다. [요소별 타입](#요소별-dom-객체)과 HTMLStyleElement가 그 아래에 있다. 기존 문서에서 처음 찾은 노드는 이름공간을 확인한다. 같은 이름의 다른 이름공간 요소는 Element다. HTML 전용 생성자는 앱에서 직접 호출할 수 없다.
 
-[프로퍼티 구현](../../native/v8/src/spinon_dom_reflection.inc)은 이름공간 없는 실제 속성을 읽고 쓴다. JS 객체에 별도 값을 저장하지 않는다. 아래 표의 프로퍼티는 열거와 재정의가 가능하다. 문서 속성 이름은 defaultChecked의 checked를 제외하면 프로퍼티 이름의 ASCII 소문자다.
+[프로퍼티 구현](../../native/v8/src/spinon_dom_reflection.inc)은 이름공간 없는 실제 속성을 읽고 쓴다. JS 객체에 별도 값을 저장하지 않는다. 아래 표의 프로퍼티는 열거와 재정의가 가능하다. 문서 속성 이름은 defaultChecked의 checked와 defaultValue의 value를 제외하면 프로퍼티 이름의 ASCII 소문자다.
 
 | 대상 | 프로퍼티 | 변환 |
 | --- | --- | --- |
 | HTMLElement | title, lang, accessKey | 문자열 원문, 누락 시 빈 문자열 |
 | HTMLElement | dir, inputMode, enterKeyHint | ASCII 대소문자를 구분하지 않고 일치하는 키워드만 소문자로 반환한다. 공백을 제거하지 않는다. 누락과 미지원 값은 빈 문자열이다. |
 | HTMLElement | autofocus | 속성의 존재 여부 |
-| HTMLInputElement | name, placeholder, accept, alt, dirName, pattern, min, max, step, formTarget | 문자열 원문, 누락 시 빈 문자열 |
+| HTMLInputElement | defaultValue, name, placeholder, accept, alt, dirName, pattern, min, max, step, formTarget | 문자열 원문, 누락 시 빈 문자열 |
 | HTMLInputElement | readOnly, disabled, required, multiple, formNoValidate, defaultChecked | 속성의 존재 여부 |
 | HTMLInputElement | type | HTML 입력 종류를 소문자로 읽고 누락과 알 수 없는 값은 text로 읽는다. |
 | HTMLInputElement | formMethod, formEnctype | 누락 시 빈 문자열이다. 잘못된 값은 각각 get과 application/x-www-form-urlencoded로 읽는다. |
@@ -169,7 +169,14 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 
 다른 입력의 속성 변경이나 실패한 변경 묶음은 대기 중인 선택을 소모하지 않는다. 앱이 값을 변환하면 이전 요청을 버리고 새 값 끝에 커서를 둔다. 입력 처리가 끝날 때까지 받아들이지 않은 문자열과 요청은 폐기한다. 실패한 변경과 같은 값의 재입력은 [문서 테스트](../../crates/spinon-runtime/src/host/document/selection_tests.rs)에서 구분한다.
 
-HTMLInputElement.value에 직접 대입하면 모바일의 일반 DOM 요소는 value 속성을 변경한다. null은 빈 문자열로 바꾼다. 한 줄 입력은 [값과 선택을 함께 갱신한다](#한-줄-범위-교체). 렌더러 소유 입력의 값 변경은 같은 속성 쓰기 권한 검사를 거쳐 거부된다. 일반 DOM에서 브라우저의 현재 값과 초기 값 사이에 있는 모든 상태를 구분하지 않는다.
+### 현재 값과 초기값
+
+2027-01-01 추가 · 0.1.0-draft · [공개 예제](../api/html-observations.md#한-줄-입력의-초기값과-현재-값) · [실행 자료](evidence/u06-input-default-value-2027-01-01/README.md)
+
+- [입력 상태](../../crates/spinon-core/src/document/input.rs)는 HTML의 value 속성과 별도로 현재 값을 보관한다. 별도 값이 없을 때 초기값을 읽고 CR과 LF를 제외한다. 직접 대입한 빈 값도 보관한다. value에 null을 쓰면 빈 문자열이 된다. defaultValue는 DOMString으로 바꾸므로 null은 네 글자다. 앱 렌더러가 소유한 입력의 현재 값과 초기값을 DOM에서 바꿀 수 없다.
+- [조회 17](../../crates/spinon-runtime/src/host/document/query.rs)은 index 0일 때 현재 값과 함께 비트 1에 값 분리 방식인지, 비트 2에 현재 값과 초기값이 모두 없었는지를 담는다. index 1의 편집 중 플래그는 유지한다. index 2는 직접 대입한 값의 존재와 UTF-16 본문만 돌려준다. [복제](../../native/v8/src/spinon_dom_clone.inc)는 이 값과 속성을 한 묶음으로 복사한다. 현재 편집 중인 임시 관찰, 선택 요청과 앱 오류는 복사하지 않는다.
+- [변경 15](../../crates/spinon-runtime/src/host/document/batch.rs)는 위치 지정 없이 새 노드를 초기화하거나 일반 DOM 입력에 한 건만 대입한다. 선택 가능한 기존 입력에서는 같은 값일 때만 허용한다. 그 외 값과 선택은 [변경 13](#한-줄-범위-교체)으로 함께 처리한다. 속성과 현재 값은 UTF-16 보유량을 각각 차지한다. 거절된 묶음의 값과 선택, 문자열 비용은 공개하지 않는다.
+- 지원 범위는 한 줄 텍스트 입력이다. 값과 속성을 분리하는 다른 유형에서도 이 저장 방식을 쓰며, text에서 number로 바꿨다가 돌아오는 유효한 숫자 문자열 한 건을 확인했다. 종류별 문법과 기본값 보정, 속성이 곧 값인 종류로 전환할 때 기존 문자를 속성에 옮기는 규칙, 파일 입력, 폼 초기화는 별도 범위다. 일반 DOM 입력의 모바일 화면 표시 제한은 유지한다.
 
 ### 합성 이벤트와 제한
 
@@ -240,7 +247,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 조회 종류 16의 index 0, 1, 2로 시작, 끝, 방향을 요청한다. 방향 값은 -1, 0, 1 순으로 backward, none, forward다. 위치와 방향 쓰기는 [선택 요청](#앱에서-선택-범위-지정)을 사용한다. 요청 때 저장한 방향과 포커스에 따라 앱이 읽는 방향을 구분한다. JS에서 UI 큐가 끝나기를 기다리지 않는다.
 - [Android](../../packages/cli/native/SpinonActivity.java)는 선택 양끝이 차례로 움직일 수 있어 같은 UI 차례의 마지막 쌍을 전송한다. [iOS](../../packages/cli/native/ios.mm)는 selectedTextRange의 처음과 끝만 전달한다. 같은 값의 같은 범위에서 오름차순 응답만으로 forward와 none을 구별할 수 없으면 저장한 방향을 유지한다. Android는 실제 기준점 순서가 바뀌면 이를 우선한다. iOS는 같은 범위의 backward도 유지한다. 새 범위로 이동하면 기준점이 커서 뒤에 있는 경우에만 backward이고 그 밖에는 none이다. 조합 중 보류된 요청보다 편집기가 알려 준 범위가 우선하며 종료 뒤 최신 선택을 다시 관찰한다.
 - [포커스별 방향](evidence/u06-direction-2026-12-30/README.md)은 편집기의 값과 위치를 검증한 뒤 적용한다. 커서만 있는 backward는 포커스를 가진 입력에서 forward로 노출하고 저장한 방향은 유지한다. 같은 편집기가 돌려준 위치와 방향이 앱에서 읽은 결과와 같으면 선택 이벤트를 다시 예약하지 않는다. 포커스는 값 반영과 선택 요청을 거쳐 유지하며 다른 입력으로 옮기거나 비활성화·분리·회수할 때 지운다. 다른 입력의 뒤늦은 포커스 해제로 새 포커스를 지우지 않는다.
-- 새로 만든 DOM 입력의 값 속성과 렌더러가 표시한 제어 값을 구분한다. 일반 DOM 입력에서 setAttribute로 value 속성을 바꾸면 위치를 0으로 초기화한다. value 프로퍼티에 직접 쓴 경우와 구분한다. Chrome의 분리된 입력에서 관찰한 이전 끝 위치 유지와 차이가 있다. 현재 입력값과 HTML 속성을 완전히 분리하는 동작, 두 선택 이벤트의 상대 순서 일치와 실기기별 보정은 남아 있다.
+- [현재 값과 초기값](#현재-값과-초기값)을 구분한다. 분리된 일반 DOM 입력의 초기값만 바꾸면 이전 선택을 읽는다. 길이를 넘긴 위치도 새 범위를 요청할 때는 현재 값 안으로 제한한다. 연결된 입력의 보정과 두 선택 이벤트의 상대 순서, 실기기별 동작은 별도 범위다.
 
 ## 선택 변경 알림
 
@@ -260,7 +267,7 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - 인수가 없거나 둘이면 TypeError다. 네 번째 인수는 select, start, end, preserve만 허용한다. 다른 문자열이면 TypeError다. 입력 종류가 지원 범위를 벗어나면 위치의 대소 관계를 확인하기 전에 InvalidStateError를 낸다. 성공하면 undefined를 반환한다.
 - preserve에서는 교체 시작 이하의 위치는 그대로 둔다. 교체 끝보다 뒤에 있는 위치는 길이 차이만큼 옮긴다. 두 경계 사이와 교체 끝에 있던 시작점은 교체 시작으로, 끝점은 새 끝으로 옮긴다. 새 끝과 이동량은 교체 문자열 원래 길이로 계산한다. 결과값에서 CR과 LF를 제거하고 최종 위치를 그 길이 안으로 줄인다. 교체 뒤 방향은 none이다.
 - value 프로퍼티에 쓸 때는 CR과 LF를 뺀 뒤 현재 값과 다르면 커서를 새 끝에 둔다. 이미 저장된 값과 같으면 기존 선택을 유지한다. 최초의 빈 문자열 대입과 같은 값의 반복 대입을 구분한다. 선택이 달라졌을 때만 [알림](#선택-변경-알림)을 예약한다. 직접 대입은 selectionchange를, 범위 교체는 select와 selectionchange를 요청한다. 이 경로에서는 사용자 편집 이벤트를 만들지 않는다.
-- [V8 변경 경계](../../native/v8/include/spinon_v8.h)의 kind 13은 일반 DOM에서 한 건만 받는다. node_id는 입력 키, parent_id와 before_id는 새 값 안의 UTF-16 시작과 끝, value는 줄바꿈 없는 새 전체 값이다. [문서 콜백](../../crates/spinon-runtime/src/host/document/callback.rs)은 기존 값 쓰기 권한으로 속성과 선택을 한 번에 커밋한다. 위치 오류, 소유권 위반, 입력 종류와 용량 검사 실패 시 값과 선택을 모두 보존한다. 렌더러가 소유한 입력에는 [선택만 지정](#앱에서-선택-범위-지정)할 수 있다. 값을 바꾸려면 앱 상태를 갱신한다.
+- [V8 변경 경계](../../native/v8/include/spinon_v8.h)의 kind 13은 일반 DOM에서 한 건만 받는다. node_id는 입력 키, parent_id와 before_id는 새 값 안의 UTF-16 시작과 끝, value는 줄바꿈 없는 새 전체 값이다. [문서 콜백](../../crates/spinon-runtime/src/host/document/callback.rs)은 기존 값 쓰기 권한으로 현재 값과 선택을 한 번에 커밋한다. 위치 오류, 소유권 위반, 입력 종류와 용량 검사 실패 시 값과 선택을 모두 보존한다. 렌더러가 소유한 입력에는 [선택만 지정](#앱에서-선택-범위-지정)할 수 있다. 값을 바꾸려면 앱 상태를 갱신한다.
 
 ## 앱에서 선택 범위 지정
 

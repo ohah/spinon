@@ -630,7 +630,7 @@ R"SPINONJS(
     start = Math.min(start, value.length);
     end = Math.min(end, value.length);
     // 문자열 변경이 거부되면 기존 선택도 그대로 둔다. 성공 뒤에만 알린다.
-    commit([{type: "setInputValue", node: id, value, start, end}]);
+    commit([{type: "setInputValue", node: id, value: checkedText(value), start, end}]);
     if (notifySelection && (old[0] !== start || old[1] !== end || old[2] !== "none")) {
       notifySelection(element, select);
     }
@@ -642,9 +642,14 @@ R"SPINONJS(
       const id = inputId(this);
       const text = value === null ? "" : toDOMString(value);
       const old = positions(id);
-      if (old[0] === null) return setAttributeValue(this, "value", text);
+      const current = read(query.inputValue, id);
+      if (old[0] === null && !(current.value & 2)) return setAttributeValue(this, "value", text);
       const line = text.replace(/[\r\n]/g, "");
-      if (line === read(query.inputValue, id).text) return setAttributeValue(this, "value", line);
+      if (old[0] === null || (line === current.text && !(current.value & 4))) {
+        // 빈 값과 같은 값도 이후 초기값 변경을 따라가지 않는다. 선택 방향은 보존한다.
+        commit([{type: "preserveInputValue", node: id, value: checkedText(line)}]);
+        return;
+      }
       writeInputValue(this, id, old, line, line.length, line.length, false);
     }
 

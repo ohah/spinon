@@ -426,6 +426,27 @@ console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search Se
 
 불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
 
+## 한 줄 입력의 초기값과 현재 값
+
+2027-01-01 추가 · 0.1.0-draft · [모바일 문서의 값과 선택](../internal/0109-document-controls.md#현재-값과-초기값)
+
+직접 만든 한 줄 입력에서 `defaultValue`는 HTML의 `value` 속성을 읽고 쓴다. `value`는 지금 편집하는 문자열이다.
+
+```js
+const field = document.createElement('input')
+field.defaultValue = '첫 이름'
+field.value = '새 이름'
+field.defaultValue = '다음 초기값'
+field.getAttribute('value') // '다음 초기값'
+field.value // '새 이름'
+field.cloneNode().value // '새 이름'
+```
+
+- 처음에는 초기값을 따라간다. 현재 값에서 줄바꿈을 제거하고 속성에는 원문을 남긴다.
+- 빈 문자열이나 같은 값이라도 직접 대입하거나 [선택한 글자를 바꾸면](#선택한-글자-바꾸기) 그 뒤부터 초기값을 바꾸거나 지워도 편집한 값을 유지한다. `value = null`은 비우고 `defaultValue = null`은 문자열 `"null"`을 저장한다.
+- 필수 입력 검사와 안내 문구는 현재 값을 사용한다. CSS의 `[value]`는 초기값 속성의 존재를 확인한다. 복제본은 두 값을 물려받고 선택 위치는 0부터 시작한다.
+- 모바일에서는 type을 생략하거나 text로 지정한 일반 DOM 입력을 대상으로 한다. 앱 렌더러 소유 입력에 직접 쓰면 거절된다. 제어 입력의 값을 바꾸려면 앱 상태를 갱신한다. 폼 초기화, 다른 종류의 값 변환과 실기기 입력은 [비교 범위](../internal/evidence/u06-input-default-value-2027-01-01/README.md)에 포함하지 않았다.
+
 ## 선택한 글자 바꾸기
 
 2026-12-31 추가 · 0.1.0-draft · [호출 규칙](../internal/0109-document-controls.md#한-줄-범위-교체)

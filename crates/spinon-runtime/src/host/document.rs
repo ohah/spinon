@@ -62,6 +62,10 @@ pub(crate) enum DocumentBatchOperation {
         node: i32,
         data: Vec<u16>,
     },
+    SetInputValue {
+        node: i32,
+        value: Vec<u16>,
+    },
     SetAttribute {
         node: i32,
         name: String,
@@ -96,6 +100,7 @@ pub(crate) struct HostDocumentBridge {
 struct NodeStringUsage {
     base_units: usize,
     text_units: usize,
+    input_value_units: usize,
     custom_validity_units: usize,
     sheet_units: usize,
     media_units: usize,
@@ -106,6 +111,7 @@ impl NodeStringUsage {
     fn total_units(&self) -> Option<usize> {
         self.base_units
             .checked_add(self.text_units)
+            .and_then(|total| total.checked_add(self.input_value_units))
             .and_then(|total| total.checked_add(self.custom_validity_units))
             .and_then(|total| total.checked_add(self.sheet_units))
             .and_then(|total| total.checked_add(self.media_units))
@@ -126,13 +132,7 @@ struct DocumentStage {
 }
 
 pub(crate) fn is_text_input(element: &spinon_core::HostElement) -> bool {
-    element.namespace() == "http://www.w3.org/1999/xhtml"
-        && element.local_name() == "input"
-        && element.attributes().iter().all(|(attr, value)| {
-            attr.namespace().is_some()
-                || attr.local_name() != "type"
-                || value.to_string_lossy().eq_ignore_ascii_case("text")
-        })
+    element.is_text_input()
 }
 
 impl HostDocumentBridge {

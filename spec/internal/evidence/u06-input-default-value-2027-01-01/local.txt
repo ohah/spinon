@@ -1,0 +1,55 @@
+ci3
+    Finished `test` profile [unoptimized] target(s) in 12.03s
+test host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget ... ok
+test host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget ... ok
+test host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit ... ok
+test host::document::input_value_tests::preserving_value_requires_owner_matching_text_or_a_fresh_clone ... ok
+test host::document::input_value_tests::rejected_range_preserves_text_selection_usage_and_owner ... ok
+test host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text ... ok
+test session::ua_cascade::partial_layout_tests::validity::custom_validity_repaints_the_sibling_without_an_attribute_change ... ok
+test session::ua_cascade::partial_layout_tests::validity::edited_input_repaints_the_sibling_without_overwriting_default_value ... ok
+test session::ua_cascade::partial_layout_tests::validity::validity_updates_sibling_after_value_and_eligibility_changes ... ok
+test result: ok. 113 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.35s
+
+core3
+    Finished `test` profile [unoptimized] target(s) in 16.40s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+runtime3
+    Finished `test` profile [unoptimized] target(s) in 0.09s
+test host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget ... ok
+test host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit ... ok
+test host::document::input_value_tests::rejected_range_preserves_text_selection_usage_and_owner ... ok
+test host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget ... ok
+test host::document::input_value_tests::preserving_value_requires_owner_matching_text_or_a_fresh_clone ... ok
+test host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text ... ok
+test session::ua_cascade::partial_layout_tests::validity::custom_validity_repaints_the_sibling_without_an_attribute_change ... ok
+test session::ua_cascade::partial_layout_tests::validity::edited_input_repaints_the_sibling_without_overwriting_default_value ... ok
+test session::ua_cascade::partial_layout_tests::validity::validity_updates_sibling_after_value_and_eligibility_changes ... ok
+test result: ok. 439 passed; 0 failed; 2 ignored; 0 measured; 412 filtered out; finished in 8.97s
+
+nodeci3
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9110.082125
+
+js2
+ℹ tests 83
+ℹ suites 0
+ℹ pass 83
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.271958
+
+clippy3
+    Finished `dev` profile [unoptimized] target(s) in 18.83s

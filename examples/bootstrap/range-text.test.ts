@@ -26,7 +26,7 @@ function fixture() {
         case 8: return {value:fields.size+1};
         case 15: return {text:index===0?"http://www.w3.org/1999/xhtml":"input"};
         case 16: return {exists:field.type!=="number",value:field.range[index]};
-        case 17: return {text:field.value};
+        case 17: return {text:field.value,value:field.present?2:6};
         default: throw Error("예상하지 않은 조회 "+kind);
       }
     },
@@ -39,6 +39,9 @@ function fixture() {
         field.type=op.value;
       } else if (op.type==="setSelectionRange") {
         field.range=[op.start,op.end,op.direction==="backward"?-1:op.direction==="forward"?1:0];
+      } else if (op.type==="preserveInputValue") {
+        assert.equal(op.value,field.value);
+        field.present=true;
       } else if (op.type==="setInputValue") {
         writes.push({...op});
         if (reject) throw Error("소유권 거부");
@@ -93,4 +96,15 @@ test("값과 선택이 반영된 뒤에만 바뀐 선택을 이벤트 계층에 
   assert.deepEqual(notices,[false,true]);
   run('x.setRangeText("",0,2,"end")');
   assert.deepEqual(notices,[false,true,true]);
+});
+
+test("값이나 범위 교체가 한도를 넘으면 제출 전에 거절한다",()=>{
+  const {run,writes,notices}=fixture();
+  run('const x=document.createElement("input");x.value="a";x.setSelectionRange(0,1,"backward");');
+  writes.length=notices.length=0;
+  assert.throws(()=>run('x.value="a".repeat(1048577)'),{name:"QuotaExceededError"});
+  assert.throws(()=>run('x.setRangeText("a".repeat(1048576),0,0)'),{name:"QuotaExceededError"});
+  assert.deepEqual(writes,[]);
+  assert.deepEqual(notices,[]);
+  assert.equal(run('[x.value,x.selectionStart,x.selectionEnd,x.selectionDirection].join()'),"a,0,1,backward");
 });

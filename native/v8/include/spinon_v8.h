@@ -25,6 +25,7 @@ enum {
 typedef void (*SpinonNodeCallback)(void *user_data, int32_t node_id, const char *tag);
 typedef void (*SpinonTextCallback)(void *user_data, const char *text);
 typedef struct SpinonDocumentOperation {
+  // 종류 15는 복제본 초기화 또는 선택을 보존하는 동일 값 대입이다. 빈 값도 지정할 수 있다.
   // 종류 14는 DOM이 입력 하나의 오류 문구만 지정한다. value가 비면 해제한다.
   // 종류 13은 DOM 소유 한 줄 입력의 값과 선택 요청이다. value는 교체 후의 전체 UTF-16 문자열이다.
   // parent_id와 before_id는 새 값에서 시작·끝 위치를 가리킨다. 선택 방향은 none이다.
@@ -53,6 +54,8 @@ typedef int32_t (*SpinonDocumentCommitCallback)(
     size_t operation_count, SpinonDocumentReceipt *receipt,
     char *error_output, size_t error_capacity);
 typedef struct SpinonDocumentQuery {
+  // 종류 17의 index 0은 비트 1에 현재 값 분리 여부, 비트 2에 초기값과 현재 값이 모두 없는지를 담는다.
+  // 종류 17의 index 2는 복제할 현재 값의 존재 여부와 UTF-16 원문을 반환한다.
   // 종류 25와 26은 value의 비트 0, 1, 2에 검사 대상, 값 누락, 앱 오류를 담는다.
   // 26은 검사 대상에 지정한 오류가 있으면 output에 해당 문구도 반환한다.
   int32_t kind;

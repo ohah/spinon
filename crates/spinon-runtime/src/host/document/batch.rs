@@ -21,6 +21,19 @@ impl HostDocumentBridge {
         let mut batch = DocumentChangeBatch::new(owner, self.document.document_revision());
         self.reset_edited_sheets(&mut batch, stage, replaced)?;
         for (index, operation) in operations.iter().enumerate() {
+            if let DocumentBatchOperation::SetInputValue { node, value } = operation {
+                // 위치 없는 대입은 새 복제본 초기화 또는 기존과 같은 값의 단독 대입으로 한정한다.
+                if owner != self.owner
+                    || (range.is_none()
+                        && self.handle(*node).is_some()
+                        && (operations.len() != 1
+                            || self
+                                .current_value(*node)
+                                .is_some_and(|old| old.as_ref() != value)))
+                {
+                    return Err("현재 값의 대입과 선택 위치를 확인하세요".into());
+                }
+            }
             let operation = self.build_core_operation(operation, stage, index)?;
             batch.push(operation);
         }
@@ -149,6 +162,20 @@ impl HostDocumentBridge {
                     data: DomString::from_utf16(data.clone()),
                 })
             }
+            DocumentBatchOperation::SetInputValue { node, value } => {
+                let handle = required_handle(*node, &stage.handles).map_err(at)?;
+                let usage = stage
+                    .string_usage
+                    .get_mut(node)
+                    .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
+                stage.string_units -= usage.input_value_units;
+                add_string_units(&mut stage.string_units, value.len()).map_err(at)?;
+                usage.input_value_units = value.len();
+                Ok(DocumentOperation::SetInputValue {
+                    node: handle,
+                    value: DomString::from_utf16(value.clone()).into(),
+                })
+            }
             DocumentBatchOperation::SetAttribute { node, name, value } => {
                 let node = required_handle(*node, &stage.handles).map_err(at)?;
                 let external_id = stage
@@ -160,6 +187,12 @@ impl HostDocumentBridge {
                     .string_usage
                     .get_mut(&external_id)
                     .ok_or_else(|| at("문자열 사용량 항목이 없습니다".to_owned()))?;
+                if name == "type"
+                    && usage.input_value_units != 0
+                    && !spinon_core::HostElement::uses_current_input_value(value)
+                {
+                    stage.string_units -= std::mem::take(&mut usage.input_value_units);
+                }
                 let name_units = name.encode_utf16().count();
                 let old_units = usage.attributes.get(name).copied().unwrap_or(0);
                 if name.eq_ignore_ascii_case("media") {
@@ -228,6 +261,7 @@ pub(super) fn validate_string_limits(operations: &[DocumentBatchOperation]) -> R
             ),
             DocumentBatchOperation::CreateText { data, .. }
             | DocumentBatchOperation::SetText { data, .. } => (0, 0, data.len()),
+            DocumentBatchOperation::SetInputValue { value, .. } => (0, 0, value.len()),
             DocumentBatchOperation::SetAttribute { name, value, .. } => {
                 (name.encode_utf16().count(), 0, value.len())
             }

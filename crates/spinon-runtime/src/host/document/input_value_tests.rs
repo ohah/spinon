@@ -59,7 +59,7 @@ fn input_value_and_range_advance_together_in_one_commit() {
     assert_eq!(receipt.render_tree_revision, old.render_tree_revision + 1);
     assert_eq!(bridge.input_value(1).unwrap().0, value);
     assert_eq!(selection(&bridge), [1, 3, 0]);
-    assert_eq!(bridge.string_units, base + "value".len() + value.len());
+    assert_eq!(bridge.string_units, base + value.len());
     let node = bridge.document.node(bridge.handle(1).unwrap()).unwrap();
     let spinon_core::HostNodeKind::Element(el) = node.kind() else {
         panic!()
@@ -67,11 +67,11 @@ fn input_value_and_range_advance_together_in_one_commit() {
     let range = el.selection_request().unwrap();
     assert_eq!((range.start, range.end, range.backward), (1, 3, false));
     assert_eq!(run(&mut bridge, 0, &[replace(&[0xd83d], 1, 1)]).0, 0);
-    assert_eq!(bridge.input_value(1).unwrap().0, [0xd83d]);
+    assert_eq!(bridge.input_value(1).unwrap().0.as_ref(), [0xd83d]);
     assert_eq!(selection(&bridge), [1, 1, 0]);
     assert_eq!(run(&mut bridge, 0, &[replace(&[], 0, 0)]).0, 0);
     assert!(bridge.input_value(1).unwrap().0.is_empty());
-    assert_eq!(bridge.string_units, base + "value".len());
+    assert_eq!(bridge.string_units, base);
     assert_eq!(selection(&bridge), [0, 0, 0]);
 }
 
@@ -150,7 +150,51 @@ fn rejected_range_preserves_text_selection_usage_and_owner() {
         assert!(bridge.input_value(3).unwrap().0.is_empty());
     }
     assert_eq!(run(&mut bridge, 0, &[op]).0, 0);
-    assert_eq!(bridge.input_value(1).unwrap().0, value);
+    assert_eq!(bridge.input_value(1).unwrap().0.as_ref(), value);
+}
+
+#[test]
+fn edited_text_survives_default_changes_and_has_a_separate_budget() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[input(1)]).unwrap();
+    let base = b.string_units;
+    let attr = |name: &str, value: &str| Op::SetAttribute {
+        node: 1,
+        name: name.into(),
+        value: value.encode_utf16().collect(),
+    };
+    b.commit(&[attr("value", "ab")]).unwrap();
+    let current = [65, 66, 67, 68];
+    assert_eq!(run(&mut b, 0, &[replace(&current, 1, 4)]).0, 0);
+    assert_eq!(b.string_units, base + 5 + 2 + 4);
+    b.commit(&[attr("value", "x")]).unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), current);
+    assert_eq!(selection(&b), [1, 4, 0]);
+    assert_eq!(b.string_units, base + 5 + 1 + 4);
+    b.commit(&[Op::RemoveAttribute {
+        node: 1,
+        name: "value".into(),
+    }])
+    .unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), current);
+    assert_eq!(selection(&b), [1, 4, 0]);
+    assert_eq!(b.string_units, base + 4);
+    let size = b.string_units;
+    let previous = b.snapshot();
+    b.string_units = super::MAX_DOCUMENT_STRING_UNITS;
+    assert_eq!(run(&mut b, 0, &[replace(&[65; 5], 0, 5)]).0, -4);
+    assert_eq!(b.snapshot(), previous);
+    assert_eq!(selection(&b), [1, 4, 0]);
+    b.string_units = size;
+    b.commit(&[attr("type", "number")]).unwrap();
+    assert_eq!(b.input_value(1).unwrap().0.as_ref(), current);
+    b.commit(&[attr("type", "hidden")]).unwrap();
+    assert_eq!(b.string_units, base + 4 + 6);
+    assert!(b.input_value(1).unwrap().0.is_empty());
+    b.commit(&[attr("type", "text")]).unwrap();
+    assert_eq!(run(&mut b, 0, &[replace(&current, 0, 4)]).0, 0);
+    assert_eq!(b.collect_unreachable(&[]).unwrap(), 1);
+    assert_eq!(b.string_units, 0);
 }
 
 fn custom(id: i32, message: &[u16]) -> Raw {
@@ -194,7 +238,7 @@ fn custom_validity_preserves_renderer_ownership_selection_and_budget() {
     assert_eq!(bridge.snapshot(), changed);
     assert_eq!(bridge.string_units, base + 4);
     assert_ne!(run(&mut bridge, 0, &[replace(&[67], 1, 1)]).0, 0);
-    assert_eq!(bridge.input_value(1).unwrap().0, [65, 66]);
+    assert_eq!(bridge.input_value(1).unwrap().0.as_ref(), [65, 66]);
     assert_eq!(selection(&bridge), previous);
     assert_eq!(run(&mut bridge, 0, &[custom(1, &[10])]).0, 0);
     assert_eq!(bridge.string_units, base + 1);
@@ -270,4 +314,109 @@ fn custom_validity_rejects_invalid_batches_and_releases_detached_text() {
     assert_eq!(b.collect_unreachable(&[]).unwrap(), 3);
     assert_eq!(b.string_units, 0);
     assert_ne!(run(&mut b, 0, &[ok]).0, 0);
+}
+
+#[test]
+fn preserving_value_requires_owner_matching_text_or_a_fresh_clone() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[
+        input(1),
+        Op::SetAttribute {
+            node: 1,
+            name: "value".into(),
+            value: vec![65, 10, 66],
+        },
+    ])
+    .unwrap();
+    b.commit_renderer(&[input(2)]).unwrap();
+    let value = [65, 66];
+    let op = Raw {
+        kind: 15,
+        ..replace(&value, 0, 0)
+    };
+    let previous = b.snapshot();
+    let size = b.string_units;
+    for (writer, raw) in [
+        (0, vec![Raw { before_id: 1, ..op }]),
+        (0, vec![Raw { parent_id: 1, ..op }]),
+        (
+            0,
+            vec![Raw {
+                value_length: 1,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                name_length: 1,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                namespace_length: 1,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                value: std::ptr::null(),
+                ..op
+            }],
+        ),
+        (0, vec![op, op]),
+        (1, vec![op]),
+        (
+            1,
+            vec![Raw {
+                node_id: 2,
+                value_length: 0,
+                ..op
+            }],
+        ),
+        (
+            0,
+            vec![Raw {
+                node_id: 2,
+                value_length: 0,
+                ..op
+            }],
+        ),
+    ] {
+        assert_ne!(run(&mut b, writer, &raw).0, 0);
+        assert_eq!(b.snapshot(), previous);
+        assert_eq!(b.string_units, size);
+    }
+    assert_eq!(run(&mut b, 0, &[op]).0, 0);
+    assert_eq!(b.string_units, size + 2);
+    assert_eq!(b.edited_value(1), Some(value.as_slice()));
+    b.commit(&[
+        input(3),
+        Op::SetInputValue {
+            node: 3,
+            value: vec![],
+        },
+    ])
+    .unwrap();
+    assert_eq!(b.edited_value(3), Some([].as_slice()));
+    let before = b.snapshot();
+    let size = b.string_units;
+    for (id, text) in [(4, vec![65, 13]), (5, vec![10])] {
+        assert!(
+            b.commit(&[
+                input(id),
+                Op::SetInputValue {
+                    node: id,
+                    value: text
+                }
+            ])
+            .is_err()
+        );
+        assert_eq!(b.snapshot(), before);
+        assert!(b.handle(id).is_none());
+        assert_eq!(b.string_units, size);
+    }
 }

@@ -62,6 +62,7 @@ fn created_external_id(operation: &DocumentBatchOperation) -> Option<i32> {
         | DocumentBatchOperation::InsertBefore { .. }
         | DocumentBatchOperation::Remove { .. }
         | DocumentBatchOperation::SetText { .. }
+        | DocumentBatchOperation::SetInputValue { .. }
         | DocumentBatchOperation::SetAttribute { .. }
         | DocumentBatchOperation::RemoveAttribute { .. } => None,
     }

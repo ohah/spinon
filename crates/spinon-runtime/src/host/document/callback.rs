@@ -1,7 +1,10 @@
+mod input;
+
 use super::{
     DocumentBatchOperation, HostDocumentBridge, MAX_BATCH_OPERATIONS, MAX_BATCH_STRING_UNITS,
     MAX_NAME_UNITS, MAX_VALUE_UNITS,
 };
+use input::{select_input, set_input_value};
 use std::ffi::{c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::slice;
@@ -26,6 +29,7 @@ const OP_ADOPT_SHEETS: i32 = 11;
 const OP_EDIT_SHEET_MEDIA: i32 = 12;
 const OP_INPUT_VALUE: i32 = 13;
 const OP_CUSTOM_VALIDITY: i32 = 14;
+const OP_PRESERVE_INPUT_VALUE: i32 = 15;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -211,6 +215,29 @@ unsafe fn decode_operations(
                     value,
                 }
             }
+            OP_PRESERVE_INPUT_VALUE => {
+                if operation.parent_id != 0
+                    || operation.before_id != 0
+                    || operation.name_length != 0
+                    || operation.namespace_length != 0
+                {
+                    return Err(at("현재 값과 입력 노드만 지정합니다".into()));
+                }
+                let value = unsafe {
+                    read_utf16(
+                        operation.value,
+                        operation.value_length,
+                        MAX_VALUE_UNITS,
+                        "입력값",
+                        &mut total_units,
+                    )
+                }
+                .map_err(at)?;
+                DocumentBatchOperation::SetInputValue {
+                    node: operation.node_id,
+                    value,
+                }
+            }
             OP_REMOVE_ATTRIBUTE => DocumentBatchOperation::RemoveAttribute {
                 node: operation.node_id,
                 name: unsafe {
@@ -242,97 +269,6 @@ fn write_error(output: *mut c_char, capacity: usize, message: &str) {
         std::ptr::copy_nonoverlapping(message.as_ptr(), output.cast::<u8>(), length);
         *output.add(length) = 0;
     }
-}
-
-// 값까지 쓰는 요청은 단독 선택과 달리 항상 일반 DOM의 소유권으로 처리한다.
-unsafe fn set_input_value(
-    bridge: &mut HostDocumentBridge,
-    operation: &SpinonDocumentOperation,
-) -> Result<SpinonDocumentReceipt, String> {
-    let id = operation.node_id;
-    let node = bridge.handle(id).ok_or("입력 노드를 찾지 못했습니다")?;
-    let start = u32::try_from(operation.parent_id).map_err(|_| "잘못된 선택 시작 위치입니다")?;
-    let end = u32::try_from(operation.before_id).map_err(|_| "잘못된 선택 끝 위치입니다")?;
-    if operation.name_length != 0
-        || operation.namespace_length != 0
-        || start > end
-        || end as usize > operation.value_length
-    {
-        return Err("한 줄 입력의 값과 선택 위치를 확인하세요".into());
-    }
-    let value = unsafe {
-        read_utf16(
-            operation.value,
-            operation.value_length,
-            MAX_VALUE_UNITS,
-            "입력값",
-            &mut 0,
-        )
-    }?;
-    if value.iter().any(|c| matches!(c, 10 | 13)) {
-        return Err("한 줄 입력에 줄바꿈이 있습니다".into());
-    }
-    let change = DocumentBatchOperation::SetAttribute {
-        node: id,
-        name: "value".into(),
-        value,
-    };
-    let receipt = bridge.commit_with_range(bridge.owner, &[change], Some((node, start, end)))?;
-    bridge.selections.requested(id, start, end, "none");
-    Ok(receipt)
-}
-
-// DOM에서 온 단일 선택 요청만 노드 소유자 이름으로 실행한다. 일반 묶음과 섞지 않는다.
-unsafe fn select_input(
-    bridge: &mut HostDocumentBridge,
-    operation: &SpinonDocumentOperation,
-) -> Result<SpinonDocumentReceipt, String> {
-    use spinon_core::{DocumentChangeBatch, DocumentOperation};
-    let node = bridge
-        .handle(operation.node_id)
-        .ok_or("선택할 노드를 찾지 못했습니다")?;
-    let owner = bridge
-        .document
-        .node(node)
-        .ok_or("선택할 입력이 사라졌습니다")?
-        .owner();
-    let start = u32::try_from(operation.parent_id).map_err(|_| "잘못된 선택 시작 위치입니다")?;
-    let end = u32::try_from(operation.before_id).map_err(|_| "잘못된 선택 끝 위치입니다")?;
-    let direction =
-        unsafe { read_name(operation.name, operation.name_length, "선택 방향", &mut 0) }?;
-    let backward = match direction.as_str() {
-        "backward" => true,
-        "forward" | "none" => false,
-        _ => return Err("잘못된 선택 방향입니다".into()),
-    };
-    if bridge.defer_selection(operation.node_id, start, end, &direction) {
-        return Ok(SpinonDocumentReceipt {
-            document_revision: bridge.document_revision(),
-            render_tree_revision: bridge.render_tree_revision(),
-            node_count: bridge.node_count(),
-            changed: 0,
-        });
-    }
-    let mut batch = DocumentChangeBatch::new(owner, bridge.document.document_revision());
-    batch.push(DocumentOperation::SetSelectionRange {
-        node,
-        start,
-        end,
-        backward,
-    });
-    let mut receipt =
-        SpinonDocumentReceipt::from(bridge.document.commit(batch).map_err(|e| e.to_string())?);
-    if let Some(request) = bridge.document.node(node).and_then(|n| match n.kind() {
-        spinon_core::HostNodeKind::Element(el) => el.selection_request(),
-        _ => None,
-    }) {
-        bridge
-            .selections
-            .requested(operation.node_id, request.start, request.end, &direction);
-    }
-    bridge.verified_scan = None;
-    receipt.node_count = bridge.node_count();
-    Ok(receipt)
 }
 
 // 연결 번호를 확인한 style 요소의 시트만 편집한다. 일반 DOM 연산과 섞을 수 없다.

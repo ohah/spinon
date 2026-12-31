@@ -157,8 +157,12 @@ pub(super) fn controls(
         if !visible {
             continue;
         }
+        let value = element
+            .current_input_value()
+            .map(|text| String::from_utf16_lossy(&text))
+            .unwrap_or_else(|| attr("value").unwrap_or_default());
         let mut control = json!({"id": node.get(), "kind":kind, "label":label, "disabled":attr("disabled").is_some(),
-            "value":attr("value").unwrap_or_default(), "placeholder":attr("placeholder").unwrap_or_default(),
+            "value":value, "placeholder":attr("placeholder").unwrap_or_default(),
             "x":x, "y":y, "width":w, "height":h});
         if kind == "input" {
             control["selectionSequence"] = json!(sequence);

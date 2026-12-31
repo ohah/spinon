@@ -35,6 +35,7 @@ function makeDocument(name = "div", namespace = html) {
         case 8: case 14: return {value:nodes.length};
         case 13: return {text:JSON.stringify([node.name])};
         case 15: return {text:index === 0 ? node.namespace : node.name};
+        case 17: assert.equal(index,2); return {exists:false};
         default: throw Error("예상하지 않은 조회 " + kind);
       }
     },

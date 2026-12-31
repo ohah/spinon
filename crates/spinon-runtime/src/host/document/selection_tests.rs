@@ -205,11 +205,8 @@ fn editor_selection_commits_with_the_matching_value_and_survives_a_failed_batch(
     let first = key(&b);
     let value = "a💙bc한끝";
     b.begin_editor_input(14, &text(value), Some([7, 7]), true);
-    assert_eq!(b.input_value(14).unwrap(), (text(value).as_slice(), true));
-    assert_eq!(
-        b.input_value(41).unwrap(),
-        (text("a💙bc").as_slice(), false)
-    );
+    assert_eq!(b.input_value(14).unwrap(), (text(value).into(), true));
+    assert_eq!(b.input_value(41).unwrap(), (text("a💙bc").into(), false));
     assert_eq!(request(&mut b, 14, 0, 1).changed, 0);
     assert_eq!(request(&mut b, 14, 5, 99).changed, 0);
     assert_eq!(read(&b, 14), [5, 7, -1]);
@@ -228,7 +225,7 @@ fn editor_selection_commits_with_the_matching_value_and_survives_a_failed_batch(
     assert_eq!(b.document_revision(), old + 1);
     assert_eq!(submitted(&b, 14), Some((5, 7, true)));
     assert_eq!(submitted(&b, 41), None);
-    assert_eq!(b.input_value(14).unwrap(), (text(value).as_slice(), false));
+    assert_eq!(b.input_value(14).unwrap(), (text(value).into(), false));
     assert_eq!(read(&b, 14), [5, 7, -1]);
 }
 

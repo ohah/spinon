@@ -109,3 +109,57 @@ fn custom_validity_repaints_the_sibling_without_an_attribute_change() {
         assert_eq!(frame.width, width, "{text}");
     }
 }
+
+#[test]
+fn edited_input_repaints_the_sibling_without_overwriting_default_value() {
+    let mut doc = HostDocumentBridge::new_with_root_html(&PAGE.replace(
+        r#"<input type="text">"#,
+        r#"<input style="display:none" required placeholder="이름" value="old">"#,
+    ))
+    .unwrap();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(doc.snapshot().node(doc.handle(id).unwrap()).unwrap().kind(),
+            HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (value, width) in [
+        (None, 40.),
+        (Some(""), 72.),
+        (Some("새 값"), 40.),
+        (Some(""), 72.),
+    ] {
+        if let Some(value) = value {
+            doc.set_input_value(node, value.encode_utf16().collect(), 0, 0)
+                .unwrap();
+        }
+        for (selector, found) in [
+            ("input[value=old]", true),
+            ("input:placeholder-shown", width == 72.),
+            ("input:invalid", width == 72.),
+        ] {
+            let actual = spinon_style::query_dom(
+                doc.snapshot(),
+                None,
+                spinon_style::DomQuery::All,
+                selector,
+            )
+            .unwrap();
+            assert_eq!(actual.len(), usize::from(found), "{selector}");
+        }
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        assert_eq!(
+            result
+                .frames
+                .iter()
+                .find(|f| f.node_id == sibling.id().get())
+                .unwrap()
+                .width,
+            width
+        );
+    }
+}

@@ -48,6 +48,7 @@ R"SPINONJS(
   reflectAttribute(commonFields, "enterKeyHint", {decode: keywords("enter done go next previous search send")});
 
   const inputFields = HTMLInputElement.prototype;
+  reflectAttribute(inputFields, "defaultValue", {name: "value"});
   for (const key of ["name", "placeholder", "accept", "alt", "dirName", "pattern", "min", "max", "step", "formTarget"]) {
     reflectAttribute(inputFields, key);
   }

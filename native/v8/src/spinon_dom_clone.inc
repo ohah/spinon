@@ -32,6 +32,12 @@ R"SPINONJS(
           add({ type: "setAttribute", node: index, name: key, value: attribute.text },
             key.length + attribute.text.length);
         }
+        if (name === "input") {
+          const current = read(query.inputValue, id, 2);
+          if (current.exists) {
+            add({ type: "preserveInputValue", node: index, value: current.text }, current.text.length);
+          }
+        }
         if (deep) {
           const count = read(query.childCount, id).value;
           // 루트 한 건과 자식별 생성·연결 두 건씩이 필요하다.

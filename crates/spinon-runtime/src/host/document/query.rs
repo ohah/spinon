@@ -203,6 +203,13 @@ fn read_query(
                 }
             }
         }
+        QUERY_INPUT_VALUE if query.index == 2 => {
+            // 빈 값의 직접 대입도 복제해야 하므로 문자열과 별도로 존재 여부를 넘긴다.
+            if let Some(value) = bridge.edited_value(query.node_id) {
+                result.exists = 1;
+                output.extend_from_slice(value);
+            }
+        }
         QUERY_INPUT_VALUE => {
             let (text, composing) = bridge.input_value(query.node_id)?;
             result.exists = 1;
@@ -211,7 +218,16 @@ fn read_query(
                 // 편집 이벤트의 플래그만 조회할 때 긴 문자열을 다시 넘기지 않는다.
                 result.value |= i32::from(bridge.editor_moved(query.node_id)) << 1;
             } else {
-                output = text.to_vec();
+                if let Some(el) = bridge.input_element(query.node_id) {
+                    result.value |= i32::from(el.has_input_value_mode()) << 1;
+                    let absent = el.edited_input_value().is_none()
+                        && !el
+                            .attributes()
+                            .keys()
+                            .any(|name| name.namespace().is_none() && name.local_name() == "value");
+                    result.value |= i32::from(absent) << 2;
+                }
+                output = text.into_owned();
             }
         }
         QUERY_SELECTION => {

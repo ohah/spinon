@@ -1,0 +1,30 @@
+running 5 tests
+test host::document::input_value_tests::custom_validity_preserves_renderer_ownership_selection_and_budget ... ok
+test host::document::input_value_tests::rejected_range_preserves_text_selection_usage_and_owner ... ok
+test host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget ... FAILED
+test host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit ... FAILED
+test host::document::input_value_tests::custom_validity_rejects_invalid_batches_and_releases_detached_text ... ok
+
+failures:
+
+---- host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget stdout ----
+
+thread 'host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget' (8661446) panicked at crates/spinon-runtime/src/host/document/input_value_tests.rs:168:5:
+assertion `left == right` failed
+  left: 42
+ right: 44
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit stdout ----
+
+thread 'host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit' (8661447) panicked at crates/spinon-runtime/src/host/document/input_value_tests.rs:62:5:
+assertion `left == right` failed
+  left: 42
+ right: 37
+
+
+failures:
+    host::document::input_value_tests::edited_text_survives_default_changes_and_has_a_separate_budget
+    host::document::input_value_tests::input_value_and_range_advance_together_in_one_commit
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 846 filtered out; finished in 0.01s

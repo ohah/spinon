@@ -1,6 +1,7 @@
 mod candidate;
 mod collection;
 mod generated;
+mod input;
 mod mutation;
 mod snapshot;
 mod types;

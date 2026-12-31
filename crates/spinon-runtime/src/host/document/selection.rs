@@ -97,7 +97,7 @@ fn attribute<'a>(el: &'a HostElement, name: &str) -> Option<&'a [u16]> {
 }
 
 impl HostDocumentBridge {
-    fn input_element(&self, id: i32) -> Option<&HostElement> {
+    pub(super) fn input_element(&self, id: i32) -> Option<&HostElement> {
         match self.document.node(self.handle(id)?)?.kind() {
             HostNodeKind::Element(el)
                 if el.namespace() == "http://www.w3.org/1999/xhtml"
@@ -109,9 +109,31 @@ impl HostDocumentBridge {
         }
     }
 
-    fn current_value(&self, id: i32) -> Option<&[u16]> {
+    pub(super) fn current_value(&self, id: i32) -> Option<std::borrow::Cow<'_, [u16]>> {
         let el = self.input_element(id)?;
-        is_text_input(el).then(|| attribute(el, "value").unwrap_or_default())
+        el.is_text_input().then_some(())?;
+        el.current_input_value()
+    }
+
+    pub(crate) fn set_input_value(
+        &mut self,
+        id: i32,
+        value: Vec<u16>,
+        start: u32,
+        end: u32,
+    ) -> Result<super::SpinonDocumentReceipt, String> {
+        let node = self.handle(id).ok_or("입력 노드를 찾지 못했습니다")?;
+        if start > end || end as usize > value.len() || value.iter().any(|c| matches!(c, 10 | 13)) {
+            return Err("한 줄 입력의 값과 선택 위치를 확인하세요".into());
+        }
+        let change = Op::SetInputValue { node: id, value };
+        let receipt = self.commit_with_range(self.owner, &[change], Some((node, start, end)))?;
+        self.selections.requested(id, start, end, "none");
+        Ok(receipt)
+    }
+
+    pub(super) fn edited_value(&self, id: i32) -> Option<&[u16]> {
+        Some(self.input_element(id)?.edited_input_value()?.code_units())
     }
 
     pub(super) fn selection_component(
@@ -149,7 +171,7 @@ impl HostDocumentBridge {
     ) -> Option<(i32, bool)> {
         let id = self.presented_input_target(key, node, true)?;
         if positions.iter().any(|&i| i as usize > value.len())
-            || self.current_value(id) != Some(value)
+            || self.current_value(id).as_deref() != Some(value)
         {
             return None;
         }
@@ -216,20 +238,28 @@ impl HostDocumentBridge {
         })
     }
 
-    pub(super) fn input_value(&self, id: i32) -> Result<(&[u16], bool), String> {
+    pub(super) fn input_value(
+        &self,
+        id: i32,
+    ) -> Result<(std::borrow::Cow<'_, [u16]>, bool), String> {
         let el = self.input_element(id).ok_or("값을 읽을 입력이 없습니다")?;
         if let Some(edit) = &self.selections.incoming
             && edit.id == id
         {
-            return Ok((&edit.value, edit.composing));
+            return Ok((std::borrow::Cow::Borrowed(&edit.value), edit.composing));
         }
-        Ok((attribute(el, "value").unwrap_or_default(), false))
+        Ok((
+            el.current_input_value().unwrap_or_else(|| {
+                std::borrow::Cow::Borrowed(attribute(el, "value").unwrap_or_default())
+            }),
+            false,
+        ))
     }
 
     pub(crate) fn finish_text_selection(&mut self) {
         if let Some(edit) = self.selections.incoming.take()
             && let Some(range) = edit.range
-            && self.current_value(edit.id) == Some(edit.value.as_slice())
+            && self.current_value(edit.id).as_deref() == Some(edit.value.as_slice())
         {
             self.selections.fields.insert(edit.id, range);
         }
@@ -246,7 +276,7 @@ impl HostDocumentBridge {
         let Some(edit) = self.selections.incoming.as_ref().filter(|e| e.id == id) else {
             return false;
         };
-        if self.current_value(id) == Some(edit.value.as_slice()) {
+        if self.current_value(id).as_deref() == Some(edit.value.as_slice()) {
             return false;
         }
         let end = end.min(edit.value.len() as u32);
@@ -303,6 +333,19 @@ impl HostDocumentBridge {
                 Op::RemoveAttribute { node, name } => (*node, name.as_str(), None),
                 _ => continue,
             };
+            // 분리된 DOM 입력은 초기값이 짧아져도 JS에서 마지막으로 지정한 범위를 읽는다.
+            if name == "value"
+                && (self.edited_value(id).is_some()
+                    || self.handle(id).is_some_and(|handle| {
+                        !self.document.is_connected(handle)
+                            && self
+                                .document
+                                .node(handle)
+                                .is_some_and(|node| node.owner() == self.owner)
+                    }))
+            {
+                continue;
+            }
             if matches!(name, "value" | "type")
                 && self.input_element(id).and_then(|el| attribute(el, name)) != value
             {
@@ -343,7 +386,7 @@ impl HostDocumentBridge {
                 .selections
                 .incoming
                 .as_ref()
-                .filter(|e| e.id == id && e.value == value)
+                .filter(|e| e.id == id && e.value.as_slice() == value.as_ref())
                 .and_then(|e| e.range)
                 .unwrap_or_else(|| Range::measured([end, end]));
             self.selections.clear_range(id);

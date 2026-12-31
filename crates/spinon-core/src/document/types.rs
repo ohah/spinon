@@ -211,6 +211,7 @@ pub struct HostElement {
     pub(super) attribute_order: Vec<AttributeName>,
     pub(super) states: BTreeSet<ElementState>,
     pub(super) selection: Option<Box<SelectionRequest>>,
+    pub(super) input_value: Option<std::sync::Arc<DomString>>,
     pub(super) custom_validity: Option<std::sync::Arc<DomString>>,
     pub(super) stylesheet: Option<Box<SheetState>>,
 }
@@ -353,6 +354,11 @@ pub enum DocumentOperation {
         node: HostNodeHandle,
         name: AttributeName,
     },
+    /// 초기 속성을 보존하고 한 줄 입력의 현재 값을 대입합니다.
+    SetInputValue {
+        node: HostNodeHandle,
+        value: std::sync::Arc<DomString>,
+    },
     /// 입력값과 선택을 유지하며 요소에 연결된 오류 문구만 변경합니다.
     SetCustomValidity {
         node: HostNodeHandle,
@@ -478,6 +484,7 @@ pub enum DocumentErrorKind {
     InvalidReference(NodeId),
     NotFound(NodeId),
     WrongNodeKind(NodeId),
+    InvalidInputValue(NodeId),
     OwnershipConflict {
         node: NodeId,
         expected: OwnerId,
@@ -563,6 +570,9 @@ impl fmt::Display for DocumentErrorKind {
                 write!(formatter, "지정 부모의 직접 자식이 아닙니다: {id}")
             }
             Self::NotFound(id) => write!(formatter, "부모의 직접 자식이 아닙니다: {id}"),
+            Self::InvalidInputValue(id) => {
+                write!(formatter, "한 줄 입력값에 줄바꿈이 있습니다: {id}")
+            }
             Self::WrongNodeKind(id) => write!(formatter, "요청한 종류의 노드가 아닙니다: {id}"),
             Self::OwnershipConflict {
                 node,
