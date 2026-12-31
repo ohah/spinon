@@ -1,0 +1,14 @@
+body { margin: 0; background: #f3f6fb; color: #162b49; }
+.page { padding: 24px; }
+p { margin: 0; font-size: 16px; line-height: 32px; }
+input, button { display: block; width: 276px; height: 48px; box-sizing: border-box;
+  margin-bottom: 8px; border: none; border-radius: 12px; font-size: 18px; }
+input { padding: 0 12px; color: #162b49; background: #ffffff; }
+button { color: #ffffff; background: #244fca; }
+.mark, .access { width: 276px; background: #d8d8d8; }
+input:invalid ~ .mark { background: #ff3366; }
+input:valid ~ .mark { background: #00cc99; }
+input:optional ~ .access { background: #0099ff; }
+input:required:read-write ~ .access { background: #ff9900; }
+input:required:read-only:enabled ~ .access { background: #ffff00; }
+input:required:disabled ~ .access { background: #ff0099; }

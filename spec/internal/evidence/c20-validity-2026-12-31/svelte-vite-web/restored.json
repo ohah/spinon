@@ -1,0 +1,103 @@
+{
+  "tree": [
+    {
+      "enabled": true,
+      "frame": {
+        "height": 288,
+        "width": 1280,
+        "x": 0,
+        "y": 0
+      },
+      "label": "Check  Next RuleEdit State 6 001001-",
+      "parent": "main",
+      "tag": "div"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 24
+      },
+      "label": "Check",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 56
+      },
+      "label": "Code",
+      "parent": "div",
+      "tag": "input",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 48,
+        "width": 276,
+        "x": 24,
+        "y": 112
+      },
+      "label": "Next",
+      "parent": "div",
+      "tag": "button",
+      "value": ""
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 168
+      },
+      "label": "Rule",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 276,
+        "x": 24,
+        "y": 200
+      },
+      "label": "Edit",
+      "parent": "div",
+      "tag": "p"
+    },
+    {
+      "enabled": true,
+      "frame": {
+        "height": 32,
+        "width": 1232,
+        "x": 24,
+        "y": 232
+      },
+      "label": "State 6 001001-",
+      "parent": "div",
+      "tag": "p"
+    }
+  ],
+  "matches": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false
+  ],
+  "png": "2e0ea48fa51ca6d84ede3db958cbfbf58d491eeacc4f23db5a44ddc540c9ad70",
+  "snapshot": "06005f87b9660996c4f53a27a87041ac28dd2f51c947621e24adfdce8110d43d"
+}

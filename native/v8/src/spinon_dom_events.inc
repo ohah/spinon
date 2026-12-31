@@ -1,6 +1,7 @@
 R"SPINONJS(
   // 앱에는 설치 함수를 노출하지 않는다. 작업 세션에서 EventTarget을 만든 뒤 한 번만 연결한다.
-  function installNodeEvents(EventTarget, listeners, onSelection) {
+  function installNodeEvents(EventTarget, listeners, onSelection, onInvalid) {
+    notifyInvalid = onInvalid;
     notifySelection = onSelection;
     Object.setPrototypeOf(Node.prototype, EventTarget.prototype);
     Object.setPrototypeOf(Node, EventTarget);

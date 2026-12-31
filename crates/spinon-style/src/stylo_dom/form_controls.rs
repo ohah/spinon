@@ -10,6 +10,13 @@ const DISABLEABLE: [&str; 7] = [
     "button", "fieldset", "input", "optgroup", "option", "select", "textarea",
 ];
 
+/// 검사 대상에서 빠져도 값이 빠졌는지는 따로 조회할 수 있다.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TextValidity {
+    pub will_validate: bool,
+    pub value_missing: bool,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum InputKind {
     Text,
@@ -148,6 +155,33 @@ impl<'a> StyloElement<'a> {
         false
     }
 
+    // 문서 앱의 한 줄 입력과 같은 조건을 쓰는 문자열 입력이다.
+    // 형식과 패턴을 검사하지 못하는 경우 성공으로 보고하지 않는다.
+    pub(super) fn text_validity(self) -> Option<TextValidity> {
+        if !self.is_html("input") || self.input_kind() != InputKind::Text {
+            return None;
+        }
+        let kind = self.html_attribute("type").unwrap_or_default();
+        if ["number", "email", "url"]
+            .iter()
+            .any(|name| kind.eq_ignore_ascii_case(name))
+            || self.html_attribute("pattern").is_some()
+            || self.html_attribute("minlength").is_some()
+        {
+            return None;
+        }
+        let editable = self.is_read_write();
+        let will_validate = editable
+            && !std::iter::successors(self.parent_element(), Self::parent_element)
+                .any(|parent| parent.is_html("datalist"));
+        let value_missing =
+            editable && self.html_attribute("required").is_some() && self.input_value_is_empty();
+        Some(TextValidity {
+            will_validate,
+            value_missing,
+        })
+    }
+
     pub(super) fn placeholder_shown(self) -> bool {
         if !self.is_html_element_in_html_document() || self.html_attribute("placeholder").is_none()
         {
@@ -172,6 +206,10 @@ impl<'a> StyloElement<'a> {
         if !self.is_html("input") || self.input_kind() != InputKind::Text {
             return false;
         }
+        self.input_value_is_empty()
+    }
+
+    fn input_value_is_empty(self) -> bool {
         if let Some(edit) = self.view.editing
             && Some(edit.element) == self.handle()
         {

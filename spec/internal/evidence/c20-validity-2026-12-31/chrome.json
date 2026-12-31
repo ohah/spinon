@@ -1,0 +1,125 @@
+{
+  "compat": "CSS1Compat",
+  "descriptors": [
+    [
+      "willValidate",
+      true,
+      true,
+      false,
+      "get willValidate",
+      0,
+      "TypeError"
+    ],
+    [
+      "validity",
+      true,
+      true,
+      false,
+      "get validity",
+      0,
+      "TypeError"
+    ],
+    [
+      "checkValidity",
+      true,
+      true,
+      false,
+      "checkValidity",
+      0,
+      "TypeError"
+    ],
+    [
+      "valueMissing",
+      true,
+      true,
+      false,
+      "get valueMissing",
+      0,
+      "TypeError"
+    ],
+    [
+      "valid",
+      true,
+      true,
+      false,
+      "get valid",
+      0,
+      "TypeError"
+    ]
+  ],
+  "events": [
+    [
+      "parent",
+      "invalid",
+      true,
+      1,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    [
+      "field",
+      "invalid",
+      true,
+      2,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    [
+      "field",
+      "invalid",
+      true,
+      2,
+      true,
+      false,
+      true,
+      false,
+      true
+    ]
+  ],
+  "identity": [
+    "[object ValidityState]",
+    true,
+    "TypeError",
+    true
+  ],
+  "results": [
+    false,
+    true
+  ],
+  "rows": {
+    "TeXt": "11001011",
+    "TeXt filled": "10110111",
+    "both": "00100111",
+    "clear": "11001011",
+    "datalist": "01000111",
+    "detached": "11001011",
+    "disabled": "00100111",
+    "emoji": "10110111",
+    "empty": "10110101",
+    "fieldset": "00100111",
+    "filled": "10110111",
+    "legend": "11001011",
+    "line": "11001011",
+    "locked": "00100111",
+    "missing": "11001011",
+    "optional": "10110101",
+    "password": "11001011",
+    "password filled": "10110111",
+    "restored": "11001011",
+    "search": "11001011",
+    "search filled": "10110111",
+    "space": "10110111",
+    "tel": "11001011",
+    "tel filled": "10110111",
+    "unknown": "11001011",
+    "unknown filled": "10110111",
+    "zero": "10110111"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

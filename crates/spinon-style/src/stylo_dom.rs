@@ -6,7 +6,10 @@ mod form_controls;
 mod image_dimensions;
 mod node;
 mod query;
-pub use query::{DomQuery, DomQueryError, QueryEditor, query_dom, query_dom_with_editor};
+pub use form_controls::TextValidity;
+pub use query::{
+    DomQuery, DomQueryError, QueryEditor, query_dom, query_dom_with_editor, query_text_validity,
+};
 mod selectors;
 mod style;
 

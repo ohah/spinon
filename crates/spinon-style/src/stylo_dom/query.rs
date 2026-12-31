@@ -108,7 +108,31 @@ pub struct QueryEditor {
     pub value_is_empty: bool,
 }
 
-/// 입력 처리 중인 한 요소의 안내 문구 상태를 이번 조회에만 적용한다.
+fn tree_root(snapshot: &HostDocumentSnapshot, mut node: HostNodeHandle) -> HostNodeHandle {
+    while let Some(HostParent::Node(parent)) = snapshot.parent(node) {
+        node = parent;
+    }
+    node
+}
+
+/// 유효성 조회도 CSS와 같은 조상 및 편집 중인 값을 읽는다. 지원 범위를 벗어난 조건은 None이다.
+pub fn query_text_validity(
+    snapshot: HostDocumentSnapshot,
+    node: HostNodeHandle,
+    editing: Option<QueryEditor>,
+) -> Result<Option<super::TextValidity>, DomQueryError> {
+    let _preferences = acquire_standard_stylo_preferences();
+    let root = tree_root(&snapshot, node);
+    let mut view = StyloDocumentView::for_selector_query(Arc::new(snapshot), root)
+        .map_err(|_| DomQueryError::InvalidTree)?;
+    view.editing = editing;
+    Ok(view
+        .element(node)
+        .ok_or(DomQueryError::InvalidTree)?
+        .text_validity())
+}
+
+/// 편집 중인 한 요소의 안내 문구와 유효성 상태를 이번 조회에만 적용한다.
 pub fn query_dom_with_editor(
     snapshot: HostDocumentSnapshot,
     scope: Option<HostNodeHandle>,
@@ -132,11 +156,7 @@ pub fn query_dom_with_editor(
         .map_err(|_| DomQueryError::Syntax)?;
     let snapshot = Arc::new(snapshot);
     let roots: Vec<_> = if let Some(element) = scope {
-        let mut root = element;
-        while let Some(HostParent::Node(parent)) = snapshot.parent(root) {
-            root = parent;
-        }
-        vec![root]
+        vec![tree_root(&snapshot, element)]
     } else if matches!(query, DomQuery::Matches | DomQuery::Closest) {
         return Err(DomQueryError::InvalidTree);
     } else {

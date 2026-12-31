@@ -1,0 +1,89 @@
+{
+  "tree": [
+    {
+      "label": "스피논",
+      "value": null,
+      "enabled": true,
+      "role": "AXApplication",
+      "frame": {
+        "y": 0,
+        "x": 0,
+        "width": 402,
+        "height": 874
+      }
+    },
+    {
+      "label": "Check",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 86,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    },
+    {
+      "label": "Code",
+      "value": "",
+      "enabled": true,
+      "role": "AXTextField",
+      "frame": {
+        "y": 118,
+        "x": 24,
+        "width": 276,
+        "height": 48
+      }
+    },
+    {
+      "label": "Next",
+      "value": null,
+      "enabled": true,
+      "role": "AXButton",
+      "frame": {
+        "y": 174,
+        "x": 24,
+        "width": 276,
+        "height": 48
+      }
+    },
+    {
+      "label": "Rule",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 230,
+        "x": 24,
+        "width": 276,
+        "height": 32
+      }
+    },
+    {
+      "label": "Edit",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 262,
+        "x": 24,
+        "width": 276,
+        "height": 32
+      }
+    },
+    {
+      "label": "State 0 -",
+      "value": null,
+      "enabled": true,
+      "role": "AXStaticText",
+      "frame": {
+        "y": 294,
+        "x": 24,
+        "width": 354,
+        "height": 32
+      }
+    }
+  ],
+  "png": "ac99cb7fe0c652986939dc0956eec0f9d5d11c5c900f5236cc4433a916eb074a"
+}

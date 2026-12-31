@@ -1,0 +1,148 @@
+{
+  "tree": [
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.LinearLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.FrameLayout",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 1080,
+        "height": 2400
+      },
+      "focused": false
+    },
+    {
+      "role": "android.view.SurfaceView",
+      "label": "",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 1080,
+        "height": 2209
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Check",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 191,
+        "width": 954,
+        "height": 84
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.EditText",
+      "label": "Code",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 275,
+        "width": 725,
+        "height": 126
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.Button",
+      "label": "Next",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 422,
+        "width": 725,
+        "height": 126
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Rule",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 569,
+        "width": 725,
+        "height": 84
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "Edit",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 653,
+        "width": 725,
+        "height": 84
+      },
+      "focused": false
+    },
+    {
+      "role": "android.widget.TextView",
+      "label": "State 1 101101-",
+      "value": "",
+      "enabled": true,
+      "frame": {
+        "x": 63,
+        "y": 737,
+        "width": 954,
+        "height": 84
+      },
+      "focused": false
+    }
+  ],
+  "png": "d3f3dcdaa7ecc27f6669ef6f4c053652d02065118580e25bff396c01a5237a32"
+}

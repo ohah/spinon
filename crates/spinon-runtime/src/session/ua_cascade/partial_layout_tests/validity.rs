@@ -1,0 +1,78 @@
+use super::*;
+use spinon_core::HostNodeKind;
+
+const PAGE: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body {margin:0}
+input {display:block;width:60px;height:30px}
+.marker {width:10px;height:10px}
+input:valid ~ .marker {width:40px}
+input:invalid ~ .marker {width:72px}
+</style></head><body><input type="text"><div class="marker"></div></body></html>"#;
+
+#[test]
+fn validity_updates_sibling_after_value_and_eligibility_changes() {
+    let mut doc = HostDocumentBridge::new_with_parsed_root_html(
+        crate::root_html::ParsedRootHtml::parse(PAGE).unwrap(),
+        true,
+    )
+    .unwrap();
+    let base = doc.snapshot();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(base.node(doc.handle(id).unwrap()).unwrap().kind(),
+            HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (attr, value, width) in [
+        ("value", Some(""), 40.),
+        ("required", Some("false"), 72.),
+        ("value", Some("7"), 40.),
+        ("value", Some(""), 72.),
+        ("readonly", Some(""), 10.),
+        ("disabled", Some(""), 10.),
+        ("readonly", None, 10.),
+        ("disabled", None, 72.),
+        ("value", Some(" "), 40.),
+        ("value", None, 72.),
+        ("required", None, 40.),
+    ] {
+        let name = attr.into();
+        let op = match value {
+            Some(s) => DocumentBatchOperation::SetAttribute {
+                node,
+                name,
+                value: s.encode_utf16().collect(),
+            },
+            None => DocumentBatchOperation::RemoveAttribute { node, name },
+        };
+        doc.commit_renderer(&[op]).unwrap();
+        for (selector, expected) in [
+            ("input:valid ~ .marker", 40.),
+            ("input:invalid ~ .marker", 72.),
+        ] {
+            let found = spinon_style::query_dom(
+                doc.snapshot(),
+                None,
+                spinon_style::DomQuery::All,
+                selector,
+            )
+            .unwrap();
+            assert_eq!(
+                found.as_slice(),
+                (width == expected).then_some(sibling).as_slice(),
+                "{attr} {value:?} {selector}"
+            );
+        }
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        let frame = result
+            .frames
+            .iter()
+            .find(|f| f.node_id == sibling.id().get())
+            .unwrap();
+        assert_eq!(frame.width, width, "{attr} {value:?}");
+    }
+}

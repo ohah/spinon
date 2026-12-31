@@ -163,7 +163,18 @@ OS가 보낸 입력의 data와 inputType은 각각 null과 빈 문자열이다. 
 - [공통 렌더러](../../packages/renderer/src/document.mjs)는 input의 required를 불리언으로 받고 참일 때만 빈 문자열 속성을 쓴다. Vue와 Svelte의 빈 속성은 먼저 참으로 바꾼다. 속성만 바꾸면 기존 편집기와 입력 처리기는 유지한다. 문서 조회와 스타일 계산은 같은 [폼 상태](../../crates/spinon-style/src/stylo_dom/form_controls.rs)를 사용한다.
 - [Chrome 비교](evidence/c20-required-2026-12-31/README.md)에서 HTML input·textarea·select는 이름공간 없는 required 속성이 있으면 :required, 없으면 :optional에 해당했다. button 요소와 hidden, range, color, submit, image, reset, button 종류의 input은 속성 유무에 관계없이 :optional에만 해당했다. 종류는 ASCII 대소문자를 구분하지 않으며 잘못된 값은 텍스트 입력으로 판정한다. 다른 요소와 다른 이름공간의 요소는 두 선택자에 모두 해당하지 않는다.
 - 선택자 판정은 같은 이름의 라디오 그룹에서도 해당 노드의 속성을 따른다. disabled와 readonly, 현재 입력값으로 필수 여부를 바꾸지 않는다. [배치 검사](../../crates/spinon-runtime/src/session/ua_cascade/partial_layout_tests/required.rs)는 속성을 제거한 뒤 다시 넣을 때 문서 조회와 형제 너비를 매번 새로 계산한 결과와 대조한다.
-- 여러 입력 종류는 스타일 엔진에서 비교했다. 앱 편집기와 화면은 한 줄 텍스트 입력으로 확인했다. 폼 전송, 제약 검증 API, 보조 기술의 필수 항목 안내는 별도 범위다.
+- 여러 입력 종류는 스타일 엔진에서 비교했다. 앱 편집기와 화면은 한 줄 텍스트 입력으로 확인했다. 필수 값 누락에 대한 검사는 다음 절에서 다룬다. 폼 전송과 보조 기술의 필수 항목 안내는 별도 범위다.
+
+## 유효성 조회와 검사
+
+2026-12-31 · 0.1.0-draft · C20·U06·J10·J12 · [앱 계약과 예제](../api/html-observations.md#한-줄-입력의-유효성) · [구현 전 기준](../../plan/c20-validity.md) · [대조 자료](evidence/c20-validity-2026-12-31/README.md)
+
+[스타일 엔진](../../crates/spinon-style/src/stylo_dom/form_controls.rs)의 text_validity는 HTML input에 대해 검사 대상 여부와 필수 값 누락 여부를 따로 구한다. :valid와 :invalid는 검사 대상만 선택한다. :required는 두 상태와 무관하다.
+
+- 문서 앱은 한 줄 텍스트 입력을 사용한다. 스타일과 직접 만든 DOM은 text, search, tel, password, 종류를 생략했거나 알 수 없어 text로 처리하는 경우를 다룬다. pattern이나 minlength가 있거나 다른 종류이면 이 판정을 제공하지 않으며 두 선택자 모두 일치하지 않는다. OS 편집기 종류가 늘어나지는 않는다. 프로그램으로 긴 값을 지정해도 maxlength로 유효성 오류를 만들지 않는다. 편집기의 [입력 길이 제한](../api/html-observations.md#한-줄-입력의-길이-제한)은 별개로 동작한다.
+- readonly, disabled, 비활성 fieldset 아래의 입력은 검사와 값 누락에서 모두 제외한다. 첫 legend의 자손은 기존 예외를 따른다. datalist 아래의 편집 가능한 필수 입력은 비어 있으면 값 누락이지만 검사 대상에서 제외한다. 이 경우 valid는 거짓이고 checkValidity()는 이벤트 없이 참이다.
+- [문서 조회](../../crates/spinon-runtime/src/host/document/query.rs) 25번은 입력의 연결 키, 인덱스 0, 빈 이름을 받는다. 지원하는 입력이면 exists는 1이고 value의 비트 0은 검사 대상, 비트 1은 값 누락이다. 결과 문자열은 없다. 지원하지 않는 요소나 조건이면 exists는 0이다. 잘못된 키와 인수는 거절한다. [조회 경로](../../crates/spinon-style/src/stylo_dom/query.rs)는 분리한 입력도 그 트리의 조상부터 읽는다. 편집 중인 노드에만 현재 값이 비었는지를 사용하며 문서나 선택을 쓰지 않는다.
+- [V8 문서](../../native/v8/src/spinon_dom_validity.inc)는 입력과 ValidityState를 약한 키로 연결한다. 상태 객체가 살아 있으면 해당 입력도 유지한다. 비트가 둘 다 켜진 호출만 [이벤트 경로](../../native/v8/src/spinon_abort_facade.inc)를 통해 신뢰된 취소 가능 이벤트를 동기 전송한다. 앱이 덮어쓴 matches나 dispatchEvent는 호출하지 않는다. 이벤트 전송이 설치되지 않은 세션에서 실패를 통지하려 하면 NotSupportedError다.
 
 ## 편집 가능 여부와 안내 문구
 

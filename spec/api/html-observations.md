@@ -12,7 +12,7 @@
 | 텍스트 | 상태 값이 입력 73에서 저장 1회로 바뀌며 버튼 이름과 참가자 이름이 표시된다. | 글꼴·문자 종류별 글리프와 줄바꿈 |
 | button | 저장 탭·비활성·중복 탭 차단과 OS 버튼 역할을 확인했다. [단일 버튼의 접근성 검사](../internal/evidence/s08-button-name-2026-12-28/README.md)에서 빈 aria-label이나 ASCII 공백뿐인 값은 본문을 사용한다. 본문도 없으면 이름 없이 역할을 유지한다. [뒤로 가기 지정](router.md#android-시스템-뒤로-가기)은 별도 입력이다. | 모바일 키보드 활성화, 포커스 순서와 Android 전환 직후의 일관성 |
 | span | 저장 버튼의 자식이며 모바일에서는 버튼의 이름에 포함된다. | 인라인 조각·스타일 상속과 줄바꿈 |
-| input | [포커스 이동](#한-줄-입력의-포커스), 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), [길이 제한](#한-줄-입력의-길이-제한), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
+| input | [필수 입력 검사](#한-줄-입력의-유효성), [포커스 이동](#한-줄-입력의-포커스), 한 줄 문자열 값과 [편집 이벤트](#편집-중인-입력과-이벤트), [선택 읽기](#한-줄-선택-읽기)와 [변경 알림](#선택-변경-알림), [범위 지정](#앱에서-선택-범위-지정), [읽기 전용](#읽기-전용-입력), [길이 제한](#한-줄-입력의-길이-제한), 저장 후 빈 값 복원, [Enter 키 표시](#enter-키-표시)와 [키보드 힌트](../internal/0109-document-controls.md#키보드-힌트)를 확인했다. [조합과 선택](../internal/0109-document-controls.md)에는 별도 제한이 있다. | 다양한 입력 종류, 선택 이벤트 |
 | img | 출석 앱에서 로컬 PNG와 alt 이름을 확인했다. 웹의 naturalWidth는 192다. [별도 앱](../internal/evidence/r01-image-dimensions-2026-12-31/README.md)에서 [너비와 높이, 자연 크기](../internal/0142-layout-read.md#이미지의-자연-크기와-표시-크기)를 원본 교체와 복원 전후에 대조했다. [숨긴 경우와 빈 상자](../internal/0142-layout-read.md#그리지-않은-이미지)도 검사했다. | 자원 실패·대체 표시와 내재 크기 일반화 |
 | p | 제목·상태·참가자 문단이 그려지고 상태에 따라 바뀐다. | 작성자 스타일을 제거한 기본 여백과 긴 문단 |
 | a | 다시 쓰기 동작을 웹 링크, iOS AXLink, [Android 텍스트 범위](../internal/evidence/u08-android-link-2026-12-28/README.md)로 확인했다. | 일반 href 처리, 외부 URL 정책과 기본 이동 |
@@ -106,7 +106,39 @@ input:optional ~ .hint { color: #294969; }
 
 - React에서는 불리언을 전달한다. Vue와 Svelte에서는 값 없이 적은 required도 참이다. false, null, undefined는 속성을 제거한다. 모바일 문서 앱에서 문자열 "false"를 전달하거나 버튼에 required를 넘기면 TypeError가 발생한다.
 - 입력에 값이 있거나 읽기 전용 또는 비활성 상태여도 필수 여부는 유지된다. 현재 상태는 `field.required` 또는 `field.matches(':required')`로 읽는다. 속성을 직접 지정할 때 `setAttribute('required', 'false')`는 속성이 있으므로 참이다.
-- 모바일 앱에서 빈 값으로 다음 단계로 이동하지 못하게 하려면 처리기에서 값을 확인한다. 자동 제출 차단과 브라우저의 유효성 안내창은 제공하지 않는다.
+- 모바일 앱에서는 [checkValidity()](#한-줄-입력의-유효성)로 다음 단계로 이동할지 결정할 수 있다. 자동 제출 차단과 브라우저의 유효성 안내창은 제공하지 않는다.
+
+## 한 줄 입력의 유효성
+
+2026-12-31 · 0.1.0-draft · [상태와 이벤트](../internal/0109-document-controls.md#유효성-조회와-검사) · [앱에서 입력하고 지우기](../internal/evidence/c20-validity-2026-12-31/README.md)
+
+필수 입력이 비어 있으면 오류를 표시하고, 다시 적으면 오류를 지울 수 있다. 다음은 앱의 확인 버튼 처리기에서 실행하는 예다.
+
+```js
+const field = document.getElementById('code')
+if (field.checkValidity()) {
+  goToNextStep()
+} else if (field.validity.valueMissing) {
+  showMessage('코드를 입력하세요')
+}
+```
+
+```css
+input:invalid ~ .hint { color: #bf2146 }
+input:valid ~ .hint { color: #087451 }
+```
+
+| 입력 상태 | willValidate | validity.valueMissing | validity.valid | 일치하는 선택자 | checkValidity() |
+| --- | --- | --- | --- | --- | --- |
+| 필수이고 비어 있음 | 참 | 참 | 거짓 | :invalid | 거짓 |
+| 필수이고 한 글자 이상 있음 | 참 | 거짓 | 참 | :valid | 참 |
+| 선택 입력이고 비어 있음 | 참 | 거짓 | 참 | :valid | 참 |
+| 읽기 전용 또는 비활성 | 거짓 | 거짓 | 참 | 없음 | 참 |
+
+- `validity`는 같은 입력에서 같은 객체를 돌려준다. 보관한 객체도 현재 상태를 읽는다. 편집 콜백에서는 지금 들어온 글자를 사용한다. 한 칸의 공백이나 숫자 0도 값이 있는 경우다.
+- 속성을 읽거나 선택자를 조회하면 이벤트가 발생하지 않는다. `checkValidity()`가 실패하면 입력에 `invalid` 이벤트가 한 번 발생한다. 부모에서 받으려면 `addEventListener('invalid', listener, true)`로 캡처한다. 버블링하지 않는다. 처리기가 이벤트를 취소하거나 입력을 채워도 실패한 호출은 거짓을 반환한다.
+- 모바일 문서 앱은 React·Vue·Svelte의 한 줄 텍스트 입력을 대상으로 한다. 입력을 표시하는 예는 [필수 입력](#필수-입력과-선택-입력)을 참고한다. 웹은 브라우저의 제약 검증 API를 사용한다.
+- 모바일에서 직접 만든 DOM의 형식 검사나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 위 두 필드만 제공한다. 사용자 지정 오류, 안내창과 폼 전체의 제출 처리는 남아 있다.
 
 ## 편집 가능 여부와 안내 문구
 

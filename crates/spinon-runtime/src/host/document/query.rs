@@ -41,6 +41,7 @@ const QUERY_RULE_STYLE: i32 = 21;
 const QUERY_INSERT_TREE: i32 = 22;
 const QUERY_PARSE_SHEET: i32 = 23;
 const QUERY_MEDIA_LIST: i32 = 24;
+const QUERY_TEXT_VALIDITY: i32 = 25;
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -169,6 +170,19 @@ fn read_query(
             if let Some(id) = bridge.focused_input() {
                 result.exists = 1;
                 result.value = id;
+            }
+        }
+        QUERY_TEXT_VALIDITY if query.index == 0 && query.name_length == 0 => {
+            let node = bridge
+                .handle(query.node_id)
+                .ok_or("유효성을 읽을 입력이 없습니다")?;
+            if let Some(state) =
+                spinon_style::query_text_validity(bridge.snapshot(), node, bridge.query_editor())
+                    .map_err(|_| "입력의 유효성을 읽을 수 없습니다")?
+            {
+                result.exists = 1;
+                result.value =
+                    i32::from(state.will_validate) | (i32::from(state.value_missing) << 1);
             }
         }
         QUERY_INPUT_VALUE => {
@@ -499,3 +513,5 @@ mod tap_tests;
 #[cfg(test)]
 #[path = "query_tests.rs"]
 mod tests;
+#[cfg(test)]
+mod validity_tests;

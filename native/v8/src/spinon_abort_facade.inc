@@ -354,7 +354,10 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
       report(error);
     }
   }
-  const nodes = installNodes?.(EventTarget, listeners, selection);
+  // 입력을 검사하는 메서드만 신뢰된 invalid 이벤트를 보낼 수 있다.
+  const nodes = installNodes?.(EventTarget, listeners, selection, target => {
+    dispatch(target, new Event('invalid', {cancelable:true}), true);
+  });
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
   const {InputEvent:EditorInput, FocusEvent:EditorFocus} = installInputs(Event, eventOf, listOf, text, fail);

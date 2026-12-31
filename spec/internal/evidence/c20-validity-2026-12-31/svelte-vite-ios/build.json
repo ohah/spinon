@@ -1,0 +1,41 @@
+{
+  "framework": "svelte",
+  "bundler": "vite",
+  "platform": "ios",
+  "inputs": {
+    "spinon.json": "9d65a3283b018a7588b88ec790fd9bb128ba88a85011617e3f3c7669995db502",
+    "App.svelte": "ae98fcbe108c074adfd3e49ed5242d47263ab317857fae55574c6a80cc52e097",
+    "trace.js": "e858e92d8b95f7dc06af37e6471382940db84556994bdce52a1b770ac6cfec59",
+    "App.css": "a73d8b4a76f938dc0b54b6df801e2978439605001618cd806605e5aa941d85ce"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 196412,
+      "sha256": "d806e88187c3e270e29084ffaa67ca938ec538e571296cbead1fc774895a4778"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 617224,
+      "sha256": "f927042724299f5de142ae6b54531b2c825a0d035fa6d34061c0ba405e912b1c"
+    },
+    {
+      "name": "shell.html",
+      "bytes": 981,
+      "sha256": "c91b4a1ca82cbecacf90bb81dbf89e4d090e33ccdefa1c6ed5fb0f32fbb81e32"
+    }
+  ],
+  "binary": "e282d8c27c233e005abbbd4575a5f190e0e429d5036aebb317601dd6c5e53e2b",
+  "device": {
+    "version": "iOS 26.2",
+    "model": "Spinon-E02-Private",
+    "scale": 3,
+    "viewport": [
+      402,
+      874
+    ],
+    "locale": "ko_KR",
+    "dark": false,
+    "app": "dev.spinon.preview.p127ac1165f78b111"
+  }
+}

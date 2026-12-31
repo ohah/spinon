@@ -84,7 +84,7 @@ pub use stylo_dom::{
     CssPageBackgroundError, CssPageColorSchemes, CssPointerCapabilities, CssPrimaryPointer,
     CssViewport, DomQuery, DomQueryError, FixedContainingBlockEffect, QueryEditor,
     RuntimeCascadeReuseStats, StyloDocument, StyloDocumentView, StyloDomError, StyloElement,
-    StyloNode, compute_c19_box_paint_opacity_cascade_with_stylesheets,
+    StyloNode, TextValidity, compute_c19_box_paint_opacity_cascade_with_stylesheets,
     compute_c19_computed_color_cascade_with_stylesheets, compute_flex_alignment_cascade,
     compute_flex_alignment_layers_cascade, compute_flex_layout_cascade,
     compute_flex_margin_cascade, compute_flex_media_environment_cascade,
@@ -133,6 +133,7 @@ pub use stylo_dom::{
     first_unsupported_runtime_layout_inline_property,
     first_unsupported_runtime_root_html_block_paint_inline_property,
     first_unsupported_runtime_root_html_inline_property, query_dom, query_dom_with_editor,
+    query_text_validity,
 };
 pub use wcag_contrast::{FinalOpaqueSrgb, FinalOpaqueSrgbError, wcag_22_contrast_ratio};
 

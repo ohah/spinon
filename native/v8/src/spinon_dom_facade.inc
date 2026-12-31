@@ -25,6 +25,7 @@ R"SPINONJS(
     insertTree: 22,
     parseSheet: 23,
     mediaList: 24,
+    textValidity: 25,
   };
   const htmlNamespace = "http://www.w3.org/1999/xhtml";
   const nodeIds = new WeakMap();
@@ -877,6 +878,7 @@ R"SPINONJS(
 #include "spinon_dom_sheets.inc"
 #include "spinon_dom_image.inc"
 #include "spinon_dom_reflection.inc"
+#include "spinon_dom_validity.inc"
 #include "spinon_dom_rule_style.inc"
 #include "spinon_dom_tokens.inc"
 #include "spinon_dom_dataset.inc"

@@ -1,0 +1,38 @@
+{
+  "framework": "vue",
+  "bundler": "rspack",
+  "platform": "web",
+  "inputs": {
+    "spinon.json": "03c6aba50ff3a121a7c91b8b83cf3189793b775bbdb7ab6e24e96d27844e14f1",
+    "App.vue": "999f9b2654ba52db41de9ac730c63fd043d1fabf7419eee7a5acf5c5c96639b5",
+    "trace.js": "e858e92d8b95f7dc06af37e6471382940db84556994bdce52a1b770ac6cfec59",
+    "App.css": "a73d8b4a76f938dc0b54b6df801e2978439605001618cd806605e5aa941d85ce"
+  },
+  "files": [
+    {
+      "name": "app.js",
+      "bytes": 417088,
+      "sha256": "2dad000150de1bf981f5a34cd915ab181834f36fe0be5a42fa1a4103e9be0fde"
+    },
+    {
+      "name": "app.js.map",
+      "bytes": 559079,
+      "sha256": "251c449f8ef5e981f504c5643c9cb5744988c8a9f96a9596456be8c68b19443b"
+    },
+    {
+      "name": "index.html",
+      "bytes": 1013,
+      "sha256": "e3de8de14d6b666daee421c765db604007a021bb1fa37223727176cc0572da88"
+    }
+  ],
+  "device": {
+    "dark": true,
+    "locale": "ko-KR",
+    "scale": 1,
+    "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": [
+      1280,
+      633
+    ]
+  }
+}

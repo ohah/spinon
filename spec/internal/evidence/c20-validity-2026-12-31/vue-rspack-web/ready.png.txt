@@ -1,0 +1,11 @@
+- main
+  - paragraph
+    - StaticText "Check"
+  - textbox "Code" [ref=e1]
+  - button "Next" [ref=e2]
+  - paragraph
+    - StaticText "Rule"
+  - paragraph
+    - StaticText "Edit"
+  - paragraph
+    - StaticText "State 0 -"
