@@ -24,6 +24,8 @@ mise exec -- bun run test:ci
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |
 | [웹 기록 저장과 라우터](../../spec/internal/evidence/u10-history-write-2026-12-31/README.md) | Node에서 쓰기 취소, 중첩 이동, 기록 소유권과 복귀, 메모리 기록과 Svelte 구독·링크를 검사한다. 실제 Chrome의 navigate 취소는 별도 실행한다. |
+| [버튼 개발 서버](../../spec/internal/evidence/d06-button-close-2027-01-01/README.md)와 [CSS 규칙 조회](../../spec/internal/evidence/d06-rules-close-2027-01-01/README.md) | 대역으로 서버 준비 중단, 브라우저 명령 지연과 동시 실패를 검사한다. 실제 Chrome과 MCP 검사는 각 문서에서 별도로 확인한다. |
+| [빈 문서와 파일 선택](../../spec/internal/evidence/d06-mixed-picker-close-2027-01-01/README.md) | 빈 문서 두 실행 사이의 종료와 파일 선택 중단을 다룬다. 실제 파일 전송과 웹 관찰은 별도 Chrome 실행에서 확인한다. |
 | [Chrome 155 수집 명령의 종료](../../spec/internal/evidence/d06-css-pinned-close-2027-01-01/README.md) | 여섯 명령의 버전 검사 순서, 첫 요청과 연결 중단, 보관한 이미지로 출력하는 경로를 대역으로 검증한다. |
 | [CSS 비교 명령의 종료](../../spec/internal/evidence/d06-css-capture-close-2027-01-01/README.md) | 일곱 명령의 첫 요청 도중 종료, 조회 중 신호와 오류를 대역으로 재현한다. 실제 Chrome 대조는 링크의 실행 절차를 따른다. |
 | [JS 호환성 도구의 종료](../../spec/internal/evidence/d06-js-compat-close-2027-01-01/README.md) | 기본 검사에서 브라우저를 여는 중의 신호, 조회와 종료 실패를 확인한다. 모듈과 번들까지 포함할 때는 [전체 중단 검사](../../spikes/js-compat/README.md#브라우저-종료-검사)를 실행한다. |
