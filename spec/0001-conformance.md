@@ -27,6 +27,8 @@ React, Vue, Svelte는 서로 다른 작성 문법과 상태 관리 방식을 가
 
 ## 구현 전 비교 모델
 
+E05 [프레임 신호 교체와 대기 순서](../plan/e05-frame-coalescing.md)는 일반 명령이 계속 들어올 때 프레임의 첫 대기 위치와 마지막 신호의 시간을 독립적으로 대조한다.
+
 D06 [웹 예제 검사에서 여는 브라우저](../plan/d06-example-browsers.md)는 열기와 동작 도중의 종료 신호, 예외와 정상 종료 뒤 전용 세션의 회수를 대조한다. [실행 기록](internal/evidence/d06-example-browsers-2026-12-31/README.md)은 명령 기록기와 Chrome을 구분한다.
 
 X16 [이벤트 처리기 기록 검사](../plan/x16-event-handlers.md)는 세 대상의 이름과 호출·취소, 두 플랫폼의 실행 순서와 회수 결과를 비교한다.

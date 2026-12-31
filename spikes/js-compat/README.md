@@ -75,6 +75,8 @@ python3 -I -S lifecycle/run.py android "$ANDROID_SERIAL" "$appdir"
 
 `node run-frames-web.mjs`로 브라우저의 취소·예외·중첩 실행을 세 번 확인한다. 위 세션 빌드와 run-session.mjs의 ios, android 실행은 같은 frames.js를 읽는다. 앱 전환 검사는 복귀마다 플랫폼의 연속된 두 신호를 받아 첫 요청과 중첩 요청이 다른 신호에서 실행되는지 검사한다. 독립된 시뮬레이터 장치 집합은 SPINON_SIM_DEVICE_SET으로 경로를 지정할 수 있다. [프레임 실행 결과](../../spec/internal/evidence/j04-frames-2026-12-27/README.md)를 참고한다.
 
+[신호 교체 검사](weighted/frame-order.inc)는 `bash weighted/build.sh <새 출력 경로>`로 만든 각 장치용 실행 파일에 `strict --frame-order`, `weighted --frame-order`를 전달한다. 명령 두 건 사이에서 대기를 시작한 프레임을 두 번째 명령 뒤에 갱신한다. JS 작업자의 차단을 취소한 뒤 콜백 순서, 시각과 프레임 선택 횟수를 확인한다. [비교 기준](../../plan/e05-frame-coalescing.md)에는 입력과 판정 범위를 기록했다.
+
 ## J05 웹 기본형
 
 `node web-reference.mjs encoding`으로 Chrome의 encoding.js 관측 배열을 추출한다. 변경 전 같은 입력으로 기준을 확인한다. 위 세션 빌드와 run-session.mjs의 ios, android 실행은 내부 근거에 저장한 chrome.json과 각 행을 대조한다. 다르면 인덱스와 양쪽 값을 보고한다.

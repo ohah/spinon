@@ -48,8 +48,8 @@ impl SchedulerState {
                 .map(|due| (due, Visible::Timer)),
             self.frames
                 .as_ref()
-                .and_then(|s| s.pending)
-                .map(|f| (f.received, Visible::Frame)),
+                .and_then(|source| source.ready_at())
+                .map(|ready| (ready, Visible::Frame)),
         ]
         .into_iter()
         .flatten()
@@ -68,12 +68,7 @@ impl SchedulerState {
                 .pop(TaskPriority::UserVisible)
                 .map(ReadyTask::Command),
             Visible::Timer => Some(ReadyTask::Timer),
-            Visible::Frame => {
-                let source = self.frames.as_mut()?;
-                let frame = source.pending?;
-                source.selected();
-                Some(ReadyTask::Frame(frame))
-            }
+            Visible::Frame => self.frames.as_mut()?.take().map(ReadyTask::Frame),
         }
     }
 

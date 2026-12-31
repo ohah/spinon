@@ -16,7 +16,14 @@ const touch = [
   'session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn',
   'session::tests::button::touch_exception_releases_without_a_js_timer_or_another_command',
 ];
-const passed = [focus, position, required, validity, ...touch].map(name => '\ntest ' + name + ' ... ok');
+const frames = [
+  'session::frames::tests::continuous_replacement_keeps_frame_turns',
+  'session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age',
+  'session::frames::tests::epoch_changes_discard_both_position_and_sample',
+  'session::frames::tests::full_queue_preserves_priority_and_frame_position',
+  'session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position',
+];
+const passed = [focus, position, required, validity, ...touch, ...frames].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
 // 13522eb9b에서 문서 검사 성공 뒤 세 번째 호출을 모형이 거부했다.
@@ -35,7 +42,7 @@ exit 79`);
 }
 case " $* " in
   *' -p spinon-core '*) observe core ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${touch.join(" ")} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
   ' test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests:: ') observe styles ;;
   ' test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests:: ') observe embedded ;;
   *) exit 78 ;;
@@ -103,10 +110,19 @@ test('입력 유효성에 따른 형제 배치 검사가 없으면 거부한다'
 });
 
 test('탭의 배치, 기한, 예외 뒤 해제를 각각 확인한다', t => {
-  for (const line of passed.slice(4)) {
+  for (const line of passed.slice(4, 4 + touch.length)) {
     const {status, stderr} = run(t, probe + 'ok' + passed.filter(x => x !== line).join(''));
     assert.equal(status, 1);
     assert.match(stderr, /탭 검사 기록이 없습니다/);
+  }
+});
+
+test('일반 명령과 프레임의 순서 및 작업자 검사 누락을 각각 거부한다', t => {
+  for (const name of frames) {
+    const {status, stdout, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(name)).join(''));
+    assert.equal(status, 1);
+    assert.ok(stderr.includes('프레임 대기 순서 검사 기록이 없습니다. ' + name));
+    assert.doesNotMatch(stdout, /후속 검사 진입/);
   }
 });
 

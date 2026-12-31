@@ -5,11 +5,14 @@ use super::{
 use std::sync::Arc;
 use std::time::Instant;
 
+#[cfg(test)]
+mod tests;
+
 type FrameWake = Arc<dyn Fn(u64) + Send + Sync>;
 
 #[derive(Clone, Copy)]
 pub(super) struct FramePulse {
-    pub(super) received: Instant,
+    received: Instant,
     age_us: u64,
 }
 
@@ -18,6 +21,11 @@ impl FramePulse {
         let waited = u64::try_from(self.received.elapsed().as_micros()).unwrap_or(u64::MAX);
         self.age_us.saturating_add(waited)
     }
+}
+
+struct PendingFrame {
+    ready: Instant,
+    pulse: FramePulse,
 }
 
 #[derive(Default)]
@@ -30,7 +38,7 @@ pub(super) struct FrameSource {
     submitted: bool,
     notified: bool,
     wake: Option<FrameWake>,
-    pub(super) pending: Option<FramePulse>,
+    pending: Option<PendingFrame>,
 }
 
 impl FrameSource {
@@ -48,11 +56,16 @@ impl FrameSource {
         Some((wake, self.epoch))
     }
 
-    pub(super) fn selected(&mut self) {
-        self.pending = None;
+    pub(super) fn ready_at(&self) -> Option<Instant> {
+        self.pending.as_ref().map(|pending| pending.ready)
+    }
+
+    pub(super) fn take(&mut self) -> Option<FramePulse> {
+        let pending = self.pending.take()?;
         self.notified = false;
         self.requested = false;
         self.submitted = false;
+        Some(pending.pulse)
     }
 
     fn set_epoch(&mut self, epoch: u64) -> i32 {
@@ -77,10 +90,18 @@ impl FrameSource {
             return ERR_ARGUMENT;
         }
         self.last_id = id;
-        self.pending = Some(FramePulse {
-            received: Instant::now(),
-            age_us,
-        });
+        // 새 신호가 대기 순서를 뒤로 밀지 않도록 첫 접수 시각을 유지한다.
+        // 콜백의 경과 시간은 마지막 신호를 받은 뒤부터 더한다.
+        let received = Instant::now();
+        let pulse = FramePulse { received, age_us };
+        if let Some(pending) = &mut self.pending {
+            pending.pulse = pulse;
+        } else {
+            self.pending = Some(PendingFrame {
+                ready: received,
+                pulse,
+            });
+        }
         OK
     }
 }

@@ -1,0 +1,34 @@
+base test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.01s
+green2 test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.02s
+all test result: ok. 842 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1637.43s
+hosts test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 842 filtered out; finished in 0.02s
+priority test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+gate test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.54s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.06s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.05s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.05s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.08s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.09s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.09s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.04s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.06s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.09s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.12s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.04s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.06s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.05s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.11s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+repeat-final test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.07s
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9656.609042

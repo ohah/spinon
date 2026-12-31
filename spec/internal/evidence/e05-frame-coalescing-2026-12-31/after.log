@@ -1,0 +1,21 @@
+running 18 tests
+test session::scheduler::select::tests::only_document_sessions_follow_the_build_policy ... ok
+test session::scheduler::select::tests::tap_expiry_does_not_consume_a_timer_or_an_input_turn ... ok
+test session::frames::tests::epoch_changes_discard_both_position_and_sample ... ok
+test session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age ... ok
+test session::scheduler::select::tests::expired_timers_share_visible_turns_and_empty_waits_do_not_spend_a_turn ... ok
+test session::scheduler::select::tests::no_reachable_cycle_skips_a_continuously_ready_class ... ok
+test session::scheduler::sources::tests::pressure_distinguishes_refused_and_removed_commands_without_waiting ... ok
+test session::frames::tests::full_queue_preserves_priority_and_frame_position ... ok
+test session::tests::frames::only_frame_sessions_accept_signals_and_only_after_activation ... ok
+test session::scheduler::sources::tests::sources_map_at_the_queue_and_external_calls_keep_the_requested_rank ... ok
+test session::tests::frames::frame_notifications_stop_at_idle_and_restart_only_for_live_requests ... ok
+test session::tests::frames::pause_discards_waiting_signal_and_rejects_old_epoch_after_resume ... ok
+test session::tests::frames::layout_observers_wait_for_submission_and_coalesce_while_inactive ... ok
+test session::tests::frames::weighted_frames_keep_only_the_last_pulse_and_get_a_visible_slot ... ok
+test session::tests::frames::waiting_frames_keep_latest_signal_and_input_precedes_frame ... ok
+test session::scheduler::select::tests::actual_selector_matches_the_independent_continuous_arrival_model ... ok
+test session::frames::tests::continuous_replacement_keeps_frame_turns ... ok
+test session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 826 filtered out; finished in 0.02s

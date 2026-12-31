@@ -18,7 +18,7 @@ mise exec -- bun run test:ci
 | 단계 | 성공의 의미 |
 | --- | --- |
 | Rust | 코어의 문서 소유권·회수, 스타일 계산, 그래프, 개발용 발행과 OTA 설치·복구의 테스트 통과 |
-| [런타임 문서와 편집기](../../spec/internal/evidence/d06-document-host-2026-12-30/README.md) | 현재 코드로 문서의 소유권·회수, 선택과 활성 입력을 직접 검사한다. 활성 입력 조회, [포커스에 따른 스타일과 배치](../../plan/c20-editor-state.md), [조건에 맞는 형제 순번](../../plan/c20-filtered-position.md), [필수 입력과 선택 입력에 따른 형제 배치](../../plan/c20-required.md), [유효성 변경 뒤 형제 배치](../../plan/c20-validity.md), [탭의 배치 변경과 해제 기한 및 예외 처리](../../plan/c20-tap-state.md) 중 하나라도 빠진 실행은 실패한다. 이 테스트 이름을 바꾸면 [실행 명령](runtime-document.sh)과 [명령 연결 검사](runtime-document.test.mjs)도 갱신한다. |
+| [런타임 문서와 편집기](../../spec/internal/evidence/d06-document-host-2026-12-30/README.md) | 현재 코드로 문서의 소유권·회수, 선택과 활성 입력을 직접 검사한다. 활성 입력 조회, [포커스에 따른 스타일과 배치](../../plan/c20-editor-state.md), [조건에 맞는 형제 순번](../../plan/c20-filtered-position.md), [필수 입력과 선택 입력에 따른 형제 배치](../../plan/c20-required.md), [유효성 변경 뒤 형제 배치](../../plan/c20-validity.md), [탭의 배치 변경과 해제 기한 및 예외 처리](../../plan/c20-tap-state.md), [프레임 신호 교체와 대기 순서](../../plan/e05-frame-coalescing.md) 중 하나라도 빠진 실행은 실패한다. 이 테스트 이름을 바꾸면 [실행 명령](runtime-document.sh)과 [명령 연결 검사](runtime-document.test.mjs)도 갱신한다. |
 | [OTA 수신 명령 취소](../../spec/internal/evidence/d03-download-cancel-2026-12-31/README.md) | 기한이 있는 수신 시험을 별도로 실행한다. 신호로 인한 수신 취소와 기한 만료, 자식 회수와 출력 경로를 검사하고 네 가지 서명 묶음에서 검증을 취소한 뒤 다시 받는다. |
 | [OTA 시작 중 강제 종료](../../spec/internal/evidence/d06-ota-process-2026-12-30/README.md) | Unix에서 실제 전송 묶음을 설치한 자식을 9개 조건에서 종료한다. 재시작 후 원문·출처·최고 순번·보고 대기열과 수신 확인을 검증한다. |
 | Bun과 Node | 문서 묶음, 입력과 터치 처리, React 렌더러, 플랫폼 모듈, 업데이트 대상·서명과 실제 로컬 발행·수신 확인 |

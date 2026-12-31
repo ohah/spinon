@@ -1,0 +1,35 @@
+running 4 tests
+test session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age ... FAILED
+test session::frames::tests::epoch_changes_discard_both_position_and_sample ... ok
+test session::frames::tests::full_queue_preserves_priority_and_frame_position ... FAILED
+test session::frames::tests::continuous_replacement_keeps_frame_turns ... FAILED
+
+failures:
+
+---- session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age stdout ----
+
+thread 'session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age' (6468463) panicked at crates/spinon-runtime/src/session/frames/tests.rs:52:9:
+프레임 차례에 다른 작업을 선택함
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- session::frames::tests::full_queue_preserves_priority_and_frame_position stdout ----
+
+thread 'session::frames::tests::full_queue_preserves_priority_and_frame_position' (6468466) panicked at crates/spinon-runtime/src/session/frames/tests.rs:52:9:
+프레임 차례에 다른 작업을 선택함
+
+---- session::frames::tests::continuous_replacement_keeps_frame_turns stdout ----
+
+thread 'session::frames::tests::continuous_replacement_keeps_frame_turns' (6468464) panicked at crates/spinon-runtime/src/session/frames/tests.rs:108:5:
+assertion `left == right` failed
+  left: [(0, 4096, false), (0, 4096, false)]
+ right: [(2048, 2048, true), (2048, 2048, true)]
+
+
+failures:
+    session::frames::tests::coalescing_orders_timers_by_first_readiness_and_uses_latest_age
+    session::frames::tests::continuous_replacement_keeps_frame_turns
+    session::frames::tests::full_queue_preserves_priority_and_frame_position
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 839 filtered out; finished in 0.06s
+
+error: test failed, to rerun pass `-p spinon-runtime --lib`

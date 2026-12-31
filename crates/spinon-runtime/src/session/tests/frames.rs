@@ -124,6 +124,60 @@ fn waiting_frames_keep_latest_signal_and_input_precedes_frame() {
 }
 
 #[test]
+fn replacing_frame_before_worker_resumes_keeps_its_position() {
+    for session in [
+        with_frames(),
+        Arc::new(
+            RuntimeSession::new_with_weighted_animation_frames()
+                .unwrap()
+                .0,
+        ),
+    ] {
+        let running = blocked(&session);
+        assert_eq!(session.set_frame_epoch(1), OK);
+        let queue = |script: &'static str, depth| {
+            let caller = session.clone();
+            let handle = thread::spawn(move || eval(&caller, script));
+            super::wait_for_queue_len(&session, depth);
+            handle
+        };
+        let before = queue("before", 1);
+        assert_eq!(session.try_submit_frame(1, 1, u64::MAX), OK);
+        let after = queue("after", 2);
+        assert_eq!(session.try_submit_frame(1, 2, 900_000), OK);
+        assert_eq!(session.cancel(), OK);
+        running.join().unwrap();
+        let before = before.join().unwrap();
+        let after = after.join().unwrap();
+        let again = eval(&session, "again");
+        assert_eq!((before.status, after.status, again.status), (OK, OK, OK));
+        assert!(!before.report.contains("frame_failures"));
+        assert!(after.report.contains("frame_failures=1 frame_status=-4"));
+        assert!(!again.report.contains("frame_failures"));
+
+        {
+            let control = session.control.lock().unwrap();
+            let runtime = unsafe { &*(control.runtime.unwrap() as *const FakeV8Runtime) };
+            let log = runtime.operation_order.lock().unwrap();
+            assert_eq!(log.len(), 4);
+            assert_eq!(log[0], "eval:before");
+            let age = log[1]
+                .strip_prefix("frame:")
+                .unwrap()
+                .parse::<u64>()
+                .unwrap();
+            assert!((900_000..u64::MAX).contains(&age));
+            assert_eq!(log[2..], ["eval:after", "eval:again"]);
+        }
+        session.shutdown().unwrap();
+        let stats: serde_json::Value =
+            serde_json::from_str(&session.scheduler.try_report().unwrap()).unwrap();
+        assert_eq!(stats["selected"]["frame"], 1);
+        assert_eq!(stats["depth"], serde_json::json!([0, 0, 0]));
+    }
+}
+
+#[test]
 fn frame_notifications_stop_at_idle_and_restart_only_for_live_requests() {
     let session = with_frames();
     let running = blocked(&session);
@@ -199,7 +253,8 @@ fn layout_observers_wait_for_submission_and_coalesce_while_inactive() {
         .frames
         .as_mut()
         .unwrap()
-        .selected();
+        .take()
+        .unwrap();
     watch(true);
     assert!(rx.try_recv().is_err());
     assert_eq!(session.set_frame_epoch(0), OK);
