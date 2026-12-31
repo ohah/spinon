@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFile,execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { copyFileSync,mkdirSync,readFileSync,writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join,resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { localBrowser } from './browser-session.mjs';
 import { mobile } from './record-host.mjs';
 import { adb,simctl } from '../src/common.mjs';
 
@@ -36,10 +35,15 @@ server.listen(0,'127.0.0.1');
 await once(server,'listening');
 const port=server.address().port;
 const spec='tcp:'+port;
-redirect('--no-rebind',spec,spec);
+let redirected=false;
 try{
   for(const [platform,id] of [['web'],['android',android],['ios',ios]]){
     const web=platform==='web',apple=platform==='ios',dir=join(root,platform);
+    // 웹을 중단한 경우 포트를 점유하지 않는다. 등록한 포트만 해제한다.
+    if(platform==='android'){
+      redirect('--no-rebind',spec,spec);
+      redirected=true;
+    }
     const path='/open/'+platform+'?item=42',allowed='http://127.0.0.1:'+port+path+'#one';
     writeFileSync(join(app,'spinon.json'),JSON.stringify({schemaVersion:1,renderer:'document',entry:'App.jsx',externalLinks:[allowed]}));
     writeFileSync(join(app,'links.js'),'export const allowed='+JSON.stringify(allowed)+',blocked='+JSON.stringify(allowed.replace('item=42','item=43'))+';');
@@ -54,12 +58,7 @@ try{
         else if(req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(load('app.js'));
         else res.writeHead(404).end();
       });
-      const session='spinon-external-'+randomUUID();
-      const agent=async(...args)=>(await promisify(execFile)('agent-browser',['--session',session,...args],options)).stdout;
-      try{
-        appServer.listen(0,'127.0.0.1');
-        await once(appServer,'listening');
-        await agent('open','http://127.0.0.1:'+appServer.address().port+'/');
+      await localBrowser('spinon-external',appServer,'/',async agent=>{
         await agent('wait','a[href="#list"]');
         const initial=await agent('snapshot');
         save('web-initial',{initial});
@@ -75,7 +74,7 @@ try{
         assert.ok(arrived.includes('외부 화면 42'));
         assert.deepEqual(received,expected);
         console.log(platform,'직접 이동 확인');
-      }finally{appServer.close();await agent('close');}
+      });
       continue;
     }
     const own=mobile(platform,dir,JSON.parse(load('preview.json')),id,socket);
@@ -138,7 +137,10 @@ try{
   assert.ok(received.every(r=>r.url.endsWith('?item=42')));
   save('server',received);
 }finally{
-  redirect('--remove',spec);
-  server.close();
-  server.closeAllConnections();
+  try{
+    if(redirected)redirect('--remove',spec);
+  }finally{
+    server.close();
+    server.closeAllConnections();
+  }
 }

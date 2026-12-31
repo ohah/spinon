@@ -32,12 +32,12 @@ if(flag==='session'){
   console.log(JSON.stringify({success:true,data:{sessions}}));
   process.exit(0);
 }
-if(flag!=='--session'||other.includes(name)||!/^(state|spinon-test|spinon-surface|spinon-host)-([a-f0-9-]+|sync_[0-9a-f]+)$/.test(name))process.exit(3);
+if(flag!=='--session'||other.includes(name)||!/^(state|spinon-test|spinon-surface|spinon-host|spinon-external)-([a-f0-9-]+|sync_[0-9a-f]+)$/.test(name))process.exit(3);
 if(action==='open'){
   if(existsSync('owned')||new URL(args[3]).hostname!=='127.0.0.1')process.exit(4);
   writeFileSync('owned',name);
 }else if(readFileSync('owned','utf8')!==name)process.exit(5);
-log([action,name]);
+log(action==='tab'?[action,name,...args.slice(3)]:[action,name]);
 let output=live?run():'';
 if(action===mode&&!existsSync('ready')){
   writeFileSync('ready',name);
@@ -45,20 +45,31 @@ if(action===mode&&!existsSync('ready')){
   if(!existsSync('release'))process.exit(6);
 }
 if(action==='close')unlinkSync('owned');
+if(!live&&name.startsWith('spinon-external-')&&action!=='close'){
+  const {allowed}=JSON.parse(readFileSync('out/web-build.json'));
+  const link=new URL(allowed);
+  if(link.protocol!=='http:'||link.hostname!=='127.0.0.1'||link.pathname!=='/open/web')process.exit(7);
+  if(action==='snapshot')output='link "내부 이동" 앱 안에서 이동 외부 화면 42';
+  if(action==='click'&&args[3]==='a[href="'+allowed+'"]'){
+    require('node:http').get(link,res=>{if(res.statusCode!==200)process.exitCode=8;res.resume();});
+  }
+  if(action==='get')output=allowed;
+}
 log(['done',action,name]);
+if(mode==='double'&&(action==='snapshot'||action==='close'))throw Error(action+' failed');
 if(mode==='open-error'&&action==='open')throw Error('opening failed');
 if(!live&&action==='eval')output=args[3]==='isSecureContext'?'true':JSON.stringify(${JSON.stringify(saved.web)});
 process.stdout.write(output);`;
 }
 
-async function exercise(t,entry,mode,signal){
+async function exercise(t,entry,mode,signal,bundler='vite'){
   const cwd=mkdtempSync(join(tmpdir(),'spinon-local-web-'));
   const file=name=>join(cwd,name);
   const has=name=>existsSync(file(name));
   const read=name=>readFileSync(file(name),'utf8');
   const rows=()=>has('log')?read('log').trim().split('\n').map(line=>JSON.parse(line)):[];
   const other=live?sessions():['default','state-existing'];
-  const api=entry==='apis';
+  const api=entry==='apis',external=entry==='external';
   if(api){
     const module=new URL('../scripts/browser-api-reference.mjs',import.meta.url).href;
     writeFileSync(file('run.mjs'),`import {apis,webTypes} from '${module}';
@@ -69,7 +80,7 @@ async function exercise(t,entry,mode,signal){
     mkdirSync(file('scripts'));
     copyFileSync(new URL('../scripts/check-'+entry+'.mjs',import.meta.url),file('scripts/run.mjs'));
     writeFileSync(file('run.mjs'),"import './scripts/run.mjs';");
-    for(const name of ['examples','scripts/record-host.mjs','src/common.mjs','src/graph-files.mjs','scripts/browser-session.mjs','scripts/integrated-project.mjs']){
+    for(const name of ['examples','scripts/record-host.mjs','src/common.mjs','src/graph-files.mjs','scripts/browser-session.mjs','scripts/integrated-project.mjs','scripts/external-input.jsx']){
       const source=fileURLToPath(new URL('../'+name,import.meta.url));
       if(existsSync(source))symlinkSync(source,file(name));
     }
@@ -81,9 +92,17 @@ async function exercise(t,entry,mode,signal){
       if(${live})await import(${JSON.stringify(new URL('../src/main.mjs',import.meta.url).href)});
       else console.log(JSON.stringify({data:{files:[],bundler:'vite'}}));`);
   }
+  if(external){
+    mkdirSync(file('platform-tools'));
+    writeFileSync(file('platform-tools/adb'),`#!${process.execPath}
+      const {appendFileSync}=require('node:fs');
+      const args=process.argv.slice(2);
+      appendFileSync('log',JSON.stringify(['bridge',...args])+'\\n');
+      if(args.includes('--no-rebind')&&${mode==='occupied'})process.exit(73);`,{mode:0o700});
+  }
   writeFileSync(file('agent-browser'),recorder(mode,other),{mode:0o700});
-  const child=spawn(process.execPath,['run.mjs','out','emulator-5574','11111111-1111-1111-1111-111111111111','unused','vite',...(entry==='integrated'?['react']:[])],{
-    cwd,env:{...process.env,PATH:cwd+':'+process.env.PATH,AGENT_BROWSER_BIN:file('agent-browser'),SPINON_SIM_DEVICE_SET:cwd}});
+  const child=spawn(process.execPath,['run.mjs','out','emulator-5574','11111111-1111-1111-1111-111111111111','unused',bundler,...(entry==='integrated'?['react']:[])],{
+    cwd,env:{...process.env,...(external?{ANDROID_SDK_ROOT:cwd}:{}),PATH:cwd+':'+process.env.PATH,AGENT_BROWSER_BIN:file('agent-browser'),SPINON_SIM_DEVICE_SET:cwd}});
   const done=once(child,'exit');
   let stderr='';
   child.stderr.on('data',data=>stderr+=data);
@@ -110,8 +129,9 @@ async function exercise(t,entry,mode,signal){
   const [code,reason]=await done;
   const log=rows(), names=log.filter(([a])=>a==='open').map(row=>row[1]);
   const remaining=live?names.filter(name=>sessions().includes(name)):has('owned')?[read('owned')]:[];
-  const actions=log.filter(([a])=>!['list','done'].includes(a));
-  console.log(JSON.stringify({entry,mode,code,reason,actions:actions.map(row=>row[0]),remaining:remaining.length,reachedMobileBoundary:has('mobile')}));
+  const actions=log.filter(([a])=>!['list','done','bridge'].includes(a));
+  const bridge=log.filter(([a])=>a==='bridge');
+  console.log(JSON.stringify({entry,mode,code,reason,...(actions.some(([a])=>a==='tab')?{tabs:actions.filter(([a])=>a==='tab').map(row=>row.slice(2))}:{}),...(external?{bundler,redirects:bridge.map(row=>row[4])}:{}),actions:actions.map(row=>row[0]),remaining:remaining.length,reachedMobileBoundary:has('mobile')}));
   assert.equal(names.length,1,stderr);
   assert.deepEqual(remaining,[]);
   const [name]=names;
@@ -120,15 +140,48 @@ async function exercise(t,entry,mode,signal){
   assert.equal(actions.at(-1)[0],'close');
   const end=log.findIndex(([a,b])=>a==='done'&&b==='close');
   assert.ok(end>0&&log.slice(end+1).some(([a,list])=>a==='list'&&!list.includes(name)));
+  if(external){
+    const normal=mode==='normal'||mode==='occupied';
+    if(normal){
+      const {allowed,bundler:built}=JSON.parse(read('out/web-build.json'));
+      assert.equal(built,bundler);
+      const {tree,url,arrived,received}=JSON.parse(read('out/web-result.json'));
+      assert.ok(tree.includes('앱 안에서 이동')&&arrived.includes('외부 화면 42'));
+      assert.equal(url,allowed);
+      assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/open\/web\?item=42#one$/);
+      assert.deepEqual(received,[{url:'/open/web?item=42',method:'GET'}]);
+      const link=new URL(allowed);
+      console.log(JSON.stringify({entry,bundler,destination:link.pathname+link.search+link.hash,received}));
+      const spec='tcp:'+link.port;
+      const prefix=['bridge','-s','emulator-5574','reverse'];
+      assert.deepEqual(bridge,[[...prefix,'--no-rebind',spec,spec],
+        ...(mode==='occupied'?[]:[[...prefix,'--remove',spec]])]);
+      assert.ok(log.findIndex(([a])=>a==='bridge')>log.findLastIndex(([a])=>a==='list'));
+      assert.equal(has('mobile'),mode==='normal');
+      assert.equal(code,1);
+      if(mode==='occupied')assert.match(stderr,/status: 73/);
+      else assert.match(stderr,/status: 70/);
+    }else{
+      assert.deepEqual(bridge,[]);
+      assert.ok(!has('out/web-result.json')&&!has('mobile'));
+    }
+  }
   if(signal){
     assert.deepEqual([code,reason],[null,signal],stderr);
     const i=log.findIndex(([a,b])=>a==='done'&&b===mode);
     assert.ok(i>0&&log[i+1][0]==='close');
-    assert.ok(!has('types')&&!has('out/web-build.json')&&!has('mobile'));
+    assert.ok(!has('types')&&!has('mobile'));
+    assert.equal(has('out/web-build.json'),external);
+  }else if(mode==='double'){
+    assert.notEqual(code,0);
+    assert.match(stderr,/snapshot failed/);
+    assert.match(stderr,/close failed/);
   }else if(mode==='open-error'){
     assert.notEqual(code,0);
     assert.match(stderr,/opening failed/);
     assert.ok(!has('mobile'));
+  }else if(external){
+    assert.ok(['normal','occupied'].includes(mode));
   }else if(api){
     assert.equal(code,0,stderr);
     assert.deepEqual(JSON.parse(read('types')),{apis:saved.apis,web:saved.web});
@@ -136,7 +189,22 @@ async function exercise(t,entry,mode,signal){
     assert.ok(has('out/web-build.json')&&has('mobile'),stderr);
     assert.equal(code,1);
     assert.equal(actions.filter(row=>row[0]==='screenshot').length,entry==='integrated'?4:2);
+    if(entry==='platform'||entry==='integrated'){
+      assert.deepEqual(actions.filter(([action])=>action==='tab').map(row=>row.slice(2)),
+        [['new','about:blank'],['close']]);
+    }
   }
+}
+for(const [mode,signal] of [['open','SIGTERM'],['get','SIGINT']]){
+  test('external '+mode+' 중단 때 포트를 예약하지 않고 전용 세션을 닫는다',
+    t=>exercise(t,'external',mode,signal));
+}
+for(const bundler of ['vite','rspack']){
+  test('external '+bundler+' 웹 종료를 확인한 뒤 모바일 경계에서 예약을 해제한다',
+    t=>exercise(t,'external','normal',undefined,bundler));
+}
+if(!live)for(const mode of ['occupied','double','open-error']){
+  test('external '+mode+' 예약 및 수집 오류를 보존한다',t=>exercise(t,'external',mode));
 }
 for(const entry of ['incoming','platform','integrated','apis']){
   for(const [mode,signal] of [['open','SIGTERM'],['eval','SIGINT']]){

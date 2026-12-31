@@ -1,0 +1,12 @@
+{"method":"switch","phase":"done","new":112,"back":14235,"check":73,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":95,"back":70,"check":49,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":107,"back":78,"check":81,"states":["visible","hidden","visible"]}
+{"method":"switch","phase":"done","new":102,"back":599,"check":71,"states":["visible","hidden","visible"]}
+{"method":"switch","phase":"done","new":111,"back":713,"check":76,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":73,"back":88,"check":79,"states":["visible","hidden","visible"]}
+{"method":"switch","phase":"done","new":112,"back":106,"check":75,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":98,"back":62,"check":57,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":85,"back":100,"check":86,"states":["visible","hidden","visible"]}
+{"method":"switch","phase":"done","new":96,"back":73,"check":67,"states":["visible","hidden","visible"]}
+{"method":"switch","phase":"done","new":102,"back":79,"check":56,"states":["visible","hidden","visible"]}
+{"method":"close","phase":"done","new":95,"back":74,"check":72,"states":["visible","hidden","visible"]}

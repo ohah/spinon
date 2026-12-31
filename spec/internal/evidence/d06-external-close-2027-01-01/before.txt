@@ -1,0 +1,17 @@
+{"entry":"external","mode":"open","code":null,"reason":"SIGTERM","bundler":"vite","redirects":["--no-rebind"],"actions":["open"],"remaining":1,"reachedMobileBoundary":false}
+{"entry":"external","mode":"normal","code":1,"reason":null,"bundler":"vite","redirects":["--no-rebind","--remove"],"actions":["open","wait","snapshot","click","snapshot","click","get","snapshot","close"],"remaining":0,"reachedMobileBoundary":true}
+
+node packages/cli/test/local-web-close.test.mjs --chrome
+{"entry":"platform","mode":"normal","code":1,"reason":null,"actions":["open","wait","fill","wait","eval","screenshot","tab","tab","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"integrated","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","screenshot","click","eval","screenshot","tab","tab","eval","screenshot","click","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}
+✖ platform 정상 관찰 뒤 전용 세션 종료 (33878.940625ms)
+✔ integrated 정상 관찰 뒤 전용 세션 종료 (24275.635708ms)
+ℹ pass 15
+ℹ fail 1
+tab t1
+killed: true,
+signal: 'SIGTERM',
+
+node --import 'data:text/javascript,process.argv.push(%22--chrome%22)' --test --test-name-pattern='platform 정상|integrated 정상' packages/cli/test/local-web-close.test.mjs
+{"entry":"platform","mode":"normal","code":1,"reason":null,"tabs":[["new","about:blank"],["t1"]],"actions":["open","wait","fill","wait","eval","screenshot","tab","tab","wait","wait","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"integrated","mode":"normal","code":1,"reason":null,"tabs":[["new","about:blank"],["t1"]],"actions":["open","eval","eval","screenshot","click","eval","screenshot","tab","tab","eval","screenshot","click","eval","screenshot","close"],"remaining":0,"reachedMobileBoundary":true}

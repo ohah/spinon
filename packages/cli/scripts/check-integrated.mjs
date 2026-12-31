@@ -38,7 +38,7 @@ function browser(agent) {
     async resume(){
       await agent('tab','new','about:blank');
       await sleep(500);
-      await agent('tab','t1');
+      await agent('tab','close');
     },
   };
 }

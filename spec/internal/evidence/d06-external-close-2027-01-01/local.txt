@@ -1,0 +1,33 @@
+node --test packages/cli/test/local-web-close.test.mjs
+{"entry":"external","mode":"open","code":null,"reason":"SIGTERM","bundler":"vite","redirects":[],"actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"external","mode":"get","code":null,"reason":"SIGINT","bundler":"vite","redirects":[],"actions":["open","wait","snapshot","click","snapshot","click","get","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"external","mode":"normal","code":1,"reason":null,"bundler":"vite","redirects":["--no-rebind","--remove"],"actions":["open","wait","snapshot","click","snapshot","click","get","snapshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"external","bundler":"vite","destination":"/open/web?item=42#one","received":[{"url":"/open/web?item=42","method":"GET"}]}
+{"entry":"external","mode":"normal","code":1,"reason":null,"bundler":"rspack","redirects":["--no-rebind","--remove"],"actions":["open","wait","snapshot","click","snapshot","click","get","snapshot","close"],"remaining":0,"reachedMobileBoundary":true}
+{"entry":"external","bundler":"rspack","destination":"/open/web?item=42#one","received":[{"url":"/open/web?item=42","method":"GET"}]}
+{"entry":"external","mode":"occupied","code":1,"reason":null,"bundler":"vite","redirects":["--no-rebind"],"actions":["open","wait","snapshot","click","snapshot","click","get","snapshot","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"external","bundler":"vite","destination":"/open/web?item=42#one","received":[{"url":"/open/web?item=42","method":"GET"}]}
+{"entry":"external","mode":"double","code":1,"reason":null,"bundler":"vite","redirects":[],"actions":["open","wait","snapshot","close"],"remaining":0,"reachedMobileBoundary":false}
+{"entry":"external","mode":"open-error","code":1,"reason":null,"bundler":"vite","redirects":[],"actions":["open","close"],"remaining":0,"reachedMobileBoundary":false}
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+node packages/cli/test/local-web-close.test.mjs --chrome
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+before={"success":true,"data":{"sessions":[]}}
+after={"success":true,"data":{"sessions":[]}}
+
+tools/ci/regression.sh
+node --test packages/cli/test/record-close.test.mjs packages/cli/test/input-close.test.mjs packages/cli/test/example-close.test.mjs packages/cli/test/blank-close.test.mjs packages/cli/test/local-web-close.test.mjs packages/renderer/fixture/close.test.mjs
+ℹ tests 94
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

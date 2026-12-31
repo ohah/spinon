@@ -48,7 +48,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
         if (stage==='resume') {
           await agent('tab','new','about:blank');
           await sleep(400);
-          await agent('tab','t1');
+          await agent('tab','close');
         }
         await agent('wait','--text','web 활성');
         if (stage==='initial') await agent('fill','input','73');
