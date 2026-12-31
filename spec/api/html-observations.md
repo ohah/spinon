@@ -47,6 +47,33 @@ copy instanceof HTMLUListElement // false
 
 요소를 만들 때는 document.createElement를 사용한다. 생성자를 직접 호출하거나 new로 만들면 TypeError가 발생한다. 타입을 구별해도 링크의 기본 이동이나 버튼의 폼 제출 등 개별 기능은 위 표의 검증 범위를 따른다. 모바일에서 다른 이름공간으로 요소를 새로 만드는 기능은 제공하지 않는다.
 
+## 요소별 속성 읽기와 쓰기
+
+2026-12-31 · 0.1.0-draft · [타입별 규칙과 범위](../internal/0109-document-controls.md#요소별-속성-변환) · [Chrome과 모바일 V8 대조](../internal/evidence/r01-html-attributes-2026-12-31/README.md)
+
+DOM으로 만든 요소에서 프로퍼티에 대입한 값은 해당 HTML 속성에도 반영된다. 속성의 원문과 프로퍼티로 읽는 값이 다를 수 있다.
+
+```js
+const save = document.createElement("button")
+save.setAttribute("disabled", "false")
+save.disabled // true
+save.disabled = false
+save.hasAttribute("disabled") // false
+save.type = "RESET"
+save.type // "reset"
+save.getAttribute("type") // "RESET"
+
+const row = document.createElement("li")
+row.setAttribute("value", "-12px")
+row.value // -12
+row.value = 3.8
+row.getAttribute("value") // "3"
+```
+
+- 모바일에서 앱 렌더러가 만든 버튼은 컴포넌트의 name과 disabled로 갱신한다. 기존 DOM 참조로 변경된 값을 읽을 수 있다. 해당 노드에 직접 속성을 쓰려고 하면 InvalidCharacterError가 발생한다. 독립된 사본의 변경은 원본에 반영되지 않는다.
+- 다른 종류의 요소에 전용 접근자를 호출하면 TypeError가 발생한다. 모바일 렌더러가 허용하는 [컴포넌트 속성](#속성과-이벤트)은 별도로 정한다.
+- 웹에서는 브라우저가 폼 제출과 이미지 요청 같은 기본 동작을 처리한다. 모바일에서는 관련 설정을 읽고 쓸 수 있어도 폼 전송, 팝오버 표시, 이미지 후보 선택, 링크 이동이나 목록의 번호 배치를 보장하지 않는다.
+
 ## 터치와 활성 표시
 
 `0.1.0-draft` · [모바일 탭의 처리 순서](../internal/0143-dom-events.md#터치로-활성화한-경로) · [플랫폼 비교](../internal/evidence/c20-tap-state-2026-12-30/README.md)

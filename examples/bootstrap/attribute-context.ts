@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import {createContext, runInContext} from "node:vm";
+import {readFacade} from "./read-facade.ts";
+
+// 속성의 원문만 저장한다. 프로퍼티의 형식과 변환은 전부 제품 코드에서 계산한다.
+export function documentContext(namespace = "http://www.w3.org/1999/xhtml", name = "input") {
+  const wrappers = new Map<number, object>();
+  const nodes = new Map<number, {name:string, namespace:string, attrs:Map<string, string>, parent?:number}>();
+  const attrs = new Map<string, string>();
+  nodes.set(1, {name, namespace, attrs});
+  const api = {
+    getNodeWrapper(id:number) { return wrappers.get(id); },
+    registerNodeWrapper(id:number, node:object) { wrappers.set(id, node); return true; },
+    unregisterNodeWrapper(id:number) { return wrappers.delete(id); },
+    readDocument(kind:number, id:number, index:number, name:string) {
+      const field = nodes.get(id)!;
+      switch (kind) {
+        case 1: return {value:1, text:field.name.toUpperCase()};
+        case 2: return {exists:field.parent !== undefined, value:field.parent};
+        case 4: return {exists:id === 0 && index === 0, value:1};
+        case 7: return {exists:field.attrs.has(name), text:field.attrs.get(name)};
+        case 13: return {text:JSON.stringify([field.name,...field.attrs.keys()])};
+        case 8: case 14: return {value:nodes.size + 1};
+        case 15: return {text:index === 0 ? field.namespace : field.name};
+        default: throw Error("예상하지 않은 조회 " + kind);
+      }
+    },
+    commitDocumentBatch(ops:any[]) {
+      if (ops.length !== 1) assert.equal(ops[0].type,"createElement");
+      for (const op of ops) {
+        if (op.node === 1) throw Error("렌더러 소유");
+        if (op.type === "createElement") {
+          nodes.set(op.id, {name:op.name, namespace:op.namespace, attrs:new Map()});
+        } else if (op.type === "setAttribute") {
+          nodes.get(op.node)!.attrs.set(op.name, op.value);
+        } else if (op.type === "removeAttribute") {
+          nodes.get(op.node)!.attrs.delete(op.name);
+        } else if (op.type === "append" || op.type === "insertBefore") {
+          nodes.get(op.node)!.parent = op.parent;
+        } else throw Error("예상하지 않은 변경");
+      }
+    },
+  };
+  const context = createContext({spinon:{__internal:api}});
+  const run = (source:string) => runInContext(source, context);
+  run(readFacade());
+  return {run, attrs};
+}

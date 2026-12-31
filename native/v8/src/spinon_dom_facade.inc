@@ -578,11 +578,11 @@ R"SPINONJS(
     }
   }
 
-  const htmlElements = new WeakSet();
+  const htmlElements = new WeakMap();
   class HTMLElement extends Element {
     constructor(key, id) {
       super(key, id);
-      htmlElements.add(this);
+      htmlElements.set(this, new.target);
     }
   }
   Object.defineProperty(HTMLElement.prototype, Symbol.toStringTag, {value: "HTMLElement", configurable: true});

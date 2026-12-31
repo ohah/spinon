@@ -24,6 +24,31 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - [문서 객체](../../native/v8/src/spinon_dom_facade.inc)는 기존 노드의 이름공간을 확인한다. nodeName이 지원하는 태그의 대문자 표기와 같으면 로컬 이름도 읽는다. 기존 객체가 있으면 같은 객체를 반환한다. [복제](../../native/v8/src/spinon_dom_clone.inc)와 같은 문서 안의 importNode는 새 객체를 만들며, 깊은 복제에서 나중에 읽는 자손에도 같은 규칙을 적용한다.
 - 전역 타입 이름은 바꿀 수 있지만 내부 등록은 유지된다. 입력의 선택과 유효성, 이미지 크기와 style 시트에는 기존 구현을 사용한다. 타입을 추가한 일곱 요소에 개별 전용 프로퍼티가 모두 구현된 것은 아니다.
 
+## 요소별 속성 변환
+
+2026-12-31 · 0.1.0-draft · R01·J10 · [사전 비교](../../plan/r01-html-attributes.md) · [앱 예제](../api/html-observations.md#요소별-속성-읽기와-쓰기) · [관찰 기록](evidence/r01-html-attributes-2026-12-31/README.md)
+
+[접근자](../../native/v8/src/spinon_dom_reflection.inc)는 [생성 시 저장한 타입](../../native/v8/src/spinon_dom_facade.inc)을 변환 전에 확인한다. 같은 이름이라도 다른 타입의 프로퍼티에는 서로 다른 규칙을 적용한다. DOM 속성 이름은 프로퍼티를 ASCII 소문자로 바꾼 값이다. 키워드는 공백을 제거하지 않고 ASCII 대소문자를 구분하지 않는다. 조회할 때만 소문자와 기본값을 적용한다.
+
+| 요소 | 프로퍼티 | 읽기와 대입 |
+|---|---|---|
+| button | name, value, formTarget | 문자열이며 누락 시 빈 문자열 |
+| button | disabled, formNoValidate | 속성이 있으면 참이다. 거짓을 쓰면 제거한다. |
+| button | type | button, reset, submit. 누락·미지원 값은 command나 commandfor 속성이 있으면 button, 그 외에는 submit |
+| button | formEnctype, formMethod, popoverTargetAction | 앞의 두 값은 입력과 동일하다. 마지막은 show, hide, toggle이며 기본값은 toggle |
+| a | target, download, ping, rel, hreflang, type, coords, name, rev, shape, charset | 누락 시 빈 문자열. ping 대입은 짝 없는 서로게이트를 U+FFFD로 바꾼다. |
+| img | useMap, sizes, srcset, name, align, border | 문자열이며 누락 시 빈 문자열. border에 null을 쓰면 빈 문자열 |
+| img | decoding, loading, fetchPriority | 각각 sync·async, lazy·eager, high·low와 auto를 읽는다. 기본값은 auto |
+| img | crossOrigin, isMap | crossOrigin은 use-credentials나 anonymous로 읽고 누락 시 null이다. null이나 undefined를 쓰면 제거한다. isMap은 존재 여부다. |
+| a, img | referrerPolicy | 알려진 8개 키워드를 읽는다. 누락·미지원 값은 빈 문자열이다. |
+| ul, li | type | 문자열이며 누락 시 빈 문자열 |
+| ul | compact | 존재 여부 |
+| div, p | align | 문자열이며 누락 시 빈 문자열 |
+| li | value | 부호 있는 32비트 정수 |
+| img | hspace, vspace | 0부터 2147483647까지의 정수 |
+
+정수 속성은 앞의 ASCII 공백과 선택적 부호 다음의 연속된 10진 숫자만 읽는다. 해석할 수 없거나 범위 밖이면 0이다. 프로퍼티 대입은 먼저 32비트 정수로 변환한다. 이미지의 두 간격은 부호 없는 정수로 변환한 결과가 상한을 넘으면 0을 기록한다. 값 변환 자체가 실패하면 기존 속성을 보존한다.
+
 ## HTML 공통 속성과 입력 속성
 
 2026-12-31 추가 · 0.1.0-draft · [비교 기준](../../plan/u06-input-properties.md) · [사용 예](../api/html-observations.md#입력-프로퍼티와-속성) · [실행 기록](evidence/u06-input-properties-2026-12-31/README.md)
