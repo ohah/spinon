@@ -1,0 +1,73 @@
+✔ 공통 웹 수집기 종료 · unused (39.092334ms)
+ℹ {"kind":"unused","code":0,"stop":null,"opened":0,"closed":0,"checks":0,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · collision (390.886458ms)
+ℹ {"kind":"collision","code":1,"stop":null,"opened":0,"closed":0,"checks":1,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · normal (476.401291ms)
+ℹ {"kind":"normal","code":0,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · open (464.261583ms)
+ℹ {"kind":"open","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · cancel (477.275083ms)
+ℹ {"kind":"cancel","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · write (488.132541ms)
+ℹ {"kind":"write","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · bad-after (483.340666ms)
+ℹ {"kind":"bad-after","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · repeat (480.699458ms)
+ℹ {"kind":"repeat","code":0,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · delay (619.733167ms)
+ℹ {"kind":"delay","code":0,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · retry (3548.812875ms)
+ℹ {"kind":"retry","code":1,"stop":null,"opened":1,"closed":1,"checks":25,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · recover (457.642791ms)
+ℹ {"kind":"recover","code":1,"stop":null,"opened":1,"closed":1,"checks":1,"left":1,"version":"stub"}
+✖ 공통 웹 수집기 종료 · gone (459.02275ms)
+ℹ {"kind":"gone","code":1,"stop":null,"opened":1,"closed":1,"checks":1,"left":0,"version":"stub"}
+✖ 공통 웹 수집기 종료 · stuck (3503.545125ms)
+ℹ {"kind":"stuck","code":1,"stop":null,"opened":1,"closed":1,"checks":23,"left":1,"version":"stub"}
+✔ 공통 웹 수집기 종료 · bad-list (472.448833ms)
+ℹ {"kind":"bad-list","code":1,"stop":null,"opened":0,"closed":0,"checks":1,"left":0,"version":null}
+✖ 공통 웹 수집기 종료 · close (551.413042ms)
+ℹ {"kind":"close","code":1,"stop":null,"opened":1,"closed":1,"checks":1,"left":1,"version":"stub"}
+✔ 공통 웹 수집기 종료 · exit (508.359833ms)
+ℹ {"kind":"exit","code":8,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGINT (514.563125ms)
+ℹ {"kind":"SIGINT","code":null,"stop":"SIGINT","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGTERM (523.688833ms)
+ℹ {"kind":"SIGTERM","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGHUP (521.976583ms)
+ℹ {"kind":"SIGHUP","code":null,"stop":"SIGHUP","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · opening (635.872041ms)
+ℹ {"kind":"opening","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · pair (654.721084ms)
+ℹ {"kind":"pair","code":null,"stop":"SIGTERM","opened":2,"closed":2,"checks":4,"left":0,"version":"stub"}
+ℹ tests 21
+ℹ suites 0
+ℹ pass 16
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16308.549875
+
+✔ 입력 기준 수집기 종료 · required · normal (510.5745ms)
+ℹ {"probe":"required","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · required · write (506.641125ms)
+ℹ {"probe":"required","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · required · interrupt (564.1115ms)
+ℹ {"probe":"required","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · normal (350.011292ms)
+ℹ {"probe":"validity","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · validity · write (335.345541ms)
+ℹ {"probe":"validity","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · interrupt (425.993959ms)
+ℹ {"probe":"validity","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✖ 입력 기준 수집기 종료 · unicode · utf16 (509.186709ms)
+ℹ {"probe":"unicode","mode":"utf16","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3236.983625

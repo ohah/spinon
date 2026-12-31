@@ -61,6 +61,10 @@ const {appendFileSync,existsSync,readFileSync,writeFileSync,unlinkSync}=require(
 const args=process.argv.slice(2),kind=${JSON.stringify(kind)};
 const [option,name,command]=args;
 appendFileSync('actions',JSON.stringify(args)+'\\n');
+if(command==='close'&&kind==='retry'&&!existsSync('ignored')){
+  writeFileSync('ignored',name);
+  process.exit(0);
+}
 if(${live}){
   const {spawnSync}=require('node:child_process');
   const result=spawnSync(${JSON.stringify(bin)},args,{stdio:'inherit',timeout:15000});
@@ -86,16 +90,21 @@ if(option==='session'){
 }else if(command==='eval'){
   console.log(JSON.stringify({version:'stub'}));
 }else if(command==='close'){
+  const first=!existsSync('finished');
   writeFileSync('finished','');
-  if(kind==='close')process.exit(12);
+  if(kind==='close'||(kind==='recover'&&first))process.exit(12);
+  if(kind==='gone'){
+    save(list().filter(x=>x!==name));
+    process.exit(12);
+  }
   if(kind==='delay')writeFileSync('delayed',name);
   else if(kind!=='stuck')save(list().filter(x=>x!==name));
 }else process.exit(13);
 `;
 }
 
-const cases=live?['normal','write','SIGINT','SIGTERM']:
-  ['unused','collision','normal','open','cancel','write','bad-after','repeat','delay','stuck','bad-list','close','exit',
+const cases=live?['normal','write','SIGINT','SIGTERM','retry']:
+  ['unused','collision','normal','open','cancel','write','bad-after','repeat','delay','retry','recover','gone','stuck','bad-list','close','exit',
     'SIGINT','SIGTERM','SIGHUP','opening','pair'];
 for(const kind of cases)test('공통 웹 수집기 종료 · '+kind,async t=>{
   const cwd=mkdtempSync(join(tmpdir(),'spinon-web-exit-'));
@@ -134,21 +143,27 @@ for(const kind of cases)test('공통 웹 수집기 종료 · '+kind,async t=>{
     const after=live?sessions():JSON.parse(read('sessions'));
     const left=names().filter(n=>after.includes(n));
     const lists=actions().filter(a=>a[0]==='session');
-    const failed=['open','close','stuck','bad-list','bad-after','collision','cancel','write'].includes(kind);
+    const failed=['open','close','recover','gone','stuck','bad-list','bad-after','collision','cancel','write'].includes(kind);
     t.diagnostic(JSON.stringify({kind,code,stop,opened:open().length,closed:closed.length,
       checks:lists.length,left:left.length,version:present('ready')?JSON.parse(read('ready')).version:null}));
     assert.equal(stop,signal,errors);
     assert.equal(code,signal?null:failed?1:kind==='exit'?8:0,errors);
     if(kind==='write')assert.match(errors,/EISDIR/);
     if(kind==='open')assert.match(errors,/ open http/);
-    if(kind==='close')assert.match(errors,/ close/);
+    if(['close','recover','gone'].includes(kind))assert.match(errors,/ close/);
     if(kind==='stuck')assert.match(errors,/세션이 남아/);
     if(['bad-list','bad-after'].includes(kind))assert.match(errors,/세션 목록/);
     if(kind==='collision')assert.match(errors,/사용 중인 브라우저/);
     const expected=['unused','bad-list','collision'].includes(kind)?0:kind==='pair'?2:1;
     assert.equal(names().length,expected);
     assert.equal(new Set(names()).size,expected);
-    assert.deepEqual(closed.map(a=>a[1]).sort(),names().sort());
+    const retry=['retry','recover','stuck','close'].includes(kind);
+    assert.deepEqual(closed.map(a=>a[1]).sort(),(retry?[...names(),...names()]:names()).sort());
+    if(retry){
+      const first=actions().findIndex(a=>a[2]==='close');
+      const second=actions().findLastIndex(a=>a[2]==='close');
+      assert.ok(actions().slice(first+1,second).some(a=>a[0]==='session'));
+    }
     assert.equal(commands.length+lists.length,actions().length);
     for(const a of lists)assert.deepEqual(a,['session','list','--json']);
     for(const a of commands){

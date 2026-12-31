@@ -37,8 +37,20 @@ if(${live}){
   const save=names=>writeFileSync('sessions',JSON.stringify(names));
   if(option==='session')console.log(JSON.stringify({success:true,data:{sessions:list}}));
   else if(command==='open')save([...list,name]);
-  else if(command==='eval')console.log(JSON.stringify({userAgent:'stub',version:'stub',compat:'CSS1Compat',rows:{}}));
-  else if(command==='close')save(list.filter(n=>n!==name));
+  else if(command==='eval'){
+    const navigator={userAgent:'stub'},document={compatMode:'CSS1Compat'};
+    if(mode==='utf16'){
+      const value=require('node:vm').runInNewContext(args[3],{
+        navigator,document,devicePixelRatio:1,innerWidth:1280,innerHeight:640,matchMedia:()=>({matches:false}),
+      });
+      // 명령 경계에서 짝 없는 서로게이트를 포함한 문자열은 전송 실패로 판정한다.
+      if(value.rows?.some(s=>!s.isWellFormed()))process.exit(15);
+      console.log(JSON.stringify(value));
+    }else{
+      const data={userAgent:'stub',version:'stub',compat:'CSS1Compat',rows:{}};
+      console.log(JSON.stringify(args[3].includes('JSON.stringify(')?{payload:JSON.stringify(data)}:data));
+    }
+  }else if(command==='close')save(list.filter(n=>n!==name));
   else process.exit(11);
 }
 if(command==='open'&&mode==='interrupt'){
@@ -49,9 +61,12 @@ if(command==='open'&&mode==='interrupt'){
 `;
 }
 
-for(const probe of ['required','validity'])for(const mode of ['normal','write','interrupt']){
+const cases=[['required','normal'],['required','write'],['required','interrupt'],
+  ['validity','normal'],['validity','write'],['validity','interrupt'],['unicode','utf16']];
+for(const [probe,mode] of cases){
   test('입력 기준 수집기 종료 · '+probe+' · '+mode,async t=>{
-    const path=fileURLToPath(new URL('../scripts/'+probe+'/reference.mjs',import.meta.url));
+    const capture=new URL('../scripts/input-reference.mjs',import.meta.url).href;
+    const path=mode==='utf16'?'unicode.mjs':fileURLToPath(new URL('../scripts/'+probe+'/reference.mjs',import.meta.url));
     const before=live?sessions():['default','spinon-record-another'];
     const cwd=mkdtempSync(join(tmpdir(),'spinon-input-close-'));
     const put=(name,text)=>writeFileSync(join(cwd,name),text,{mode:0o700});
@@ -63,6 +78,13 @@ for(const probe of ['required','validity'])for(const mode of ['normal','write','
     put('sessions',JSON.stringify(before));
     put('actions','');
     put('agent.cjs',wrapper(mode));
+    if(mode==='utf16')put(path,`
+      import {inputReference} from '${capture}';
+      await inputReference(process.argv[2],function observe(){
+        return {userAgent:navigator.userAgent,compat:document.compatMode,
+          rows:[String.fromCharCode(0xd800),String.fromCharCode(0xdc00),String.fromCharCode(92)+'ud800','한글\u{1F33F}']};
+      });
+    `);
     if(mode==='write')put('result','previous');
     const child=spawn(process.execPath,[path,'result'],{
       cwd,env:{...process.env,AGENT_BROWSER_BIN:join(cwd,'agent.cjs')},stdio:['ignore','ignore','pipe']});
@@ -84,7 +106,7 @@ for(const probe of ['required','validity'])for(const mode of ['normal','write','
       const opened=names();
       const closed=actions().filter(a=>a[2]==='close').map(a=>a[1]);
       const left=opened.filter(n=>after.includes(n));
-      const version=mode==='normal'&&exists('result')?JSON.parse(read('result')).userAgent:null;
+      const version=(mode==='normal'||mode==='utf16')&&exists('result')?JSON.parse(read('result')).userAgent:null;
       t.diagnostic(JSON.stringify({probe,mode,code,signal,opened:opened.length,closed:closed.length,
         left:left.length,version}));
       assert.equal(opened.length,1,error);
@@ -99,6 +121,9 @@ for(const probe of ['required','validity'])for(const mode of ['normal','write','
       }else if(mode==='write'){
         assert.match(error,/EEXIST/);
         assert.equal(read('result'),'previous');
+      }else if(mode==='utf16'){
+        assert.deepEqual(JSON.parse(read('result')).rows,['\ud800','\udc00','\\ud800','한글\u{1F33F}']);
+        if(live)assert.match(version,/Chrome\//);
       }else if(live){
         assert.match(version,/Chrome\//);
         const source=new URL('../../../spec/internal/evidence/c20-'+probe+'-2026-12-31/chrome.json',import.meta.url);

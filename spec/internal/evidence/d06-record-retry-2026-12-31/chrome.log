@@ -1,0 +1,41 @@
+✔ 공통 웹 수집기 종료 · normal (2467.315583ms)
+ℹ {"kind":"normal","code":0,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · write (2538.502208ms)
+ℹ {"kind":"write","code":1,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · SIGINT (1963.767875ms)
+ℹ {"kind":"SIGINT","code":null,"stop":"SIGINT","opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · SIGTERM (2441.684541ms)
+ℹ {"kind":"SIGTERM","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":3,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 공통 웹 수집기 종료 · retry (5081.776292ms)
+ℹ {"kind":"retry","code":0,"stop":null,"opened":1,"closed":2,"checks":19,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14495.856042
+
+✔ 입력 기준 수집기 종료 · required · normal (1521.6185ms)
+ℹ {"probe":"required","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 입력 기준 수집기 종료 · required · write (1624.826292ms)
+ℹ {"probe":"required","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · required · interrupt (1615.802041ms)
+ℹ {"probe":"required","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · normal (1611.323375ms)
+ℹ {"probe":"validity","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 입력 기준 수집기 종료 · validity · write (1549.212917ms)
+ℹ {"probe":"validity","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · interrupt (1659.000375ms)
+ℹ {"probe":"validity","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · unicode · utf16 (1625.833083ms)
+ℹ {"probe":"unicode","mode":"utf16","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11210.687458

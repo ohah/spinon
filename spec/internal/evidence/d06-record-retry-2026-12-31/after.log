@@ -1,0 +1,64 @@
+✔ 입력 기준 수집기 종료 · required · normal (333.286417ms)
+ℹ {"probe":"required","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · required · write (344.334833ms)
+ℹ {"probe":"required","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · required · interrupt (382.571041ms)
+ℹ {"probe":"required","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · normal (355.112292ms)
+ℹ {"probe":"validity","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · validity · write (310.942459ms)
+ℹ {"probe":"validity","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · interrupt (373.722667ms)
+ℹ {"probe":"validity","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · unicode · utf16 (325.115708ms)
+ℹ {"probe":"unicode","mode":"utf16","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · unused (40.4085ms)
+ℹ {"kind":"unused","code":0,"stop":null,"opened":0,"closed":0,"checks":0,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · collision (303.956875ms)
+ℹ {"kind":"collision","code":1,"stop":null,"opened":0,"closed":0,"checks":1,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · normal (421.989292ms)
+ℹ {"kind":"normal","code":0,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · open (319.494834ms)
+ℹ {"kind":"open","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · cancel (415.336042ms)
+ℹ {"kind":"cancel","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · write (330.709875ms)
+ℹ {"kind":"write","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · bad-after (310.366ms)
+ℹ {"kind":"bad-after","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · repeat (375.392042ms)
+ℹ {"kind":"repeat","code":0,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · delay (428.396041ms)
+ℹ {"kind":"delay","code":0,"stop":null,"opened":1,"closed":1,"checks":3,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · retry (3432.5235ms)
+ℹ {"kind":"retry","code":0,"stop":null,"opened":1,"closed":2,"checks":26,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · recover (3403.396458ms)
+ℹ {"kind":"recover","code":1,"stop":null,"opened":1,"closed":2,"checks":26,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · gone (329.299583ms)
+ℹ {"kind":"gone","code":1,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · stuck (6395.193125ms)
+ℹ {"kind":"stuck","code":1,"stop":null,"opened":1,"closed":2,"checks":49,"left":1,"version":"stub"}
+✔ 공통 웹 수집기 종료 · bad-list (220.238334ms)
+ℹ {"kind":"bad-list","code":1,"stop":null,"opened":0,"closed":0,"checks":1,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · close (6446.13ms)
+ℹ {"kind":"close","code":1,"stop":null,"opened":1,"closed":2,"checks":49,"left":1,"version":"stub"}
+✔ 공통 웹 수집기 종료 · exit (310.465458ms)
+ℹ {"kind":"exit","code":8,"stop":null,"opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGINT (329.335459ms)
+ℹ {"kind":"SIGINT","code":null,"stop":"SIGINT","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGTERM (315.49325ms)
+ℹ {"kind":"SIGTERM","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · SIGHUP (334.0635ms)
+ℹ {"kind":"SIGHUP","code":null,"stop":"SIGHUP","opened":1,"closed":1,"checks":2,"left":0,"version":"stub"}
+✔ 공통 웹 수집기 종료 · opening (409.480542ms)
+ℹ {"kind":"opening","code":null,"stop":"SIGTERM","opened":1,"closed":1,"checks":2,"left":0,"version":null}
+✔ 공통 웹 수집기 종료 · pair (451.849041ms)
+ℹ {"kind":"pair","code":null,"stop":"SIGTERM","opened":2,"closed":2,"checks":4,"left":0,"version":"stub"}
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25359.279875

@@ -75,6 +75,25 @@ export async function browser(load) {
       sessions.every(id=>typeof id==='string'),'브라우저 세션 목록을 읽지 못했습니다');
     return sessions.includes(name);
   };
+  function closeOwnedSession() {
+    const pause=new Int32Array(new SharedArrayBuffer(4));
+    let failure;
+    for(let attempt=0;attempt<2;attempt++){
+      try { command('close'); }
+      catch (error) { failure??=error; }
+      // 종료 응답과 목록 갱신 사이에는 지연이 있다. 전용 이름이 남았을 때만 한 번 더 요청한다.
+      const deadline=performance.now()+3000;
+      for(;;){
+        if(!listed()){
+          if(failure)throw failure;
+          return;
+        }
+        if(performance.now()>=deadline)break;
+        Atomics.wait(pause,0,0,100);
+      }
+    }
+    throw failure??new Error('종료를 요청한 브라우저 세션이 남아 있습니다. '+name);
+  }
   let started=false,closed=false,closeRequested=false;
   const session={
     opening:false,
@@ -84,16 +103,8 @@ export async function browser(load) {
       server.close();
       server.closeAllConnections();
       if (!activeBrowsers.has(session)) return;
-      try {
-        command('close');
-        // 기존 수집기는 동기 close를 사용한다. 데몬이 목록을 갱신할 때까지만 기다린다.
-        const pause=new Int32Array(new SharedArrayBuffer(4));
-        const deadline=performance.now()+3000;
-        while (listed()) {
-          if (performance.now()>=deadline) throw Error('종료를 요청한 브라우저 세션이 남아 있습니다. '+name);
-          Atomics.wait(pause,0,0,100);
-        }
-      } finally { forget(session); }
+      try { closeOwnedSession(); }
+      finally { forget(session); }
     },
   };
   const agent=(...args)=>{
