@@ -37,6 +37,8 @@
 
 S05.1은 내부 입력 envelope와 callback owner 정책을 문서화했습니다. 내부 앱은 [JS 이벤트 전파와 리스너 수명](internal/0143-dom-events.md), [제출 장면의 버튼과 내부 링크 활성화](internal/0144-button-click.md#내부-링크와-처리기-인자)를 확인했습니다. 문서 세대와 변경 번호가 같은 활성 버튼과 내부 링크의 click을 JS 경로에서 캡처·대상·버블 순으로 보냅니다. 문서 캡처에서 전파를 멈추면 앱 처리기를 건너뜁니다. 취소 상태는 앱 처리기와 문서 버블에서 공유합니다. 플랫폼의 기본 동작을 동기 취소하는 기능은 열어 둡니다.
 
+[이벤트 처리기 프로퍼티](internal/0143-dom-events.md#이벤트-처리기-프로퍼티)는 일반 리스너와 별도로 등록합니다. 모바일에서 DOM의 onclick에 대입한 함수와 프레임워크에 전달한 onClick은 각각의 경로에서 실행합니다.
+
 [스크립트의 click 호출](internal/0144-button-click.md#스크립트로-호출한-클릭)은 DOM 리스너에 신뢰되지 않은 PointerEvent를 동기 전파합니다. 모바일에서 플랫폼 입력을 승인하거나 기본 이동 및 프레임워크 처리기를 실행하지 않습니다.
 
 첫 수직 구현의 목표는 button의 단일 손가락 tap에 대한 click입니다. 플랫폼 recognizer의 tap 판정은 웹과 같다고 간주하지 않습니다. onClick은 React adapter의 작성 문법이며 Vue·Svelte는 자체 문법을 사용합니다. onClick의 public event argument, 일반 요소의 DOM Event 전파·캡처, stopPropagation(), preventDefault(), pointer 취소, 키보드·접근성 활성화 순서는 아직 미정입니다. 분리된 target을 버리는 첫 내부 정책은 일부 Pointer Events mapped mouse event의 조상 target 권고와 차이가 있으며 웹 이벤트 동등성을 주장하지 않습니다. 기준과 제외 범위는 [0023](internal/0023-s05-event-delivery.md)에 둡니다.

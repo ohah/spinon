@@ -1,0 +1,163 @@
+{
+  "v8": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "sha256": {
+    "android-gc": "05db231f0fe3fe21210b877eb98dfd4905e7151aecb06f2cdf2b3c251e96e9f6",
+    "ios-gc": "600e6c57cf99fc3c2d83db3fa2463b06ae00456c713a1a1be4d134b7963367b0",
+    "android-session": "93474c4a9d6356b707d0988e1fb513453f78850ed5db6e57b49b8c6870336269",
+    "android.gn": "9985b82c92610dc937abdae37bad085c368904ef70fd6471358798bf7f886751",
+    "click.js": "864d390e3c04a989dcceb122ddea053ef39205b013a5862b81a76c98a470182c",
+    "handlers.js": "f50bb0203090dcf44215dbbf2c36819e0d9ee737b7b9ae128a4a719c17bc898d",
+    "ios-session": "ad9c8d44bb4378bb0db94192aff6a46d3250b5a88367b22d5d585872117b33c9",
+    "ios.gn": "b3f8d74fc26fda2af7927b45d12284418d92482a889b455c74bfb6d9a45deb46",
+    "relations.js": "cae3c512309a04e33ee4e891a2e55837baefc281c15c8afc3251941c7a3ce97b",
+    "packages/cli/scripts/element-types/handlers.mjs": "e144536059b5b6a0f5b9982f31dd7277d3a60e3d2f85d288c3ab522184835763",
+    "packages/cli/scripts/element-types/capture-handlers.mjs": "05704975036744e008c2eaee30413c0385d35c133973628bfe0d75c399a012e2",
+    "examples/bootstrap/event-handlers.fixture.mjs": "da80f3ffc0d5fc904b312829c87112a57bd282ea6062cb6d51b00e8e7f4b9598",
+    "spec/internal/evidence/j12-event-handlers-2026-12-31/chrome.json": "2a4096145616c5a2e3a737d6ef3855d37a199723c7cfa412ff45aae512a077cf",
+    "packages/cli/scripts/element-types/click.mjs": "5a3be1f549c794962c3a11b3c2611d4446821ec345e5db0fda424c7add7500e5",
+    "examples/bootstrap/script-click.fixture.mjs": "cde40c6d750b8cfee875f5138cfd257e80e059762527317fb1c6c533a0cab50b",
+    "spec/internal/evidence/j12-script-click-2026-12-31/chrome.json": "35eae396cd3ad56586a8ae5ed77eda5b4dfc07a7fae02137391fab5722f0bf96",
+    "packages/react/src/document.mjs": "ee712da0c94f61821cb6f1b8a499909013b00056420ba8f84bad089d24a7cabb",
+    "bun.lock": "15c01c672f5df43e3671124cb9d3807e0c0d2e7a906f4908076282fbfb1b7dab",
+    "packages/cli/scripts/element-types/relations.mjs": "6a3b377fd8f5778f54d317fe8e4bb3860d5368397e9009be93c8b7d9493668b2",
+    "examples/bootstrap/link-relations.fixture.mjs": "e962afa91b61ede8de8bc20bc159689ba0232f9d81cc02a74fa05b28e81c2113",
+    "spec/internal/evidence/r01-link-relations-2026-12-31/chrome.json": "2d8f9e04bf1303a6c98115d8177e40c71cb8d2caf992dc450906066ee12698f0",
+    "native/v8/src/spinon_v8.cc": "e8d1e1e424d3cd704658b1dc90726a912fc9e4e4f4ebf6ebae7f26c3d451dbeb",
+    "native/v8/src/spinon_dom_addresses.inc": "245fc5acad986e9e4593ef704d247910408d257b86fcb6101dd2568c44662294",
+    "native/v8/src/spinon_dom_aria.inc": "76239e7918b618a28b4060770176839a8a5efd38be3fc8cf112beb96600a1486",
+    "native/v8/src/spinon_dom_attribute_namespace.inc": "eb461758f72f607b4f350b25840ccd311d60f48f7ce64da1f8a355caa2fed081",
+    "native/v8/src/spinon_dom_characters.inc": "a2def48dacf6f002944bb4e8ce594728c8ca50cc1a8abf017ed6204d30560a8c",
+    "native/v8/src/spinon_dom_children.inc": "d58a35dbb27852dc6d837b252513ed971ab9e6e8328b12bc85943397843bcedb",
+    "native/v8/src/spinon_dom_clone.inc": "085414f597bdfb6a87cc20315dbfa81025e172c0d1b697d7de16bdc936d35f7b",
+    "native/v8/src/spinon_dom_collections.inc": "6415e84a5e91712f6f9e7cb9f7b5debd0eca035e4783ddb9c74451dd0818a3d0",
+    "native/v8/src/spinon_dom_constructed.inc": "f93ba223810401705a5d29e37c177bd124adbca0273bd3abc8b0e688a79ec466",
+    "native/v8/src/spinon_dom_dataset.inc": "66da914b0916b582c5d46abc59b4bea9fc5f3a7c21f9de2cb83a789a56f723d0",
+    "native/v8/src/spinon_dom_editing.inc": "cc5079bfab1789a771695f1c652ca70f365378b87e9bc49f348ab9a351fc4da0",
+    "native/v8/src/spinon_dom_element_namespace.inc": "95e0ea0a434bbccce87d21a8356ea8ce508a03015346251578d8dfa474927134",
+    "native/v8/src/spinon_dom_events.inc": "40d10657f79d82b0a48902514ac610cf2510ef6c77d415fa71ca85c63ab25137",
+    "native/v8/src/spinon_dom_facade.inc": "3d50720460dc7c27ef844774fcb31e6caa323cd5f546be08be10480c5f304948",
+    "native/v8/src/spinon_dom_html_elements.inc": "39449bb1466cb45cf7568a7b54654df35113812402fe63252dc84cf37bca349c",
+    "native/v8/src/spinon_dom_image.inc": "cdf8e9f77ae9ace4941354adbc8ca94ff017f9bed0df4a9db19947864602a7b5",
+    "native/v8/src/spinon_dom_inline_style.inc": "820391a9f74b01bb654a2a6503857a1271e507a542167ad89dfc954cbe9a32dc",
+    "native/v8/src/spinon_dom_layout.inc": "3d764f4bd471f1ecc329bd49a54e8edf3cf97d24741d3771a2f1f656bf7a1c88",
+    "native/v8/src/spinon_dom_media.inc": "0d756ff3908670b721873aef1c65091bb70767978b2ab00003101fdb2c6b2a56",
+    "native/v8/src/spinon_dom_nested_rules.inc": "7adc75eb51f58422a3a05a974890490891e0f84930109b28d1dfcb697c6dfbc6",
+    "native/v8/src/spinon_dom_observers.inc": "f689b7f635fd8b744bdfd24c52b262ff5c7432618cdf56612d0fd959a1a2720c",
+    "native/v8/src/spinon_dom_order.inc": "7ede43388e1c4c3875dcc34ff518872dd6a6ca6af1a78ecc2542cc37c1abc48c",
+    "native/v8/src/spinon_dom_reflection.inc": "c0067cb704d4aa254ae2f88fd2dff2533013fae939e414cff9ba3072f2774aa3",
+    "native/v8/src/spinon_dom_rule_style.inc": "e25d9161524f62361b04f48da58a657ca5b4ae67cb4f27ab7bc122e11a75e5fc",
+    "native/v8/src/spinon_dom_selectors.inc": "3f1492fd47bd424b32ebf454bd193e70258b49dc1704a83fd66b3722888b94e4",
+    "native/v8/src/spinon_dom_sheets.inc": "16d239b4e1f3e769bce55fed400929ce1d990566dcd74b3e52c04aa2f4706836",
+    "native/v8/src/spinon_dom_tokens.inc": "81b03e767ad089f60a5a8981029c302ef5e69b9a84ffa57434bf5d892c7c799c",
+    "native/v8/src/spinon_dom_validity.inc": "742c1e9f5926df54369dc9356b18dfda0c8bb8d09c288e146e23e16ec246ae5f",
+    "native/v8/src/spinon_url_facade.inc": "e0244f46be9e83abaf06b87edb51d2a716a1ae156c6a8e7aa3600359eaa0ae12",
+    "native/v8/src/spinon_url.inc": "1e361aad53e9842d3872b020cec58374218a4839b7f8a826ecd10fb0f5561b76",
+    "native/v8/src/spinon_abort_facade.inc": "ed59160dd52336da0619cbe7445acea78182cf038563cd493eb886d800f599e3",
+    "native/v8/src/spinon_input_events.inc": "f289e6df13e27c4915caaf7e82e55fcfc001efa97b3f983e9fa89e020a18d82f",
+    "packages/renderer/src/document.mjs": "fd7a67d7ebf8e2104188f9e6675e71b10aab194226f4d2aa7483a02fc593887f",
+    "spikes/js-compat/session.cc": "0c2a128c73dfad1c8b5f1d3c6531edb5e967de071a1067f6455b776b5e66186c",
+    "native/v8/src/spinon_error_events.inc": "4aecff73264efc9b399bf795e8846a6fe230593298fc64823a071dfd5fb2f6b6",
+    "spikes/js-compat/listener-checks.inc": "487ed3c97ede4e2e67d3c8ca052b45417fd72d01a6641ad4bdf2eeea24284af7",
+    "spikes/js-compat/build-engine.sh": "9fe8782a492ddba962f288b726693700cb465fc2505ff8d43470b7f8d4d9fd3a"
+  },
+  "platforms": [
+    {
+      "system": "iOS 26.2 Simulator arm64",
+      "runs": [
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "handlers.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "click.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "relations.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-session",
+            "--browser-apis",
+            "handlers.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "ios-gc",
+            "--listeners"
+          ],
+          "exit": 0,
+          "stdout": "control_after_pressure=present\nhandler_cycles=24 connected=24 peer=24 replaced=25 cleared=1 nodes=0 units=0 live=0 deferred=0 poisoned=0\ncycles=24 connected=24 peer=24 renderer=1 rejected=1 nodes=0 units=0 live=0 deferred=0 poisoned=0\n"
+        }
+      ]
+    },
+    {
+      "system": "Android API 37 AVD arm64-v8a",
+      "runs": [
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "handlers.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "click.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "relations.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-session",
+            "--browser-apis",
+            "handlers.js"
+          ],
+          "exit": 0,
+          "stdout": "browser_apis=matched\n"
+        },
+        {
+          "argv": [
+            "android-gc",
+            "--listeners"
+          ],
+          "exit": 0,
+          "stdout": "control_after_pressure=present\nhandler_cycles=24 connected=24 peer=24 replaced=25 cleared=1 nodes=0 units=0 live=0 deferred=0 poisoned=0\ncycles=24 connected=24 peer=24 renderer=1 rejected=1 nodes=0 units=0 live=0 deferred=0 poisoned=0\n"
+        }
+      ]
+    }
+  ]
+}

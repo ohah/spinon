@@ -29,6 +29,19 @@ console.log(choose())
 - stopPropagation은 현재 단계의 남은 같은 대상 리스너까지 실행하고 stopImmediatePropagation은 그 자리에서 멈춘다. 취소할 수 있는 이벤트만 preventDefault로 취소한다. passive 안에서는 취소되지 않는다. 전송이 끝나면 currentTarget은 null, 단계는 0, 경로는 빈 배열이다. target과 취소 상태는 남는다.
 - 같은 Event를 전송 중 다시 보내면 InvalidStateError다. 잘못된 수신자·이벤트와 인수가 빠진 호출은 TypeError다. 리스너 예외는 기존 단일 대상처럼 콘솔에 보고하고 다음 항목을 실행한다. 브라우저의 전역 오류 보고 전체, shadow tree, 신뢰된 입력, 키보드·접근성, 기본 동작, 관찰자는 이 계약에 포함하지 않는다.
 
+## 이벤트 처리기 프로퍼티
+
+2026-12-31 · 0.1.0-draft · [계획](../../plan/j12-event-handlers.md) · [호출과 회수 기록](evidence/j12-event-handlers-2026-12-31/README.md)
+
+모바일의 지속 세션에서 [접근자](../../native/v8/src/spinon_dom_events.inc)는 HTML 요소 103개, 문서 118개, 전역 객체와 HTML 요소에 공통인 100개 이름을 지원한다. 전체 이름과 전송할 때의 대소문자는 [Chrome 비교표](evidence/j12-event-handlers-2026-12-31/chrome.json)의 fields에 있다. 전역 onerror는 [기존 오류 처리](../../native/v8/src/spinon_error_events.inc)를 유지한다. 프로퍼티가 존재해도 OS가 같은 이름의 이벤트를 보내거나 해당 장치·기능을 제공한다는 뜻은 아니다.
+
+- 일반 처리기의 초기값은 null이다. 함수를 대입하면 해당 대상의 비캡처 목록에 한 번 등록한다. 교체하면 현재 전송에서도 아직 방문하지 않은 항목에 새 함수가 보인다. null 또는 원시 값을 대입하면 제거한다. 다시 등록하면 그때의 순서로 들어간다. 호출할 수 없는 객체는 값과 순서만 보관한다. 잘못된 수신자로 읽거나 쓰면 TypeError가 발생한다.
+- addEventListener에 같은 함수를 등록해도 별개다. 전송 중단·예외·수명은 기존 리스너와 같다. 전역 객체 자체에 직접 dispatchEvent를 호출한 경우에는 캡처 플래그와 무관하게 등록 순서로 한 번 순회한다.
+- 처리기는 현재 대상을 this로, 이벤트를 인수 하나로 받는다. 정확히 false를 반환할 때만 취소할 수 있는 이벤트를 취소한다. 문서와 전역의 wheel과 mousewheel은 수동 리스너로 취급하므로 취소되지 않는다. 전파 중단과 앱 호출 여부는 [클릭 계약](0144-button-click.md)을 따른다.
+- cloneNode로 프로퍼티 처리기를 복사하지 않는다. 모바일에서 문자열을 코드로 컴파일하지 않는다. 웹의 인라인 속성, 창 전용 처리기 전체와 기본 동작은 이 계약에 포함하지 않는다.
+
+[사용 예제와 해제](../api/html-observations.md#이벤트-처리기-대입)
+
 ## 참조와 회수
 
 [초기화](../../native/v8/src/spinon_tasks.inc) 시 앱에 설치 함수를 공개하지 않고 기존 이벤트 저장소와 [노드](../../native/v8/src/spinon_dom_events.inc)를 연결한다. 리스너 테이블은 JS WeakMap이다. 연결한 대상은 문서로부터 유지한다. 분리된 트리에 리스너가 있으면 트리 구성원 각각을 약한 키로 묶어 한 구성원으로부터 리스너 대상에 도달할 수 있게 한다. 어느 구성원에도 도달할 수 없으면 대상과 자신의 콜백 순환도 회수 대상이 된다. C++ 노드별 강한 핸들을 만들지 않는다.

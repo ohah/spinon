@@ -5,6 +5,8 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 
+import {verifyListenerLog} from './verify-listeners.mjs';
+
 const scan=process.argv.at(-1)==='--scan';
 const allocation=scan||process.argv.at(-1)==='--allocation';
 const [dir,clean,probe,vite,rspack,avd,ios]=process.argv.slice(2,allocation?-1:undefined);
@@ -13,6 +15,8 @@ const output=resolve(dir);
 const platforms=['android','ios'];
 const names=['probe','base','vite','rspack'];
 const strings=['requestLifecycleCollectionForTesting','cycles=24 connected=24 peer=24','--listeners'];
+const handlerMarker='handler_cycles=24';
+if(clean) strings.push(handlerMarker);
 const symbols=['RequestLifecycleCollectionForTesting','CheckListeners'];
 if(allocation){
   strings.push('rejectCollectionAllocationForTesting','--collection-allocation','S03 collection allocation target was accepted');
@@ -80,11 +84,10 @@ if(clean) {
 const read=file=>readFileSync(join(output,file),'utf8');
 const rows=JSON.parse(read('binary-checks.json'));
 assert.equal(rows.length,8);
+if(!clean && rows.some(row=>Object.hasOwn(row.strings,handlerMarker))) strings.push(handlerMarker);
+const handlers=strings.includes(handlerMarker);
 for(const platform of platforms){
-  const lines=read(platform+'-gc.log').trim().split(/\r?\n/);
-  assert.equal(lines.length,2);
-  assert.match(lines[0],/^control_after_pressure=(present|gone)$/);
-  assert.equal(lines[1],'cycles=24 connected=24 peer=24 renderer=1 rejected=1 nodes=0 units=0 live=0 deferred=0 poisoned=0');
+  verifyListenerLog(read(platform+'-gc.log'),handlers);
   for(const name of names){
     const row=rows.find(r=>r.name===name&&r.platform===platform);
     assert.ok(Number.isSafeInteger(row.bytes)&&row.bytes>0);
@@ -102,4 +105,5 @@ if(allocation){
   for(const platform of platforms)verifyAllocation(read(platform+'-alloc.log'));
   console.log('회수 보류 18회와 재시도, 세션 4개 검사');
 }
+if(handlers)console.log('이벤트 처리기 수명 48회, 교체 50회와 해제 2회 검사');
 console.log('리스너 수명 48회와 렌더러 2회, 바이너리 8개 검사');

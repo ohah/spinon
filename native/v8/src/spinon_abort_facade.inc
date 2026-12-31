@@ -122,6 +122,20 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
     }
     retain(target);
   }
+  // 교체는 전파 중인 목록에서도 같은 자리를 사용한다. 지운 뒤 대입하면 별도 항목이다.
+  function eventHandler(target, type, value, passive) {
+    const list = listOf(target);
+    const row = list.find(r => r.handler === eventHandler && r.type === type);
+    if (arguments.length === 2) return row?.fn ?? null;
+    if (!object(value)) {
+      if (row) remove(target, row);
+    } else if (row) {
+      row.fn = value;
+    } else {
+      list.push({__proto__:null, type, fn:value, handler:eventHandler, passive, removed:false});
+      retain(target);
+    }
+  }
   function invoke(current, e, state, phase, capture) {
     if (state.stopped) return;
     state.phase = phase;
@@ -134,7 +148,10 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
       if (row.once) remove(current, row);
       state.passive = row.passive;
       try {
-        if (typeof row.fn === 'function') apply(row.fn, current, [e]);
+        if (row.handler === eventHandler) {
+          // 호출할 수 없는 객체는 값을 유지하지만 handleEvent 리스너로 해석하지 않는다.
+          if (typeof row.fn === 'function' && apply(row.fn, current, [e]) === false) cancel(state);
+        } else if (typeof row.fn === 'function') apply(row.fn, current, [e]);
         else apply(row.fn.handleEvent, row.fn, [e]);
       } catch (err) {
         report(err);
@@ -357,7 +374,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   // 입력을 검사하는 메서드만 신뢰된 invalid 이벤트를 보낼 수 있다.
   const nodes = installNodes?.(EventTarget, listeners, selection, target => {
     dispatch(target, new Event('invalid', {cancelable:true}), true);
-  }, scriptClick);
+  }, scriptClick, eventHandler);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
   const {InputEvent:EditorInput, FocusEvent:EditorFocus, PointerEvent:ScriptPointer} =

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {createContext, runInContext} from "node:vm";
+import {constants, createContext, runInContext} from "node:vm";
 import {readFacade} from "./read-facade.ts";
 
 // 속성의 원문만 저장한다. 프로퍼티의 형식과 변환은 전부 제품 코드에서 계산한다.
@@ -52,7 +52,9 @@ export function documentContext(namespace = "http://www.w3.org/1999/xhtml", name
       return {changed:true};
     },
   };
-  const context = createContext({performance,spinon:{__internal:api}});
+  // 접근자의 this가 별도 프록시로 바뀌지 않도록 제품 V8과 같은 전역 객체를 쓴다.
+  const context = createContext(constants.DONT_CONTEXTIFY);
+  Object.assign(context, {performance,spinon:{__internal:api}});
   const run = (source:string) => runInContext(source, context);
   const install = run(readFacade());
   return {run, attrs, install};

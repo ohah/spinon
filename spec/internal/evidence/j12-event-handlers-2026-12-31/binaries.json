@@ -1,0 +1,62 @@
+[
+  {
+    "file": "ios-session",
+    "bytes": 61551080,
+    "tableBytes": 18487635,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "handler_cycles=24": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "file": "ios-gc",
+    "bytes": 61569048,
+    "tableBytes": 18488912,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true,
+      "handler_cycles=24": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true
+    }
+  },
+  {
+    "file": "android-session",
+    "bytes": 119318592,
+    "tableBytes": 17852038,
+    "strings": {
+      "requestLifecycleCollectionForTesting": false,
+      "cycles=24 connected=24 peer=24": false,
+      "--listeners": false,
+      "handler_cycles=24": false
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": false,
+      "CheckListeners": false
+    }
+  },
+  {
+    "file": "android-gc",
+    "bytes": 119353560,
+    "tableBytes": 17853774,
+    "strings": {
+      "requestLifecycleCollectionForTesting": true,
+      "cycles=24 connected=24 peer=24": true,
+      "--listeners": true,
+      "handler_cycles=24": true
+    },
+    "symbols": {
+      "RequestLifecycleCollectionForTesting": true,
+      "CheckListeners": true
+    }
+  }
+]

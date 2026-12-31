@@ -73,6 +73,45 @@ int CheckListeners() {
     empty();
   }
   run(R"(
+    let replaced, cleared, clicks = 0;
+    const mount = () => {
+      const root = document.createElement('div');
+      const button = document.createElement('button');
+      weak = new WeakRef(button);
+      root.appendChild(button);
+      root.appendChild(document.createTextNode('peer'));
+      document.appendChild(root);
+      button.onclick = () => { throw Error('old'); };
+      replaced = new WeakRef(button.onclick);
+      button.onclick = e => { if (button === e.target) clicks++; };
+    };
+    const verifyHandler = button => {
+      if (button !== weak.deref() || replaced.deref()) throw Error('handler identity');
+      const before = clicks;
+      button.click();
+      if (clicks !== before + 1) throw Error('missing handler');
+    };
+    const dropHandler = button => {
+      cleared = new WeakRef(button.onclick);
+      button.onclick = null;
+    };
+  )");
+  for (int i = 0; i < 24; ++i) {
+    run("mount()");
+    collect();
+    run("verifyHandler(document.documentElement.firstChild)");
+    run("peer = document.documentElement.lastChild; document.removeChild(document.documentElement)");
+    collect();
+    run("verifyHandler(peer.parentNode.firstChild); peer = null");
+    empty();
+  }
+  run("mount(); dropHandler(document.documentElement.firstChild)");
+  collect();
+  run("if (cleared.deref() || replaced.deref() || clicks !== 48) throw Error('clear')");
+  run("document.removeChild(document.documentElement)");
+  empty();
+  std::puts("handler_cycles=24 connected=24 peer=24 replaced=25 cleared=1 nodes=0 units=0 live=0 deferred=0 poisoned=0");
+  run(R"(
     const publish = spinon.__internal.claimRenderer();
     const id = spinon.__internal.readDocument(8,0).value;
     publish([{type:'createElement', id, namespace:'http://www.w3.org/1999/xhtml', name:'div'},

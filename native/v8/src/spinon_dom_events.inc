@@ -1,10 +1,63 @@
 R"SPINONJS(
   // 앱에는 설치 함수를 노출하지 않는다. 작업 세션에서 EventTarget을 만든 뒤 한 번만 연결한다.
-  function installNodeEvents(EventTarget, listeners, onSelection, onInvalid, onClick) {
+  function installNodeEvents(EventTarget, listeners, onSelection, onInvalid, onClick, eventHandler) {
+    "use strict";
     notifyInvalid = onInvalid;
     notifySelection = onSelection;
     Object.setPrototypeOf(Node.prototype, EventTarget.prototype);
     Object.setPrototypeOf(Node, EventTarget);
+
+    // 처리기 프로퍼티의 범위와 이벤트를 생성하는 호스트의 범위는 별개다.
+    const common = [
+      "abort animationcancel animationend animationiteration animationstart auxclick",
+      "beforeinput beforematch beforetoggle beforexrselect blur cancel canplay canplaythrough",
+      "change click close command contentvisibilityautostatechange contextlost contextmenu",
+      "contextrestored copy cuechange cut dblclick drag dragend dragenter dragleave dragover",
+      "dragstart drop durationchange emptied ended error focus formdata gotpointercapture input",
+      "installresult invalid keydown keypress keyup load loadeddata loadedmetadata loadstart",
+      "lostpointercapture mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup",
+      "mousewheel paste pause play playing pointercancel pointerdown pointerenter pointerleave",
+      "pointermove pointerout pointerover pointerrawupdate pointerup progress ratechange reset",
+      "resize scroll scrollend scrollsnapchange scrollsnapchanging securitypolicyviolation",
+      "seeked seeking select selectionchange selectstart slotchange stalled submit suspend",
+      "timeupdate toggle transitioncancel transitionend transitionrun transitionstart",
+      "volumechange waiting webkitanimationend webkitanimationiteration webkitanimationstart",
+      "webkittransitionend wheel",
+    ].join(" ").split(" ");
+    const documentOnly = [
+      "beforecopy beforecut beforepaste freeze fullscreenchange fullscreenerror",
+      "pointerlockchange pointerlockerror prerenderingchange readystatechange resume search",
+      "visibilitychange webkitfullscreenchange webkitfullscreenerror",
+    ].join(" ").split(" ");
+    const legacy = {
+      webkitanimationstart: "webkitAnimationStart",
+      webkitanimationend: "webkitAnimationEnd",
+      webkitanimationiteration: "webkitAnimationIteration",
+      webkittransitionend: "webkitTransitionEnd",
+    };
+    const windowTarget = globalThis;
+    function handlers(proto, names, valid) {
+      function receiver(target) {
+        if (proto === windowTarget && target == null) return windowTarget;
+        if (!valid(target)) throw new TypeError("이벤트 처리기의 대상이 올바르지 않습니다");
+        return target;
+      }
+      for (const name of names) {
+        const key = "on" + name;
+        const type = legacy[name] ?? name;
+        const passive = proto !== HTMLElement.prototype && (type === "wheel" || type === "mousewheel");
+        const descriptor = Object.getOwnPropertyDescriptor({
+          get [key]() { return eventHandler(receiver(this), type); },
+          set [key](value) { eventHandler(receiver(this), type, value, passive); },
+        }, key);
+        Object.defineProperty(proto, key, descriptor);
+      }
+    }
+    handlers(HTMLElement.prototype, common, target => htmlElements.has(target));
+    handlers(Document.prototype, common.concat(documentOnly), target => target === document);
+    // 전역 onerror는 ErrorEvent의 별도 호출 규칙을 사용한다.
+    handlers(windowTarget, common.filter(name => !["copy","cut","paste","error"].includes(name)),
+      target => target === windowTarget);
 
     // 같은 요소의 중첩 요청만 막는다. 활성 여부는 호출 시점의 문서에서 읽는다.
     const clicking = new WeakSet();

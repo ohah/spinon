@@ -120,6 +120,26 @@ row.getAttribute("value") // "3"
 - 다른 종류의 요소에 전용 접근자를 호출하면 TypeError가 발생한다. 모바일 렌더러가 허용하는 [컴포넌트 속성](#속성과-이벤트)은 별도로 정한다.
 - 웹에서는 브라우저가 폼 제출과 이미지 요청 같은 기본 동작을 처리한다. 모바일에서는 관련 설정을 읽고 쓸 수 있어도 폼 전송, 팝오버 표시, 이미지 후보 선택, 링크 이동이나 목록의 번호 배치를 보장하지 않는다.
 
+## 이벤트 처리기 대입
+
+2026-12-31 · 0.1.0-draft · [대상과 순서](../internal/0143-dom-events.md#이벤트-처리기-프로퍼티) · [Chrome과 모바일 비교](../internal/evidence/j12-event-handlers-2026-12-31/README.md)
+
+클릭할 때 실행할 함수를 `onclick`에 대입한다. 함수를 바꿔도 다른 리스너와의 실행 순서는 유지된다.
+
+```js
+const button = document.createElement("button")
+const log = []
+button.onclick = () => log.push("처음")
+button.addEventListener("click", e => log.push(e.defaultPrevented))
+button.onclick = () => false
+button.click()
+button.onclick = null
+button.click()
+console.log(log) // [true, false]
+```
+
+첫 클릭에서 처리기가 false를 반환해 취소 상태를 남긴다. 두 번째에는 처리기를 지웠으므로 일반 리스너만 실행한다. 같은 함수를 두 방식으로 등록했다면 해제도 각각 해야 한다. 모바일은 문자열로 대입한 코드를 실행하지 않는다. HTML 요소, 문서, 전역 객체에 정의된 이름이 서로 다르며 잘못된 대상에 접근자를 호출하면 TypeError가 발생한다.
+
 ## 스크립트에서 클릭 호출
 
 2026-12-31 · 0.1.0-draft · [전파와 제한](../internal/0144-button-click.md#스크립트로-호출한-클릭) · [Chrome과 모바일 비교](../internal/evidence/j12-script-click-2026-12-31/README.md)
