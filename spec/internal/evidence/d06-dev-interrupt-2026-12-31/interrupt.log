@@ -1,0 +1,8 @@
+{"mode":"hot","bundler":"vite","signal":"SIGINT","button":"추가","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"hot","bundler":"rspack","signal":"SIGTERM","button":"추가","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"chunks","bundler":"vite","signal":"SIGINT","button":"추가","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"chunks","bundler":"rspack","signal":"SIGTERM","button":"추가","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"vue","bundler":"vite","signal":"SIGINT","button":"저장","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"vue","bundler":"rspack","signal":"SIGTERM","button":"저장","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"svelte","bundler":"vite","signal":"SIGINT","button":"저장","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}
+{"mode":"svelte","bundler":"rspack","signal":"SIGTERM","button":"저장","chrome":"Chrome/159.0.0.0","commands":["open","close"],"absent":true,"server":"ECONNREFUSED"}

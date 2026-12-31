@@ -33,7 +33,9 @@ for(const kind of ['before','open','wait','save','close','both']){
     t.after(()=>rmSync(root,{force:true,recursive:true}));
     const put=(path,text)=>writeFileSync(join(root,path),text,{mode:0o700});
     for(const dir of ['scripts','src'])mkdirSync(join(root,dir));
-    cpSync(new URL('../scripts/check-hot.mjs',import.meta.url),join(root,'scripts/check-hot.mjs'));
+    for(const file of ['check-hot.mjs','dev-interrupt.mjs']){
+      cpSync(new URL('../scripts/'+file,import.meta.url),join(root,'scripts',file));
+    }
     cpSync(new URL('../examples/hot/',import.meta.url),join(root,'examples/hot'),{recursive:true});
     put('scripts/record-host.mjs','export function mobileInput(){throw Error("모바일 실행");}');
     put('src/main.mjs',server);

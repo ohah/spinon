@@ -9,6 +9,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { mobileInput } from './record-host.mjs';
+import { watchInterrupt } from './dev-interrupt.mjs';
 
 const [path,android,ios,socket,bundler='vite',option] = process.argv.slice(2);
 assert.ok(['vite','rspack'].includes(bundler));
@@ -48,6 +49,7 @@ async function check(framework,platform,id) {
   const events = [];
   const child = spawn(process.execPath,[cli,'dev',...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
   const exit = once(child,'exit');
+  const {signal,finish}=watchInterrupt(web);
   child.stderr.resume();
   createInterface({input:child.stdout}).on('line',line=>{
     const data=JSON.parse(line).data;
@@ -58,10 +60,11 @@ async function check(framework,platform,id) {
   async function until(label,fn,timeout=20000) {
     const end=Date.now()+timeout;
     do {
+      signal.throwIfAborted();
       const value=fn();
       if (value) return value;
       if (child.exitCode!==null) break;
-      await sleep(170);
+      await sleep(170,undefined,{signal});
     } while (Date.now()<end);
     assert.fail(name+' '+label+' '+events.slice(-10).map(e=>e.type+'@'+e.generation).join(','));
   }
@@ -71,6 +74,7 @@ async function check(framework,platform,id) {
   const {PATH,HOME,USER,TMPDIR} = process.env;
   const agent = (...args)=>execFileSync(process.env.AGENT_BROWSER_BIN||'agent-browser',
     ['--session',sessionName,...args],{env:{PATH,HOME,USER,TMPDIR},timeout:30000,encoding:'utf8'});
+  const failures=[];
   let opened=false;
   const steps=[];
   const oldTitle='출석 기록',newTitle='수정 완료';
@@ -185,10 +189,15 @@ async function check(framework,platform,id) {
     await observe('recovery',5,oldTitle,false);
     assert.equal(events.filter(e=>e.type==='runtime-error').length,1);
     assert.ok(!events.some(e=>e.type?.startsWith('refresh-')));
+  } catch(error) {
+    failures.push(error);
   } finally {
-    if (child.exitCode===null && child.signalCode===null) child.kill('SIGINT');
-    if (opened) agent('close');
-    assert.equal((await exit)[0],0);
+    const stop=async()=>{
+      if (child.exitCode===null && child.signalCode===null) child.kill('SIGINT');
+      assert.equal((await exit)[0],0);
+    };
+    const close=()=>{if (opened) agent('close');};
+    await finish(failures,[stop,close]);
   }
   const {sessions}=run('sessions','--project',project,'--platform',platform);
   assert.deepEqual(sessions,[]);

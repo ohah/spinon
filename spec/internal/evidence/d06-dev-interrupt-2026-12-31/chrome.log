@@ -1,0 +1,4 @@
+{"name":"check-hot","stage":"opened","signal":"SIGINT","code":null,"stop":"SIGINT","stopped":"SIGINT","commands":["open","wait","close"],"absent":true,"version":"Chrome/159.0.0.0"}
+{"name":"check-hot","stage":"opening","signal":"SIGTERM","code":null,"stop":"SIGTERM","stopped":"SIGINT","commands":["open","close"],"absent":true,"version":"Chrome/159.0.0.0"}
+{"name":"check-framework-dev","stage":"opened","signal":"SIGINT","code":null,"stop":"SIGINT","stopped":"SIGINT","commands":["open","close"],"absent":true,"version":"Chrome/159.0.0.0"}
+{"name":"check-framework-dev","stage":"opening","signal":"SIGTERM","code":null,"stop":"SIGTERM","stopped":"SIGINT","commands":["open","close"],"absent":true,"version":"Chrome/159.0.0.0"}

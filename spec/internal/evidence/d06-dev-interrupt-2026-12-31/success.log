@@ -1,0 +1,8 @@
+{"mode":"hot","bundler":"vite","status":0,"steps":["initial","tap","first","style","second","reset","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"hot","bundler":"rspack","status":0,"steps":["initial","tap","first","style","second","reset","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"chunks","bundler":"vite","status":0,"steps":["initial","tap","invalid","reset","second","style","last"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"chunks","bundler":"rspack","status":0,"steps":["initial","tap","invalid","reset","second","style","last"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"vue","bundler":"vite","status":0,"steps":["initial","typed","style","error","fixed","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"vue","bundler":"rspack","status":0,"steps":["initial","typed","style","error","fixed","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"svelte","bundler":"vite","status":0,"steps":["initial","typed","style","error","fixed","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}
+{"mode":"svelte","bundler":"rspack","status":0,"steps":["initial","typed","style","error","fixed","recovery"],"close":1,"absent":true,"server":"ECONNREFUSED"}

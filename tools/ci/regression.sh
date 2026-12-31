@@ -48,7 +48,7 @@ for file in packages/cli/test/ota-*.test.mjs; do
 done
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs packages/router/test/*.test.mjs \
     packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
-    packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs packages/cli/test/hot-close.test.mjs \
+    packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs packages/cli/test/hot-close.test.mjs packages/cli/test/dev-interrupt.test.mjs \
     packages/cli/test/graph-import.test.mjs packages/cli/test/graph-font.test.mjs \
     packages/cli/test/graph-background.test.mjs packages/cli/test/graph-style-assets.test.mjs \
     packages/cli/test/graph-style-folders.test.mjs packages/cli/test/graph-feature-entries.test.mjs \

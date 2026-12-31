@@ -8,6 +8,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { mobileInput } from './record-host.mjs';
+import { watchInterrupt } from './dev-interrupt.mjs';
 
 const [output,android,ios,socket,bundler='vite',mode='hot']=process.argv.slice(2);
 assert.ok(['hot','chunks'].includes(mode));
@@ -32,6 +33,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   const events=[],steps=[];
   const child=spawn(process.execPath,[cli,'dev',...(chunks?['--chunks']:[]),...flags,'--bundler',bundler,'--json'],{stdio:['ignore','pipe','pipe']});
   const exit=once(child,'exit');
+  const {signal,finish}=watchInterrupt(web);
   child.stderr.resume();
   createInterface({input:child.stdout}).on('line',line=>{
     const data=JSON.parse(line).data;
@@ -43,10 +45,11 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
   async function until(label,fn,timeout=35000){
     const end=Date.now()+timeout;
     do {
+      signal.throwIfAborted();
       const value=fn();
       if (value) return value;
       if (child.exitCode!==null) break;
-      await sleep(280);
+      await sleep(280,undefined,{signal});
     } while (Date.now()<end);
     assert.fail(platform+' '+label+' '+events.slice(-10).map(item=>item.type+'@'+item.generation).join(','));
   }
@@ -61,6 +64,8 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     if (web) {
       open=true;
       agent('open',url);
+      // 열기 응답 전에 들어온 신호를 다음 동기 명령 전에 처리한다.
+      await sleep(0,undefined,{signal});
       agent('wait','button');
     }
     const change=version=>writeFileSync(join(app,'label.js'),source.replace("'A'","'"+version+"'"));
@@ -117,7 +122,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       const first=await check('initial',1,'대기');
       assert.ok(!events.some(e=>e.type==='console'));
       if (web) {
-        const status=async path=>(await fetch(new URL(path,url))).status;
+        const status=async path=>(await fetch(new URL(path,url),{signal})).status;
         assert.equal(await status('/chunks/1/app.js.map'),200);
         assert.equal(await status('/chunks/1/App.jsx'),404);
         assert.equal(await status('/chunks/2/app.js'),404);
@@ -130,7 +135,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       await check('invalid',1,'A');
       change('B');
       const next=await check('reset',2,'대기');
-      if (web) assert.equal((await fetch(new URL('/chunks/1/app.js',url))).status,404);
+      if (web) assert.equal((await fetch(new URL('/chunks/1/app.js',url),{signal})).status,404);
       tap(next);
       await check('second',2,'B');
       await loaded(2);
@@ -179,9 +184,6 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       await exit;
     };
     const close=()=>{if (open) agent('close');};
-    const results=await Promise.allSettled([save,stop,close].map(async task=>task()));
-    for (const result of results) if (result.status==='rejected') failures.push(result.reason);
-    if (failures.length===1) throw failures[0];
-    if (failures.length>1) throw new AggregateError(failures,'모듈 교체 검사와 종료 중 오류가 발생했습니다.');
+    await finish(failures,[save,stop,close]);
   }
 }
