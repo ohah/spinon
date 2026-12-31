@@ -468,6 +468,28 @@ console.log(field.enterKeyHint, field.getAttribute('enterkeyhint')) // search Se
 
 불리언 속성은 속성이 있으면 참이다. 키보드 힌트는 프로퍼티에서 소문자로 읽고 `getAttribute`로 원문을 얻는다. 여기서 직접 만든 입력은 DOM 변환 예제다. 모바일 OS 편집기를 사용하려면 [문서 앱의 한 줄 입력](#읽기-전용-입력)을 쓴다. 숫자나 암호 등 다른 입력 종류를 표시하거나 길이 제한과 폼 유효성 검사를 실행하는 기능은 이 예제에서 다루지 않는다.
 
+## 숫자 입력의 문자열과 숫자
+
+2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#숫자-입력의-현재-값) · [Chrome과 두 모바일 V8의 기록](../internal/evidence/u06-number-value-2027-01-01/README.md)
+
+```js
+const input = document.createElement('input')
+input.type = 'number'
+input.defaultValue = '01.20e2'
+input.value          // '01.20e2'
+input.valueAsNumber  // 120
+input.value = '+1'
+input.value          // ''
+Number.isNaN(input.valueAsNumber) // true
+input.valueAsNumber = -0
+input.value          // '0'
+input.defaultValue   // '01.20e2'
+```
+
+일반 DOM에서 문자열 대입은 앞뒤 공백, 줄바꿈, 맨 앞의 +와 유한한 수로 변환할 수 없는 값을 빈 문자열로 만든다. 유효한 문자열은 표기를 유지한다. 이번 기준인 Chrome 159에서는 `1.e2`를 허용하고 `1.`은 비운다. 숫자 대입은 인수를 먼저 수로 변환한다. NaN은 값을 비우고 무한대, Symbol, BigInt는 TypeError를 낸다. 숫자를 쓸 수 없는 text 등은 읽을 때 NaN, 쓸 때 InvalidStateError다.
+
+두 모바일 V8에서 날짜·시각과 range의 숫자 변환은 NotSupportedError다. 값 대입은 input이나 change를 보내지 않는다. OS 숫자 키보드와 증감 버튼, 최소·최대·간격 검증은 이 비교에 포함하지 않았다.
+
 ## 입력 종류 전환과 속성 값
 
 2027-01-01 추가 · 0.1.0-draft · [모바일 문서 계약](../internal/0109-document-controls.md#입력-종류를-바꿀-때의-값) · [Chrome과 두 모바일 V8의 기록](../internal/evidence/u06-input-modes-2027-01-01/README.md)

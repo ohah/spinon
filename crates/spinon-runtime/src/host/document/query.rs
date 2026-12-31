@@ -210,8 +210,12 @@ fn read_query(
                 result.exists = 1;
                 output.extend_from_slice(value);
             } else if let Some(el) = bridge.input_element(query.node_id) {
-                result.value = i32::from(el.has_trimmed_input_default())
-                    + i32::from(el.has_trimmed_email_list());
+                result.value = if el.has_invalid_number_default() {
+                    3
+                } else {
+                    i32::from(el.has_trimmed_input_default())
+                        + i32::from(el.has_trimmed_email_list())
+                };
             }
         }
         QUERY_INPUT_VALUE => {

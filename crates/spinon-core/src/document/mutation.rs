@@ -128,6 +128,8 @@ pub(super) fn apply_operation(
             match &mut target.kind {
                 HostNodeKind::Element(element) => {
                     let changed = element.attribute(name) != Some(value);
+                    let from_current =
+                        name.local_name() == "type" && element.has_input_value_mode();
                     // 같은 값을 다시 써도 CSSOM에서만 편집했던 매체 조건은 해제한다.
                     reset_sheet_media(element, name);
                     match element.attributes.get_mut(name) {
@@ -141,11 +143,11 @@ pub(super) fn apply_operation(
                             element.attribute_order.push(name.clone());
                         }
                     }
-                    // 주소 입력에서 넘어온 값은 원문을 그대로 재지정해도 다시 초기값을 따른다.
+                    // 종류 변경 때 보정한 값도 원문을 재지정하면 다시 초기값을 따른다.
                     if changed
                         || (element.has_trimmed_input_default() && name.local_name() == "value")
                     {
-                        element.changed_input_attribute(name);
+                        element.changed_input_attribute(name, from_current);
                     }
                     Ok(())
                 }
@@ -163,7 +165,7 @@ pub(super) fn apply_operation(
                     if element.attributes.remove(name).is_some() {
                         reset_sheet_media(element, name);
                         element.attribute_order.retain(|key| key != name);
-                        element.changed_input_attribute(name);
+                        element.changed_input_attribute(name, false);
                     }
                     Ok(())
                 }

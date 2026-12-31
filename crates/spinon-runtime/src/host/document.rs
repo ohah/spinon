@@ -106,6 +106,8 @@ struct NodeStringUsage {
     // 주소로 바꾸면 이미 집계한 현재 값에서 이만큼 빠진다.
     input_padding_units: usize,
     list_padding_units: usize,
+    // 한 묶음에서 URL을 거쳐 숫자로 바뀌어도 원문을 한 번 더 보유하지 않는다.
+    numeric_after_trim: bool,
     email: bool,
     custom_validity_units: usize,
     sheet_units: usize,

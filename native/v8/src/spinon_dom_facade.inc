@@ -627,8 +627,13 @@ R"SPINONJS(
 
   // 주소의 앞뒤에서는 HTML 공백만 뺀다. 인수의 문자열 변환이 끝난 시점의 종류를 쓴다.
   function inputLine(element, raw) {
-    const line = raw.replace(/[\r\n]/g, "");
     const kind = asciiLower(exactAttributeValue(element, "type") || "");
+    if (kind === "number") {
+      // 원문을 검사한다. +로 시작하거나 소수점으로 끝나는 값과 다른 진법은 제외한다.
+      return raw[0] !== "+" && /[0-9]$/.test(raw) && !/[^0-9eE.+-]/.test(raw) &&
+        Number.isFinite(+raw) ? raw : "";
+    }
+    const line = raw.replace(/[\r\n]/g, "");
     if (kind === "email" && exactAttributeValue(element, "multiple") !== null) {
       return line.split(",").map(trimAddress).join(",");
     }
@@ -652,6 +657,14 @@ R"SPINONJS(
     }
   }
 
+  function numberMode(element) {
+    const kind = asciiLower(exactAttributeValue(element, "type") || "");
+    if (["date", "month", "week", "time", "datetime-local", "range"].includes(kind)) {
+      fail("NotSupportedError", "날짜, 시각, 범위의 숫자 변환은 지원하지 않습니다");
+    }
+    return kind === "number";
+  }
+
   class HTMLInputElement extends HTMLElement {
     get value() { return read(query.inputValue, inputId(this)).text; }
     set value(value) {
@@ -673,6 +686,20 @@ R"SPINONJS(
         return;
       }
       writeInputValue(this, id, old, line, line.length, line.length, false);
+    }
+
+    get valueAsNumber() {
+      const id = inputId(this);
+      if (!numberMode(this)) return NaN;
+      const text = read(query.inputValue, id).text;
+      return text === "" ? NaN : (+text || 0);
+    }
+    set valueAsNumber(value) {
+      inputId(this);
+      const number = +value;
+      if (number === Infinity || number === -Infinity) throw new TypeError("무한대는 쓸 수 없습니다");
+      if (!numberMode(this)) fail("InvalidStateError", "숫자를 지정할 수 없는 입력 종류입니다");
+      setNumericValue.call(this, Number.isNaN(number) ? "" : String(number));
     }
 
     select() {
@@ -744,7 +771,8 @@ R"SPINONJS(
       writeSelection(this, id, start >>> 0, end >>> 0, toDOMString(direction));
     }
   }
-  for (const key of ["value", "select", "setRangeText", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
+  const setNumericValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  for (const key of ["value", "valueAsNumber", "select", "setRangeText", "setSelectionRange", "selectionStart", "selectionEnd", "selectionDirection"]) {
     Object.defineProperty(HTMLInputElement.prototype, key, {enumerable: true});
   }
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,

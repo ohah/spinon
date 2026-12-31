@@ -206,7 +206,9 @@ impl HostDocumentBridge {
                 stage.string_units -= usage.input_value_units;
                 add_string_units(&mut stage.string_units, value.len()).map_err(at)?;
                 usage.input_value_units = value.len();
-                usage.input_padding_units = value.len() - HostElement::trim_url_value(value).len();
+                let trimmed = HostElement::trim_url_value(value);
+                usage.input_padding_units = value.len() - trimmed.len();
+                usage.numeric_after_trim = HostElement::is_number_value(trimmed);
                 usage.list_padding_units = HostElement::email_list_padding(value);
                 Ok(DocumentOperation::SetInputValue {
                     node: handle,
@@ -229,7 +231,11 @@ impl HostDocumentBridge {
                 if name == "type" {
                     usage.email = value.len() == 5
                         && String::from_utf16_lossy(value).eq_ignore_ascii_case("email");
-                    if !HostElement::uses_current_input_value(value) {
+                    let clears_number = usage.input_value_units != 0
+                        && value.len() == 6
+                        && String::from_utf16_lossy(value).eq_ignore_ascii_case("number")
+                        && (usage.input_padding_units != 0 || !usage.numeric_after_trim);
+                    if clears_number || !HostElement::uses_current_input_value(value) {
                         let moved = std::mem::take(&mut usage.input_value_units);
                         stage.string_units -= moved;
                         if moved != 0 && HostElement::reflects_input_value(value) {
@@ -240,6 +246,7 @@ impl HostDocumentBridge {
                         }
                         usage.input_padding_units = 0;
                         usage.list_padding_units = 0;
+                        usage.numeric_after_trim = false;
                     } else if usage.email
                         || (value.len() == 3
                             && String::from_utf16_lossy(value).eq_ignore_ascii_case("url"))

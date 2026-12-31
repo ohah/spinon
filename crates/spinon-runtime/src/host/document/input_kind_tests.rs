@@ -289,3 +289,113 @@ fn switching_input_mode_reserves_the_missing_attribute_name_atomically() {
     b.collect_unreachable(&[]).unwrap();
     assert_eq!(b.string_units, 0);
 }
+
+#[test]
+fn number_sanitizes_raw_and_current_values_at_distinct_times() {
+    for (kind, initial, expected) in [
+        ("text", "1\r\n2", "12"),
+        ("hidden", "1\r\n2", ""),
+        ("number", "1\r\n2", ""),
+        ("url", " 1.e2 ", "1.e2"),
+        ("text", " 1.e2 ", ""),
+        ("number", "1.7976931348623158e308", "1.7976931348623158e308"),
+        ("number", "1.7976931348623159e308", ""),
+        ("number", "-1e-700", "-1e-700"),
+        ("number", ".1", ".1"),
+        ("number", "1.", ""),
+        ("number", "+7", ""),
+    ] {
+        let mut b = HostDocumentBridge::new().unwrap();
+        b.commit(&[
+            field(),
+            attr("type", kind),
+            attr("value", initial),
+            attr("type", "NuMbEr"),
+        ])
+        .unwrap();
+        assert_eq!(
+            b.input_value(1).unwrap().0.as_ref(),
+            text(expected),
+            "{kind} {initial:?}"
+        );
+        assert!(b.edited_value(1).is_none());
+        b.commit(&[attr("type", "text")]).unwrap();
+        assert_eq!(b.input_value(1).unwrap().0.as_ref(), text(expected));
+        b.commit(&[attr("value", initial)]).unwrap();
+        assert_eq!(
+            b.input_value(1).unwrap().0.as_ref(),
+            text(&initial.replace(['\r', '\n'], ""))
+        );
+    }
+}
+
+#[test]
+fn number_transition_accounts_for_edits_only_once_and_rolls_back() {
+    for (value, trim, expected) in [
+        (" 5 ", true, "5"),
+        (" 5 ", false, ""),
+        (" 5, 3 ", true, ""),
+        ("1e309", false, ""),
+        ("1.2e3", false, "1.2e3"),
+        ("", false, ""),
+    ] {
+        let mut b = HostDocumentBridge::new().unwrap();
+        b.commit(&[field(), attr("type", "text"), attr("value", "old")])
+            .unwrap();
+        let initial = b.string_units;
+        b.set_input_value(1, text(value), 0, 0).unwrap();
+        let before = b.snapshot();
+        assert!(
+            b.commit(&[attr("type", "number"), Op::Append { parent: 1, node: 1 }])
+                .is_err()
+        );
+        assert_eq!(b.snapshot(), before);
+        assert_eq!(b.string_units, initial + value.len());
+        let mut ops = vec![];
+        if trim {
+            ops.push(attr("type", "url"));
+        }
+        ops.extend([
+            attr("type", "number"),
+            attr("type", "email"),
+            attr("type", "number"),
+        ]);
+        b.commit(&ops).unwrap();
+        assert_eq!(b.string_units, initial + 2 + expected.len(), "{value}");
+        assert_eq!(b.edited_value(1), Some(text(expected).as_slice()));
+        b.commit(&[attr("type", "hidden")]).unwrap();
+        assert_eq!(
+            b.string_units,
+            initial - 1
+                + if expected.is_empty() {
+                    3
+                } else {
+                    expected.len()
+                }
+        );
+        b.collect_unreachable(&[]).unwrap();
+        assert_eq!(b.string_units, 0);
+    }
+}
+
+#[test]
+fn number_host_command_rejects_unsanitized_edits_without_partial_commit() {
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[field(), attr("type", "number"), attr("value", "5")])
+        .unwrap();
+    for value in [
+        text("0x1"),
+        text("-Infinity"),
+        text("1e309"),
+        text(" 5 "),
+        text("1."),
+        vec![0xd800],
+    ] {
+        let before = b.snapshot();
+        let units = b.string_units;
+        assert!(b.commit(&[Op::SetInputValue { node: 1, value }]).is_err());
+        assert_eq!(b.snapshot(), before);
+        assert_eq!(b.string_units, units);
+        assert_eq!(b.input_value(1).unwrap().0.as_ref(), text("5"));
+    }
+}

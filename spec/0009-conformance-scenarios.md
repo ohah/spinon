@@ -61,7 +61,7 @@ node --test tools/conformance/check.test.mjs
 
 - 기본 모드는 보관 결과를 재현하면 0이다. 실패 기록을 그대로 재현할 수 있다.
 - 자료가 없거나 바뀌었거나 검사기가 실패하면 1이다. 해당 행에는 error가 있고 results는 없다. 나머지 행을 계속 검사하며 counts는 재현한 행만 센다. 전체 conformant는 null이다. 인자나 목록 오류는 시작 전에 거부한다.
-- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-input-modes-2027-01-01/strict.json)의 종료 코드는 2다.
+- `--strict`는 재현 후 하나라도 fail, partial, blocked이면 2다. na는 제외한다. 현재 [엄격 결과](internal/evidence/x16-number-value-2027-01-01/strict.json)의 종료 코드는 2다.
 
 ## 첫 시나리오 제안
 
@@ -316,5 +316,7 @@ bun run test:conformance:dom --verify "$out"
 2027-01-01 · [이메일 단일 주소와 목록](internal/evidence/x16-email-validity-2027-01-01/README.md)을 SC-KEYBOARD-001에 연결했다. 이 행의 22개 경로와 파일 4,384개를 20개 검사로 대조한다. 전체 119개 경로의 파일 13,382개를 196개 검사로 확인한다.
 
 2027-01-01 · [전환 뒤 현재 값과 속성](internal/evidence/x16-input-modes-2027-01-01/README.md)을 SC-KEYBOARD-001에 추가했다. 이 행의 23개 경로와 파일 4,388개를 20개 검사로 대조한다. 전체 120개 경로의 파일 13,386개를 196개 검사로 확인한다.
+
+2027-01-01 · [숫자 입력의 문자열과 변환 예외](internal/evidence/x16-number-value-2027-01-01/README.md)를 SC-KEYBOARD-001에 추가했다. 이 행의 24개 경로와 파일 4,392개를 20개 검사로 대조한다. 전체 121개 경로의 파일 13,390개를 196개 검사로 확인한다.
 
 이 카탈로그와 시나리오 ID는 공개 적합성 계약의 초안 버전 `0.1.0-draft`에 속한다. 문서 ID `0009` 및 시나리오 ID `SC-*`는 변경 가능한 제품 버전이 아니다. 시나리오 입력·oracle·pass criteria가 달라지면 이력과 fixture hash를 남긴다. 지원 버전 숫자 변경은 사용자가 출시·호환성 정책을 정한 뒤에만 한다.

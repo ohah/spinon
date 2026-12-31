@@ -26,27 +26,42 @@ R"SPINONJS(
         const [name, ...names] = JSON.parse(read(query.copyNames, id).text);
         add({ type: "createElement", id: index, name, namespace: htmlNamespace },
           name.length + htmlNamespace.length);
+        const current = name === "input" ? read(query.inputValue, id, 2) : null;
+        let deferredNumber;
         for (const key of names) {
           const attribute = read(query.attribute, id, 0, key);
           if (!attribute.exists) fail("InvalidStateError", "복제 중 속성이 바뀌었습니다");
-          add({ type: "setAttribute", node: index, name: key, value: attribute.text },
-            key.length + attribute.text.length);
+          let value = attribute.text;
+          if (current && !current.exists && current.value !== 3 &&
+              key === "type" && asciiLower(value) === "number" &&
+              (current.value || /[\r\n]/.test(read(query.attribute, id, 0, "value").text))) {
+            // 이전 종류에서 이미 줄바꿈이나 공백을 뺀 경우에만 숫자 판정을 뒤로 미룬다.
+            deferredNumber = value;
+            value = "text";
+          }
+          add({ type: "setAttribute", node: index, name: key, value }, key.length + value.length);
         }
-        if (name === "input") {
-          const current = read(query.inputValue, id, 2);
+        if (current) {
           if (current.exists) {
             add({ type: "preserveInputValue", node: index, value: current.text }, current.text.length);
-          } else if (current.value === 1 || current.value === 2) {
-            // 초기값을 계속 따라가도록 같은 묶음 안에서 주소 보정만 재현한다.
+          } else if (current.value || deferredNumber) {
+            // 직접 대입하지 않고 초기값에 적용했던 종류별 보정만 재현한다.
             const original = read(query.attribute, id, 0, "type");
             const list = current.value === 2;
             const temporary = list && !names.includes("multiple");
-            const kind = list ? "email" : "url";
+            const kind = current.value === 3 ? "number" : list ? "email" : "url";
+            if (current.value === 3) {
+              // 속성 순서에 관계없이 개행 제거 전의 원문으로 다시 판정한다.
+              add({ type: "setAttribute", node: index, name: "type", value: "hidden" }, 10);
+            }
             if (temporary) {
               add({ type: "setAttribute", node: index, name: "multiple", value: "" }, 8);
             }
-            if (!original.exists || asciiLower(original.text) !== kind) {
+            const replay = current.value === 3 || (current.value && (!original.exists || asciiLower(original.text) !== kind));
+            if (replay) {
               add({ type: "setAttribute", node: index, name: "type", value: kind }, 4 + kind.length);
+            }
+            if (deferredNumber || (replay && original.text !== kind)) {
               if (original.exists) {
                 add({ type: "setAttribute", node: index, name: "type", value: original.text }, 4 + original.text.length);
               } else {

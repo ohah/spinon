@@ -13,6 +13,7 @@ enum InputKind {
     OtherText,
     Url,
     Email,
+    Number,
     NoSelection,
     Attribute,
     DefaultOn,
@@ -39,8 +40,10 @@ impl InputKind {
             "checkbox" | "radio" => Self::DefaultOn,
             "file" => Self::File,
             "email" => Self::Email,
-            "date" | "month" | "week" | "time" | "datetime-local" | "number" | "range"
-            | "color" => Self::NoSelection,
+            "number" => Self::Number,
+            "date" | "month" | "week" | "time" | "datetime-local" | "range" | "color" => {
+                Self::NoSelection
+            }
             _ => Self::OtherText,
         }
     }
@@ -53,6 +56,7 @@ pub(super) enum InputTrim {
     None,
     Ends,
     Items,
+    InvalidNumber,
 }
 
 impl InputTrim {
@@ -61,6 +65,7 @@ impl InputTrim {
             Self::None => Cow::Borrowed(value),
             Self::Ends => Cow::Borrowed(HostElement::trim_url_value(value)),
             Self::Items => HostElement::trim_email_list(value),
+            Self::InvalidNumber => Cow::Borrowed(&[]),
         }
     }
 }
@@ -170,6 +175,20 @@ impl HostElement {
         }
     }
 
+    /// 유한한 십진수만 허용한다. Rust가 허용하는 맨 앞의 +와 끝의 소수점은 제외한다.
+    pub fn is_number_value(value: &[u16]) -> bool {
+        matches!(value.first(), Some(45 | 46 | 48..=57))
+            && matches!(value.last(), Some(48..=57))
+            && String::from_utf16(value)
+                .ok()
+                .and_then(|text| text.parse::<f64>().ok())
+                .is_some_and(f64::is_finite)
+    }
+
+    pub fn has_invalid_number_default(&self) -> bool {
+        self.input_trim == InputTrim::InvalidNumber
+    }
+
     pub fn has_trimmed_input_default(&self) -> bool {
         self.input_trim != InputTrim::None
     }
@@ -202,7 +221,23 @@ impl HostElement {
         }
     }
 
-    fn adjust_input_value(&mut self) {
+    fn adjust_input_value(&mut self, from_current: bool) {
+        if self.input_kind() == Some(InputKind::Number) {
+            // 초기값을 새로 읽을 때에는 개행 제거 전 원문을 판정한다.
+            let value = if from_current {
+                self.current_input_value().unwrap_or_default()
+            } else {
+                Cow::Borrowed(self.input_attribute("value").unwrap_or_default())
+            };
+            if !value.is_empty() && !Self::is_number_value(&value) {
+                if self.input_value.is_some() {
+                    self.input_value = Some(DomString::from_utf16(Vec::new()).into());
+                } else {
+                    self.input_trim = InputTrim::InvalidNumber;
+                }
+            }
+            return;
+        }
         let trim = self.input_trim_kind();
         if trim == InputTrim::None {
             return;
@@ -220,7 +255,7 @@ impl HostElement {
         }
     }
 
-    pub(super) fn changed_input_attribute(&mut self, name: &AttributeName) {
+    pub(super) fn changed_input_attribute(&mut self, name: &AttributeName, from_current: bool) {
         if name.namespace().is_some() {
             return;
         }
@@ -231,7 +266,7 @@ impl HostElement {
                     return;
                 };
                 if kind.has_current_value() {
-                    self.adjust_input_value();
+                    self.adjust_input_value(from_current);
                 } else {
                     self.input_trim = InputTrim::None;
                     if let Some(value) = self.input_value.take()
@@ -247,11 +282,11 @@ impl HostElement {
                     }
                 }
             }
-            "multiple" if self.is_email_input() => self.adjust_input_value(),
+            "multiple" if self.is_email_input() => self.adjust_input_value(true),
             "value" if self.input_value.is_none() => {
                 self.selection = None;
                 self.input_trim = InputTrim::None;
-                self.adjust_input_value();
+                self.adjust_input_value(false);
             }
             _ => {}
         }
@@ -271,6 +306,9 @@ impl HostElement {
                     .code_units()
                     .iter()
                     .any(|unit| matches!(unit, 10 | 13))
+                    || (self.input_kind() == Some(InputKind::Number)
+                        && !value.code_units().is_empty()
+                        && !Self::is_number_value(value.code_units()))
                     || self.input_trim_kind().apply(value.code_units()).len()
                         != value.code_units().len()
                 {

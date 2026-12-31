@@ -1,0 +1,31 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 16.28s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+focus
+    Finished `test` profile [unoptimized] target(s) in 12.30s
+test host::document::input_kind_tests::number_host_command_rejects_unsanitized_edits_without_partial_commit ... ok
+test host::document::input_kind_tests::number_sanitizes_raw_and_current_values_at_distinct_times ... ok
+test host::document::input_kind_tests::number_transition_accounts_for_edits_only_once_and_rolls_back ... ok
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 753 filtered out; finished in 1.59s
+
+ci
+    Finished `test` profile [unoptimized] target(s) in 0.19s
+test host::document::input_kind_tests::number_host_command_rejects_unsanitized_edits_without_partial_commit ... ok
+test host::document::input_kind_tests::number_sanitizes_raw_and_current_values_at_distinct_times ... ok
+test host::document::input_kind_tests::number_transition_accounts_for_edits_only_once_and_rolls_back ... ok
+test result: ok. 130 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 1.59s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 19.41s
+
+js
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodec
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

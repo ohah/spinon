@@ -1,0 +1,11 @@
+iOS 26.2 Simulator · literal-0
+[["literal-0","+1",["number","","NaN","8",null,null],["number","","NaN","90",null,null]],["literal-0","+1",["number","+1","undefined","8",null,null],["number","+1","undefined","90",null,null]]]
+
+---- host::document::input_kind_tests::number_sanitizes_raw_and_current_values_at_distinct_times stdout ----
+assertion `left == right` failed: hidden "1\r\n2"
+  left: [49, 50]
+ right: []
+---- host::document::input_kind_tests::number_transition_accounts_for_edits_only_once_and_rolls_back stdout ----
+  left: 52
+ right: 51
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 867 filtered out; finished in 0.00s

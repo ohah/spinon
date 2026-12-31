@@ -478,5 +478,9 @@
   "spec/internal/evidence/u06-input-modes-2027-01-01": {
     "files": 4,
     "sha256": "fcb77b0949d309cb5adfbcdcf37c4eeb254a3addf64b6ffa9f0e3b974df93b24"
+  },
+  "spec/internal/evidence/u06-number-value-2027-01-01": {
+    "files": 4,
+    "sha256": "f62544fb6693f8a21e91d39beb48e8edc2bc92b32f7bdc186ab4a796d4173bad"
   }
 }
