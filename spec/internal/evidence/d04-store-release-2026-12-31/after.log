@@ -1,0 +1,23 @@
+running 12 tests
+test storage::tests::inherited_store_cannot_release_another_process_lock ... ok
+test storage::tests::child_descriptor_does_not_extend_store_ownership ... ok
+test storage::tests::reclaim::replacement_lock_prevents_removal_after_a_successful_check ... ok
+test storage::tests::reclaim::changed_state_invalidates_preview_and_apply ... ok
+test storage::tests::changed_pending_identity_is_not_published_or_unlinked ... ok
+test storage::tests::reclaim::content_is_verified_even_when_size_and_timestamp_match ... ok
+test storage::tests::duplicate_does_not_extend_store_ownership ... ok
+test storage::tests::confirms_the_record_after_sync_and_removes_only_own_pending_write ... ok
+test storage::tests::only_a_valid_initial_record_can_recover_a_missing_marker ... ok
+test storage::tests::reclaim::changed_state_between_groups_leaves_objects_retryable ... ok
+test storage::tests::reclaim::changed_entries_survive_cleanup ... ok
+test storage::tests::reclaim::bounded_handles_for_many_objects_and_hash_block_boundaries ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.13s
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.55s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.33s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.28s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.07s

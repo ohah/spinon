@@ -30,7 +30,18 @@ fn checksum(state: &State) -> Result<String> {
 pub(crate) struct Store {
     root: PathBuf,
     lock: File,
+    owner_pid: u32,
     uncertain: bool,
+}
+
+impl Drop for Store {
+    fn drop(&mut self) {
+        // 같은 열린 파일의 복제본이 남아 있어도 소유자의 수명에 맞춰 잠금을 푼다.
+        // 자식에 복제된 관리자는 부모의 잠금을 해제하면 안 된다.
+        if self.owner_pid == std::process::id() {
+            let _ = self.lock.unlock();
+        }
+    }
 }
 
 // 열린 파일에 건 잠금은 해당 이름이 새 파일로 대체되면 새 경로를 보호하지 못한다.
@@ -169,22 +180,25 @@ impl Store {
             .write(true)
             .open(lock)?;
         lock.try_lock().map_err(|_| Error::Busy)?;
+        // 아래 디렉터리 검사에서 실패하는 경우에도 잠금 해제 절차가 같다.
+        let store = Self {
+            root,
+            lock,
+            owner_pid: std::process::id(),
+            uncertain: false,
+        };
         for name in ["objects", "graphs"] {
-            let path = root.join(name);
+            let path = store.root.join(name);
             if create {
                 fs::create_dir_all(&path)?;
             }
             directory(&path)?;
         }
-        Ok(Self {
-            root,
-            lock,
-            uncertain: false,
-        })
+        Ok(store)
     }
 
     pub(crate) fn require_owner(&self) -> Result<()> {
-        if self.uncertain {
+        if self.uncertain || self.owner_pid != std::process::id() {
             return Err(Error::State);
         }
         directory(&self.root)?;

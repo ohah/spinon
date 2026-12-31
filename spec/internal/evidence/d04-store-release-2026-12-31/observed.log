@@ -1,0 +1,19 @@
+failures:
+
+---- stream::limit::wire_limit_stops_at_one_excess_byte_and_preserves_the_candidate stdout ----
+
+thread 'stream::limit::wire_limit_stops_at_one_excess_byte_and_preserves_the_candidate' (1183285) panicked at crates/spinon-ota/tests/recovery.rs:86:39:
+called `Result::unwrap()` on an `Err` value: Busy
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stream::limit::wire_limit_stops_at_one_excess_byte_and_preserves_the_candidate
+
+test result: FAILED. 47 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.91s
+
+error: test failed, to rerun pass `-p spinon-ota --test recovery`
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.99s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.80s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.03s
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.34s
