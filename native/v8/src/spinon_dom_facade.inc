@@ -721,12 +721,6 @@ R"SPINONJS(
   Object.defineProperty(HTMLInputElement.prototype, Symbol.toStringTag,
     {value: "HTMLInputElement", configurable: true});
 
-  function elementWrapper(name, id) {
-    if (name === "style") return new HTMLStyleElement(constructionKey, id);
-    if (name === "img") return new HTMLImageElement(constructionKey, id);
-    return name === "input" ? new HTMLInputElement(constructionKey, id) : new HTMLElement(constructionKey, id);
-  }
-
   function wrap(id) {
     if (id === 0) return document;
     const cached = getNodeWrapper(id);
@@ -737,7 +731,7 @@ R"SPINONJS(
     else if (read(query.elementName, id).text !== htmlNamespace) node = new Element(constructionKey, id);
     else {
       // HTML에서는 nodeName의 대문자 표기만으로 원래 철자를 알 수 없다.
-      const specialized = info.text === "INPUT" || info.text === "STYLE" || info.text === "IMG";
+      const specialized = specializedNames.has(info.text);
       node = elementWrapper(specialized ? read(query.elementName, id, 1).text : "", id);
     }
     if (!registerNodeWrapper(id, node)) {
@@ -877,6 +871,7 @@ R"SPINONJS(
 #include "spinon_dom_collections.inc"
 #include "spinon_dom_sheets.inc"
 #include "spinon_dom_image.inc"
+#include "spinon_dom_html_elements.inc"
 #include "spinon_dom_reflection.inc"
 #include "spinon_dom_validity.inc"
 #include "spinon_dom_rule_style.inc"

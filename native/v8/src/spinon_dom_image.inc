@@ -24,8 +24,8 @@ R"SPINONJS(
   }
 
   class HTMLImageElement extends HTMLElement {
-    constructor(key, id) {
-      super(key, id);
+    constructor(...args) {
+      super(...args);
       imageElements.add(this);
     }
     get width() { return imageDimension(this, 0); }

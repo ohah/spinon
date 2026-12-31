@@ -426,6 +426,7 @@ test("ID 검색은 반환할 요소만 등록하고 잘못된 인덱스는 호�
       readDocument(kind: number, id: number, index: number, name: string) {
         if (kind === 1) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1) return { text: "div" };
         if (kind === 3) return { value: children[id].length };
         if (kind === 4) {
           if (index < 0 || index > 0x7fffffff) throw Error("범위 밖 조회");
@@ -470,6 +471,7 @@ test("깊은 경로의 순서와 루트 조회는 중간 wrapper나 새 ID를 �
       readDocument(kind: number, id: number, index: number, name: string) {
         if (kind === 1) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1) return { text: "div" };
         if (kind === 2 && id > 0) return { exists: true, value: id - 1 };
         if (kind === 3) return { value: id < depth ? 1 : 0 };
         if (kind === 4 && index === 0 && id < depth) return { exists: true, value: id + 1 };
@@ -500,6 +502,7 @@ test("classList가 검증·커밋 실패 후 부분 변경을 남기지 않고 �
         if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
         if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0 && id === 1) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1 && id === 1) return { text: "div" };
         if (kind === 7 && id === 1 && name === "class") return { exists: true, text: value };
         throw Error("예상하지 않은 조회");
       },
@@ -541,6 +544,7 @@ test("textContent는 ID를 예약하기 전에 한도를 검사하고 자식 교
         if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
         if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0 && id === 1) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1 && id === 1) return { text: "div" };
         if (kind === 3 && id === 1) return { value: count };
         if (kind === 4 && id === 1 && index < count) return { exists: true, value: 2 + index };
         if (kind === 8) return { value: 300 + reserved++ };
@@ -592,6 +596,7 @@ test("제출 전, 분리, 미지원 배치와 유효한 0 크기를 구별한다
         if (kind === 4 && id === 0 && index === 0) return { exists: true, value: 1 };
         if (kind === 1 && id === 1) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0 && id === 1) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1 && id === 1) return { text: "div" };
         if (kind !== 10 || id !== 1) throw Error("예상하지 않은 조회");
         if (stage === "pending") return { exists: false, value: 1 };
         if (stage === "detached") return { exists: false, value: 0 };
@@ -658,6 +663,7 @@ function observerSession(rejectFirst = false) {
         if (kind === 4 && id < 2 && index === 0) return { exists: true, value: id+1 };
         if (kind === 1 && (id === 1 || id === 2)) return { value: 1, text: "DIV" };
         if (kind === 15 && index === 0 && (id === 1 || id === 2)) return { text: "http://www.w3.org/1999/xhtml" };
+        if (kind === 15 && index === 1 && (id === 1 || id === 2)) return { text: "div" };
         if (kind === 2 && (id === 1 || id === 2)) return { exists:true, value:id-1 };
         if (kind === 10) {
           const value = values[id-1];

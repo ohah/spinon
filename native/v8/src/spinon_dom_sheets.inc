@@ -13,8 +13,8 @@ R"SPINONJS(
   }
 
   class HTMLStyleElement extends HTMLElement {
-    constructor(key, id) {
-      super(key, id);
+    constructor(...args) {
+      super(...args);
       styleElements.add(this);
     }
     get sheet() { return sheetFor(checkedStyleElement(this)); }

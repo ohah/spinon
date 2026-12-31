@@ -1,0 +1,731 @@
+{
+  "compat": "CSS1Compat",
+  "rows": [
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLDivElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLDivElement",
+      "nodes": [
+        [
+          "div",
+          "[object HTMLDivElement]",
+          true,
+          true,
+          true,
+          "1000000000"
+        ],
+        [
+          "div",
+          "[object HTMLDivElement]",
+          true,
+          true,
+          true,
+          "1000000000"
+        ],
+        [
+          "div",
+          "[object HTMLDivElement]",
+          true,
+          true,
+          true,
+          "1000000000"
+        ],
+        [
+          "div",
+          "[object HTMLDivElement]",
+          true,
+          true,
+          true,
+          "1000000000"
+        ],
+        [
+          "div",
+          "[object HTMLDivElement]",
+          true,
+          true,
+          true,
+          "1000000000"
+        ]
+      ],
+      "other": [
+        "DIV",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "div"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLSpanElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLSpanElement",
+      "nodes": [
+        [
+          "span",
+          "[object HTMLSpanElement]",
+          true,
+          true,
+          true,
+          "0100000000"
+        ],
+        [
+          "span",
+          "[object HTMLSpanElement]",
+          true,
+          true,
+          true,
+          "0100000000"
+        ],
+        [
+          "span",
+          "[object HTMLSpanElement]",
+          true,
+          true,
+          true,
+          "0100000000"
+        ],
+        [
+          "span",
+          "[object HTMLSpanElement]",
+          true,
+          true,
+          true,
+          "0100000000"
+        ],
+        [
+          "span",
+          "[object HTMLSpanElement]",
+          true,
+          true,
+          true,
+          "0100000000"
+        ]
+      ],
+      "other": [
+        "SPAN",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "span"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLParagraphElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLParagraphElement",
+      "nodes": [
+        [
+          "p",
+          "[object HTMLParagraphElement]",
+          true,
+          true,
+          true,
+          "0010000000"
+        ],
+        [
+          "p",
+          "[object HTMLParagraphElement]",
+          true,
+          true,
+          true,
+          "0010000000"
+        ],
+        [
+          "p",
+          "[object HTMLParagraphElement]",
+          true,
+          true,
+          true,
+          "0010000000"
+        ],
+        [
+          "p",
+          "[object HTMLParagraphElement]",
+          true,
+          true,
+          true,
+          "0010000000"
+        ],
+        [
+          "p",
+          "[object HTMLParagraphElement]",
+          true,
+          true,
+          true,
+          "0010000000"
+        ]
+      ],
+      "other": [
+        "P",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "p"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLButtonElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLButtonElement",
+      "nodes": [
+        [
+          "button",
+          "[object HTMLButtonElement]",
+          true,
+          true,
+          true,
+          "0001000000"
+        ],
+        [
+          "button",
+          "[object HTMLButtonElement]",
+          true,
+          true,
+          true,
+          "0001000000"
+        ],
+        [
+          "button",
+          "[object HTMLButtonElement]",
+          true,
+          true,
+          true,
+          "0001000000"
+        ],
+        [
+          "button",
+          "[object HTMLButtonElement]",
+          true,
+          true,
+          true,
+          "0001000000"
+        ],
+        [
+          "button",
+          "[object HTMLButtonElement]",
+          true,
+          true,
+          true,
+          "0001000000"
+        ]
+      ],
+      "other": [
+        "BUTTON",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "button"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLAnchorElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLAnchorElement",
+      "nodes": [
+        [
+          "a",
+          "[object HTMLAnchorElement]",
+          true,
+          true,
+          true,
+          "0000100000"
+        ],
+        [
+          "a",
+          "[object HTMLAnchorElement]",
+          true,
+          true,
+          true,
+          "0000100000"
+        ],
+        [
+          "a",
+          "[object HTMLAnchorElement]",
+          true,
+          true,
+          true,
+          "0000100000"
+        ],
+        [
+          "a",
+          "[object HTMLAnchorElement]",
+          true,
+          true,
+          true,
+          "0000100000"
+        ],
+        [
+          "a",
+          "[object HTMLAnchorElement]",
+          true,
+          true,
+          true,
+          "0000100000"
+        ]
+      ],
+      "other": [
+        "A",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "a"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLUListElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLUListElement",
+      "nodes": [
+        [
+          "ul",
+          "[object HTMLUListElement]",
+          true,
+          true,
+          true,
+          "0000010000"
+        ],
+        [
+          "ul",
+          "[object HTMLUListElement]",
+          true,
+          true,
+          true,
+          "0000010000"
+        ],
+        [
+          "ul",
+          "[object HTMLUListElement]",
+          true,
+          true,
+          true,
+          "0000010000"
+        ],
+        [
+          "ul",
+          "[object HTMLUListElement]",
+          true,
+          true,
+          true,
+          "0000010000"
+        ],
+        [
+          "ul",
+          "[object HTMLUListElement]",
+          true,
+          true,
+          true,
+          "0000010000"
+        ]
+      ],
+      "other": [
+        "UL",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "ul"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLLIElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLLIElement",
+      "nodes": [
+        [
+          "li",
+          "[object HTMLLIElement]",
+          true,
+          true,
+          true,
+          "0000001000"
+        ],
+        [
+          "li",
+          "[object HTMLLIElement]",
+          true,
+          true,
+          true,
+          "0000001000"
+        ],
+        [
+          "li",
+          "[object HTMLLIElement]",
+          true,
+          true,
+          true,
+          "0000001000"
+        ],
+        [
+          "li",
+          "[object HTMLLIElement]",
+          true,
+          true,
+          true,
+          "0000001000"
+        ],
+        [
+          "li",
+          "[object HTMLLIElement]",
+          true,
+          true,
+          true,
+          "0000001000"
+        ]
+      ],
+      "other": [
+        "LI",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "li"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLInputElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLInputElement",
+      "nodes": [
+        [
+          "input",
+          "[object HTMLInputElement]",
+          true,
+          true,
+          true,
+          "0000000100"
+        ],
+        [
+          "input",
+          "[object HTMLInputElement]",
+          true,
+          true,
+          true,
+          "0000000100"
+        ],
+        [
+          "input",
+          "[object HTMLInputElement]",
+          true,
+          true,
+          true,
+          "0000000100"
+        ],
+        [
+          "input",
+          "[object HTMLInputElement]",
+          true,
+          true,
+          true,
+          "0000000100"
+        ],
+        [
+          "input",
+          "[object HTMLInputElement]",
+          true,
+          true,
+          true,
+          "0000000100"
+        ]
+      ],
+      "other": [
+        "INPUT",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "input"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLImageElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLImageElement",
+      "nodes": [
+        [
+          "img",
+          "[object HTMLImageElement]",
+          true,
+          true,
+          true,
+          "0000000010"
+        ],
+        [
+          "img",
+          "[object HTMLImageElement]",
+          true,
+          true,
+          true,
+          "0000000010"
+        ],
+        [
+          "img",
+          "[object HTMLImageElement]",
+          true,
+          true,
+          true,
+          "0000000010"
+        ],
+        [
+          "img",
+          "[object HTMLImageElement]",
+          true,
+          true,
+          true,
+          "0000000010"
+        ],
+        [
+          "img",
+          "[object HTMLImageElement]",
+          true,
+          true,
+          true,
+          "0000000010"
+        ]
+      ],
+      "other": [
+        "IMG",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "img"
+    },
+    {
+      "construct": "TypeError",
+      "direct": "TypeError",
+      "global": [
+        false,
+        true,
+        true
+      ],
+      "length": 0,
+      "marker": [
+        "HTMLStyleElement",
+        false,
+        true,
+        false
+      ],
+      "name": "HTMLStyleElement",
+      "nodes": [
+        [
+          "style",
+          "[object HTMLStyleElement]",
+          true,
+          true,
+          true,
+          "0000000001"
+        ],
+        [
+          "style",
+          "[object HTMLStyleElement]",
+          true,
+          true,
+          true,
+          "0000000001"
+        ],
+        [
+          "style",
+          "[object HTMLStyleElement]",
+          true,
+          true,
+          true,
+          "0000000001"
+        ],
+        [
+          "style",
+          "[object HTMLStyleElement]",
+          true,
+          true,
+          true,
+          "0000000001"
+        ],
+        [
+          "style",
+          "[object HTMLStyleElement]",
+          true,
+          true,
+          true,
+          "0000000001"
+        ]
+      ],
+      "other": [
+        "STYLE",
+        false,
+        true
+      ],
+      "parent": true,
+      "references": [
+        true,
+        true,
+        true
+      ],
+      "replaced": true,
+      "tag": "style"
+    }
+  ],
+  "text": [
+    true,
+    false,
+    "[object Text]"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+}

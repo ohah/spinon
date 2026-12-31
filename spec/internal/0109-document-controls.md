@@ -16,11 +16,19 @@ return <input type="text" value={query} placeholder="검색" aria-label="제목 
 - 같은 노드에는 같은 편집기를 유지한다. 연속 편집은 직렬 큐로 보내고 UI에는 최신 응답만 적용한다. 값이 같거나 조합 중이면 다시 쓰지 않는다. 편집 가능한 한 줄 입력에서는 제어 값이 달라도 조합 범위를 먼저 보존한다. 변환 전후 글자별 선택 위치 매핑, 다중 행·암호, 중첩 클립·겹침·회전된 편집기, 키보드로 가려진 입력의 자동 스크롤은 보장하지 않는다.
 - [문서 어댑터](0102-react-document.md)는 [버튼·링크의 클릭 이벤트](0144-button-click.md#내부-링크와-처리기-인자)와 UTF-16 전체 편집값 전달을 구분한다. [입력 이벤트](#편집-이벤트-전달)를 처리하는 동안 target과 currentTarget은 같은 입력 요소다. 빈 문자열도 변경이다. 분리·비활성·교체된 대상과 읽기 전용 입력의 편집을 처리하지 않는다. 앱이 직접 보낸 이벤트로 편집을 요청할 수 없다. composition 이벤트와 키 단위 취소는 제공하지 않는다.
 
+## 요소별 DOM 객체
+
+2026-12-31 · 0.1.0-draft · R01·J10 · [앱 예제와 타입 목록](../api/html-observations.md#요소별-dom-타입) · [비교 계획](../../plan/r01-element-types.md) · [Chrome·모바일 실행](evidence/r01-element-types-2026-12-31/README.md)
+
+- [생성자 표](../../native/v8/src/spinon_dom_html_elements.inc)는 HTML 이름공간의 로컬 이름을 정확하게 비교한다. createElement는 먼저 ASCII 대문자를 소문자로 바꾼다. createElementNS는 철자를 유지하므로 HTML 이름공간에서 LI는 li와 달리 HTMLLIElement로 분류하지 않는다. 지원하는 타입이 없는 HTML 요소에는 HTMLElement를 사용한다. HTMLUnknownElement는 아직 제공하지 않는다.
+- [문서 객체](../../native/v8/src/spinon_dom_facade.inc)는 기존 노드의 이름공간을 확인한다. nodeName이 지원하는 태그의 대문자 표기와 같으면 로컬 이름도 읽는다. 기존 객체가 있으면 같은 객체를 반환한다. [복제](../../native/v8/src/spinon_dom_clone.inc)와 같은 문서 안의 importNode는 새 객체를 만들며, 깊은 복제에서 나중에 읽는 자손에도 같은 규칙을 적용한다.
+- 전역 타입 이름은 바꿀 수 있지만 내부 등록은 유지된다. 입력의 선택과 유효성, 이미지 크기와 style 시트에는 기존 구현을 사용한다. 타입을 추가한 일곱 요소에 개별 전용 프로퍼티가 모두 구현된 것은 아니다.
+
 ## HTML 공통 속성과 입력 속성
 
 2026-12-31 추가 · 0.1.0-draft · [비교 기준](../../plan/u06-input-properties.md) · [사용 예](../api/html-observations.md#입력-프로퍼티와-속성) · [실행 기록](evidence/u06-input-properties-2026-12-31/README.md)
 
-[모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 HTML 이름공간의 요소에 Element를 상속한 HTMLElement를 사용한다. HTMLInputElement, HTMLImageElement, HTMLStyleElement가 그 아래에 있다. 기존 문서에서 처음 찾은 노드는 이름공간을 확인한다. 같은 이름의 다른 이름공간 요소는 Element다. HTML 전용 생성자는 앱에서 직접 호출할 수 없다.
+[모바일 DOM](../../native/v8/src/spinon_dom_facade.inc)은 HTML 이름공간의 요소에 Element를 상속한 HTMLElement를 사용한다. [요소별 타입](#요소별-dom-객체)과 HTMLStyleElement가 그 아래에 있다. 기존 문서에서 처음 찾은 노드는 이름공간을 확인한다. 같은 이름의 다른 이름공간 요소는 Element다. HTML 전용 생성자는 앱에서 직접 호출할 수 없다.
 
 [프로퍼티 구현](../../native/v8/src/spinon_dom_reflection.inc)은 이름공간 없는 실제 속성을 읽고 쓴다. JS 객체에 별도 값을 저장하지 않는다. 아래 표의 프로퍼티는 열거와 재정의가 가능하다. 문서 속성 이름은 defaultChecked의 checked를 제외하면 프로퍼티 이름의 ASCII 소문자다.
 

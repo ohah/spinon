@@ -19,6 +19,34 @@
 | ul | 웹 목록과 모바일의 [한 열 목록](../internal/0109-document-controls.md#단순-목록)을 확인했다. | 중첩 구조·들여쓰기와 화면 읽기 탐색 |
 | li | 웹 목록 표식, Android 행 정보, iOS의 그룹 안 좌표별 텍스트와 [두 행 재정렬](../internal/evidence/u08-lists-2026-12-28/README.md)을 확인했다. | 임의 표식·혼합 콘텐츠의 탐색과 발화 |
 
+## 요소별 DOM 타입
+
+2026-12-31 · 0.1.0-draft · [객체 생성 규칙](../internal/0109-document-controls.md#요소별-dom-객체) · [Chrome과 모바일 V8 실행](../internal/evidence/r01-element-types-2026-12-31/README.md)
+
+모바일 문서에서 첫 릴리스의 HTML 요소를 아래 타입으로 구별할 수 있다. 모두 HTMLElement를 상속한다.
+
+| 태그 | DOM 타입 |
+|---|---|
+| div | HTMLDivElement |
+| span | HTMLSpanElement |
+| p | HTMLParagraphElement |
+| button | HTMLButtonElement |
+| a | HTMLAnchorElement |
+| ul | HTMLUListElement |
+| li | HTMLLIElement |
+| input | HTMLInputElement |
+| img | HTMLImageElement |
+
+```js
+const item = document.createElement("LI")
+const copy = item.cloneNode(false)
+item instanceof HTMLLIElement // true
+copy instanceof HTMLLIElement // true
+copy instanceof HTMLUListElement // false
+```
+
+요소를 만들 때는 document.createElement를 사용한다. 생성자를 직접 호출하거나 new로 만들면 TypeError가 발생한다. 타입을 구별해도 링크의 기본 이동이나 버튼의 폼 제출 등 개별 기능은 위 표의 검증 범위를 따른다. 모바일에서 다른 이름공간으로 요소를 새로 만드는 기능은 제공하지 않는다.
+
 ## 터치와 활성 표시
 
 `0.1.0-draft` · [모바일 탭의 처리 순서](../internal/0143-dom-events.md#터치로-활성화한-경로) · [플랫폼 비교](../internal/evidence/c20-tap-state-2026-12-30/README.md)
