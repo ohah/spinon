@@ -81,6 +81,27 @@ test('종료 상태와 보고가 다르면 저장소나 순번 오류로 해석�
   }
 });
 
+test('검증 실패의 원인별 안내는 종료 분류와 기계 판독용 사유를 유지한다',()=>{
+  const cases=[
+    ['Incompatible',/스냅샷.*진입점/],
+    ['Graph(Incompatible)',/앱 ID.*플랫폼.*아키텍처.*런타임/],
+    ['Signature',/서명.*공개 키/],
+    ['Integrity',/매니페스트.*해시/],
+    ['Graph(Integrity)',/객체.*길이.*해시/],
+  ];
+  for(const [reason,hint] of cases){
+    const out=JSON.stringify({ok:false,error:reason});
+    for(const command of ['publish-local','pack-local','measure-local','pull-local','gc-local','unpack-stdin']){
+      assert.throws(()=>readReport({ok:false,error:1,out},command),error=>{
+        assert.equal(error.code,'PROJECT');
+        assert.deepEqual(error.details,{reason});
+        assert.match(error.message,hint);
+        return true;
+      });
+    }
+  }
+});
+
 test('Rust가 보낸 큰 순번과 파일 바이트 합은 원래 JSON 숫자로 출력한다',()=>{
   for(const [command,example,key] of [['publish-local',published,'sequence'],['gc-local',gc,'logicalBytes']]){
     for(const raw of ['9007199254740993','18446744073709551614','18446744073709551616']){

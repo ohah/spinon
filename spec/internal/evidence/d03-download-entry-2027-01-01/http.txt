@@ -1,0 +1,16 @@
+vite android {"route":"/id","bytes":2067,"closed":true,"reason":"Incompatible"}
+vite android {"route":"/feature","bytes":2064,"closed":true,"reason":"Incompatible"}
+vite android {"route":"/signature","bytes":436,"closed":true,"reason":"Signature"}
+vite android {"route":"/hash","bytes":2061,"closed":true,"reason":"Integrity"}
+vite ios {"route":"/id","bytes":2059,"closed":true,"reason":"Incompatible"}
+vite ios {"route":"/feature","bytes":2056,"closed":true,"reason":"Incompatible"}
+vite ios {"route":"/signature","bytes":436,"closed":true,"reason":"Signature"}
+vite ios {"route":"/hash","bytes":2053,"closed":true,"reason":"Integrity"}
+rspack android {"route":"/id","bytes":2415,"closed":true,"reason":"Incompatible"}
+rspack android {"route":"/feature","bytes":2412,"closed":true,"reason":"Incompatible"}
+rspack android {"route":"/signature","bytes":436,"closed":true,"reason":"Signature"}
+rspack android {"route":"/hash","bytes":2409,"closed":true,"reason":"Integrity"}
+rspack ios {"route":"/id","bytes":2407,"closed":true,"reason":"Incompatible"}
+rspack ios {"route":"/feature","bytes":2404,"closed":true,"reason":"Incompatible"}
+rspack ios {"route":"/signature","bytes":436,"closed":true,"reason":"Signature"}
+rspack ios {"route":"/hash","bytes":2401,"closed":true,"reason":"Integrity"}

@@ -67,5 +67,13 @@ export function readReport(result,command,apply=false) {
       Expired:'복구 승인이 만료됐습니다.',
     }[reason],{reason});
   }
-  throw new Diagnostic('PROJECT','저장 경로, 대상 설정, 서명과 그래프 파일을 확인하세요.',{reason});
+  // 한 오류에 여러 조건이 있으므로 실패한 필드나 경로를 추정해서 출력하지 않는다.
+  const message = {
+    Incompatible:'업데이트 대상이 맞지 않습니다. 릴리스 형식과 채널, 키 ID, 데이터 버전, 스냅샷과 앱 진입점을 확인하세요.',
+    'Graph(Incompatible)':'그래프와 앱 설정의 앱 ID, 플랫폼, 아키텍처, 런타임 ID가 일치하는지 확인하세요.',
+    Signature:'릴리스 서명을 검증하지 못했습니다. 설정한 공개 키와 서명한 릴리스 원본을 확인하세요.',
+    Integrity:'기준 또는 후보 매니페스트의 원문이 서명한 해시와 일치하는지 확인하세요.',
+    'Graph(Integrity)':'객체의 원본 길이와 해시가 매니페스트와 일치하는지 확인하세요.',
+  }[reason] ?? '저장 경로, 대상 설정, 서명과 그래프 파일을 확인하세요.';
+  throw new Diagnostic('PROJECT',message,{reason});
 }

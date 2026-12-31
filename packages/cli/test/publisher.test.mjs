@@ -225,8 +225,7 @@ async function interruptTransfer(t,root,url,args,out,bytes){
 }
 
 // 서명과 그래프 지문은 맞고 진입 조건 하나만 틀린 SPU1을 만든다.
-// 원래 객체를 뒤에 붙여 콜백이 헤더를 지나면 C 호스트에서 실패하게 한다.
-function incompatibleBundle(root,raw,privateKey,change) {
+function incompatibleBundle(raw,privateKey,change) {
   const releaseEnd=8+raw.readUInt32BE(4);
   const graphStart=releaseEnd+64+4;
   const headerEnd=graphStart+raw.readUInt32BE(graphStart-4);
@@ -246,9 +245,25 @@ function incompatibleBundle(root,raw,privateKey,change) {
     return Buffer.concat([size,bytes]);
   };
   const header=Buffer.concat([raw.subarray(0,4),field(message),signature,field(body)]);
-  const path=join(root,change+'.spu');
-  writeFileSync(path,Buffer.concat([header,raw.subarray(headerEnd)]),{flag:'wx'});
-  return [path,String(header.length)];
+  return {header,payload:raw.subarray(headerEnd)};
+}
+
+// 서버가 유효한 객체를 보내기 전에 오류를 판정할 수 있는 네 가지 입력이다.
+function rejectedHeaders(raw,bundles) {
+  const signedEnd=8+raw.readUInt32BE(4)+64;
+  const signature=Buffer.from(raw.subarray(0,signedEnd));
+  signature[signedEnd-1]^=1;
+  const hash=Buffer.from(raw.subarray(0,signedEnd+4+raw.readUInt32BE(signedEnd)));
+  // JSON 문법은 유지하고 서명한 매니페스트의 원문만 바꾼다.
+  const at=hash.indexOf('"snapshotId":',signedEnd+4);
+  assert.ok(at>=signedEnd+4);
+  hash[at+1]='S'.charCodeAt(0);
+  return new Map([
+    ['/id',{...bundles.id,reason:'Incompatible',fixed:true}],
+    ['/feature',{...bundles.feature,reason:'Incompatible'}],
+    ['/signature',{header:signature,reason:'Signature',fixed:true,payload:raw.subarray(signedEnd)}],
+    ['/hash',{header:hash,reason:'Integrity'}],
+  ]);
 }
 
 async function checkTransfer(t,root,base,config,directory,manifest,reused,negative,privateKey) {
@@ -269,15 +284,22 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
     remainingBytes:276824064-report.wireBytes});
   assert.equal(report.snapshotId,manifest.snapshotId);
   assert.equal(report.wireBytes,raw.length);
-  // 기본 Node 검사와 분리해, 실제 정적 라이브러리를 연결한 호스트 시험에서만 실행한다.
+  const bundles={id:incompatibleBundle(raw,privateKey,'id'),feature:incompatibleBundle(raw,privateKey,'feature')};
+  // 실제 정적 라이브러리를 연결한 호스트 시험에서는 같은 헤더로 C 콜백도 확인한다.
   const host=process.env.SPINON_OTA_WIRE_TEST_BINARY;
   let hostCheck;
   if(host){
+    // C 호스트 입력에는 실제 객체를 붙인다. 읽기 콜백이 헤더 끝을 넘으면 실패한다.
+    const input=change=>{
+      const {header,payload}=bundles[change];
+      const path=join(root,change+'.spu');
+      writeFileSync(path,Buffer.concat([header,payload]),{flag:'wx'});
+      return [path,String(header.length)];
+    };
     const c=JSON.parse(readFileSync(config));
     const args=[base,c.applicationId,c.platform,c.architecture,c.runtimeId,join(root,'수신'),
       c.channel,c.dataVersion,c.keyId,archive,
-      ...incompatibleBundle(root,raw,privateKey,'id'),
-      ...incompatibleBundle(root,raw,privateKey,'feature')];
+      ...input('id'),...input('feature')];
     const result=spawnSync(host,args,{input:Buffer.from(c.publicKey),encoding:'utf8',timeout:30000});
     assert.ifError(result.error);
     assert.equal(result.status,0,result.stderr);
@@ -325,10 +347,19 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
   assert.equal(invoke(3,...budget,'--max-wire-bytes','1').code,'PROJECT');
   assert.deepEqual(readFileSync(capped),raw);
   const calls=[];
+  const refused=rejectedHeaders(raw,bundles);
   let conflictEntries;
   const server=createServer((req,res)=>{
     calls.push(req.url);
     assert.equal(req.headers['accept-encoding'],'identity');
+    const rejection=refused.get(req.url);
+    if(rejection){
+      const {fixed,header,payload}=rejection;
+      if(fixed)res.writeHead(200,{'content-length':header.length+payload.length});
+      rejection.closed=new Promise(resolve=>res.once('close',()=>resolve(!res.writableEnded)));
+      res.write(header);
+      return;
+    }
     switch(req.url) {
       case '/cancel': res.write(raw); return;
       case '/stall': res.write(raw.subarray(0,12)); return;
@@ -408,6 +439,20 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
       }
       assert.ok(!calls.includes('/file'));
     }
+    const rejected=[];
+    for(const [route,row] of refused){
+      const error=await pull(3,route,'--timeout-ms','5000');
+      const closed=await Promise.race([row.closed,sleep(2000,false,{ref:false})]);
+      rejected.push({route,bytes:row.header.length,closed,reason:error.details.reason});
+      assert.equal(closed,true);
+      assert.equal(error.code,'PROJECT');
+      assert.deepEqual(error.details,{reason:row.reason});
+      assert.match(error.message,{Incompatible:/진입점/,Signature:/공개 키/,Integrity:/매니페스트/}[row.reason]);
+      assert.ok(!JSON.stringify(error).includes(root) && !JSON.stringify(error).includes(url));
+      assert.equal(calls.filter(path=>path===route).length,1);
+      assert.equal(existsSync(out),false);
+      assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
+    }
     for(const endpoint of ['/fixed','/chunked']){
       const result=await pull(3,endpoint,...over);
       assert.equal(result.code,'PROJECT');
@@ -445,7 +490,7 @@ async function checkTransfer(t,root,base,config,directory,manifest,reused,negati
       assert.deepEqual(readFileSync(join(out,path)),readFileSync(join(directory,path)));
     }
     assert.ok(!readdirSync(root).some(s=>s.startsWith('.spinon-download-')));
-    return {...report,preview,...(hostCheck?{hostCheck}:{})};
+    return {...report,preview,rejected,...(hostCheck?{hostCheck}:{})};
   } finally {
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));
