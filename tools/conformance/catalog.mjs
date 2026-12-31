@@ -61,9 +61,9 @@ export const catalog=[
       [cli+'element-types/verify.mjs','address',address],
       [cli+'element-types/verify.mjs','relations',relations],
     ]),
-  make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기, 앱에서 직접 지정한 범위의 교체와 조합 뒤 적용 및 재요청, 커서 이동과 편집기 선택 조회, 앱 입력 이벤트의 대상·전파와 같은 조합 문자 재지정, 선택 범위와 커서 이동 알림, 편집기 응답 뒤 선택 방향과 반복 요청, 입력 사이의 포커스 이동과 활성 요소, 공통 조상과 입력의 포커스 선택자 및 CSS 표시, 편집 가능 여부와 안내 문구 전환, 필수 입력과 선택 입력의 속성 및 형제 스타일, 값이 없을 때의 유효성과 invalid 전파, 범위 교체와 앱 오류 및 초기값을 분리한 모바일 세션',
-    ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29','u06-selection-2026-12-29','u06-composition-end-2026-12-29','u06-readonly-2026-12-30','u06-input-range-2026-12-30','u06-selection-read-2026-12-30','j12-editor-input-2026-12-30','u06-selection-events-2026-12-30','u06-direction-2026-12-30','j12-editor-focus-2026-12-30','c20-editor-state-2026-12-30','c20-editor-eligibility-2026-12-30','c20-required-2026-12-31','c20-validity-2026-12-31','u06-range-text-2026-12-31','c20-custom-validity-2026-12-31','u06-input-default-value-2027-01-01'],
-    (mode,enter,screen,selection,composition,locked,range,position,events,notices,direction,focus,state,eligibility,required,validity,replacement,custom,current)=>[
+  make('KEYBOARD',['pass','pass','pass'],'한 줄 입력의 모드와 Enter 표시, iOS 한국어 키보드 탭과 재열기, 모바일 편집기의 조합 종료, 제어 값 대입 후 선택 범위와 다음 입력, 읽기 전용에서 선택과 변경 차단 및 다시 편집하기, 앱에서 직접 지정한 범위의 교체와 조합 뒤 적용 및 재요청, 커서 이동과 편집기 선택 조회, 앱 입력 이벤트의 대상·전파와 같은 조합 문자 재지정, 선택 범위와 커서 이동 알림, 편집기 응답 뒤 선택 방향과 반복 요청, 입력 사이의 포커스 이동과 활성 요소, 공통 조상과 입력의 포커스 선택자 및 CSS 표시, 편집 가능 여부와 안내 문구 전환, 필수 입력과 선택 입력의 속성 및 형제 스타일, 값이 없을 때의 유효성과 invalid 전파, 범위 교체와 앱 오류, 초기값, 종류별 선택과 URL 보정을 대조한 모바일 세션',
+    ['u06-keyboard-2026-12-29','u06-enter-key-2026-12-29','u06-keyboard-screen-2026-12-29','u06-selection-2026-12-29','u06-composition-end-2026-12-29','u06-readonly-2026-12-30','u06-input-range-2026-12-30','u06-selection-read-2026-12-30','j12-editor-input-2026-12-30','u06-selection-events-2026-12-30','u06-direction-2026-12-30','j12-editor-focus-2026-12-30','c20-editor-state-2026-12-30','c20-editor-eligibility-2026-12-30','c20-required-2026-12-31','c20-validity-2026-12-31','u06-range-text-2026-12-31','c20-custom-validity-2026-12-31','u06-input-default-value-2027-01-01','u06-input-kinds-2027-01-01'],
+    (mode,enter,screen,selection,composition,locked,range,position,events,notices,direction,focus,state,eligibility,required,validity,replacement,custom,current,kinds)=>[
       [cli+'keyboard/verify.mjs',mode],[cli+'keyboard/verify.mjs','--enter',enter],
       [cli+'keyboard/verify.mjs','--field',screen],[cli+'keyboard/screen.mjs',screen],
       [cli+'selection/verify.mjs',selection],
@@ -77,7 +77,7 @@ export const catalog=[
       [cli+'editor-focus/verify.mjs',focus],[cli+'editor-state/verify.mjs',state],
       [cli+'editor-eligibility/verify.mjs',eligibility],[cli+'required/verify.mjs',required],
       [cli+'validity/verify.mjs',validity],
-      [cli+'input-range/verify-values.mjs',replacement,custom,current]]),
+      [cli+'input-range/verify-values.mjs',replacement,custom,current,kinds]]),
   ...groups.map(({id,scope,cases})=>{
     const paths=cases.map(([, ,record])=>proof(record));
     const commands=cases.map(([kind],i)=>[cli+'verify-dom.mjs',paths[i],kind]);

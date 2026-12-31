@@ -462,5 +462,9 @@
   "spec/internal/evidence/u06-input-default-value-2027-01-01": {
     "files": 4,
     "sha256": "f18bd8dd96061db10f271e3446e97be11481e1cb75a6212b066469288c44032b"
+  },
+  "spec/internal/evidence/u06-input-kinds-2027-01-01": {
+    "files": 4,
+    "sha256": "12c955aacace5ac60f7be507461c4cee7f26e2e5c4f7a40cb20c9bc97b537ca1"
   }
 }

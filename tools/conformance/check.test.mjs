@@ -80,8 +80,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.equal(names.checks,5);
   assert.deepEqual(names.results,{web:'pass',android:'pass',ios:'pass'});
   const keys=strict.rows.find(r=>r.id==='SC-KEYBOARD-001');
-  assert.equal(keys.paths.length,19);
-  assert.equal(keys.files,4372);
+  assert.equal(keys.paths.length,20);
+  assert.equal(keys.files,4376);
   assert.equal(keys.checks,20);
   assert.deepEqual(keys.results,{web:'pass',android:'pass',ios:'pass'});
   const dom=strict.rows.find(r=>r.id==='SC-DOM-001');
@@ -104,8 +104,8 @@ test('보존 결과가 같아도 엄격 판정은 기본 글꼴 차이와 터치
   assert.deepEqual([life.paths.length,life.files,life.checks],[2,113,3]);
   assert.deepEqual(life.results,{web:'na',android:'blocked',ios:'blocked'});
   assert.equal(strict.rows.length,14);
-  assert.equal(strict.rows.flatMap(r=>r.paths).length,116);
-  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13370);
+  assert.equal(strict.rows.flatMap(r=>r.paths).length,117);
+  assert.equal(strict.rows.reduce((n,r)=>n+r.files,0),13374);
   assert.equal(strict.rows.reduce((n,r)=>n+r.checks,0),196);
 });
 
@@ -933,8 +933,9 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
   const paths=[
     "spec/internal/evidence/u06-range-text-2026-12-31",
     "spec/internal/evidence/c20-custom-validity-2026-12-31",
-    "spec/internal/evidence/u06-input-default-value-2027-01-01"
-];
+    "spec/internal/evidence/u06-input-default-value-2027-01-01",
+    "spec/internal/evidence/u06-input-kinds-2027-01-01",
+  ];
   assert.deepEqual(row.commands.filter(([file])=>file===script),[[script,...paths]]);
   const dir=workspace(t);
   const copies=paths.map((path,i)=>{
@@ -950,7 +951,11 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
     if(status)assert.match(r.stderr,/ERR_ASSERTION/);
   };
   run(0);
-  run(1,[copies[0],copies[2],copies[1]]);
+  run(0,copies.slice(0,3));
+  run(1,copies.slice(0,2));
+  run(1,[...copies,copies[3]]);
+  run(1,[copies[0],copies[2],copies[1],copies[3]]);
+  run(1,[copies[0],copies[1],copies[3],copies[2]]);
   for(const [index,base,change] of [
     [0,'chrome',o=>o.observation.results[33][4]--],
     [0,'sessions',o=>o.sessions.reverse()],
@@ -968,6 +973,30 @@ test('입력값 세션의 순서, 초기값과 복제, 연결된 비교 코드�
     [2,'sessions',o=>o.sha256['range.js']=o.sha256['validity.js']],
     [2,'sessions',o=>o.sha256['ios-session']=o.sha256['android-session']],
     [2,'sessions',o=>o.v8='0'.repeat(40)],
+    [3,'chrome',o=>o.rows[23][2]='text'],
+    [3,'chrome',o=>o.rows[53][8]='forward'],
+    [3,'chrome',o=>o.rows[101][5]='ok'],
+    [3,'chrome',o=>o.rows[120][5]=' ab cd '],
+    [3,'chrome',o=>o.rows[155][6]=5],
+    [3,'chrome',o=>o.rows[173][9]=false],
+    [3,'chrome',o=>o.rows[177][1]='TypeError'],
+    [3,'chrome',o=>o.rows[181][5]='abc'],
+    [3,'chrome',o=>o.rows[195][5]='after'],
+    [3,'chrome',o=>o.rows[197][6]=3],
+    [3,'chrome',o=>o.rows[198][5]='abc'],
+    [3,'chrome',o=>o.rows[203][5]='abc'],
+    [3,'chrome',o=>o.rows[37][4]='other'],
+    [3,'sessions',o=>o.runs.pop()],
+    [3,'sessions',o=>o.runs[6].round=1],
+    [3,'sessions',o=>o.runs[13].device=o.runs[0].device],
+    [3,'sessions',o=>o.runs[22].script='previous.js'],
+    [3,'sessions',o=>o.runs[23].stdout='browser_apis=matched'],
+    [3,'sessions',o=>o.v8='0'.repeat(40)],
+    [3,'sessions',o=>o.sha256['ios-session']=o.sha256['android-session']],
+    [3,'sessions',o=>o.sha256['android-session']=JSON.parse(
+      readFileSync(join(copies[2],'sessions.json'))).sha256['ios-session']],
+    ...['kinds.js','limits.js','previous.js','range.js','validity.js','value.js','ios.gn','android.gn']
+      .map(name=>[3,'sessions',o=>o.sha256[name]='0'.repeat(64)]),
   ]){
     const file=join(copies[index],base+'.json');
     const original=readFileSync(file);

@@ -13,9 +13,9 @@ const revision=readFileSync(join(root,'tools/v8/v8-revision.txt'),'utf8').trim()
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const read=(dir,name)=>JSON.parse(readFileSync(join(dir,name+'.json'),'utf8'));
 const folders=process.argv.slice(2);
-assert.equal(folders.length,3);
-const [range,custom,current]=folders.map(dir=>read(dir,'sessions'));
-const [first,second,third]=folders.map(dir=>read(dir,'chrome'));
+assert.ok(folders.length===3||folders.length===4);
+const [range,custom,current,kinds]=folders.map(dir=>read(dir,'sessions'));
+const [first,second,third,selection]=folders.map(dir=>read(dir,'chrome'));
 
 function checkRows(rows,size){
   assert.equal(rows.length,size);
@@ -52,6 +52,41 @@ function observations(){
   }
 }
 
+function kindObservations(){
+  browser(selection,204);
+  const {rows}=selection;
+  const types=['text','text','search','tel','password','url','text','text','text','text'];
+  for(const [i,type] of types.entries()){
+    const row=rows[10*i+3];
+    assert.equal(row[0],i+'-direction');
+    assert.equal(row[2],type);
+    assert.deepEqual(row.slice(5),['A\u{1F4A1}BC',1,3,'backward',false]);
+  }
+  const unsupported=['hidden','email','date','month','week','time','datetime-local','number',
+    'range','color','checkbox','radio','file','submit','image','reset','button'];
+  const error='InvalidStateError';
+  for(const [i,type] of unsupported.entries()){
+    assert.deepEqual(rows[100+i],['unsupported-'+type,type,null,null,null,
+      error,error,error,'ok',error,error,null,null,null]);
+  }
+  for(let i=0;i<8;i++){
+    const range=i===5?[1,4,'backward']:[5,5,'none'];
+    assert.deepEqual(rows[120+7*i],['change-'+i+'-url','url','url',null,'','ab cd',...range,false]);
+  }
+  assert.deepEqual(rows[173].slice(5),['',0,0,'none',true]);
+  assert.deepEqual(rows[175].slice(5),['abc',1,3,'backward',false]);
+  assert.deepEqual(rows[177],['argument',error,null,null,null]);
+  assert.deepEqual(rows.slice(179,182).map(r=>r.slice(4,7)),[
+    [' abc ','abc',3],[' abc ','abc',3],['next','next',3]]);
+  assert.deepEqual(rows[195].slice(4),['after','',0,0,'none',true]);
+  for(const [i,caret] of [3,0].entries()){
+    const start=196+i*4;
+    assert.deepEqual(rows.slice(start,start+4).map(r=>r.slice(4,8)),[
+      ['  abc  ','abc',caret,caret],['  abc  ','abc',0,0],
+      ['  NEW  ','  NEW  ',0,0],['  abc  ','  abc  ',caret,caret]]);
+  }
+}
+
 function checkRange(){
   assert.equal(range.v8Revision,revision);
   assert.equal(range.fixtureSha256,hash(join(root,'examples/bootstrap/range-text.fixture.mjs')));
@@ -82,10 +117,10 @@ function checkRuns(record,names,android){
 
 function bundles(){
   const dir=mkdtempSync(join(tmpdir(),'spinon-input-'));
-  function make(name,script,args,expected){
+  function make(name,script,args,expected,record=current){
     const file=join(dir,name);
     execFileSync(process.execPath,[join(scripts,script),...args,file],{timeout:15000});
-    assert.equal(hash(file),current.sha256[name],name);
+    assert.equal(hash(file),record.sha256[name],name);
     // 생성된 비교기의 전체 기대 행이 실제로 대조하는 원문과 같은지 확인한다.
     assert.ok(readFileSync(file,'utf8').includes(JSON.stringify(expected)),name);
   }
@@ -101,6 +136,17 @@ function bundles(){
       assert.equal(current.sha256[platform+'.gn'],custom.sha256[platform+'.gn']);
       assert.notEqual(current.sha256[platform+'-session'],custom.sha256[platform+'-session']);
     }
+    if(kinds){
+      make('kinds.js','input-kinds.mjs',['session'],selection.rows,kinds);
+      assert.equal(kinds.sha256['limits.js'],hash(join(scripts,'input-kinds-limits.js')));
+      assert.equal(kinds.sha256['previous.js'],current.sha256['limits.js']);
+      for(const key of ['range.js','validity.js','value.js','ios.gn','android.gn']){
+        assert.equal(kinds.sha256[key],current.sha256[key],key);
+      }
+      const binaries=[custom,current,kinds].flatMap(r=>[
+        r.sha256['ios-session'],r.sha256['android-session']]);
+      assert.equal(new Set(binaries).size,binaries.length);
+    }
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 
@@ -108,5 +154,11 @@ observations();
 checkRange();
 checkRuns(custom,['custom.js','limits.js'],'Pixel 7 · Android API 37 arm64-v8a AVD');
 checkRuns(current,['value.js','range.js','validity.js','limits.js'],'Pixel 7 · Android API 37 AVD');
+if(folders.length===4){
+  kindObservations();
+  checkRuns(kinds,['kinds.js','value.js','range.js','validity.js','limits.js','previous.js'],
+    'Pixel 7 · Android API 37 arm64-v8a AVD');
+}
 bundles();
-console.log('한 줄 입력 117행과 모바일 세션 실행 26건 대조');
+console.log(kinds?'한 줄 입력 321행과 모바일 세션 실행 50건 대조':
+  '한 줄 입력 117행과 모바일 세션 실행 26건 대조');
