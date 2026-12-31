@@ -1,0 +1,33 @@
+HFS+ before
+✖ vite 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (62.837542ms)
+ℹ tests 1
+ℹ fail 1
+✖ vite 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (62.837542ms)
+    assert.ok(panel)
+
+hfs
+✔ vite 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (327.627916ms)
+✔ rspack 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (308.60425ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 2469.831
+
+apfs
+✔ vite 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (328.717333ms)
+✔ rspack 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (308.455916ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 2477.232084
+
+rest
+✔ vite 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (542.560625ms)
+✔ rspack 지연 스타일과 소유 청크는 같은 빌드에서 수집한다 (606.837167ms)
+ℹ tests 457
+ℹ pass 457
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 56233.453833

@@ -1,0 +1,34 @@
+{
+  "HFS+": {
+    "expected": [
+      "c571"
+    ],
+    "observed": [
+      "110b",
+      "1162",
+      "11b8"
+    ],
+    "equal": false,
+    "native": true,
+    "physical": true,
+    "original": true,
+    "linked": true,
+    "deferred": true,
+    "loaded": true
+  },
+  "APFS": {
+    "expected": [
+      "c571"
+    ],
+    "observed": [
+      "c571"
+    ],
+    "equal": true,
+    "native": true,
+    "physical": true,
+    "original": true,
+    "linked": true,
+    "deferred": true,
+    "loaded": true
+  }
+}

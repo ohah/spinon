@@ -57,9 +57,11 @@ for (const [bundler,create,run] of [['vite',spinonVite,build],['rspack',spinonRs
     const plan=await create({project});
     const result=await run(plan.config);
     if (bundler==='vite') {
-      const panel=[result].flat().flatMap(r=>r.output).find(chunk=>chunk.facadeModuleId===join(project,'panel.js'));
-      assert.ok(panel);
-      Object.defineProperty(panel,'facadeModuleId',{value:null});
+      // 한글 폴더의 실제 표기는 파일시스템에 따라 다르다. 다른 파일 이름을 임의로 합치지 않는다.
+      const path=realpathSync.native(join(project,'panel.js'));
+      const panels=[result].flat().flatMap(r=>r.output).filter(chunk=>chunk.facadeModuleId===path);
+      assert.equal(panels.length,1);
+      Object.defineProperty(panels[0],'facadeModuleId',{value:null});
     }
     writeFileSync(join(project,'late.css'),'p { color: red }');
     const out=join(dir,'out');
