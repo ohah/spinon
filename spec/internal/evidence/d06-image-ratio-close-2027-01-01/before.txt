@@ -1,0 +1,5 @@
+{"stage":"open","steps":["open"],"active":true}
+{"stage":"open","signal":"SIGTERM","steps":["open","returned"],"active":true}
+{"stage":"snapshot","signal":"SIGINT","steps":["open","open","set","snapshot","returned"],"active":true}
+{"stage":"eval","signal":"SIGHUP","steps":["open","open","set","snapshot","eval","returned"],"active":true}
+{"stage":"parse","steps":["open","open","set","snapshot","eval","close"],"active":false}

@@ -24,7 +24,7 @@ if (args.join(' ') === 'session list --json') {
 }
 if (args[0] !== '--session' || args[1] === 'other-session') throw Error('세션 누락');
 const name = args[1];
-const command = args.slice(2).find(arg => ['open','set','eval','close'].includes(arg));
+const command = args.slice(2).find(arg => ['open','set','snapshot','eval','close'].includes(arg));
 if (!command) throw Error('알 수 없는 명령');
 record(command, name);
 if (interrupt === command) {
@@ -90,14 +90,28 @@ async function exercise(t, name, { interrupt, signal, fail } = {}) {
   const steps = log.map(row => row[0]);
   const first = name.startsWith('root-html-') ? 'set' : 'open';
   const expected = ['list', first];
+  if (name === 'image-ratio' && interrupt !== 'open' && fail !== 'open') {
+    expected.push('open', 'set', 'snapshot');
+  }
   if (interrupt === 'eval' || !signal && fail !== 'open') expected.push('eval');
   if (signal) expected.push('returned');
+  if (name === 'image-ratio') t.diagnostic(JSON.stringify({ stage:interrupt || fail || 'parse', signal, steps, active:existsSync(file('active')) }));
   assert.deepEqual(steps, [...expected,'close','list'], name);
   const session = log[1][1];
   assert.match(session, /^spinon-[a-z-]+-[0-9a-f-]{36}$/);
   for (const [,id] of log.slice(1,-1)) assert.equal(id,session);
   assert.deepEqual(log.at(-1),['list']);
   assert.deepEqual(readdirSync(tmp),[]);
+}
+
+for (const [stage, settings] of [
+  ['첫 열기 실패', { fail:'open' }],
+  ['열기 도중 중단', { interrupt:'open', signal:'SIGTERM' }],
+  ['화면 조회 도중 중단', { interrupt:'snapshot', signal:'SIGINT' }],
+  ['좌표 측정 도중 중단', { interrupt:'eval', signal:'SIGHUP' }],
+  ['좌표 해석 실패', {}],
+]) {
+  test('이미지 비율 검사에서 '+stage+' 후 전용 브라우저만 닫는다', t => exercise(t, 'image-ratio', settings));
 }
 
 for (const name of ["line-breaks","text-transform","page-scroll","scroll-boxes","absolute-boxes","root-html-color-filters","root-html-clip-path"]) {

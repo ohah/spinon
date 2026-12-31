@@ -45,6 +45,8 @@ D02·D04 [서명된 후보와 앱 진입점](../plan/d04-release-entry.md)은 �
 
 X16 [복사한 수집 기록](../plan/x16-copied-collectors.md)은 보관 위치가 달라져도 원본 지문과 실제 관찰을 대조한다.
 
+D06 [이미지 비율 비교 종료](../plan/d06-image-ratio-close.md)는 첫 열기가 실패하거나 관찰이 중단될 때에도 전용 Chrome의 종료를 확인한다. [대역과 실제 Chrome 결과](internal/evidence/d06-image-ratio-close-2027-01-01/README.md)
+
 D06 [종료 회귀 검사](../plan/d06-browser-regression.md)는 개발 검사 전용 세션의 중단 경로를 브라우저 대역으로 검증한다.
 
 D06 [CSS 규칙 검사 종료](../plan/d06-rules-close.md)는 웹 검사 전용 서버와 브라우저의 정상 종료 및 중단 시 정리를 확인한다.

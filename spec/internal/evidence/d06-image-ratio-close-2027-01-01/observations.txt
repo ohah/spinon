@@ -1,0 +1,9 @@
+image-ratio 전후 위치 일치 · 조합 288 개 일치
+image-ratio-limits 전후 위치 일치 · 조합 1200 개 일치
+부모 콘텐츠와 Grid 영역 기준 16 개 일치
+image-percent-limits 전후 위치 일치 · 조합 1512 개 일치
+부모 콘텐츠와 Grid 영역 기준 22 개 일치
+image-math-limits 전후 위치 일치 · 조합 1008 개 일치
+부모 콘텐츠와 Grid 영역 기준 22 개 일치
+image-size-math 전후 위치 일치 · 조합 1008 개 일치
+Chrome 소수 경계 192 개 일치 · CSS 좌표를 바로 확대하면 25 개 차이
