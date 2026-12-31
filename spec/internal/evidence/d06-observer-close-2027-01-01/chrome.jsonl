@@ -1,0 +1,11 @@
+{"entry":"dom","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"dom","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"css-diagnostics","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"css-diagnostics","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","close","open","eval","eval","close","open","eval","eval","close"],"remaining":0,"saved":false}
+{"platform":"web","scale":1,"boxes":[[128,48,116,36,4,4],[96,48,84,36,4,4]]}
+{"platform":"android","scale":2.625,"boxes":[[128,48,116.1875,36.1875,4,4],[96,48,84.1875,36.1875,4,4]]}
+{"platform":"ios","scale":3,"boxes":[[128,48,116,36,4,4],[96,48,84,36,4,4]]}
+{"entry":"dom","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","eval","close","open","eval","eval","eval","close","open","eval","eval","eval","close"],"remaining":0,"saved":true}

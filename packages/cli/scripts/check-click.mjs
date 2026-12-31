@@ -94,7 +94,8 @@ if(android==='--verify'){
   mkdirSync(root,{mode:0o700});
   const save=(name,value)=>writeFileSync(join(root,name+'.json'),JSON.stringify(value,null,2)+'\n');
   const cli=fileURLToPath(new URL('../src/main.mjs',import.meta.url));
-  const refs=observing?Object.fromEntries(platforms.map(p=>[p,measure(scales[p])])):{};
+  const refs={};
+  if(observing)for(const platform of platforms)refs[platform]=await measure(scales[platform]);
   for(const platform of platforms){
     const reference=refs[platform];
     const out=join(root,platform),web=platform==='web';

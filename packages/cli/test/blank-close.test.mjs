@@ -31,7 +31,7 @@ if(option==='session'){
   else console.log(JSON.stringify({success:true,data:{sessions}}));
   process.exit(0);
 }
-if(option!=='--session'||other.includes(id)||!/^(dom|sc-diag)-[a-f0-9-]{36}$/.test(id))process.exit(3);
+if(option!=='--session'||other.includes(id)||!/^(dom|sc-diag|observe)-[a-f0-9-]{36}$/.test(id))process.exit(3);
 const flags=args[2]==='--args',action=args[flags?4:2];
 const scale=flags?Number(args[3].split('=')[1]):undefined;
 log([action,id,scale]);
@@ -57,6 +57,7 @@ if(action==='eval'&&!live){
   output=code==='devicePixelRatio'?readFileSync('scale','utf8'):code.includes('document.compatMode')?
     '"CSS1Compat"':JSON.stringify({browser:'test',checks:[['rect',1]]});
 }
+if(action==='eval'&&args.at(-1).includes('new ResizeObserver'))writeFileSync('boxes-'+id,output);
 log(['done',action,id]);
 process.stdout.write(output);`;
 }
@@ -68,7 +69,7 @@ async function collect(t,entry,mode,signal){
   const read=name=>readFileSync(file(name),'utf8');
   const log=()=>has('log')?read('log').trim().split('\n').map(row=>JSON.parse(row)):[];
   const other=live?sessions():['default','dom-other'];
-  const dom=entry==='dom';
+  const dom=entry==='dom',observing=entry==='observers';
   const preload=[];
   if(mode==='collision'){
     const fixed='11111111-2222-4333-8444-555555555555';
@@ -77,22 +78,22 @@ async function collect(t,entry,mode,signal){
       ";require('node:module').syncBuiltinESMExports();");
     preload.push('--require',file('fixed.cjs'));
   }
-  // DOM 기준 뒤에는 앱 빌드로 넘어가지 않도록 경계에서 멈춘다.
+  // DOM과 크기 관찰 기준 뒤에는 앱 빌드로 넘어가지 않도록 경계에서 멈춘다.
   const scripts=new URL('../scripts/',import.meta.url);
-  const script='check-'+entry+'.mjs';
+  const script='check-'+(observing?'click':entry)+'.mjs';
   const original=new URL(script,scripts);
   const args=['result'];
   let target=fileURLToPath(original);
-  if(dom){
+  if(dom||observing){
     mkdirSync(file('scripts'));
     mkdirSync(file('src'));
     target=file('scripts/'+script);
     copyFileSync(original,target);
-    for(const name of ['dom','record-host.mjs','blank-browser.mjs','../src/common.mjs','../src/graph-files.mjs']){
+    for(const name of [observing?'observers':'dom','record-host.mjs','blank-browser.mjs','../src/common.mjs','../src/graph-files.mjs']){
       symlinkSync(fileURLToPath(new URL(name,scripts)),file('scripts/'+name));
     }
     writeFileSync(file('src/main.mjs'),"console.error('build boundary');process.exit(70);");
-    args.push('emulator-5586','11111111-1111-1111-1111-111111111111','test','vite','layout');
+    args.push('emulator-5586','11111111-1111-1111-1111-111111111111','test','vite',observing?'observers':'layout');
   }
   writeFileSync(file('record.cjs'),recorder(mode,other),{mode:0o700});
   const child=spawn(process.execPath,[...preload,target,...args],{cwd,env:{...process.env,
@@ -146,7 +147,8 @@ async function collect(t,entry,mode,signal){
   if(signal){
     assert.deepEqual([code,reason],[null,signal],stderr);
     assert.deepEqual(actions.map(row=>row[0]),mode==='open'?['open','close']:
-      mode==='eval'?['open','eval','close']:['open','eval','eval','eval','close']);
+      mode==='eval'?['open','eval','close']:observing?['open','eval','eval','close']:
+      ['open','eval','eval','eval','close']);
     const finished=rows.findIndex(([a,b,id])=>a==='done'&&b===mode&&id===ids[0]);
     assert.ok(finished>=0);
     if(mode!=='close')assert.ok(finished<rows.findIndex(([a])=>a==='close'));
@@ -160,18 +162,40 @@ async function collect(t,entry,mode,signal){
     assert.equal(code,1);
     assert.match(stderr,/build boundary/);
     assert.deepEqual(opens.map(row=>row[2]),[1,2.625,3]);
+    if(observing){
+      if(live)for(const [i,platform] of ['web','android','ios'].entries()){
+        const actual=JSON.parse(read('boxes-'+ids[i]));
+        assert.match(actual.version,/HeadlessChrome\/159\./);
+        const base='../../../spec/internal/evidence/j12-observers-2026-12-28/';
+        for(const bundler of ['vite','rspack']){
+          const ref=new URL(base+bundler+'/'+platform+'.json',import.meta.url);
+          const {reference}=JSON.parse(readFileSync(ref));
+          assert.equal(actual.scale,reference.scale);
+          assert.deepEqual(actual.boxes,reference.boxes);
+        }
+        console.log(JSON.stringify({platform,scale:actual.scale,boxes:actual.boxes}));
+      }
+      return;
+    }
     for(const scale of [1,2.625,3]){
       assert.equal(JSON.parse(read('result/chrome'+(scale===1?'':'-'+scale)+'.json')).scale,scale);
     }
   }
 }
 
-for(const entry of ['dom','css-diagnostics']){
+for(const entry of ['dom','css-diagnostics','observers']){
   for(const [stage,signal] of [['open','SIGTERM'],['eval','SIGINT']]){
     test(entry+' '+stage+' 도중 중단하면 반환 뒤 전용 세션만 종료한다',t=>collect(t,entry,stage,signal));
   }
 }
+test('크기 관찰도 배율별로 종료를 확인한 뒤 다음 기준을 연다',t=>collect(t,'observers','normal'));
 test('배율마다 별도 세션을 쓰고 종료를 확인한 다음 기준을 연다',t=>collect(t,'dom','normal'));
+if(!live){
+  test('크기 관찰 종료 중 신호를 보존한다',t=>collect(t,'observers','close','SIGHUP'));
+  for(const mode of ['double','bad-list','retry']){
+    test('크기 관찰 기준 실패와 남은 세션을 구분한다 '+mode,t=>collect(t,'observers',mode));
+  }
+}
 if(!live)test('종료 응답을 기다릴 때 보낸 신호도 보존한다',t=>collect(t,'dom','close','SIGHUP'));
 if(!live)for(const mode of ['double','bad-list','collision','retry']){
   test('조회와 종료 오류, 목록 오류, 남은 세션의 재시도를 구분한다 '+mode,t=>collect(t,'dom',mode));

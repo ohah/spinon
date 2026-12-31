@@ -192,6 +192,7 @@ node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/j18-framew
 node packages/cli/scripts/check-frameworks.mjs spec/internal/evidence/j18-frameworks-2026-12-28/rspack --verify rspack
 node packages/cli/scripts/routed-click/verify.mjs spec/internal/evidence/j12-routed-click-2026-12-29
 node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-routed-click-2026-12-29/buttons --verify
+node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-observers-2026-12-28 --verify observers
 node tools/conformance/dom.mjs --verify spec/internal/evidence/x16-dom-grid-2026-12-29
 node tools/conformance/dom.mjs --verify-options spec/internal/evidence/x16-dom-observer-options-2026-12-29
 node tools/conformance/dom.mjs --verify-delivery spec/internal/evidence/x16-dom-observer-delivery-2026-12-29

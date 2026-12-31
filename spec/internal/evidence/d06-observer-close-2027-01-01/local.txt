@@ -1,0 +1,32 @@
+node --test packages/cli/test/blank-close.test.mjs
+{"entry":"observers","mode":"open","code":null,"reason":"SIGTERM","actions":["open","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"eval","code":null,"reason":"SIGINT","actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"normal","code":1,"reason":null,"actions":["open","eval","eval","close","open","eval","eval","close","open","eval","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"close","code":null,"reason":"SIGHUP","actions":["open","eval","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"double","code":1,"reason":null,"actions":["open","eval","close"],"remaining":0,"saved":false}
+{"entry":"observers","mode":"bad-list","code":1,"reason":null,"actions":[],"remaining":0,"saved":false}
+{"entry":"observers","mode":"retry","code":1,"reason":null,"actions":["open","eval","eval","close","close","open","eval","eval","close","open","eval","eval","close"],"remaining":0,"saved":false}
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+node packages/cli/test/blank-close.test.mjs --chrome
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+before={"success":true,"data":{"sessions":[]}}
+after={"success":true,"data":{"sessions":[]}}
+
+node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-routed-click-2026-12-29/buttons --verify
+버튼 전파 6개 앱 36단계와 UIKit 2회 확인
+node packages/cli/scripts/check-click.mjs spec/internal/evidence/j12-observers-2026-12-28 --verify observers
+크기와 교차 관찰 6개 앱 36단계, 최대 오차 0.002980000000000871
