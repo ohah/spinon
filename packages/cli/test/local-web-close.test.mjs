@@ -32,7 +32,7 @@ if(flag==='session'){
   console.log(JSON.stringify({success:true,data:{sessions}}));
   process.exit(0);
 }
-if(flag!=='--session'||other.includes(name)||!/^(state|spinon-test|spinon-surface|spinon-host|spinon-external)-([a-f0-9-]+|sync_[0-9a-f]+)$/.test(name))process.exit(3);
+if(flag!=='--session'||other.includes(name)||!/^(state|spinon-test|spinon-surface|spinon-host|spinon-external|spinon-picker)-([a-f0-9-]+|sync_[0-9a-f]+)$/.test(name))process.exit(3);
 if(action==='open'){
   if(existsSync('owned')||new URL(args[3]).hostname!=='127.0.0.1')process.exit(4);
   writeFileSync('owned',name);
@@ -56,7 +56,7 @@ if(!live&&name.startsWith('spinon-external-')&&action!=='close'){
   if(action==='get')output=allowed;
 }
 log(['done',action,name]);
-if(mode==='double'&&(action==='snapshot'||action==='close'))throw Error(action+' failed');
+if(mode==='double'&&(action==='snapshot'||action==='close'||(action==='eval'&&name.startsWith('spinon-picker-'))))throw Error(action+' failed');
 if(mode==='open-error'&&action==='open')throw Error('opening failed');
 if(!live&&action==='eval')output=args[3]==='isSecureContext'?'true':JSON.stringify(${JSON.stringify(saved.web)});
 process.stdout.write(output);`;
@@ -80,7 +80,7 @@ async function exercise(t,entry,mode,signal,bundler='vite'){
     mkdirSync(file('scripts'));
     copyFileSync(new URL('../scripts/check-'+entry+'.mjs',import.meta.url),file('scripts/run.mjs'));
     writeFileSync(file('run.mjs'),"import './scripts/run.mjs';");
-    for(const name of ['examples','scripts/record-host.mjs','src/common.mjs','src/graph-files.mjs','scripts/browser-session.mjs','scripts/integrated-project.mjs','scripts/external-input.jsx']){
+    for(const name of ['examples','scripts/record-host.mjs','src/common.mjs','src/graph-files.mjs','scripts/browser-session.mjs','scripts/integrated-project.mjs','scripts/external-input.jsx','scripts/picker-input.jsx']){
       const source=fileURLToPath(new URL('../'+name,import.meta.url));
       if(existsSync(source))symlinkSync(source,file(name));
     }
@@ -90,7 +90,15 @@ async function exercise(t,entry,mode,signal,bundler='vite'){
         writeFileSync('mobile','');process.exit(70);
       }
       if(${live})await import(${JSON.stringify(new URL('../src/main.mjs',import.meta.url).href)});
-      else console.log(JSON.stringify({data:{files:[],bundler:'vite'}}));`);
+      else {
+        if(${entry==='picker'}){
+          const dir=process.argv[process.argv.indexOf('--out')+1];
+          const {mkdirSync}=await import('node:fs');
+          mkdirSync(dir);
+          for(const name of ['index.html','app.js'])writeFileSync(dir+'/'+name,'');
+        }
+        console.log(JSON.stringify({data:{files:[],bundler:'vite'}}));
+      }`);
   }
   if(external){
     mkdirSync(file('platform-tools'));
@@ -131,7 +139,7 @@ async function exercise(t,entry,mode,signal,bundler='vite'){
   const remaining=live?names.filter(name=>sessions().includes(name)):has('owned')?[read('owned')]:[];
   const actions=log.filter(([a])=>!['list','done','bridge'].includes(a));
   const bridge=log.filter(([a])=>a==='bridge');
-  console.log(JSON.stringify({entry,mode,code,reason,...(actions.some(([a])=>a==='tab')?{tabs:actions.filter(([a])=>a==='tab').map(row=>row.slice(2))}:{}),...(external?{bundler,redirects:bridge.map(row=>row[4])}:{}),actions:actions.map(row=>row[0]),remaining:remaining.length,reachedMobileBoundary:has('mobile')}));
+  console.log(JSON.stringify({entry,mode,code,reason,...(actions.some(([a])=>a==='tab')?{tabs:actions.filter(([a])=>a==='tab').map(row=>row.slice(2))}:{}),...(external?{bundler,redirects:bridge.map(row=>row[4])}:entry==='picker'?{bundler}:{}),actions:actions.map(row=>row[0]),remaining:remaining.length,reachedMobileBoundary:has('mobile')}));
   assert.equal(names.length,1,stderr);
   assert.deepEqual(remaining,[]);
   const [name]=names;
@@ -171,10 +179,15 @@ async function exercise(t,entry,mode,signal,bundler='vite'){
     const i=log.findIndex(([a,b])=>a==='done'&&b===mode);
     assert.ok(i>0&&log[i+1][0]==='close');
     assert.ok(!has('types')&&!has('mobile'));
-    assert.equal(has('out/web-build.json'),external);
+    assert.equal(has('out/web-build.json'),external||mode==='upload');
+    if(mode==='upload'){
+      assert.ok(has('out/web-cancel.png'));
+      assert.ok(!has('out/web-big.json')&&!has('out/web-sample.json'));
+      assert.equal(actions.filter(([a])=>a==='upload').length,1);
+    }
   }else if(mode==='double'){
     assert.notEqual(code,0);
-    assert.match(stderr,/snapshot failed/);
+    assert.match(stderr,entry==='picker'?/eval failed/:/snapshot failed/);
     assert.match(stderr,/close failed/);
   }else if(mode==='open-error'){
     assert.notEqual(code,0);
@@ -182,6 +195,18 @@ async function exercise(t,entry,mode,signal,bundler='vite'){
     assert.ok(!has('mobile'));
   }else if(external){
     assert.ok(['normal','occupied'].includes(mode));
+  }else if(entry==='picker'){
+    assert.equal(code,1,stderr);
+    assert.ok(has('mobile'),stderr);
+    assert.equal(JSON.parse(read('out/web-build.json')).bundler,bundler);
+    for(const [step,text] of Object.entries({initial:'대기',synthetic:'1 unavailable',cancel:'2 cancelled',big:'3 too-large',sample:'4 selected 262144'})){
+      const rows=JSON.parse(read('out/web-'+step+'.json'));
+      assert.ok(rows.some(r=>r.label===text));
+      assert.equal(rows.find(r=>r.type==='file').value,'');
+      assert.ok(has('out/web-'+step+'.png'));
+    }
+    assert.equal(actions.filter(([a])=>a==='upload').length,2);
+    assert.equal(actions.filter(([a])=>a==='screenshot').length,5);
   }else if(api){
     assert.equal(code,0,stderr);
     assert.deepEqual(JSON.parse(read('types')),{apis:saved.apis,web:saved.web});
@@ -206,10 +231,17 @@ for(const bundler of ['vite','rspack']){
 if(!live)for(const mode of ['occupied','double','open-error']){
   test('external '+mode+' 예약 및 수집 오류를 보존한다',t=>exercise(t,'external',mode));
 }
-for(const entry of ['incoming','platform','integrated','apis']){
+if(live)test('picker 파일 전송 응답을 기다릴 때 중단해도 세션을 닫는다',
+  t=>exercise(t,'picker','upload','SIGHUP'));
+else test('picker 관찰과 종료 오류를 함께 보고한다',t=>exercise(t,'picker','double'));
+if(live)for(const bundler of ['vite','rspack']){
+  test('picker '+bundler+' 두 파일을 선택하고 종료한 뒤 모바일 검사로 간다',
+    t=>exercise(t,'picker','normal',undefined,bundler));
+}
+for(const entry of ['incoming','platform','integrated','apis','picker']){
   for(const [mode,signal] of [['open','SIGTERM'],['eval','SIGINT']]){
     test(entry+' '+mode+' 중단 뒤 전용 세션 종료',t=>exercise(t,entry,mode,signal));
   }
-  if(live||entry==='apis')test(entry+' 정상 관찰 뒤 전용 세션 종료',t=>exercise(t,entry,'normal'));
+  if((live&&entry!=='picker')||entry==='apis')test(entry+' 정상 관찰 뒤 전용 세션 종료',t=>exercise(t,entry,'normal'));
   if(!live)test(entry+' 열기 오류 뒤 전용 세션 종료',t=>exercise(t,entry,'open-error'));
 }

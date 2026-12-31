@@ -1,0 +1,196 @@
+{
+  "beforeMock": [
+    {
+      "entry": "mixed",
+      "mode": "open",
+      "code": null,
+      "reason": "SIGTERM",
+      "actions": [
+        "open"
+      ],
+      "remaining": 1,
+      "saved": false
+    },
+    {
+      "entry": "picker",
+      "mode": "open",
+      "code": null,
+      "reason": "SIGTERM",
+      "actions": [
+        "open"
+      ],
+      "remaining": 1,
+      "reachedMobileBoundary": false
+    }
+  ],
+  "afterChrome": [
+    {
+      "entry": "mixed",
+      "mode": "normal",
+      "code": 1,
+      "reason": null,
+      "actions": [
+        "open",
+        "eval",
+        "close",
+        "open",
+        "eval",
+        "close"
+      ],
+      "remaining": 0,
+      "saved": true
+    },
+    {
+      "entry": "mixed",
+      "mode": "close",
+      "code": null,
+      "reason": "SIGHUP",
+      "actions": [
+        "open",
+        "eval",
+        "close"
+      ],
+      "remaining": 0,
+      "saved": false
+    },
+    {
+      "entry": "mixed",
+      "mode": "open",
+      "code": null,
+      "reason": "SIGTERM",
+      "actions": [
+        "open",
+        "close"
+      ],
+      "remaining": 0,
+      "saved": false
+    },
+    {
+      "entry": "mixed",
+      "mode": "eval",
+      "code": null,
+      "reason": "SIGINT",
+      "actions": [
+        "open",
+        "eval",
+        "close"
+      ],
+      "remaining": 0,
+      "saved": false
+    },
+    {
+      "entry": "picker",
+      "mode": "upload",
+      "code": null,
+      "reason": "SIGHUP",
+      "bundler": "vite",
+      "actions": [
+        "open",
+        "eval",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "eval",
+        "eval",
+        "screenshot",
+        "upload",
+        "close"
+      ],
+      "remaining": 0,
+      "reachedMobileBoundary": false
+    },
+    {
+      "entry": "picker",
+      "mode": "normal",
+      "code": 1,
+      "reason": null,
+      "bundler": "vite",
+      "actions": [
+        "open",
+        "eval",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "eval",
+        "eval",
+        "screenshot",
+        "upload",
+        "eval",
+        "screenshot",
+        "upload",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "reachedMobileBoundary": true
+    },
+    {
+      "entry": "picker",
+      "mode": "normal",
+      "code": 1,
+      "reason": null,
+      "bundler": "rspack",
+      "actions": [
+        "open",
+        "eval",
+        "eval",
+        "screenshot",
+        "click",
+        "eval",
+        "screenshot",
+        "eval",
+        "eval",
+        "screenshot",
+        "upload",
+        "eval",
+        "screenshot",
+        "upload",
+        "eval",
+        "screenshot",
+        "close"
+      ],
+      "remaining": 0,
+      "reachedMobileBoundary": true
+    },
+    {
+      "entry": "picker",
+      "mode": "open",
+      "code": null,
+      "reason": "SIGTERM",
+      "bundler": "vite",
+      "actions": [
+        "open",
+        "close"
+      ],
+      "remaining": 0,
+      "reachedMobileBoundary": false
+    },
+    {
+      "entry": "picker",
+      "mode": "eval",
+      "code": null,
+      "reason": "SIGINT",
+      "bundler": "vite",
+      "actions": [
+        "open",
+        "eval",
+        "close"
+      ],
+      "remaining": 0,
+      "reachedMobileBoundary": false
+    }
+  ],
+  "sha256": {
+    "packages/cli/test/blank-close.test.mjs": "937369b583e7949d149dcde845c285696902f5c29e4d22deee20afbd2c9f0b6a",
+    "packages/cli/test/local-web-close.test.mjs": "3661928d8d37bbd06806e176124c2244bae1d583e6c4cc0d120c6adb6099ca48",
+    "packages/cli/scripts/check-mixed.mjs": "f4fbceb1bb52ef3c28237be0cc9ec490696ea4f598c9df1d87296175436ba1a5",
+    "packages/cli/scripts/check-picker.mjs": "bc44821a6a58185e8568e3a94d36511d4b5be9763fbe9494bc1ee1521afc5019",
+    "packages/cli/scripts/browser-session.mjs": "85264f3e273145e576f933934b1dbe8327beb806f7c5588224734142696adcb2",
+    "packages/cli/scripts/blank-browser.mjs": "23b909b9dd52b9a37512d21f2121b2360e942b766f2dd07a356dfe9fc5c38ed4"
+  }
+}

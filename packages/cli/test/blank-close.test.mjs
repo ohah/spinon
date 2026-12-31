@@ -31,7 +31,7 @@ if(option==='session'){
   else console.log(JSON.stringify({success:true,data:{sessions}}));
   process.exit(0);
 }
-if(option!=='--session'||other.includes(id)||!/^(dom|sc-diag|observe)-[a-f0-9-]{36}$/.test(id))process.exit(3);
+if(option!=='--session'||other.includes(id)||!/^(dom|sc-diag|observe|sc-ui)-[a-f0-9-]{36}$/.test(id))process.exit(3);
 const flags=args[2]==='--args',action=args[flags?4:2];
 const scale=flags?Number(args[3].split('=')[1]):undefined;
 log([action,id,scale]);
@@ -69,7 +69,7 @@ async function collect(t,entry,mode,signal){
   const read=name=>readFileSync(file(name),'utf8');
   const log=()=>has('log')?read('log').trim().split('\n').map(row=>JSON.parse(row)):[];
   const other=live?sessions():['default','dom-other'];
-  const dom=entry==='dom',observing=entry==='observers';
+  const dom=entry==='dom',observing=entry==='observers',mixed=entry==='mixed';
   const preload=[];
   if(mode==='collision'){
     const fixed='11111111-2222-4333-8444-555555555555';
@@ -84,6 +84,13 @@ async function collect(t,entry,mode,signal){
   const original=new URL(script,scripts);
   const args=['result'];
   let target=fileURLToPath(original);
+  if(mixed){
+    args.push('unused','emulator-5586','11111111-1111-1111-1111-111111111111');
+    // 실제 기기 대신 모바일 입구에서 멈추고 두 번째 세션 종료 시점을 본다.
+    mkdirSync(file('platform-tools'));
+    writeFileSync(file('platform-tools/adb'),`#!${process.execPath}
+      require('node:fs').writeFileSync('boundary','');process.exit(71);`,{mode:0o700});
+  }
   if(dom||observing){
     mkdirSync(file('scripts'));
     mkdirSync(file('src'));
@@ -97,7 +104,7 @@ async function collect(t,entry,mode,signal){
   }
   writeFileSync(file('record.cjs'),recorder(mode,other),{mode:0o700});
   const child=spawn(process.execPath,[...preload,target,...args],{cwd,env:{...process.env,
-    SPINON_SIM_DEVICE_SET:cwd,AGENT_BROWSER_BIN:file('record.cjs')}});
+    ...(mixed?{ANDROID_SDK_ROOT:cwd}:{}),SPINON_SIM_DEVICE_SET:cwd,AGENT_BROWSER_BIN:file('record.cjs')}});
   const done=once(child,'exit');
   let stderr='';
   child.stderr.on('data',data=>stderr+=data);
@@ -127,9 +134,10 @@ async function collect(t,entry,mode,signal){
   const closes=actions.filter(([act])=>act==='close');
   const ids=opens.map(row=>row[1]);
   const remaining=live?ids.filter(id=>sessions().includes(id)):has('owned')?[read('owned')]:[];
-  const saved=has('result/'+(dom?'chrome':'first')+'.json');
+  const saved=has('result/'+(dom?'chrome':mixed?'chrome-1':'first')+'.json');
   console.log(JSON.stringify({entry,mode,code,reason,actions:actions.map(row=>row[0]),remaining:remaining.length,saved}));
   assert.deepEqual(remaining,[]);
+  if(mixed)assert.equal(has('boundary'),mode==='normal',stderr);
   if(mode==='bad-list'||mode==='collision'){
     assert.notEqual(code,0);
     assert.deepEqual(actions,[]);
@@ -147,7 +155,7 @@ async function collect(t,entry,mode,signal){
   if(signal){
     assert.deepEqual([code,reason],[null,signal],stderr);
     assert.deepEqual(actions.map(row=>row[0]),mode==='open'?['open','close']:
-      mode==='eval'?['open','eval','close']:observing?['open','eval','eval','close']:
+      mode==='eval'||mixed?['open','eval','close']:observing?['open','eval','eval','close']:
       ['open','eval','eval','eval','close']);
     const finished=rows.findIndex(([a,b,id])=>a==='done'&&b===mode&&id===ids[0]);
     assert.ok(finished>=0);
@@ -160,6 +168,19 @@ async function collect(t,entry,mode,signal){
     assert.match(stderr,/close failed/);
   }else{
     assert.equal(code,1);
+    if(mixed){
+      assert.equal(ids.length,2);
+      assert.match(stderr,/platform-tools\/adb/);
+      const dir=new URL('../../../spec/internal/evidence/s08-ui-2026-12-28/empty/',import.meta.url);
+      for(const name of ['chrome-1.json','chrome-2.json']){
+        const {checks,revisions}=JSON.parse(read('result/'+name));
+        const expected=JSON.parse(readFileSync(new URL(name,dir)));
+        assert.deepEqual(checks,expected.checks);
+        assert.deepEqual(revisions,expected.revisions);
+      }
+      assert.equal(read('result/case.js'),readFileSync(new URL('case.js',dir),'utf8'));
+      return;
+    }
     assert.match(stderr,/build boundary/);
     assert.deepEqual(opens.map(row=>row[2]),[1,2.625,3]);
     if(observing){
@@ -183,7 +204,10 @@ async function collect(t,entry,mode,signal){
   }
 }
 
-for(const entry of ['dom','css-diagnostics','observers']){
+if(live)test('mixed 두 독립 문서의 종료와 트리를 검증한다',t=>collect(t,'mixed','normal'));
+test('mixed 종료 중 신호를 보존한다',t=>collect(t,'mixed','close','SIGHUP'));
+if(!live)test('mixed 관찰과 종료의 동시 오류를 보존한다',t=>collect(t,'mixed','double'));
+for(const entry of ['dom','css-diagnostics','observers','mixed']){
   for(const [stage,signal] of [['open','SIGTERM'],['eval','SIGINT']]){
     test(entry+' '+stage+' 도중 중단하면 반환 뒤 전용 세션만 종료한다',t=>collect(t,entry,stage,signal));
   }

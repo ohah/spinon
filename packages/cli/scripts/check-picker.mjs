@@ -1,8 +1,6 @@
 import {randomBytes} from 'node:crypto';
-import {once} from 'node:events';
+import {localBrowser} from './browser-session.mjs';
 import {createServer} from 'node:http';
-import {promisify} from 'node:util';
-import {execFile} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,cpSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -44,30 +42,24 @@ assert.ok(['web','android','ios','all'].includes(mode));
 const config={schemaVersion:1,entry:'App.jsx',renderer:'document',platformActions:{file:true}};
 writeFileSync(join(app,'spinon.json'),JSON.stringify(config));
 
-async function browser(load) {
+function browser(load,inspect){
+  const script=load('app.js'),html=load('index.html');
   const server=createServer((req,res)=>{
-    if (req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(load('app.js'));
-    else if (req.url==='/') res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(load('index.html'));
+    if (req.url==='/app.js') res.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
+    else if (req.url==='/') res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
     else res.writeHead(404).end();
   });
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  const bin=process.env.AGENT_BROWSER_BIN||'agent-browser';
-  const args=['--session','spinon-picker-'+token];
-  const agent=(...cmd)=>execFileSync(bin,[...args,...cmd],restricted);
-  const js=src=>JSON.parse(agent('eval',src));
-  return {
-    async start(){
-      await promisify(execFile)(bin,[...args,'open','http://127.0.0.1:'+server.address().port+'/'],restricted);
-      return js('({version:navigator.userAgent,locale:navigator.language,viewport:[innerWidth,innerHeight]})');
-    },
-    observe:()=>js("Array.from(document.querySelectorAll('#app p,button,input'),el=>({label:el.textContent,tag:el.localName,type:el.type,value:el.value}))"),
-    synthetic:()=>agent('click','button'),
-    cancel:()=>js("document.querySelector('input').dispatchEvent(new Event('cancel',{bubbles:true}))"),
-    upload:path=>agent('upload','input[type=file]',path),
-    capture:path=>agent('screenshot',path),
-    close(){server.close();agent('close');},
-  };
+  return localBrowser('spinon-picker',server,'/',(agent,{signal})=>{
+    const js=async src=>JSON.parse(await agent('eval',src));
+    return inspect({
+      start:()=>js('({version:navigator.userAgent,locale:navigator.language,viewport:[innerWidth,innerHeight]})'),
+      observe:()=>js("Array.from(document.querySelectorAll('#app p,button,input'),el=>({label:el.textContent,tag:el.localName,type:el.type,value:el.value}))"),
+      synthetic:()=>agent('click','button'),
+      cancel:()=>js("document.querySelector('input').dispatchEvent(new Event('cancel',{bubbles:true}))"),
+      upload:path=>agent('upload','input[type=file]',path),
+      capture:path=>agent('screenshot',path),
+    },signal);
+  });
 }
 
 // 1회용 제공 앱의 Documents 폴더만 문서 선택창에 추가한다.
@@ -142,25 +134,35 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     permissions=manifest.split('\n').filter(line=>line.startsWith('uses-permission'));
   }
   if (!web) assert.deepEqual(permissions,[]);
-  const host=web?await browser(load):mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
+  if(web){
+    await browser(load,inspect);
+    continue;
+  }
+  const host=mobile(platform,out,JSON.parse(load('preview.json')),id,socket);
   const cleanup=[];
   try {
     if (apple) {
       assert.match(host.device.name,/^Spinon File Check /);
       provider(out,cleanup);
-    } else if (!web) downloads(cleanup);
+    } else downloads(cleanup);
+    await inspect(host);
+  } finally {
+    try {host.close();} finally {for(const fn of cleanup.reverse()) fn();}
+  }
+
+  async function inspect(host,signal){
     const device=await host.start();
     save(platform+'-build',{device,bundler,permissions,files:result.files,inputs:files.map(({path,...row})=>row)});
     async function capture(stage,message) {
       let rows;
       for(let i=0;i<14;i++) {
-        await sleep(i?300:650);
-        rows=host.observe('파일 선택 시험');
+        await sleep(i?300:650,undefined,{signal});
+        rows=await host.observe('파일 선택 시험');
         if (rows.some(row=>row.label===message)) break;
       }
       const name=platform+'-'+stage;
       save(name,rows);
-      host.capture(join(root,name+'.png'));
+      await host.capture(join(root,name+'.png'));
       console.log(platform,stage,rows.map(row=>row.label).join('|'));
       assert.ok(rows.some(row=>row.label===message));
       if (web) assert.equal(rows.find(row=>row.type==='file').value,'');
@@ -172,7 +174,7 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
       host.tap(...[x+width/2,y+height/2].map(n=>String(Math.round(n))));
     }
     let rows=await capture('initial','대기');
-    if (web) host.synthetic();
+    if (web) await host.synthetic();
     else tap(rows.find(row=>row.label==='함수 호출' && row.enabled));
     rows=await capture('synthetic','1 unavailable');
     async function pick(file,stage) {
@@ -206,7 +208,5 @@ for (const [platform,id] of [['web'],['android',android],['ios',ios]]) {
     rows=await capture('big','3 too-large');
     await pick(files[1],'sample');
     await capture('sample','4 selected 262144');
-  } finally {
-    try {host.close();} finally {for(const fn of cleanup.reverse()) fn();}
   }
 }

@@ -1,7 +1,8 @@
 // SC-UI-001의 빈 문서 검사는 렌더러를 설치하기 전의 독립 세션에서만 실행한다.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
+import {blankBrowser} from './blank-browser.mjs';
+import {fileURLToPath} from 'node:url';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {adb,simctl} from '../src/common.mjs';
@@ -14,23 +15,23 @@ const json=(name,value)=>save(name,JSON.stringify(value,null,2)+'\n');
 const load=name=>readFileSync(join(target,name),'utf8');
 const source=readFileSync(new URL('./dom/mixed.js',import.meta.url),'utf8');
 const v8=readFileSync(new URL('../../../tools/v8/v8-revision.txt',import.meta.url),'utf8').trim();
-const oracle=digest(readFileSync(new URL('./check-mixed.mjs',import.meta.url)));
+// 이미 보관한 두 기록만 당시의 수집기 원문과 대조한다.
+const archive=new URL('../../../spec/internal/evidence/s08-ui-2026-12-28/empty',import.meta.url);
+const archived=bin==='--verify'&&target===fileURLToPath(archive);
+const oracle=digest(readFileSync(archived?new URL('./dom/mixed-2026-12-28.mjs.txt',import.meta.url):new URL(import.meta.url)));
 const labels=['empty','root','left','span','middle','right','em','end','self','descendant','remove','restore'];
 const revisions=[0,1,2,3,4,5,6,7,7,7,8,9];
 const browserSteps=labels.map((label,i)=>[label,revisions[i]]);
 const nativeSteps=labels.map((label,i)=>[label,String(i?revisions[i]+8:0),String(revisions[i])]);
 const exec=(file,...args)=>execFileSync(file,args,{encoding:'utf8',timeout:30000,stdio:'pipe'}).trim();
 function reference(){
-  const name='sc-ui-'+randomUUID();
-  const browser=(...args)=>exec(process.env.AGENT_BROWSER_BIN||'agent-browser','--session',name,...args);
-  try {
-    browser('open','about:blank');
+  return blankBrowser('sc-ui',undefined,evaluate=>{
     const query='(()=>{'+source+'\nconst doc=document.implementation.createHTMLDocument("");'+
       'while(doc.firstChild)doc.removeChild(doc.firstChild);const result=compareDom(doc,true);result.later();'+
       'return {checks:result.checks,revisions:result.revisions,browser:navigator.userAgent,locale:navigator.language,'+
       'scale:devicePixelRatio,viewport:[innerWidth,innerHeight],dark:matchMedia("(prefers-color-scheme:dark)").matches};})()';
-    return JSON.parse(browser('eval',query));
-  }finally{browser('close');}
+    return evaluate(query);
+  });
 }
 function validate(web){
   assert.match(web.browser,/HeadlessChrome\/159\./);
@@ -72,7 +73,7 @@ if(bin!=='--verify'){
   assert.match(ios,/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i);
   assert.ok(process.env.SPINON_SIM_DEVICE_SET);
   mkdirSync(target,{mode:0o700});
-  for(const run of runs) json('chrome-'+run+'.json',reference());
+  for(const run of runs) json('chrome-'+run+'.json',await reference());
   const check=input(validate(JSON.parse(load('chrome-1.json'))));
   save('case.js',check);
   for(const platform of platforms) {
