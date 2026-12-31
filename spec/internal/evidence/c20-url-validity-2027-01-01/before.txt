@@ -1,0 +1,10 @@
+0635850f2 · 주소 종류의 유효성 조건 추가 전
+---- host::document::query::validity_tests::url_type_mismatch_matches_chrome_for_current_utf16_values stdout ----
+assertion `left == right` failed: empty
+  left: (0, 0, 0)
+ right: (0, 1, 0)
+---- session::ua_cascade::partial_layout_tests::validity::url_format_updates_the_sibling_after_edit_and_custom_error stdout ----
+assertion `left == right` failed: None
+  left: 10.0
+ right: 72.0
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 859 filtered out; finished in 0.19s

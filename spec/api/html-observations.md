@@ -279,7 +279,7 @@ if (!field.checkValidity()) {
 }
 ```
 
-다음 표는 앱이 오류를 지정하지 않은 경우다.
+다음 표는 앱이 오류를 지정하지 않은 일반 텍스트 입력의 결과다.
 
 | 입력 상태 | willValidate | validity.valueMissing | validity.valid | 일치하는 선택자 | checkValidity() |
 | --- | --- | --- | --- | --- | --- |
@@ -291,9 +291,29 @@ if (!field.checkValidity()) {
 - `validity`는 같은 입력에서 같은 객체를 돌려준다. 보관한 객체도 현재 상태를 읽는다. 편집 콜백에서는 지금 들어온 글자를 사용한다. 한 칸의 공백이나 숫자 0도 값이 있는 경우다.
 - 속성을 읽거나 선택자를 조회하면 이벤트가 발생하지 않는다. `checkValidity()`가 실패하면 입력에 `invalid` 이벤트가 한 번 발생한다. 부모에서 받으려면 `addEventListener('invalid', listener, true)`로 캡처한다. 버블링하지 않는다. 처리기가 이벤트를 취소하거나 입력을 채워도 실패한 호출은 거짓을 반환한다.
 - 모바일 문서 앱은 React·Vue·Svelte의 한 줄 텍스트 입력을 대상으로 한다. 입력을 표시하는 예는 [필수 입력](#필수-입력과-선택-입력)을 참고한다. 웹은 브라우저의 제약 검증 API를 사용한다.
-- 모바일에서 직접 만든 DOM의 형식 검사나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 `valueMissing`, `customError`, `valid`를 제공한다. 브라우저 안내창과 폼 전체의 제출 처리는 남아 있다.
+- 모바일에서 직접 만든 DOM의 정규식 패턴이나 길이 하한 등 [지원 범위 밖의 조건](../internal/0109-document-controls.md#유효성-조회와-검사)을 판정하면 `NotSupportedError`가 발생한다. 잘못된 수신자나 `new ValidityState()`는 `TypeError`다. 유효성 상태는 `valueMissing`, `typeMismatch`, `customError`, `valid`를 제공한다. 브라우저 안내창과 폼 전체의 제출 처리는 남아 있다.
 - [앱 오류](../internal/evidence/c20-custom-validity-2026-12-31/README.md)를 지정하면 `validity.customError`는 참이고 `validity.valid`는 거짓이다. 값이 바뀌어도 오류는 유지한다. 문구를 지정하거나 지우는 것만으로 이벤트가 발생하지 않는다. 대상에서 제외되면 오류를 보존하지만 `validationMessage`는 빈 문자열이고 `checkValidity()`는 참이다. 다시 검사 대상이 되면 같은 문구를 읽을 수 있다. 복제한 입력에는 오류가 복사되지 않는다.
 - 검사 대상이면 앱이 지정한 문구를 먼저 표시한다. 값 누락만 남으면 모바일에서는 “이 입력란을 작성하세요.”를 돌려준다. 웹에서는 브라우저와 언어에 따라 다르다. 오류가 없으면 빈 문자열이다. 앱 문구의 CRLF와 CR은 LF로 읽는다. 공백 한 칸도 오류다. 인수를 생략하면 `TypeError`, 모바일에서 UTF-16 1,048,576단위나 문서 전체 한도를 넘으면 `QuotaExceededError`가 발생한다.
+
+## 주소 입력의 형식 확인
+
+2027-01-01 · 0.1.0-draft · [검사 조건](../internal/0109-document-controls.md#주소-형식-오류) · [Chrome과 모바일 비교](../internal/evidence/c20-url-validity-2027-01-01/README.md)
+
+직접 만든 DOM의 주소 입력에서 상대 경로는 형식 오류다. 선택 입력을 비우면 그 오류는 사라진다. 필수 입력을 비우면 `valueMissing`으로 구별할 수 있다.
+
+```js
+const address = document.createElement('input')
+address.type = 'url'
+const state = address.validity
+address.value = '../help'
+if (state.typeMismatch) showMessage(address.validationMessage)
+address.value = 'https://example.org/help'
+address.checkValidity() // true
+```
+
+검사 대상인 입력에 형식 오류가 있으면 `:invalid`와 일치한다. 앱 문구가 없으면 모바일에서 “URL을 입력하세요.”를 반환한다. 읽기 전용이나 비활성 입력의 `typeMismatch`도 읽을 수 있다. 이 경우 기본 문구와 이벤트는 없고 `checkValidity()`는 참이다. 웹은 브라우저의 문구와 판정을 사용한다.
+
+주소에 접속하거나 안전성을 판정하지 않는다. 예를 들어 메일 주소에 쓰는 `mailto:`도 URL이 될 수 있다. HTTP 요청에 필요한 스킴과 호스트는 해당 API에서 별도로 제한한다. 모바일 OS 키보드와 폼 전송은 이 예제의 범위 밖이다.
 
 ## 편집 가능 여부와 안내 문구
 
@@ -450,7 +470,7 @@ field.type = 'url' // 현재 값은 '부산'이고 커서는 2에 있다.
 
 url은 줄바꿈을 뺀 뒤 양 끝의 HTML 공백도 제거한다. 중간 공백과 줄 바꿈 없는 공백(U+00A0)은 남는다. 종류 변경으로 현재 값이 짧아지면 새 끝에 커서를 놓는다. 속성 원문과 defaultValue는 그대로다. [초기값과 현재 값](#한-줄-입력의-초기값과-현재-값)의 분리 여부는 복제 후에도 유지한다.
 
-앱 렌더러가 소유한 모바일 편집기는 계속 type을 생략하거나 text로 지정해야 한다. password는 일반 DOM의 값과 선택만 검증했다. 화면의 비밀번호 가림이나 OS 보안 입력 용도로 사용할 수 없다. URL 유효성 검사와 폼 전송도 이번 범위에서 제외한다.
+앱 렌더러가 소유한 모바일 편집기는 계속 type을 생략하거나 text로 지정해야 한다. password는 일반 DOM의 값과 선택만 검증했다. 화면의 비밀번호 가림이나 OS 보안 입력 용도로 사용할 수 없다. 직접 만든 DOM에서는 [주소 형식](#주소-입력의-형식-확인)도 확인할 수 있다. 폼 전송은 미지원이다.
 
 ## 한 줄 입력의 초기값과 현재 값
 

@@ -7,6 +7,8 @@ position=session::ua_cascade::partial_layout_tests::filtered_position::filtered_
 required=session::ua_cascade::partial_layout_tests::required::required_updates_queries_and_sibling_width_after_attribute_changes
 validity=session::ua_cascade::partial_layout_tests::validity::validity_updates_sibling_after_value_and_eligibility_changes
 url=session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity
+url_state=host::document::query::validity_tests::url_type_mismatch_matches_chrome_for_current_utf16_values
+url_layout=session::ua_cascade::partial_layout_tests::validity::url_format_updates_the_sibling_after_edit_and_custom_error
 kind=host::document::input_kind_tests::selection_kind_is_distinct_from_the_native_editor
 edited=session::ua_cascade::partial_layout_tests::validity::edited_input_repaints_the_sibling_without_overwriting_default_value
 custom=session::ua_cascade::partial_layout_tests::validity::custom_validity_repaints_the_sibling_without_an_attribute_change
@@ -19,7 +21,7 @@ frame_epoch=session::frames::tests::epoch_changes_discard_both_position_and_samp
 frame_full=session::frames::tests::full_queue_preserves_priority_and_frame_position
 frame_signals=session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop
 frame_worker=session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position
-if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$validity" "$custom" "$edited" "$url" "$tap" "$expiry" "$exception" session::frames::tests:: "$frame_worker"); then
+if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$validity" "$custom" "$edited" "$url" "$url_layout" "$tap" "$expiry" "$exception" session::frames::tests:: "$frame_worker"); then
     printf '%s\n' "$output"
 else
     status=$?
@@ -56,7 +58,7 @@ if ! printf '%s\n' "$output" | grep -Fx "test $edited ... ok" >/dev/null; then
     printf '%s\n' '현재 값에 따른 형제 배치 검사 기록이 없습니다.' >&2
     exit 1
 fi
-for test_name in "$kind" "$url"; do
+for test_name in "$kind" "$url" "$url_state" "$url_layout"; do
     if ! printf '%s\n' "$output" | grep -Fx "test $test_name ... ok" >/dev/null; then
         printf '입력 종류 검사 기록이 없습니다. %s\n' "$test_name" >&2
         exit 1

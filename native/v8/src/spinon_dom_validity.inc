@@ -4,8 +4,8 @@ R"SPINONJS(
   const fieldByValidity = new WeakMap();
   let notifyInvalid;
 
-  const validationCandidate = 1, missingValue = 2, customErrorFlag = 4;
-  const validationFailures = missingValue | customErrorFlag;
+  const validationCandidate = 1, missingValue = 2, customErrorFlag = 4, typeMismatchFlag = 8;
+  const validationFailures = missingValue | customErrorFlag | typeMismatchFlag;
 
   function validationState(element, kind = query.textValidity) {
     const result = read(kind, inputId(element));
@@ -24,6 +24,7 @@ R"SPINONJS(
   });
   Object.defineProperties(ValidityState.prototype, Object.getOwnPropertyDescriptors({
     get valueMissing() { return !!(validationState(fieldByValidity.get(this)).value & missingValue); },
+    get typeMismatch() { return !!(validationState(fieldByValidity.get(this)).value & typeMismatchFlag); },
     get customError() { return !!(validationState(fieldByValidity.get(this)).value & customErrorFlag); },
     get valid() { return !(validationState(fieldByValidity.get(this)).value & validationFailures); },
   }));
@@ -37,7 +38,8 @@ R"SPINONJS(
       const result = validationState(this, query.validationMessage);
       if (!(result.value & validationCandidate)) return "";
       if (result.value & customErrorFlag) return result.text;
-      return result.value & missingValue ? "이 입력란을 작성하세요." : "";
+      if (result.value & missingValue) return "이 입력란을 작성하세요.";
+      return result.value & typeMismatchFlag ? "URL을 입력하세요." : "";
     },
     setCustomValidity(error) {
       const id = inputId(this);

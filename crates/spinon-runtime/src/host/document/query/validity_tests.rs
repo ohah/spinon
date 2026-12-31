@@ -292,3 +292,74 @@ fn custom_validity_survives_editing_and_keeps_ineligible_messages_hidden() {
         );
     }
 }
+
+#[test]
+fn url_type_mismatch_matches_chrome_for_current_utf16_values() {
+    let chrome: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../spec/internal/evidence/c20-url-validity-2027-01-01/chrome.json"
+    )))
+    .unwrap();
+    let rows = chrome["rows"].as_array().unwrap();
+    let mut b = HostDocumentBridge::new().unwrap();
+    b.commit(&[
+        add(1, "input"),
+        set(1, "type", "UrL"),
+        set(1, "required", ""),
+    ])
+    .unwrap();
+    let mut count = 0;
+    for row in rows
+        .iter()
+        .skip_while(|row| row[0] != "empty")
+        .take_while(|row| row[0] != "dirty-default")
+    {
+        let key = row[0].as_str().unwrap();
+        let flags = row[1].as_str().unwrap().as_bytes();
+        let value: Vec<u16> = serde_json::from_value(row[3].clone()).unwrap();
+        b.set_input_value(1, value, 0, 0).unwrap();
+        let saved = b.snapshot();
+        for kind in [QUERY_TEXT_VALIDITY, super::QUERY_VALIDATION_MESSAGE] {
+            let (status, out) = query(&mut b, kind, 1, 0, &[], &mut []);
+            assert_eq!((status, out.exists, out.output_length), (0, 1, 0), "{key}");
+            let expected = [1, 2, 8, 4]
+                .into_iter()
+                .enumerate()
+                .filter(|(i, _)| flags[*i] == b'1')
+                .map(|(_, bit)| bit)
+                .sum::<i32>();
+            assert_eq!(out.value, expected, "{key}");
+        }
+        assert_eq!(matches(&mut b, 1, ":valid"), flags[5] == b'1', "{key}");
+        assert_eq!(matches(&mut b, 1, ":invalid"), flags[6] == b'1', "{key}");
+        assert_eq!(b.snapshot(), saved);
+        count += 1;
+    }
+    assert_eq!(count, 44);
+    // 편집기가 아직 값을 넘기는 중이라면 저장된 잘못된 주소를 대신 검사하지 않는다.
+    b.begin_editor_input(1, &[], Some([0, 0]), false);
+    assert_eq!(
+        query(&mut b, QUERY_TEXT_VALIDITY, 1, 0, &[], &mut [])
+            .1
+            .exists,
+        0
+    );
+    assert!(!matches(&mut b, 1, ":valid,:invalid"));
+    b.finish_text_selection();
+    assert!(matches(&mut b, 1, ":invalid"));
+    for constraint in ["pattern", "minlength"] {
+        b.commit(&[set(1, constraint, "2")]).unwrap();
+        assert_eq!(
+            query(&mut b, QUERY_TEXT_VALIDITY, 1, 0, &[], &mut [])
+                .1
+                .exists,
+            0
+        );
+        assert!(!matches(&mut b, 1, ":valid,:invalid"));
+        b.commit(&[Op::RemoveAttribute {
+            node: 1,
+            name: constraint.into(),
+        }])
+        .unwrap();
+    }
+}

@@ -1,0 +1,24 @@
+core
+    Finished `test` profile [unoptimized] target(s) in 14.50s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 385 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s
+
+ci
+    Finished `test` profile [unoptimized] target(s) in 0.07s
+test host::document::query::validity_tests::url_type_mismatch_matches_chrome_for_current_utf16_values ... ok
+test session::ua_cascade::partial_layout_tests::validity::leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity ... ok
+test session::ua_cascade::partial_layout_tests::validity::url_format_updates_the_sibling_after_edit_and_custom_error ... ok
+test result: ok. 121 passed; 0 failed; 0 ignored; 0 measured; 740 filtered out; finished in 0.99s
+
+clippy
+    Finished `dev` profile [unoptimized] target(s) in 17.53s
+
+js
+ℹ pass 83
+ℹ fail 0
+ℹ skipped 0
+
+nodeci
+ℹ pass 13
+ℹ fail 0
+ℹ skipped 0

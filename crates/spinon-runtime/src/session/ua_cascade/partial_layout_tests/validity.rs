@@ -181,7 +181,7 @@ fn leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity
     let (warm, _stats) = worker(false);
     for (name, value, hint, width) in [
         ("type", "text", false, 40.),
-        ("type", "url", true, 10.),
+        ("type", "url", true, 72.),
         ("type", "search", true, 72.),
         ("value", " ", false, 40.),
     ] {
@@ -235,5 +235,47 @@ fn leaving_url_and_rewriting_the_same_default_refreshes_placeholder_and_validity
                 .width,
             width
         );
+    }
+}
+
+#[test]
+fn url_format_updates_the_sibling_after_edit_and_custom_error() {
+    let mut doc = HostDocumentBridge::new_with_root_html(&PAGE.replace(
+        r#"<input type="text">"#,
+        r#"<input type="url" style="display:none" value="relative">"#,
+    ))
+    .unwrap();
+    let base = doc.snapshot();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            matches!(base.node(doc.handle(id).unwrap()).unwrap().kind(),
+            HostNodeKind::Element(e) if e.local_name()=="input")
+        })
+        .unwrap();
+    let sibling = doc.handle(divs(&doc)[0]).unwrap();
+    let (warm, _stats) = worker(false);
+    for (value, error, width) in [
+        (None, "", 72.),
+        (Some("https://example.org/"), "", 40.),
+        (None, "중복", 72.),
+        (Some("https://"), "중복", 72.),
+        (None, "", 72.),
+        (Some(""), "", 40.),
+    ] {
+        if let Some(text) = value {
+            doc.set_input_value(node, text.encode_utf16().collect(), 0, 0)
+                .unwrap();
+        }
+        doc.set_custom_validity(node, error.encode_utf16().collect())
+            .unwrap();
+        let result = publish(&warm, &doc, 320.);
+        let (cold, _stats) = worker(true);
+        assert_eq!(result.frames, publish(&cold, &doc, 320.).frames);
+        let marker = result
+            .frames
+            .iter()
+            .find(|f| f.node_id == sibling.id().get())
+            .unwrap();
+        assert_eq!(marker.width, width, "{value:?} {error}");
     }
 }
