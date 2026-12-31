@@ -1,0 +1,15 @@
+{
+  "v8": "7b50b62cb18f28617959e8452e2cd18195b38bcf",
+  "ios": "iPhone 16 iOS 26.2 Simulator",
+  "android": "Pixel 7 API 37 arm64-v8a AVD",
+  "logSha256": {
+    "vue": "14e6ad3b799fa11b40f3da0406f55b1b0dc05ed5679eabdae6798112c2412c88",
+    "svelte": "e8fab6d903b288fe966c9f857901ed76c9df1d7bb3e58551977c6c137acab927"
+  },
+  "buildSha256": {
+    "android-session": "ab19f66c1bedecb61f07056b6a8ed8b8fae0deac8b4d6678d491953573043580",
+    "ios-session": "b1a12c312753fc6a2f24bad79ec1e1cd6205520c5e7cc3bc6ae156b5544c4cba",
+    "ios.gn": "b3f8d74fc26fda2af7927b45d12284418d92482a889b455c74bfb6d9a45deb46",
+    "android.gn": "9985b82c92610dc937abdae37bad085c368904ef70fd6471358798bf7f886751"
+  }
+}
