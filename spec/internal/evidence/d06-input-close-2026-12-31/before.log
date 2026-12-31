@@ -1,0 +1,20 @@
+✔ 입력 기준 수집기 종료 · required · normal (532.2445ms)
+ℹ {"probe":"required","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · required · write (524.914042ms)
+ℹ {"probe":"required","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✖ 입력 기준 수집기 종료 · required · interrupt (474.422584ms)
+ℹ {"probe":"required","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":0,"left":1,"version":null}
+✔ 입력 기준 수집기 종료 · validity · normal (326.512375ms)
+ℹ {"probe":"validity","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"stub"}
+✔ 입력 기준 수집기 종료 · validity · write (329.564792ms)
+ℹ {"probe":"validity","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✖ 입력 기준 수집기 종료 · validity · interrupt (365.96125ms)
+ℹ {"probe":"validity","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":0,"left":1,"version":null}
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2587.71075

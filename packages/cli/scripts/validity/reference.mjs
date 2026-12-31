@@ -1,9 +1,5 @@
 // 같은 입력의 현재 상태와 검사 직후 호출되는 이벤트를 구별한다.
-import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
-import {writeFileSync} from 'node:fs';
-import {setTimeout as sleep} from 'node:timers/promises';
+import {inputReference} from '../input-reference.mjs';
 
 function observe(){
   const rows={};
@@ -81,21 +77,4 @@ function observe(){
       old!==document.createElement('input').validity]};
 }
 
-const [out]=process.argv.slice(2);
-assert.ok(out);
-const session='spinon-validity-'+randomUUID();
-const bin=process.env.AGENT_BROWSER_BIN||'agent-browser';
-const run=(...args)=>execFileSync(bin,args,{encoding:'utf8',timeout:30000});
-const active=()=>JSON.parse(run('session','list','--json')).data.sessions.includes(session);
-assert.ok(!active());
-try {
-  run('--session',session,'open','data:text/html,<!doctype html><body></body>');
-  assert.ok(active());
-  const data=JSON.parse(run('--session',session,'eval','('+observe+')()'));
-  assert.equal(data.compat,'CSS1Compat');
-  writeFileSync(out,JSON.stringify(data,null,2)+'\n',{flag:'wx'});
-} finally {
-  run('--session',session,'close');
-  for(let i=0;i<30&&active();i++)await sleep(100);
-  assert.ok(!active());
-}
+await inputReference(process.argv[2],observe);

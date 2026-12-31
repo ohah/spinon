@@ -36,7 +36,7 @@ node tools/css-reference/compare-graph-background.mjs "$background/chrome.json" 
 printf '\n문서, 모듈 등록, 입력, 프레임워크와 개발용 OTA 회귀 검사\n'
 bun run test:js
 # 브라우저 명령 모형이 여는 자식 프로세스는 OTA 전송 기한을 재는 검사와 겹치지 않게 한다.
-node --test packages/cli/test/record-close.test.mjs
+node --test packages/cli/test/record-close.test.mjs packages/cli/test/input-close.test.mjs
 # 기한을 검사하는 수신 시험은 다른 도구 빌드와 겹치지 않게 한다. 나머지 OTA 검사도 한 번씩 실행한다.
 node --test --test-concurrency=1 packages/cli/test/ota-download-*.test.mjs
 set --

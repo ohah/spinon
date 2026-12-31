@@ -1,0 +1,22 @@
+{"success":true,"data":{"sessions":[]}}
+✔ 입력 기준 수집기 종료 · required · normal (1693.987625ms)
+ℹ {"probe":"required","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 입력 기준 수집기 종료 · required · write (1704.5095ms)
+ℹ {"probe":"required","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · required · interrupt (1753.594667ms)
+ℹ {"probe":"required","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · normal (1498.324875ms)
+ℹ {"probe":"validity","mode":"normal","code":0,"signal":null,"opened":1,"closed":1,"left":0,"version":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"}
+✔ 입력 기준 수집기 종료 · validity · write (1556.786666ms)
+ℹ {"probe":"validity","mode":"write","code":1,"signal":null,"opened":1,"closed":1,"left":0,"version":null}
+✔ 입력 기준 수집기 종료 · validity · interrupt (1598.165541ms)
+ℹ {"probe":"validity","mode":"interrupt","code":null,"signal":"SIGTERM","opened":1,"closed":1,"left":0,"version":null}
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9807.89525
+{"success":true,"data":{"sessions":[]}}
