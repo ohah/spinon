@@ -1,6 +1,6 @@
 use spinon_core::HostDocumentSnapshot;
 use spinon_core::{HostDocument, HostNodeHandle, OwnerId};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 
 pub(crate) const MAX_BATCH_OPERATIONS: usize = 256;
@@ -398,6 +398,10 @@ impl HostDocumentBridge {
         )
     }
 
+    pub(crate) fn generation(&self) -> u64 {
+        self.document.generation().get()
+    }
+
     pub(crate) fn document_revision(&self) -> u64 {
         self.document.document_revision().get()
     }
@@ -412,6 +416,12 @@ impl HostDocumentBridge {
 
     pub(crate) fn external_id(&self, handle: HostNodeHandle) -> Option<i32> {
         self.external_ids.get(&handle).copied()
+    }
+
+    /// 이 문서의 노드마다 JS가 쓰는 번호입니다.
+    pub(crate) fn external_ids_by_node(&self) -> HashMap<spinon_core::NodeId, i32> {
+        let ids = self.external_ids.iter();
+        ids.map(|(handle, id)| (handle.id(), *id)).collect()
     }
 
     pub(crate) fn next_external_id(&mut self) -> Result<i32, String> {

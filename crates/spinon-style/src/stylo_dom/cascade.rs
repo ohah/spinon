@@ -109,7 +109,7 @@ pub use runtime_stacking::{
     compute_runtime_block_flex_stacking_cascade_with_stylesheets,
     first_unsupported_runtime_block_flex_stacking_inline_property,
 };
-pub use transitions::StyleTransitions;
+pub use transitions::{StyleTransitions, TransitionEvent, TransitionEventKind};
 
 #[cfg(test)]
 #[path = "cascade/ua_baseline_tests.rs"]

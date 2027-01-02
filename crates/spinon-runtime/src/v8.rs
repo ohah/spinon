@@ -21,6 +21,17 @@ pub(crate) struct SpinonDocumentCollectionStats {
     pub(crate) runtime_poisoned: u32,
 }
 
+/// `spinon_v8.h`의 `SpinonTransitionEvent`와 같은 배치입니다.
+#[repr(C)]
+pub(crate) struct TransitionMessage {
+    pub(crate) property: *const c_char,
+    pub(crate) property_length: usize,
+    pub(crate) elapsed: f64,
+    pub(crate) node: i32,
+    pub(crate) kind: u8,
+    pub(crate) place: u8,
+}
+
 pub(crate) type NodeCallback = extern "C" fn(*mut c_void, i32, *const c_char);
 pub(crate) type TextCallback = extern "C" fn(*mut c_void, *const c_char);
 
@@ -37,7 +48,12 @@ unsafe extern "C" {
     pub(crate) fn spinon_v8_runtime_enable_frames(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_has_frames(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_observes_layout(runtime: *mut SpinonV8Runtime) -> i32;
-    pub(crate) fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32;
+    pub(crate) fn spinon_v8_runtime_run_frame(
+        runtime: *mut SpinonV8Runtime,
+        age_us: u64,
+        transitions: *const TransitionMessage,
+        transition_count: usize,
+    ) -> i32;
     pub(crate) fn spinon_v8_runtime_enable_fetch_objects(runtime: *mut SpinonV8Runtime) -> i32;
     pub(crate) fn spinon_v8_runtime_enable_url(
         runtime: *mut SpinonV8Runtime,

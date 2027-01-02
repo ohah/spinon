@@ -53,6 +53,7 @@ for file in packages/cli/test/ota-*.test.mjs; do
 done
 node --test packages/platform/test/*.test.mjs packages/react/test/*.test.mjs packages/router/test/*.test.mjs \
     packages/vue/test/document.test.mjs packages/svelte/test/document.test.mjs \
+    packages/cli/test/transition-events.test.mjs \
     packages/cli/test/web-touch.test.mjs packages/cli/test/refresh.test.mjs packages/cli/test/hot-close.test.mjs packages/cli/test/dev-interrupt.test.mjs \
     packages/cli/test/graph-import.test.mjs packages/cli/test/graph-font.test.mjs \
     packages/cli/test/graph-background.test.mjs packages/cli/test/graph-style-assets.test.mjs \
@@ -223,6 +224,7 @@ node packages/cli/scripts/lifecycle/attach/verify.mjs spec/internal/evidence/s11
 node --test packages/cli/test/tree.test.mjs
 node spec/internal/evidence/e05-frame-pressure-2026-12-31/replay.mjs
 node packages/cli/scripts/transition/check.mjs --verify spec/internal/evidence/c24-transitions-2027-01-02
+node packages/cli/scripts/transition/events.mjs --verify spec/internal/evidence/c24-transition-events-2027-01-02
 node packages/cli/scripts/burst/verify-pressure.mjs spec/internal/evidence/e05-android-inputs-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-android-tap-counters-2026-12-29
 node packages/cli/scripts/burst/verify-taps.mjs spec/internal/evidence/e05-ios-tap-counters-2026-12-29 ios

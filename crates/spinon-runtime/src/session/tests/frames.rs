@@ -1,6 +1,7 @@
 use super::{FakeV8Runtime, RuntimeSession, TaskPriority, eval, new_session, wait_until_active};
 use crate::host::{DocumentBatchOperation, HostDocumentBridge};
 use crate::session::{ERR_ARGUMENT, ERR_CLOSED, ERR_QUEUE_FULL, OK, SpinonV8Runtime};
+use crate::v8::TransitionMessage;
 use spinon_core::HostNodeKind;
 use std::sync::Arc;
 use std::thread;
@@ -22,14 +23,50 @@ pub extern "C" fn spinon_v8_runtime_observes_layout(_: *mut SpinonV8Runtime) -> 
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn spinon_v8_runtime_run_frame(runtime: *mut SpinonV8Runtime, age_us: u64) -> i32 {
+pub extern "C" fn spinon_v8_runtime_run_frame(
+    runtime: *mut SpinonV8Runtime,
+    age_us: u64,
+    transitions: *const TransitionMessage,
+    transition_count: usize,
+) -> i32 {
     let runtime = unsafe { &*runtime.cast::<FakeV8Runtime>() };
-    runtime
-        .operation_order
-        .lock()
-        .unwrap()
-        .push(format!("frame:{age_us}"));
+    let mut order = runtime.operation_order.lock().unwrap();
+    for index in 0..transition_count {
+        let event = unsafe { &*transitions.add(index) };
+        let property =
+            unsafe { std::slice::from_raw_parts(event.property.cast(), event.property_length) };
+        let property = std::str::from_utf8(property).unwrap();
+        let name = ["run", "start", "end", "cancel"][usize::from(event.kind)];
+        let (node, place, elapsed) = (event.node, event.place, event.elapsed);
+        order.push(format!("{name}:{node}:{place}:{property}:{elapsed}"));
+    }
+    order.push(format!("frame:{age_us}"));
     -1
+}
+
+fn first_div(doc: &HostDocumentBridge) -> i32 {
+    let snapshot = doc.snapshot();
+    let mut nodes = 1..=doc.node_count() as i32;
+    nodes
+        .find(|&id| {
+            let kind = snapshot.node(doc.handle(id).unwrap()).unwrap().kind();
+            matches!(kind, HostNodeKind::Element(element) if element.local_name() == "div")
+        })
+        .unwrap()
+}
+
+/// 실제 V8처럼 소유 스레드에서 세션의 문서를 바꿉니다.
+pub(super) fn set_first_div_class(document: usize, class: &[u8]) {
+    let document = unsafe { &mut *(document as *mut HostDocumentBridge) };
+    let value = std::str::from_utf8(class).unwrap();
+    let node = first_div(document);
+    document
+        .commit_renderer(&[DocumentBatchOperation::SetAttribute {
+            node,
+            name: "class".into(),
+            value: value.encode_utf16().collect(),
+        }])
+        .unwrap();
 }
 
 fn with_frames() -> Arc<RuntimeSession> {
@@ -349,14 +386,9 @@ fn a_transition_recomputes_styles_once_per_submitted_scene() {
         .unwrap();
     assert_eq!(session.set_frame_epoch(1), OK);
 
-    let mut doc = HostDocumentBridge::new_with_root_html(FADE).unwrap();
-    let node = (1..=doc.node_count() as i32)
-        .find(|&id| {
-            let snapshot = doc.snapshot();
-            let kind = snapshot.node(doc.handle(id).unwrap()).unwrap().kind();
-            matches!(kind, HostNodeKind::Element(element) if element.local_name() == "div")
-        })
-        .unwrap();
+    // 같은 HTML로 만든 문서는 노드의 번호가 같다.
+    let doc = HostDocumentBridge::new_with_root_html(FADE).unwrap();
+    let node = first_div(&doc);
     let id = doc.handle(node).unwrap().id();
     let opacity = || {
         let layout = session.wait_for_layout_snapshot(Duration::from_secs(8));
@@ -366,18 +398,11 @@ fn a_transition_recomputes_styles_once_per_submitted_scene() {
         let style = styles.iter().find(|style| style.node_id == id).unwrap();
         style.properties["opacity"].parse::<f64>().unwrap()
     };
-    let mut set_class = |name: &str| {
-        doc.commit(&[DocumentBatchOperation::SetAttribute {
-            node,
-            name: "class".into(),
-            value: name.encode_utf16().collect(),
-        }])
-        .unwrap();
-        cascade
-            .register_document_snapshot(Arc::new(doc.snapshot()))
-            .unwrap();
+    let set_class = |name: &str| {
+        let response = session.eval(&format!("class:{name}"), TaskPriority::UserBlocking);
+        assert_eq!(response.status, OK);
     };
-    set_class("");
+    set_class("t");
     assert_eq!(opacity(), 0.);
     session.notify_layout_submitted();
     assert!(frames.try_recv().is_err());
@@ -413,6 +438,34 @@ fn a_transition_recomputes_styles_once_per_submitted_scene() {
     assert_eq!(session.try_submit_frame(2, 2, 0), OK);
     assert_eq!(opacity(), 1.);
     assert_eq!(documents.try_iter().count(), 2);
+    // 끝난 화면을 그린 뒤 이벤트를 보낼 프레임만 한 번 더 받는다.
+    session.notify_layout_submitted();
+    assert_eq!(frames.try_recv(), Ok(2));
+    assert_eq!(session.try_submit_frame(2, 3, 0), OK);
+    let wait_for_script = |count: usize| {
+        let runtime = session.control.lock().unwrap().runtime.unwrap();
+        let runtime = unsafe { &*(runtime as *const FakeV8Runtime) };
+        let started = std::time::Instant::now();
+        loop {
+            let order = runtime.operation_order.lock().unwrap().clone();
+            let frame_count = order.iter().filter(|row| row.starts_with("frame:")).count();
+            if frame_count == count {
+                let events = order.into_iter().filter(|row| !row.starts_with("frame:"));
+                return events.collect::<Vec<_>>();
+            }
+            assert!(started.elapsed() < Duration::from_secs(8), "{order:?}");
+            thread::sleep(Duration::from_millis(1));
+        }
+    };
+    // 가운데 프레임 두 번에서는 JS를 부르지 않았다.
+    let sent = ["run", "start", "end"];
+    let elapsed = ["0", "0", "1"];
+    let sent = sent.iter().zip(elapsed);
+    let sent: Vec<_> = sent
+        .map(|(kind, elapsed)| format!("{kind}:{node}:0:opacity:{elapsed}"))
+        .collect();
+    assert_eq!(wait_for_script(2), sent);
+    assert!(frames.try_recv().is_err());
     session.notify_layout_submitted();
     assert!(frames.try_recv().is_err());
 
@@ -425,9 +478,15 @@ fn a_transition_recomputes_styles_once_per_submitted_scene() {
     let before = session.ua_cascade_snapshot().requested;
     session.notify_layout_submitted();
     assert_eq!(frames.try_recv(), Ok(2));
+    // 보류한 동안 보내지 못한 이벤트는 재개한 뒤에 보낸다.
+    assert_eq!(session.set_frame_epoch(0), OK);
+    assert_eq!(session.set_frame_epoch(3), OK);
+    assert_eq!(frames.try_recv(), Ok(3));
     cascade.fix_clock(3.5);
-    assert_eq!(session.try_submit_frame(2, 3, 0), OK);
-    assert_eq!(frames.try_recv(), Ok(2));
+    assert_eq!(session.try_submit_frame(3, 1, 0), OK);
+    assert_eq!(frames.recv_timeout(Duration::from_secs(8)), Ok(3));
+    let events = wait_for_script(3);
+    assert_eq!(events.last().unwrap(), &format!("run:{node}:0:opacity:0"));
     assert!(documents.try_recv().is_err());
     assert_eq!(session.ua_cascade_snapshot().requested, before);
     session.shutdown().unwrap();

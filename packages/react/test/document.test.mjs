@@ -97,6 +97,8 @@ for (const [name, element, error] of [
   ['모르는 이벤트', h('div', { onClick() {} }), /속성/],
   ['입력 외의 포커스', h('button', { onFocus() {} }), /속성/],
   ['문자열 포커스 처리기', h('input', { onFocus:'handler' }), /함수/],
+  ['웹과 대소문자가 다른 전환 처리기', h('div', { onTransitionend() {} }), /속성/],
+  ['문자열 전환 처리기', h('div', { onTransitionEnd:'handler' }), /함수/],
   ['잘못된 해제 처리기', h('input', { onBlur:true }), /함수/],
   ['잘못된 처리기', h('a', { onClick: true }), /함수/],
   ['불리언', h('input', { disabled: 'false' }), /불리언/],
@@ -727,4 +729,28 @@ test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에�
     [{type:'removeAttribute',node:id,name:'rel'}],
   ]);
   assert.ok(batches.slice(1).every(ops=>ops.length===1));
+});
+
+test('전환 처리기는 모든 요소에서 받고 끝난 알림을 지우며 입력 대상으로 세지 않는다',()=>{
+  const {root,batches,event}=fixture();
+  const seen=[];
+  function Notice() {
+    const [open,show]=useState(true);
+    return h('div',{onTransitionRun:e=>seen.push(['div',e.type])},
+      open?h('p',{onTransitionEnd:e=>{seen.push(['p',e.propertyName]);show(false);}},'알림'):null,
+      h('button',{disabled:true,onTransitionCancel:e=>seen.push(['button',e.type])},'단추'));
+  }
+  root.render(h(Notice));
+  assert.deepEqual(root.inspect().targets,[]);
+  assert.ok(batches[0].every(op=>!op.name?.startsWith('on')));
+  const {node}=batches[0].find(op=>op.type==='append'&&op.parent===2)??{node:0};
+  assert.ok(node);
+  event(1,undefined,undefined,{type:'transitionrun'});
+  event(1,undefined,undefined,{type:'transitionend',propertyName:'width'});
+  event(2,undefined,undefined,{type:'transitionend',propertyName:'opacity'});
+  assert.deepEqual(batches[1],[{type:'remove',parent:1,node:2}]);
+  // 지운 뒤에 늦게 온 이벤트는 이전 처리기에 전달하지 않는다.
+  event(2,undefined,undefined,{type:'transitionend',propertyName:'opacity'});
+  event(4,undefined,undefined,{type:'transitioncancel'});
+  assert.deepEqual(seen,[['div','transitionrun'],['p','opacity'],['button','transitioncancel']]);
 });

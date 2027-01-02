@@ -1,0 +1,85 @@
+{
+  "source": {
+    "App.css": "1bfde18231b1bf2fa0f45e55d183a2f7fa20f97eacfb8466cd0e7ea094618f11",
+    "App.jsx": "758714997b90c7a038fe10cf4701d1a8c42c9bea5b5df572ff97ae1ef636a22b"
+  },
+  "web": {
+    "device": {
+      "dark": true,
+      "locale": "ko-KR",
+      "scale": 1,
+      "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "viewport": [
+        1280,
+        633
+      ]
+    },
+    "images": {
+      "initial": "e245f47d96ad5bba1b53ec507ed55da67b8ca0bfc39c30e3ab364a6ab86a037f",
+      "done": "fd32da9dfbda685a0fb8679a406e6ff1151c724dcf5a55e4ec3af6310cb2d7fc"
+    },
+    "results": [
+      "닫기 toast opacity rse0.2, toast transform rse0.3, 끝 opacity>transform",
+      "알림 지움",
+      "되돌리기 back background-color rscrse0.4, back width rscrse0.3, 끝 width>background-color",
+      "지우기 gone opacity rsc, 끝 없음",
+      "분리 true",
+      "지연 mark::after margin-left rse0.2, 끝 margin-left",
+      "호출 React 2 처리기 2 정상"
+    ]
+  },
+  "android": {
+    "device": {
+      "version": "17",
+      "sdk": "37",
+      "nightMode": "Night mode: no",
+      "locale": "en-US",
+      "scale": 2.625,
+      "viewport": [
+        411.42857142857144,
+        914.2857142857143
+      ],
+      "app": "dev.spinon.preview.p94e0dc853c9a30b6"
+    },
+    "images": {
+      "initial": "6baefdb9c75bed657b0cb38ce8ce4ff746c77d01397de12352641ece201d0517",
+      "done": "3e1367b38108a9d7f8694dce5b25af8b2b3f8d6ccba8d60afc99f8a7d478861d"
+    },
+    "results": [
+      "닫기 toast opacity rse0.2, toast transform rse0.3, 끝 opacity>transform",
+      "알림 지움",
+      "되돌리기 back background-color rscrse0.4, back width rscrse0.3, 끝 width>background-color",
+      "지우기 gone opacity rsc, 끝 없음",
+      "분리 true",
+      "지연 mark::after margin-left rse0.2, 끝 margin-left",
+      "호출 React 2 처리기 2 정상"
+    ]
+  },
+  "ios": {
+    "device": {
+      "version": "iOS 26.2",
+      "model": "Spinon-C24",
+      "scale": 3,
+      "viewport": [
+        402,
+        874
+      ],
+      "locale": "ko_KR",
+      "dark": false,
+      "app": "dev.spinon.preview.p693667bab3c833d3"
+    },
+    "images": {
+      "initial": "e662ae7bcda37d19792d8c961ed1e710a55d50d5469e2a6a7aaa25c6dd7fb736",
+      "done": "d43abd46b8eb4aca387b19bb8aa60b0f387220fac751dc35ffdfecad1a34cc57"
+    },
+    "results": [
+      "닫기 toast opacity rse0.2, toast transform rse0.3, 끝 opacity>transform",
+      "알림 지움",
+      "되돌리기 back background-color rscrse0.4, back width rscrse0.3, 끝 width>background-color",
+      "지우기 gone opacity rsc, 끝 없음",
+      "분리 true",
+      "지연 mark::after margin-left rse0.2, 끝 margin-left",
+      "호출 React 2 처리기 2 정상"
+    ]
+  }
+}

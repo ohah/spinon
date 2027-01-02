@@ -1,0 +1,18 @@
+body { margin: 0; color: #172a48; background: #ffffff; }
+button { display: block; width: 224px; height: 48px; margin: 0 0 8px; padding: 0; border: 0;
+  background: #203e93; color: #ffffff; font-size: 16px; }
+.log { width: 340px; height: 160px; }
+p { margin: 0; height: 20px; font-size: 9px; line-height: 20px; white-space: nowrap; }
+.item { width: 320px; height: 48px; margin-bottom: 8px; background: rgb(200, 40, 40); }
+.toast { transition: opacity .2s linear, transform .3s linear; }
+.toast.closing { opacity: 0; transform: translateX(160px); }
+/* 가운데 값에서 되돌리므로 남은 시간이 기기의 속도와 관계없이 절반이 된다. */
+.back { width: 120px; transition: width .6s steps(2, start), background-color .8s steps(2, start); }
+.back.on { width: 280px; background: rgb(40, 40, 200); }
+.gone { transition: opacity 2s linear; }
+.gone.on { opacity: .2; }
+.mark { background: #e3f0fe; }
+.mark::after { content: ""; display: block; width: 80px; height: 48px; background: #087367;
+  transition: margin-left .2s linear .1s; }
+.mark.on::after { margin-left: 160px; }
+.tail { width: 320px; height: 24px; background: #efd6e4; }

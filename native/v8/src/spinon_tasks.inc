@@ -113,11 +113,13 @@ bool InstallAbortSignals(v8::Isolate *iso, v8::Local<v8::Context> context) {
   if (!setup.As<v8::Function>()->Call(context, context->Global(), 3, args).ToLocal(&result) ||
       !result->IsArray()) return false;
   auto hooks = result.As<v8::Array>();
-  v8::Local<v8::Value> notify, activate;
+  v8::Local<v8::Value> notify, activate, transition;
   if (!hooks->Get(context, 0).ToLocal(&notify) || !notify->IsFunction() ||
-      !hooks->Get(context, 1).ToLocal(&activate) || !activate->IsFunction()) return false;
+      !hooks->Get(context, 1).ToLocal(&activate) || !activate->IsFunction() ||
+      !hooks->Get(context, 2).ToLocal(&transition) || !transition->IsFunction()) return false;
   runtime->install_dom_events.Reset();
   runtime->activate_control.Reset(iso, activate.As<v8::Function>());
+  runtime->send_transition.Reset(iso, transition.As<v8::Function>());
   runtime->diagnostics.notify.Reset(iso, notify.As<v8::Function>());
   return true;
 }

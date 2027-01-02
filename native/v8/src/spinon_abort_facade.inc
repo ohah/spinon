@@ -160,7 +160,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
       }
     }
   }
-  function dispatch(target, e, trusted, onActivate) {
+  function dispatch(target, e, trusted, onActivate, onBubble) {
     const state = eventOf(e);
     listOf(target);
     if (state.path) throw new Exception('이미 전송 중입니다', 'InvalidStateError');
@@ -177,6 +177,7 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
           invoke(path[i], e, state, i === 0 ? 2 : 3, false);
           // 기존 어댑터 예외는 호출자에게 전달한다. 기본 동작 취소와 전파 중단은 별개다.
           if (!i && onActivate && !state.immediate) onActivate();
+          if (onBubble && !state.immediate) onBubble(path[i]);
         }
       } else {
         invoke(target, e, state, 2, null);
@@ -377,8 +378,8 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
   }, scriptClick, eventHandler);
   const notify = installErrors(listeners, dispatch, remove, isPromise);
   if (!nodes) return notify;
-  const {InputEvent:EditorInput, FocusEvent:EditorFocus, PointerEvent:ScriptPointer} =
-    installInputs(Event, eventOf, listOf, text, fail);
+  const {InputEvent:EditorInput, FocusEvent:EditorFocus, PointerEvent:ScriptPointer,
+    TransitionEvent:StyleTransition} = installInputs(Event, eventOf, listOf, text, fail);
 
   // 스크립트의 요청은 DOM 리스너에만 전달한다. 플랫폼이 승인한 활성화 콜백은 연결하지 않는다.
   function scriptClick(target) {
@@ -420,5 +421,18 @@ R"SPINONJS((function(schedule, installErrors, isPromise, installNodes, installIn
     // 기존 앱은 두 번째와 세 번째 자리를 문자열 또는 뷰포트 값으로 사용한다.
     dispatch(target, click, true, () => apply(handler, globalThis, [id, undefined, undefined, click]));
   }
-  return [notify, activate];
+  // 게시한 화면의 스타일 계산이 정한 이벤트다. 문서에서 지운 요소는 분리된 나무 안에서만 전파한다.
+  const transitionTypes = ['transitionrun','transitionstart','transitionend','transitioncancel'];
+  const transitionPlaces = ['','::before','::after'];
+  function transition(handler, id, kind, place, propertyName, elapsedTime) {
+    const event = new StyleTransition(transitionTypes[kind], {
+      bubbles:true, cancelable:true, propertyName, elapsedTime, pseudoElement:transitionPlaces[place]
+    });
+    // 어댑터의 처리기는 요소마다 DOM 리스너 다음에 부른다. 문서와 창에는 어댑터의 요소가 없다.
+    dispatch(nodes.element(id), event, true, undefined, handler && (node => {
+      const key = nodes.key(node);
+      if (key) apply(handler, globalThis, [key, undefined, undefined, event]);
+    }));
+  }
+  return [notify, activate, transition];
 }))SPINONJS"

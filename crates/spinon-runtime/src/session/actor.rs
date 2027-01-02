@@ -1,6 +1,7 @@
 use super::report::{OperationReport, TaskFailures, append_early_error_context, operation_report};
 use super::scheduler::ReadyTask;
 use super::trace::send_reply;
+use super::transition_events;
 use super::ua_cascade::RuntimeUaCascadeHandle;
 use super::{
     Command, ERR_CANCELLED, ERR_CLOSED, ERR_JAVASCRIPT, ERR_WORKER, OK, OperationResponse,
@@ -214,6 +215,9 @@ pub(super) fn actor_loop(
         let _ = ready.send(Err("V8 프레임 콜백을 설치하지 못했습니다".to_owned()));
         return;
     }
+    if accepts_frames {
+        ua_cascade.enable_transition_events();
+    }
 
     let owner_thread_id = current_thread_id();
     {
@@ -269,7 +273,12 @@ pub(super) fn actor_loop(
                 let revision = callbacks.document.document_revision();
                 let (result, errors) = match task {
                     ReadyTask::Frame(pulse) => (
-                        unsafe { crate::v8::spinon_v8_runtime_run_frame(runtime, pulse.age_us()) },
+                        transition_events::run_frame(
+                            runtime,
+                            &callbacks.document,
+                            &ua_cascade,
+                            pulse.age_us(),
+                        ),
                         &mut frames,
                     ),
                     #[cfg(feature = "network-host")]

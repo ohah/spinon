@@ -11,6 +11,8 @@ const CASES: &str =
 const CHROME: &str =
     include_str!("../../../../../../tests/fixtures/css/references/root-html-transitions.json");
 
+mod events;
+
 struct Page {
     doc: HostDocumentBridge,
     worker: RuntimeUaCascadeCoordinator,
@@ -440,7 +442,8 @@ fn an_unpublished_style_is_not_the_start_of_a_transition() {
     resume.send(()).unwrap();
     let layout = handle.wait_for_layout_snapshot(Duration::from_secs(8));
     assert!(layout.error.is_none());
-    assert!(!handle.has_transitions());
+    let work = handle.transition_work();
+    assert!(!work.is_animating && !work.has_events, "{work:?}");
 }
 
 /// JS로 넘기는 조회 결과는 UTF-16 2,048단위까지입니다. 전환의 중간값은 소수 자리가 길어집니다.

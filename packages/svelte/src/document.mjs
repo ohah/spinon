@@ -30,7 +30,10 @@ function createRoot(host,id) {
   host.onEvent((id,value,_height,event)=>{
     if (!component || publisher.failed) return;
     const handler = publisher.handlers.get(id);
-    if (event?.type === 'focus' || event?.type === 'blur') {
+    if (event?.type?.startsWith('transition')) {
+      const receive = handler?.transitions?.get(event.type);
+      if (receive) update(() => receive(event));
+    } else if (event?.type === 'focus' || event?.type === 'blur') {
       const receive = handler?.[event.type];
       if (receive) update(() => receive(event));
     } else if (value === undefined && handler?.click) {

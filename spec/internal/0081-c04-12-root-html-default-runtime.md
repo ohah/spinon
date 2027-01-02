@@ -332,9 +332,22 @@ walk(step);</code></pre>
 - 시간 함수가 0과 1을 벗어나면 불투명도와 크기, 여백, 글자의 굵기, Grid의 트랙은 쓸 수 있는 범위의 끝에서 멈춘다. 자리와 변환은 더 멀리 갔다가 돌아온다.
 - 부모와 자식이 같은 상속 속성을 각각 전환하면 Chrome처럼 부모의 값이 바뀔 때마다 자식의 전환을 다시 시작한다. 중간값은 프레임의 간격에 따라 달라진다.
 - 문서 전체를 프레임마다 다시 계산한다. 요소가 많은 문서는 한 프레임 안에 끝나지 않을 수 있으며, 그러면 그리는 횟수가 줄고 걸리는 시간은 그대로다.
-- `transitionrun`, `transitionstart`, `transitionend`, `transitioncancel` 이벤트와 `@keyframes`, `animation`, `@starting-style`은 지원하지 않는다.
+- `@keyframes`와 `animation`, `@starting-style`, `getAnimations()`는 지원하지 않는다.
 
 [Chrome의 사례 77가지와 세 환경의 중간 화면](evidence/c24-transitions-2027-01-02/README.md)을 비교했다.
+
+### 전환의 이벤트
+
+2027-01-02 · C24.2 · [비교 기준](../../plan/c24-2-transition-events.md) · [앱에서 받기](../api/html-observations.md#전환의-시작과-끝) · [실행 근거](evidence/c24-transition-events-2027-01-02/README.md)
+
+전환의 단계가 바뀌면 그 요소에서 문서까지 `transitionrun`, `transitionstart`, `transitionend`, `transitioncancel`을 보낸다.
+
+- `StyleTransitions::take_events`가 직전에 게시한 화면과 이번 화면의 전환을 견줘 이벤트를 만든다. 게시하지 않은 계산은 이벤트도 버리고 다음 계산에서 다시 정한다.
+- 시각이 흘러 생긴 이벤트를 예정한 시각 순서로 먼저 보내고, 스타일이 바뀌어 생긴 취소와 시작을 그다음에 보낸다. 같으면 요소, `::before`, `::after`, 자손 순서이고 그다음은 속성 이름 순서다. Chrome은 함께 시작하거나 취소한 전환끼리의 순서를 정하지 않는다.
+- 프레임이 늦어 여러 단계가 한꺼번에 지나도 빠뜨리지 않는다. 지연 중에 끝날 시각까지 지났으면 `transitionstart`와 `transitionend`를 차례로 보낸다.
+- `propertyName`은 물리적인 개별 속성의 이름이다. `margin`을 바꾸면 네 방향의 이벤트가 따로 온다. `elapsedTime`은 지연을 뺀 초이며 마이크로초까지 남긴다.
+- 지웠거나 그리지 않게 된 요소의 전환은 취소한다. 문서에서 지운 요소의 이벤트는 분리된 나무 안에서만 올라간다.
+- `TransitionEvent`에 `animation`과 `pseudoTarget`은 없고, `webkitTransitionEnd`로 바꾸어 부르지 않는다.
 
 ### 방향이 섞인 글
 

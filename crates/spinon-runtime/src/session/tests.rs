@@ -136,6 +136,7 @@ struct FakeV8Runtime {
     node_callback: super::NodeCallback,
     text_callback: super::TextCallback,
     user_data: usize,
+    document: usize,
     terminated: AtomicBool,
     was_terminated: AtomicBool,
     timer: Mutex<Option<(Instant, String)>>,
@@ -152,7 +153,7 @@ pub extern "C" fn spinon_v8_runtime_new(
     _document_query_callback: crate::host::DocumentQueryCallback,
     _document_collect_callback: crate::host::DocumentCollectCallback,
     user_data: *mut c_void,
-    _document_user_data: *mut c_void,
+    document: *mut c_void,
 ) -> *mut super::SpinonV8Runtime {
     Box::into_raw(Box::new(FakeV8Runtime {
         button_document: Mutex::new(None),
@@ -160,6 +161,7 @@ pub extern "C" fn spinon_v8_runtime_new(
         node_callback,
         text_callback,
         user_data: user_data as usize,
+        document: document as usize,
         terminated: AtomicBool::new(false),
         was_terminated: AtomicBool::new(false),
         timer: Mutex::new(None),
@@ -207,6 +209,10 @@ pub extern "C" fn spinon_v8_runtime_eval(
     runtime.was_terminated.store(false, Ordering::Release);
     if source.starts_with(b"button:") {
         return button::eval_fixture(runtime, source);
+    }
+    if let Some(class) = source.strip_prefix(b"class:") {
+        frames::set_first_div_class(runtime.document, class);
+        return 0;
     }
     if source.starts_with(b"timer:") {
         let delay = if source == b"timer:later" {

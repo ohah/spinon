@@ -715,6 +715,7 @@ pub fn compute_runtime_root_html_text_paint_cascade_with_transitions(
         style_revision,
         Some(update),
     )?;
+    super::transitions::TransitionUpdate::finish(previous, &mut next);
     Ok((styles, next))
 }
 

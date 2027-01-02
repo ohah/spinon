@@ -558,6 +558,8 @@ C23.4는 [도형 비교 계획](../plan/c23-4-root-html-clip-path.md)에 따라 
 
 C24.1은 [전환 비교 계획](../plan/c24-1-root-html-transitions.md)에 따라 멈춰 놓은 Chrome의 전환에서 같은 시각의 계산값과 상자를 읽는다. 시작과 취소, 되돌리기를 같은 시각에 일으켜 비교하고, 가운데 값에서 멈춘 화면의 색을 두 앱과 대조한다.
 
+C24.2는 [전환 이벤트 비교 계획](../plan/c24-2-transition-events.md)에 따라 전환을 실제 시간으로 흘려보내며 Chrome이 보낸 이벤트의 순서와 내용을 기록한다. Chrome이 순서를 정하지 않는 경우는 전환마다 나누어 비교한다.
+
 R11은 [변환 실험의 사전 판정 기준](../plan/r11-css-build-path-verification.md)에 따라 Lightning CSS 1.33.0의 AST와 버전 1 JSON, Rust 소비자 좌표를 대조한다. 혼합 선언, 구문 오류, 경고, 쓰기 중단과 입력 경로 보호를 따로 확인한다.
 
 R12와 J01은 [JS 호환 비교 계획](../plan/r12-js-compat.md)에 따라 같은 React 카운터의 웹·모바일 번들, 작업 큐 선택과 Android·iOS의 내장 V8 기준선을 구분한다.

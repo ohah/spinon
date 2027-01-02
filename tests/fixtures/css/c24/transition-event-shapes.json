@@ -1,0 +1,22 @@
+[
+  "typeof TransitionEvent",
+  "TransitionEvent.name",
+  "TransitionEvent.length",
+  "Object.getPrototypeOf(TransitionEvent) === Event",
+  "Object.prototype.toString.call(new TransitionEvent(\"a\"))",
+  "Object.keys(Object.getOwnPropertyDescriptors(TransitionEvent.prototype)).sort().join()",
+  "Object.keys(TransitionEvent.prototype).join()",
+  "(e => [e.type, e.propertyName, e.elapsedTime, e.pseudoElement, e.bubbles, e.cancelable, e.composed, e.isTrusted].join())(new TransitionEvent(\"a\"))",
+  "(e => [e.propertyName, e.elapsedTime, e.pseudoElement, e.bubbles].join())(new TransitionEvent(\"a\", {propertyName: 1, elapsedTime: \"2.5\", pseudoElement: null, bubbles: true}))",
+  "new TransitionEvent(\"a\", null).elapsedTime",
+  "new TransitionEvent(\"a\", {elapsedTime: undefined}).elapsedTime",
+  "new TransitionEvent(\"a\", {elapsedTime: Infinity})",
+  "new TransitionEvent(\"a\", {elapsedTime: NaN})",
+  "new TransitionEvent()",
+  "TransitionEvent(\"a\")",
+  "new TransitionEvent(\"a\", 1)",
+  "TransitionEvent.prototype.propertyName",
+  "(e => { e.propertyName = \"x\"; return e.propertyName; })(new TransitionEvent(\"a\", {propertyName: \"width\"}))",
+  "(log => { new TransitionEvent(\"a\", {get pseudoElement() { log.push(\"pseudo\"); }, get elapsedTime() { log.push(\"time\"); }, get propertyName() { log.push(\"name\"); }, get bubbles() { log.push(\"bubbles\"); }}); return log.join(); })([])",
+  "(() => { const target = new EventTarget(); let got; target.addEventListener(\"transitionend\", e => { got = [e.propertyName, e.isTrusted, e.target === target].join(); }); target.dispatchEvent(new TransitionEvent(\"transitionend\", {propertyName: \"top\"})); return got; })()"
+]

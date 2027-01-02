@@ -249,6 +249,7 @@ fn pending_requests_keep_the_earliest_contiguous_baseline_and_reject_gaps() {
         graph_font: Arc::default(),
         graph_png: Arc::default(),
         state: Mutex::new(State::new()),
+        unsent_events: Default::default(),
         wake: Condvar::new(),
         #[cfg(feature = "c12-4-worker-stack-residency-test")]
         worker_stack: Mutex::new(None),

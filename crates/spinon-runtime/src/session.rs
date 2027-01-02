@@ -49,6 +49,7 @@ pub struct EditorSelectionContext {
 mod settings;
 mod shutdown;
 mod trace;
+mod transition_events;
 mod ua_cascade;
 pub(crate) use ua_cascade::{DomLayoutReader, style_type_is_css};
 

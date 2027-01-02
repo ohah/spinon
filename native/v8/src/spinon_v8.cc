@@ -130,6 +130,7 @@ struct SpinonV8Runtime {
   v8::Global<v8::Function> install_dom_events;
   v8::Global<v8::Function> install_dom_addresses;
   v8::Global<v8::Function> activate_control;
+  v8::Global<v8::Function> send_transition;
   SpinonNodeCallback node_callback = nullptr;
   SpinonTextCallback text_callback = nullptr;
   SpinonDocumentCommitCallback document_commit_callback = nullptr;
@@ -1418,6 +1419,7 @@ extern "C" void spinon_v8_runtime_free(SpinonV8Runtime *runtime) {
     runtime->install_dom_events.Reset();
     runtime->install_dom_addresses.Reset();
     runtime->activate_control.Reset();
+    runtime->send_transition.Reset();
     runtime->waiting_modules.clear();
     runtime->modules.clear();
     runtime->context.Reset();

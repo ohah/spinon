@@ -373,3 +373,20 @@ test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에�
   ]);
   assert.ok(batches.slice(1).every(ops=>ops.length===1));
 });
+
+test('템플릿의 전환 처리기를 모든 요소에서 받고 웹에서 불리지 않는 이름은 거부한다',async()=>{
+  const {root,dispatch,batches}=fixture();
+  const seen=[],open=ref(true);
+  // @transitionend는 onTransitionend로 컴파일된다.
+  root.mount({render:()=>h('div',{onTransitionrun:e=>seen.push(e.type)},
+    open.value?h('p',{onTransitionend:e=>{seen.push(e.propertyName);open.value=false;}},'알림'):null)});
+  assert.deepEqual(root.inspect().targets,[]);
+  dispatch(1,undefined,undefined,{type:'transitionrun'});
+  dispatch(2,undefined,undefined,{type:'transitionend',propertyName:'opacity'});
+  await root.flush();
+  assert.deepEqual(batches[1],[{type:'remove',parent:1,node:2}]);
+  dispatch(2,undefined,undefined,{type:'transitionend',propertyName:'opacity'});
+  assert.deepEqual(seen,['transitionrun','opacity']);
+  const other=fixture();
+  assert.throws(()=>other.root.mount({render:()=>h('div',{onTransitionEnd(){}})}),/Vue 속성/);
+});

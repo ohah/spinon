@@ -1,6 +1,11 @@
 import { createRenderer } from 'svelte/renderer';
 import { attributes, insert, remove } from '@spinon/renderer';
 
+const transitions = new Map(['Run','Start','End','Cancel']
+  .map(phase => ['transition' + phase.toLowerCase(),'onTransition' + phase]));
+const handlerNames = new Set(['children','className','onChange','onClick','onFocus','onBlur','onViewportChange',
+  ...transitions.values()]);
+
 function node(kind, type, text) {
   return {kind, type, text, parent:null, children:[], props:Object.create(null), listeners:new Map()};
 }
@@ -49,7 +54,7 @@ export function project(node) {
   if (node.kind === 'fragment') return {children};
   const props = Object.create(null);
   for (const [key,value] of Object.entries(node.props)) {
-    if (['children','className','onChange','onClick','onFocus','onBlur','onViewportChange'].includes(key)) {
+    if (handlerNames.has(key)) {
       throw new TypeError('지원하지 않는 Svelte 속성 ' + key);
     }
     if (key === 'style') {
@@ -67,6 +72,7 @@ export function project(node) {
   if (node.listeners.has('blur')) props.onBlur = listener(node,'blur');
   if (node.listeners.has('input')) props.onChange = listener(node,'input');
   if (node.listeners.has('click')) props.onClick = listener(node,'click');
+  for (const [type,name] of transitions) if (node.listeners.has(type)) props[name] = listener(node,type);
   return {type:node.type, children, ...attributes(node.type, props)};
 }
 
@@ -96,7 +102,8 @@ export default createRenderer({
   remove:detach,
   addEventListener(item,type,handler,options) {
     if (typeof handler !== 'function' || options?.capture || options?.once ||
-        !(type === 'click' && ['a','button'].includes(item.type) || ['input','focus','blur'].includes(type) && item.type === 'input')) {
+        !(type === 'click' && ['a','button'].includes(item.type) || ['input','focus','blur'].includes(type) && item.type === 'input' ||
+          transitions.has(type))) {
       throw new TypeError('지원하지 않는 이벤트 ' + item.type + '.' + type);
     }
     if (!item.listeners.has(type)) item.listeners.set(type,new Set());

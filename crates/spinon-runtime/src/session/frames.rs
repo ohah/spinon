@@ -1,6 +1,6 @@
 use super::actor::wake_document;
 use super::scheduler::TaskScheduler;
-use super::ua_cascade::TransitionFrame;
+use super::ua_cascade::{TransitionFrame, TransitionWork};
 use super::{
     ERR_ARGUMENT, ERR_CLOSED, ERR_QUEUE_FULL, OK, RuntimeCssProfile, RuntimeSession, lock,
 };
@@ -49,6 +49,8 @@ pub(super) struct FrameSource {
     submitted: bool,
     /// 그린 장면에 진행 중인 전환이 있습니다. JS를 부르지 않고 스타일만 다시 계산합니다.
     animating: bool,
+    /// 그린 장면까지 생긴 전환 이벤트를 문서에 보내야 합니다.
+    has_events: bool,
     notified: bool,
     wake: Option<FrameWake>,
     pending: Option<PendingFrame>,
@@ -58,7 +60,7 @@ impl FrameSource {
     // 알림은 잠금을 놓은 뒤 호출한다. 전달 중 세대가 바뀌면 호스트가 무시한다.
     fn notification(&mut self) -> Option<(FrameWake, u64)> {
         if !self.active
-            || !(self.requested || self.submitted || self.animating)
+            || !(self.needs_script() || self.animating)
             || self.notified
             || self.pending.is_some()
         {
@@ -67,6 +69,11 @@ impl FrameSource {
         let wake = self.wake.clone()?;
         self.notified = true;
         Some((wake, self.epoch))
+    }
+
+    /// 프레임 신호를 JS에 전달해야 하는지 여부입니다.
+    fn needs_script(&self) -> bool {
+        self.requested || self.submitted || self.has_events
     }
 
     pub(super) fn ready_at(&self) -> Option<Instant> {
@@ -78,6 +85,7 @@ impl FrameSource {
         self.notified = false;
         self.requested = false;
         self.submitted = false;
+        self.has_events = false;
         Some(pending.pulse)
     }
 
@@ -111,7 +119,7 @@ impl FrameSource {
         }
         self.signals.accepted = self.signals.accepted.saturating_add(1);
         self.last_id = id;
-        if self.animating && !self.requested && !self.submitted && self.pending.is_none() {
+        if self.animating && !self.needs_script() && self.pending.is_none() {
             // 전환만 기다린 신호는 JS 대기열에 넣지 않는다.
             self.notified = false;
             return OK;
@@ -152,9 +160,13 @@ impl TaskScheduler {
 }
 
 impl RuntimeSession {
-    /// 장면과 렌더러 잠금을 해제한 뒤 호출한다. 관찰 대상이나 진행 중인 전환이 있을 때만 한 번 요청한다.
+    /// 장면과 렌더러 잠금을 해제한 뒤 호출한다. 관찰 대상이나 진행 중인 전환, 보낼 전환 이벤트가 있을 때만 한 번
+    /// 요청한다.
     pub fn notify_layout_submitted(&self) {
-        let animating = self.ua_cascade.handle().has_transitions();
+        let TransitionWork {
+            is_animating,
+            has_events,
+        } = self.ua_cascade.handle().transition_work();
         let notify = {
             let mut state = lock(&self.scheduler.state);
             if state.stopped {
@@ -163,9 +175,10 @@ impl RuntimeSession {
             let Some(source) = state.frames.as_mut() else {
                 return;
             };
-            source.animating = animating;
+            source.animating = is_animating;
+            source.has_events |= has_events;
             source.submitted |= source.observing;
-            if !source.observing && !animating {
+            if !source.observing && !is_animating && !source.has_events {
                 return;
             }
             source.notification()

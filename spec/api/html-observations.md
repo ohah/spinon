@@ -161,6 +161,29 @@ clicks // [false]
 
 모바일에서 이 메서드는 플랫폼이 승인하는 버튼과 내부 링크의 프레임워크 처리기를 실행하지 않는다. React의 onClick이나 Vue·Svelte의 클릭 처리기가 필요하면 공통 동작을 함수로 분리해 명시적으로 호출한다. 웹은 각 브라우저와 프레임워크의 이벤트 경로를 따른다. 모바일에서 키보드 포커스, 체크 상태 변경, 폼 제출, 외부 이동 같은 기본 동작은 이 호출에 연결하지 않는다.
 
+## 전환의 시작과 끝
+
+2027-01-02 · 내부 0.1.0-draft · [동작 계약](../internal/0081-c04-12-root-html-default-runtime.md#전환의-이벤트) · [Chrome과 모바일 비교](../internal/evidence/c24-transition-events-2027-01-02/README.md)
+
+닫히는 모습을 모두 보여준 뒤에 요소를 지우려면 `transitionend`를 기다린다.
+
+```jsx
+<div className={closing ? "toast closing" : "toast"}
+  onTransitionEnd={event => event.propertyName === "opacity" && remove()}>저장했습니다</div>
+```
+
+| 이벤트 | 오는 때 | elapsedTime |
+| --- | --- | --- |
+| transitionrun | 전환이 생겼을 때. 지연이 남았어도 온다 | 0, 음수 지연이면 이미 지난 시간 |
+| transitionstart | 지연이 끝나 값이 바뀌기 시작할 때 | transitionrun과 같다 |
+| transitionend | 끝 값에 닿았을 때 | 전환 시간 |
+| transitioncancel | 되돌리거나 숨기거나 지웠을 때 | 취소할 때까지 지난 시간 |
+
+- 속성마다 따로 온다. 여러 속성을 함께 바꾸면 `propertyName`으로 하나를 고른다. `margin` 같은 줄임 속성은 `margin-top`처럼 나뉜 이름으로 온다.
+- React는 `onTransitionRun`, `onTransitionStart`, `onTransitionEnd`, `onTransitionCancel`, Vue는 `@transitionend`, Svelte는 `ontransitionend`처럼 받는다. 자식에서 난 이벤트도 부모의 처리기에 오므로 `event.target`을 확인한다. 모바일의 처리기에는 원래 TransitionEvent가 온다.
+- 도중에 취소하면 `transitionend`는 오지 않는다. 전환 시간이 0이거나 값이 그대로여도 오지 않는다. 지우는 일을 반드시 해야 하면 `transitioncancel`이나 시간 제한을 함께 쓴다.
+- `::before`와 `::after`의 전환은 그것을 가진 요소에서 나고 `pseudoElement`로 구별한다.
+
 ## 터치와 활성 표시
 
 `0.1.0-draft` · [모바일 탭의 처리 순서](../internal/0143-dom-events.md#터치로-활성화한-경로) · [플랫폼 비교](../internal/evidence/c20-tap-state-2026-12-30/README.md)
@@ -699,7 +722,7 @@ iOS에서 inputMode를 search로 설정하면 기본적으로 이동 키가 있�
 </button>
 ```
 
-[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href·rel은 문자열이다. disabled와 [한 줄 입력의 required](#필수-입력과-선택-입력)는 불리언이다. button과 a의 onClick은 [모바일 화면에서 승인한 클릭](../internal/0144-button-click.md#내부-링크와-처리기-인자)의 Event를 받는다. 숫자 ID만 전달한 경우 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
+[사용자 데이터](../internal/0158-dom-dataset.md)는 data-로 시작하는 소문자 속성 이름과 문자열을 쓴다. 내부 기능의 예약 이름은 제외한다. 모바일의 공통 id·className·aria-label과 예제의 type·value·placeholder·src·alt·href·rel은 문자열이다. disabled와 [한 줄 입력의 required](#필수-입력과-선택-입력)는 불리언이다. button과 a의 onClick은 [모바일 화면에서 승인한 클릭](../internal/0144-button-click.md#내부-링크와-처리기-인자)의 Event를 받는다. 숫자 ID만 전달한 경우 인자 없이 호출한다. input의 onChange는 target과 currentTarget에서 같은 문자열 value를 읽는다. [전환 처리기](#전환의-시작과-끝)는 모든 요소에서 받는다. 웹의 이벤트 객체 전체를 모바일에 제공하지 않는다. 상태 변경 뒤 새 문서가 확정돼야 새 처리기를 사용한다. 비활성 또는 제거한 대상은 호출하지 않는다.
 
 모바일에서 허용하지 않은 이름·값 형식, input·img의 자식, 잘못된 처리기는 TypeError로 보고한다. 렌더러 검증이나 문서 확정이 실패한 루트는 새로 시작한다. [구현](../../packages/react/src/document.mjs) · [오류와 수명 검사](../../packages/react/test/document.test.mjs) · [재실행 명령](../internal/evidence/x16-html-matrix-2026-12-28/README.md#재현)
 

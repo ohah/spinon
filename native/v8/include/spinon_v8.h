@@ -142,7 +142,20 @@ int32_t spinon_v8_runtime_run_timer(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_enable_frames(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_has_frames(SpinonV8Runtime *runtime);
 int32_t spinon_v8_runtime_observes_layout(SpinonV8Runtime *runtime);
-int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us);
+/* 전환 이벤트 하나. kind는 run 0, start 1, end 2, cancel 3이고 place는 요소 0, ::before 1, ::after 2입니다.
+   property는 UTF-8이며 호출이 끝날 때까지만 유효합니다. elapsed는 초 단위입니다. */
+typedef struct SpinonTransitionEvent {
+  const char *property;
+  size_t property_length;
+  double elapsed;
+  int32_t node;
+  uint8_t kind;
+  uint8_t place;
+} SpinonTransitionEvent;
+// 전환 이벤트를 먼저 차례대로 보낸 뒤 프레임 콜백과 관찰을 실행한다.
+int32_t spinon_v8_runtime_run_frame(SpinonV8Runtime *runtime, uint64_t age_us,
+                                    const SpinonTransitionEvent *transitions,
+                                    size_t transition_count);
 // 세션 소유자만 호출한다. 미수집 정보가 없으면 NULL이다.
 // 반환 포인터는 다음 회수 또는 런타임 해제 전까지만 유효하다.
 const char *spinon_v8_runtime_take_diagnostics(SpinonV8Runtime *runtime);

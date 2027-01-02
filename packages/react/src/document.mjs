@@ -74,7 +74,10 @@ function createRoot(host, id, refresh = false, sourceAttribute = null) {
     const handler = publisher.handlers.get(id);
     if (!handler) return;
     const { click, change } = handler;
-    if (event?.type === 'focus' || event?.type === 'blur') {
+    if (event?.type?.startsWith('transition')) {
+      const receive = handler.transitions?.get(event.type);
+      if (receive) renderer.flushSyncFromReconciler(() => receive(event));
+    } else if (event?.type === 'focus' || event?.type === 'blur') {
       const receive = handler[event.type];
       if (receive) renderer.flushSyncFromReconciler(() => receive(event));
     } else if (value === undefined && click) {

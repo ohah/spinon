@@ -14,6 +14,7 @@ const variants = {
     let status=$state('초기');
     onMount(()=>{read();status='준비';});
   </script><a id="visit" href="/" onclick={receive}>{status}</a>`,
+  transition:'<script>let {receive}=$props();let open=$state(true);</script><div ontransitionrun={receive}>{#if open}<p ontransitionend={e=>{receive(e);open=false}}>알림</p>{/if}</div>',
   click:'<script>let {receive}=$props();</script><a href="/" onclick={receive}>링크</a>',
   names:'<script>let key=$state("가");export function change(v){key=v}</script><div><button name={key}>단추</button><input name={key}/></div>',
   requiredStatic:'<input required/>',
@@ -439,4 +440,20 @@ test('링크의 관계 문자열을 원문 그대로 보내고 같은 노드에�
     [{type:'removeAttribute',node:id,name:'rel'}],
   ]);
   assert.ok(batches.slice(1).every(ops=>ops.length===1));
+});
+
+test('전환 처리기를 모든 요소에서 받고 끝난 알림을 지운다',async()=>{
+  const {root,dispatch,batches}=fixture();
+  const seen=[];
+  root.mount(examples.transition,{receive:e=>seen.push(e.type)});
+  await root.flush();
+  assert.deepEqual(root.inspect().targets,[]);
+  const id=name=>batches[0].find(op=>op.type==='createElement'&&op.name===name).id;
+  dispatch(id('div'),undefined,undefined,{type:'transitionrun'});
+  dispatch(id('p'),undefined,undefined,{type:'transitionend'});
+  await root.flush();
+  assert.ok(batches.at(-1).some(op=>op.type==='remove'&&op.node===id('p')));
+  dispatch(id('p'),undefined,undefined,{type:'transitionend'});
+  assert.deepEqual(seen,['transitionrun','transitionend']);
+  await root.unmount();
 });

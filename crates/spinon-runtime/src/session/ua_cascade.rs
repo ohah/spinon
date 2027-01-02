@@ -1,6 +1,8 @@
 use spinon_core::{EnvironmentRevision, HostDocumentSnapshot, StyleRevision};
 use spinon_image::{GraphPngSources, InlinePngCache};
-use spinon_style::{CascadeDiagnostic, ComputedStyleSnapshot, CssMediaEnvironment, CssViewport};
+use spinon_style::{
+    CascadeDiagnostic, ComputedStyleSnapshot, CssMediaEnvironment, CssViewport, TransitionEvent,
+};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread::{self, JoinHandle};
@@ -47,7 +49,7 @@ mod registered_properties_tests;
 mod runtime_layout;
 mod text_engine;
 mod transitions;
-pub(super) use transitions::TransitionFrame;
+pub(super) use transitions::{TransitionFrame, TransitionWork};
 #[cfg(feature = "c12-4-worker-stack-residency-test")]
 mod worker_stack_probe;
 use cache::RuntimeCalculationCacheEntry;
@@ -207,6 +209,9 @@ struct State {
     /// 문서와 환경이 마지막으로 바뀐 요청의 스타일 번호입니다. 그 뒤의 번호는 전환의 시각만 다릅니다.
     first_sample: StyleRevision,
     earlier: Option<transitions::EarlierSample>,
+    /// 작업 스레드가 잠금을 놓고 다음 요청을 기다리는 중입니다.
+    #[cfg(test)]
+    is_worker_waiting: bool,
 }
 
 impl State {
@@ -230,6 +235,8 @@ impl State {
             next_change: None,
             first_sample: StyleRevision::INITIAL,
             earlier: None,
+            #[cfg(test)]
+            is_worker_waiting: false,
         }
     }
 }
@@ -248,6 +255,8 @@ struct Shared {
     graph_font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
     graph_png: Arc<std::sync::OnceLock<GraphPngSources>>,
     state: Mutex<State>,
+    /// JS가 이벤트를 꺼내는 동안 프레임의 계산 요청이 막히지 않도록 `state`와 따로 잠급니다.
+    unsent_events: Mutex<transitions::UnsentEvents>,
     wake: Condvar,
     #[cfg(feature = "c12-4-worker-stack-residency-test")]
     worker_stack: Mutex<Option<Result<worker_stack_probe::WorkerStackBounds, String>>>,
@@ -379,6 +388,7 @@ impl RuntimeUaCascadeCoordinator {
             graph_font: Arc::default(),
             graph_png: Arc::default(),
             state: Mutex::new(State::new()),
+            unsent_events: Default::default(),
             wake: Condvar::new(),
             #[cfg(feature = "c12-4-worker-stack-residency-test")]
             worker_stack: Mutex::new(None),
@@ -695,10 +705,18 @@ fn worker_loop(
         let (mut request, sample_time) = {
             let mut state = lock(&shared.state);
             while state.pending.is_none() && !state.closing {
+                #[cfg(test)]
+                {
+                    state.is_worker_waiting = true;
+                }
                 state = shared
                     .wake
                     .wait(state)
                     .unwrap_or_else(PoisonError::into_inner);
+            }
+            #[cfg(test)]
+            {
+                state.is_worker_waiting = false;
             }
             if state.closing {
                 return;
@@ -730,6 +748,7 @@ fn worker_loop(
                 &shared,
                 &request,
                 Ok(calculation),
+                Vec::new(),
                 true,
                 &mut cache,
                 &mut style_cache,
@@ -748,6 +767,7 @@ fn worker_loop(
                     &shared,
                     &request,
                     computed,
+                    resources.transitions.take_events(),
                     false,
                     &mut cache,
                     &mut style_cache,
@@ -770,6 +790,7 @@ fn publish_result(
     shared: &Shared,
     request: &WorkRequest,
     computed: Result<RuntimeCalculation, String>,
+    events: Vec<TransitionEvent>,
     cache_hit: bool,
     cache: &mut Option<RuntimeCalculationCacheEntry>,
     style_cache: &mut Option<RuntimeStyleCacheEntry>,
@@ -786,6 +807,9 @@ fn publish_result(
     });
     let next_change = computed.as_ref().ok().and_then(|value| value.next_change);
     state.next_change = next_change.filter(|_| published);
+    if published {
+        lock(&shared.unsent_events).add(key.generation, events);
+    }
     match computed {
         Ok(calculation) => {
             let cascade_error = calculation.cascade_error.clone();

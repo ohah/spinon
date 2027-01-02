@@ -1,6 +1,10 @@
 import { createRenderer, nextTick, queuePostFlushCb } from '@vue/runtime-core';
 import { appId, attributes, createPublisher, insert, remove } from '@spinon/renderer';
 
+// 템플릿의 @transitionend는 onTransitionend로 온다. 웹의 Vue처럼 다른 대소문자는 이 이벤트로 보지 않는다.
+const transitions = new Map(['Run', 'Start', 'End', 'Cancel']
+  .map(phase => ['onTransition' + phase.toLowerCase(), 'onTransition' + phase]));
+
 // Vue의 주석과 Fragment 경계는 이동 기준으로만 보관한다.
 function visible(node) {
   const children = node.children.filter(child =>
@@ -11,7 +15,8 @@ function visible(node) {
       if (key === 'class') props.className = value;
       else if ((key === 'disabled' || key === 'readonly' || key === 'required') && value === '') props[key] = true;
       else if (key === 'onInput' && node.type === 'input') props.onChange = value;
-      else if (key === 'className' || key === 'onChange' || key === 'children') {
+      else if (transitions.has(key)) props[transitions.get(key)] = value;
+      else if (key === 'className' || key.startsWith('onTransition') || key === 'onChange' || key === 'children') {
         throw new TypeError('지원하지 않는 Vue 속성 ' + key);
       } else props[key] = value;
     }
@@ -82,7 +87,9 @@ function createRoot(host, id) {
       return;
     }
     const handler = handlers.get(id);
-    if (event?.type === 'focus' || event?.type === 'blur') {
+    if (event?.type?.startsWith('transition')) {
+      handler?.transitions?.get(event.type)?.(event);
+    } else if (event?.type === 'focus' || event?.type === 'blur') {
       handler?.[event.type]?.(event);
     } else if (value === undefined && handler?.click) {
       if (event === undefined) handler.click();

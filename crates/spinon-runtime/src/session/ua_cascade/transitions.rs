@@ -9,7 +9,8 @@ use super::{
 };
 use spinon_core::{HostDocumentSnapshot, StyleRevision};
 use spinon_render::RuntimeRenderKey;
-use spinon_style::StyleTransitions;
+use spinon_style::{StyleTransitions, TransitionEvent};
+use std::mem;
 use std::sync::Arc;
 #[cfg(test)]
 use std::sync::Mutex;
@@ -78,6 +79,11 @@ impl TransitionHistory {
         self.next.as_ref().and_then(StyleTransitions::next_change)
     }
 
+    /// 계산한 화면에서 생긴 이벤트입니다. 화면을 게시하지 않으면 버리고, 다음 계산에서 다시 정합니다.
+    pub(super) fn take_events(&mut self) -> Vec<TransitionEvent> {
+        (self.next.as_mut()).map_or_else(Vec::new, StyleTransitions::take_events)
+    }
+
     /// 계산한 화면을 게시했으면 다음 계산의 기준으로 삼고, 아니면 버립니다.
     pub(super) fn finish(&mut self, published: bool) {
         let next = self.next.take();
@@ -85,6 +91,41 @@ impl TransitionHistory {
             self.shown = next;
         }
     }
+}
+
+/// 앞선 화면의 이벤트를 이만큼 보내지 못했으면 버립니다. 앱이 멈춘 동안 타이머가 전환을 계속 시작해도 메모리가 늘지
+/// 않습니다.
+pub(super) const MAX_UNSENT_EVENTS: usize = 65_536;
+
+/// 게시한 화면에서 생겼지만 아직 문서에 보내지 않은 이벤트입니다.
+#[derive(Default)]
+pub(super) struct UnsentEvents {
+    /// 프레임을 받지 않는 세션은 보낼 때가 없어 모으지 않습니다.
+    pub(super) is_enabled: bool,
+    generation: u64,
+    pub(super) events: Vec<TransitionEvent>,
+}
+
+impl UnsentEvents {
+    pub(super) fn add(&mut self, generation: u64, events: Vec<TransitionEvent>) {
+        if !self.is_enabled || events.is_empty() {
+            return;
+        }
+        if self.generation != generation || self.events.len() > MAX_UNSENT_EVENTS {
+            self.events.clear();
+        }
+        self.generation = generation;
+        self.events.extend(events);
+    }
+}
+
+/// 장면을 제출한 뒤 다음 프레임이 필요한 까닭입니다.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(in crate::session) struct TransitionWork {
+    /// 진행 중인 전환이 있습니다.
+    pub(in crate::session) is_animating: bool,
+    /// 문서에 보낼 이벤트가 있습니다.
+    pub(in crate::session) has_events: bool,
 }
 
 /// 전환의 직전 시각에 게시한 결과입니다.
@@ -141,8 +182,33 @@ impl RuntimeUaCascadeHandle {
                 .is_some_and(|request| request.style_revision == key.style_revision())
     }
 
-    pub(in crate::session) fn has_transitions(&self) -> bool {
-        super::lock(&self.shared.state).next_change.is_some()
+    pub(in crate::session) fn transition_work(&self) -> TransitionWork {
+        // 게시한 쪽은 두 값을 함께 바꾼다. 상태를 먼저 읽으면 그 장면의 이벤트를 빠뜨리지 않는다.
+        let is_animating = super::lock(&self.shared.state).next_change.is_some();
+        let has_events = !super::lock(&self.shared.unsent_events).events.is_empty();
+        TransitionWork {
+            is_animating,
+            has_events,
+        }
+    }
+
+    /// 프레임마다 이벤트를 꺼내 가는 세션에서만 켭니다.
+    pub(in crate::session) fn enable_transition_events(&self) {
+        super::lock(&self.shared.unsent_events).is_enabled = true;
+    }
+
+    /// 모은 이벤트를 꺼냅니다. `generation`의 문서에서 생긴 것이 아니면 버립니다.
+    pub(in crate::session) fn take_transition_events(
+        &self,
+        generation: u64,
+    ) -> Vec<TransitionEvent> {
+        let mut unsent = super::lock(&self.shared.unsent_events);
+        let events = mem::take(&mut unsent.events);
+        if unsent.generation == generation {
+            events
+        } else {
+            Vec::new()
+        }
     }
 
     /// `age` 전에 시작한 프레임의 값으로 다시 계산하도록 요청합니다. 잠금을 기다리지 않습니다.
@@ -174,8 +240,20 @@ impl RuntimeUaCascadeHandle {
         TransitionFrame::Requested
     }
 
+    /// 시계를 `time`에 멈춥니다. 앞선 계산을 마친 작업 스레드가 잠금을 놓을 때까지 기다리므로, 이어서 보낸 프레임은
+    /// 잠금이 겹쳐 다음 프레임으로 밀리지 않습니다.
     #[cfg(test)]
     pub(in crate::session) fn fix_clock(&self, time: f64) {
+        let started = Instant::now();
+        loop {
+            let state = super::lock(&self.shared.state);
+            if state.pending.is_none() && state.is_worker_waiting {
+                break;
+            }
+            drop(state);
+            assert!(started.elapsed() < Duration::from_secs(8));
+            std::thread::yield_now();
+        }
         *super::lock(&self.shared.clock.fixed) = Some(time);
     }
 }

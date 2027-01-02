@@ -29,8 +29,9 @@ frame_signals=session::frames::tests::frame_signal_counts_survive_epoch_changes_
 frame_worker=session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position
 transition=session::ua_cascade::partial_layout_tests::transitions::transitions_match_chrome_at_the_same_time
 transition_scene=session::ua_cascade::partial_layout_tests::transitions::scenes_of_one_transition_keep_their_document_and_layout
+transition_event=session::ua_cascade::partial_layout_tests::transitions::events::events_match_chrome
 transition_frame=session::tests::frames::a_transition_recomputes_styles_once_per_submitted_scene
-if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$validity" "$custom" "$edited" "$url" "$url_layout" "$email_layout" "$tap" "$expiry" "$exception" session::frames::tests:: "$frame_worker" "$transition" "$transition_scene" "$transition_frame"); then
+if output=$(cargo test --locked -p spinon-runtime --lib -- --format pretty host::document:: "$focus" "$position" "$required" "$validity" "$custom" "$edited" "$url" "$url_layout" "$email_layout" "$tap" "$expiry" "$exception" session::frames::tests:: "$frame_worker" "$transition" "$transition_scene" "$transition_event" "$transition_frame"); then
     printf '%s\n' "$output"
 else
     status=$?
@@ -85,7 +86,7 @@ for test_name in "$frame_order" "$frame_timer" "$frame_epoch" "$frame_full" "$fr
         exit 1
     fi
 done
-for test_name in "$transition" "$transition_scene" "$transition_frame"; do
+for test_name in "$transition" "$transition_scene" "$transition_event" "$transition_frame"; do
     if ! printf '%s\n' "$output" | grep -Fx "test $test_name ... ok" >/dev/null; then
         printf '전환 검사 기록이 없습니다. %s\n' "$test_name" >&2
         exit 1

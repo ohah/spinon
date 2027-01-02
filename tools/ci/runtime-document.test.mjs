@@ -39,6 +39,7 @@ const frames = [
 const transitions = [
   'session::ua_cascade::partial_layout_tests::transitions::transitions_match_chrome_at_the_same_time',
   'session::ua_cascade::partial_layout_tests::transitions::scenes_of_one_transition_keep_their_document_and_layout',
+  'session::ua_cascade::partial_layout_tests::transitions::events::events_match_chrome',
   'session::tests::frames::a_transition_recomputes_styles_once_per_submitted_scene',
 ];
 const passed = [focus, position, required, validity, ...touch, ...frames, custom, edited, kind, url, urlState, urlLayout, emailState, emailLayout, emailUnits, emailMultiple, inputMode, inputCost, ...transitions].map(name => '\ntest ' + name + ' ... ok');

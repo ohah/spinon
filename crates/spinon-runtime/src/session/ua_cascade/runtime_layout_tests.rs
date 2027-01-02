@@ -337,6 +337,7 @@ fn stale_completion_cannot_replace_a_newer_requested_key() {
         graph_font: Arc::default(),
         graph_png: Arc::default(),
         state: Mutex::new(State::new()),
+        unsent_events: Default::default(),
         wake: Condvar::new(),
         #[cfg(feature = "c12-4-worker-stack-residency-test")]
         worker_stack: Mutex::new(None),
@@ -396,6 +397,7 @@ fn stale_completion_cannot_replace_a_newer_requested_key() {
             layout_diagnostics: Vec::new(),
             next_change: None,
         }),
+        Vec::new(),
         false,
         &mut cache,
         &mut None,

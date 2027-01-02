@@ -158,6 +158,8 @@ R"SPINONJS(
         }
         if (next && activeInput() === to) send(to, next, old, 'focus', 'focusin');
       },
+      element: wrap,
+      key: node => nodeIds.get(node) ?? 0,
       activationTarget(id) {
         const name = read(query.nodeInfo, id).text;
         if (name !== "BUTTON" && name !== "A") return null;

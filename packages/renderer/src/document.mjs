@@ -4,6 +4,10 @@ const fields = new Map([
   ['img', ['src', 'alt', 'width', 'height']], ['p', ['dir']], ['a', ['href', 'rel']], ['ul', []], ['li', []],
 ]);
 
+// 전환 이벤트는 올라오면서 조상의 처리기에도 전달되므로 모든 요소에서 받는다.
+const transitionEvents = new Map(['Run', 'Start', 'End', 'Cancel']
+  .map(phase => ['onTransition' + phase, 'transition' + phase.toLowerCase()]));
+
 // 문법을 제한해 변수 값이 다른 선언을 만들지 못하도록 한다. 계산은 Stylo가 맡는다.
 const variableName = /^--[A-Za-z_][A-Za-z0-9_-]{0,62}$/;
 const reserved = /^--(?:ebkit-|xt-decoration-skip-ink$|shyph$)/i;
@@ -56,6 +60,7 @@ export function attributes(type, props, sourceAttribute) {
   let blur = null;
   let readOnly;
   let viewport = null;
+  let transitions = null;
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children') continue;
     if (key === sourceAttribute && typeof value === 'string' && /^[1-9]\d{0,14}$/.test(value)) {
@@ -83,6 +88,12 @@ export function attributes(type, props, sourceAttribute) {
         viewport = value;
         attrs.set('data-spinon-viewport', '');
       }
+      continue;
+    }
+    if (transitionEvents.has(key)) {
+      if (value == null) continue;
+      if (typeof value !== 'function') throw new TypeError(key + '는 함수여야 합니다');
+      (transitions ??= new Map()).set(transitionEvents.get(key), value);
       continue;
     }
     if (key === 'style') {
@@ -168,7 +179,7 @@ export function attributes(type, props, sourceAttribute) {
   }
   const disabled = attrs.has('disabled');
   return {
-    attrs, viewport, click: disabled ? null : click, change: readOnly || disabled ? null : change,
+    attrs, viewport, transitions, click: disabled ? null : click, change: readOnly || disabled ? null : change,
     focus: disabled ? null : focus, blur: disabled ? null : blur,
   };
 }
@@ -199,7 +210,7 @@ function prepare(container, previous, allocate, project) {
   let localPages = 0;
   function visit(instance) {
     const old = previous.get(instance);
-    const { type, text, attrs, click, change, focus, blur, viewport, children } =
+    const { type, text, attrs, click, change, focus, blur, viewport, transitions, children } =
       instance === container ? { ...instance, children: roots } : project(instance);
     const id = instance === container ? container.id : old?.id ?? allocate();
     next.set(instance, { id, text, attrs, children: children.slice() });
@@ -218,8 +229,8 @@ function prepare(container, previous, allocate, project) {
     for (const [name, value] of attrs) {
       if (old?.attrs.get(name) !== value) ops.push({ type: 'setAttribute', node: id, name, value });
     }
-    if (click || change || focus || blur || viewport) {
-      handlers.set(id, {click, change, focus, blur, viewport});
+    if (click || change || focus || blur || viewport || transitions) {
+      handlers.set(id, {click, change, focus, blur, viewport, transitions});
     }
     const retained = new Set(children);
     const order = [];
@@ -290,6 +301,9 @@ export function createPublisher(host, id, project = node => node) {
     check() { if (error) throw error; },
     get failed() { return !!error; },
     get handlers() { return handlers; },
-    inspect: () => ({ commits, revision: revision?.slice(), targets: [...handlers.keys()].filter(id => !handlers.get(id).viewport), failed: !!error }),
+    inspect() {
+      const targets = [...handlers].filter(([, { click, change, focus, blur }]) => click || change || focus || blur);
+      return { commits, revision: revision?.slice(), targets: targets.map(([id]) => id), failed: !!error };
+    },
   };
 }

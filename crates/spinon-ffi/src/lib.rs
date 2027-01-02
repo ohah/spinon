@@ -419,7 +419,12 @@ mod tests {
     }
 
     #[unsafe(no_mangle)]
-    extern "C" fn spinon_v8_runtime_run_frame(_runtime: *mut TestV8Runtime, _age_us: u64) -> i32 {
+    extern "C" fn spinon_v8_runtime_run_frame(
+        _runtime: *mut TestV8Runtime,
+        _age_us: u64,
+        _transitions: *const std::ffi::c_void,
+        _transition_count: usize,
+    ) -> i32 {
         -1
     }
 
