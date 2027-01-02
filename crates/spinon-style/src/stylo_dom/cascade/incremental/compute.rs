@@ -32,6 +32,7 @@ use super::super::{
     runtime_scroll_gesture::runtime_block_flex_scroll_gesture_author_properties,
     runtime_stacking::runtime_block_flex_stacking_author_properties,
     s04,
+    transitions::TransitionUpdate,
 };
 use super::{
     RuntimeCascadeReuseStats, StyloDocumentView, computed_font_size_css_px,
@@ -62,6 +63,8 @@ pub(in crate::stylo_dom::cascade) struct CascadeComputeRequest<'a> {
     pub author_properties_override: Option<&'a [&'a str]>,
     pub allow_visibility_collapse: bool,
     pub reuse: Option<(&'a ComputedStyleSnapshot, &'a [NodeId])>,
+    /// 직전 화면에서 이어지는 전환입니다. 전체를 다시 계산할 때만 넘깁니다.
+    pub transitions: Option<TransitionUpdate<'a>>,
 }
 
 pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
@@ -78,6 +81,7 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
         author_properties_override,
         allow_visibility_collapse,
         reuse,
+        mut transitions,
     } = request;
     if profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 && reuse.is_some() {
         return Ok(None);
@@ -636,6 +640,10 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         viewport,
                         &stylesheet_border_sources,
                         profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+                        &mut |computed| {
+                            let transitions = transitions.as_mut().filter(|_| !ancestor_hidden)?;
+                            transitions.sample(&stylist, &guards, node_id, computed)
+                        },
                     );
                 subtree_word_break_is_break_word = word_break_is_break_word;
                 if profile == ComputedStyleProfile::RuntimeBlockFlexGridTrackSizingV1 {
@@ -734,6 +742,9 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                         // 이미지와 줄바꿈에는 덧붙일 내용이 없다.
                         let has_content = !element.is_html_image() && !element.is_html_line_break();
                         for (place, pseudo) in generated::PLACES.iter().filter(|_| has_content) {
+                            let Some(id) = place.node_id(node_id) else {
+                                continue;
+                            };
                             let (style, math_values, border_widths, word_break_is_break_word) =
                                 compute_element_style_with_math(
                                     &stylist,
@@ -745,10 +756,14 @@ pub(in crate::stylo_dom::cascade) fn compute_cascade_with_reuse(
                                     viewport,
                                     &stylesheet_border_sources,
                                     profile == ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+                                    &mut |computed| {
+                                        // 내용이 없으면 상자가 생기지 않는다.
+                                        let transitions = transitions
+                                            .as_mut()
+                                            .filter(|_| generated::has_box(computed))?;
+                                        transitions.sample(&stylist, &guards, id, computed)
+                                    },
                                 );
-                            let Some(id) = place.node_id(node_id) else {
-                                continue;
-                            };
                             let Some(text) = generated::text(&style, id)? else {
                                 continue;
                             };

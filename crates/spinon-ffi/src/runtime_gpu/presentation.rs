@@ -48,6 +48,8 @@ impl SpinonScroll {
 pub(super) struct PresentationScenes {
     sequence: AtomicU64,
     scene: Mutex<Option<PublishedRuntimeScene>>,
+    /// 마지막으로 표면에 제출한 장면입니다. 그리는 동안에도 JS가 읽도록 따로 잠급니다.
+    shown: Mutex<Option<Arc<RuntimeRenderSnapshot>>>,
     present_commit: Mutex<()>,
 }
 
@@ -56,6 +58,7 @@ impl PresentationScenes {
         Self {
             sequence: AtomicU64::new(0),
             scene: Mutex::new(None),
+            shown: Mutex::new(None),
             present_commit: Mutex::new(()),
         }
     }
@@ -231,12 +234,15 @@ impl PresentationScenes {
         Ok((next, snapshot.key(), node))
     }
 
-    // 앱 JS에서 표면 제출이나 스크롤 잠금을 기다리지 않는다.
+    /// 표면에 제출했거나 표면이 사라진 장면을 JS의 조회에 알립니다.
+    pub(super) fn set_shown(&self, snapshot: Option<&Arc<RuntimeRenderSnapshot>>) {
+        *lock(&self.shown) = snapshot.cloned();
+    }
+
+    // 다음 장면을 준비하거나 그리는 동안에는 화면에 남아 있는 장면을 읽는다. 문서나 환경이 바뀌었는지는 읽는 쪽에서 장면의
+    // 번호로 확인한다.
     pub(super) fn current_for_dom(&self) -> Option<Arc<RuntimeRenderSnapshot>> {
-        let guard = self.scene.try_lock().ok()?;
-        let current = guard.as_ref()?;
-        (current.presented && current.sequence == self.sequence())
-            .then(|| Arc::clone(&current.snapshot))
+        lock(&self.shown).clone()
     }
 
     pub(super) fn lock_current(&self) -> (u64, MutexGuard<'_, Option<PublishedRuntimeScene>>) {

@@ -23,6 +23,7 @@ mod runtime_scroll_gesture;
 mod runtime_stacking;
 mod s04;
 mod snapshot;
+mod transitions;
 mod ua_baseline;
 
 pub(super) const MAX_COMPUTED_GRID_TRACKS: usize = 10_000;
@@ -92,6 +93,7 @@ pub use runtime_paint::{
     compute_runtime_flex_registered_properties_paint_cascade_with_stylesheets,
     compute_runtime_root_html_block_paint_cascade_with_stylesheets,
     compute_runtime_root_html_text_paint_cascade_with_stylesheets,
+    compute_runtime_root_html_text_paint_cascade_with_transitions,
     first_unsupported_runtime_block_formatting_inline_property,
     first_unsupported_runtime_block_image_inline_property,
     first_unsupported_runtime_block_paint_inline_property,
@@ -107,6 +109,7 @@ pub use runtime_stacking::{
     compute_runtime_block_flex_stacking_cascade_with_stylesheets,
     first_unsupported_runtime_block_flex_stacking_inline_property,
 };
+pub use transitions::StyleTransitions;
 
 #[cfg(test)]
 #[path = "cascade/ua_baseline_tests.rs"]
@@ -668,6 +671,7 @@ struct CascadeOptions<'a> {
     additional_user_agent_stylesheets: &'a [StylesheetSource],
     author_properties_override: Option<&'a [&'a str]>,
     allow_visibility_collapse: bool,
+    transitions: Option<transitions::TransitionUpdate<'a>>,
 }
 
 fn compute_cascade_with_additional_user_agent_stylesheets(
@@ -690,6 +694,7 @@ fn compute_cascade_with_additional_user_agent_stylesheets(
             additional_user_agent_stylesheets,
             author_properties_override: None,
             allow_visibility_collapse: false,
+            transitions: None,
         },
     )
 }
@@ -714,6 +719,7 @@ fn compute_cascade_with_options(
         author_properties_override: options.author_properties_override,
         allow_visibility_collapse: options.allow_visibility_collapse,
         reuse: None,
+        transitions: options.transitions,
     })
     .and_then(|result| match result {
         Some((snapshot, _)) => Ok(snapshot),

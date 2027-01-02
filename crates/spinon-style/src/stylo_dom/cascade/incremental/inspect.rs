@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use style::context::QuirksMode;
 use style::device::Device;
 use style::properties::ComputedValues;
+use style::rule_tree::CascadeOrigin;
 use style::shared_lock::SharedRwLockReadGuard;
 use style::stylesheets::{CssRule, CustomMediaEvaluator, Origin, StylesheetInDocument};
 
@@ -89,6 +90,10 @@ impl Rules {
     pub(super) fn matched(&self, computed: &ComputedValues) -> Option<(u8, u32, Option<u32>)> {
         let mut matched = 0;
         for node in computed.rules().self_and_ancestors() {
+            // 전환 단계에는 작성자가 적은 선언이 아니라 계산한 값이 들어 있다.
+            if node.cascade_level().origin() == CascadeOrigin::Transitions {
+                continue;
+            }
             if node.cascade_level().origin().origin() == Origin::Author {
                 let id = node.style_source()?.get().raw_ptr().as_ptr() as usize;
                 matched |= self.blocks.get(&id)?;

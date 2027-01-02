@@ -16,6 +16,7 @@ use crate::values::computed::LengthPercentage;
 use crate::values::computed::{GridTemplateComponent, TrackList, TrackSize};
 use crate::values::distance::{ComputeSquaredDistance, SquaredDistance};
 use crate::values::generics::grid as generics;
+use crate::values::generics::ClampToNonNegative;
 
 fn discrete<T: Clone>(from: &T, to: &T, procedure: Procedure) -> Result<T, ()> {
     if let Procedure::Interpolate { progress } = procedure {
@@ -46,23 +47,37 @@ fn animate_with_discrete_fallback<T: Animate + Clone>(
         .or_else(|_| discrete(from, to, procedure))
 }
 
+/// Spinon: timing functions can leave [0, 1], but track sizes cannot be negative. The tracks are
+/// plain `LengthPercentage`s, so nothing else clamps them after the animation.
+fn animate_breadth(
+    from: &generics::TrackBreadth<LengthPercentage>,
+    to: &generics::TrackBreadth<LengthPercentage>,
+    procedure: Procedure,
+) -> Result<generics::TrackBreadth<LengthPercentage>, ()> {
+    use generics::TrackBreadth::{Breadth, Flex};
+
+    Ok(match animate_with_discrete_fallback(from, to, procedure)? {
+        Breadth(length) => Breadth(length.clamp_to_non_negative()),
+        Flex(fraction) => Flex(generics::Flex(fraction.0.max(0.0))),
+        keyword => keyword,
+    })
+}
+
 impl Animate for TrackSize {
     fn animate(&self, other: &Self, procedure: Procedure) -> Result<Self, ()> {
         match (self, other) {
             (generics::TrackSize::Breadth(from), generics::TrackSize::Breadth(to)) => {
-                animate_with_discrete_fallback(from, to, procedure)
-                    .map(generics::TrackSize::Breadth)
+                animate_breadth(from, to, procedure).map(generics::TrackSize::Breadth)
             },
             (
                 generics::TrackSize::Minmax(from_min, from_max),
                 generics::TrackSize::Minmax(to_min, to_max),
             ) => Ok(generics::TrackSize::Minmax(
-                animate_with_discrete_fallback(from_min, to_min, procedure)?,
-                animate_with_discrete_fallback(from_max, to_max, procedure)?,
+                animate_breadth(from_min, to_min, procedure)?,
+                animate_breadth(from_max, to_max, procedure)?,
             )),
             (generics::TrackSize::FitContent(from), generics::TrackSize::FitContent(to)) => {
-                animate_with_discrete_fallback(from, to, procedure)
-                    .map(generics::TrackSize::FitContent)
+                animate_breadth(from, to, procedure).map(generics::TrackSize::FitContent)
             },
             (_, _) => discrete(self, other, procedure),
         }

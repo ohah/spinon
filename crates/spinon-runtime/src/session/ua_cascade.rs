@@ -46,6 +46,8 @@ mod partial_layout_tests;
 mod registered_properties_tests;
 mod runtime_layout;
 mod text_engine;
+mod transitions;
+pub(super) use transitions::TransitionFrame;
 #[cfg(feature = "c12-4-worker-stack-residency-test")]
 mod worker_stack_probe;
 use cache::RuntimeCalculationCacheEntry;
@@ -198,6 +200,13 @@ struct State {
     layout_completed: Option<Arc<RuntimeLayoutCompleted>>,
     layout_diagnostics: Vec<CascadeDiagnostic>,
     layout_error: Option<RuntimeLayoutFailure>,
+    /// 대기 중인 요청이 전환의 프레임이면 그 시각입니다.
+    sample_time: Option<f64>,
+    /// 게시한 장면에서 전환의 값이 다음에 바뀌는 시각입니다.
+    next_change: Option<f64>,
+    /// 문서와 환경이 마지막으로 바뀐 요청의 스타일 번호입니다. 그 뒤의 번호는 전환의 시각만 다릅니다.
+    first_sample: StyleRevision,
+    earlier: Option<transitions::EarlierSample>,
 }
 
 impl State {
@@ -217,6 +226,10 @@ impl State {
             layout_completed: None,
             layout_diagnostics: Vec::new(),
             layout_error: None,
+            sample_time: None,
+            next_change: None,
+            first_sample: StyleRevision::INITIAL,
+            earlier: None,
         }
     }
 }
@@ -224,12 +237,14 @@ impl State {
 #[derive(Default)]
 struct RenderResources {
     text: text_engine::RuntimeTextEngine,
+    transitions: transitions::TransitionHistory,
     partial_layout: spinon_layout::PartialLayout,
     images: InlinePngCache,
     font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
 }
 
 struct Shared {
+    clock: transitions::Clock,
     graph_font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
     graph_png: Arc<std::sync::OnceLock<GraphPngSources>>,
     state: Mutex<State>,
@@ -360,6 +375,7 @@ impl RuntimeUaCascadeCoordinator {
     ) -> Result<Self, String> {
         let startup_started = Instant::now();
         let shared = Arc::new(Shared {
+            clock: Default::default(),
             graph_font: Arc::default(),
             graph_png: Arc::default(),
             state: Mutex::new(State::new()),
@@ -524,21 +540,6 @@ impl RuntimeUaCascadeHandle {
         Ok(revision)
     }
 
-    pub(super) fn document_for_scene(
-        &self,
-        key: spinon_render::RuntimeRenderKey,
-    ) -> Option<Arc<HostDocumentSnapshot>> {
-        let state = lock(&self.shared.state);
-        let request = state.requested?;
-        let doc = state.document.as_ref()?;
-        (doc.generation() == key.generation()
-            && doc.document_revision() == key.document_revision()
-            && doc.render_tree_revision() == key.render_tree_revision()
-            && request.environment_revision == key.environment_revision().get()
-            && request.style_revision == key.style_revision())
-        .then(|| doc.clone())
-    }
-
     pub(super) fn snapshot(&self) -> RuntimeUaCascadeSnapshot {
         let state = lock(&self.shared.state);
         RuntimeUaCascadeSnapshot {
@@ -587,6 +588,9 @@ fn request_latest(
     previous_snapshot: Option<Arc<HostDocumentSnapshot>>,
     force_full: bool,
 ) {
+    state.sample_time = None;
+    state.first_sample = state.style_revision;
+    state.earlier = None;
     let (Some(environment), Some(snapshot)) = (state.environment, state.document.as_ref()) else {
         state.status = RuntimeUaCascadeState::NotConfigured;
         state.requested = None;
@@ -597,6 +601,7 @@ fn request_latest(
         state.layout_completed = None;
         state.layout_diagnostics.clear();
         state.layout_error = None;
+        state.next_change = None;
         return;
     };
     let key = key_for_with_style_revision(snapshot, environment.revision, state.style_revision);
@@ -679,6 +684,7 @@ fn worker_loop(
     // 세션별 작업 스레드가 픽셀을 소유한다. 문서 잠금은 디코드 중에 잡지 않는다.
     let mut resources = RenderResources {
         text: Default::default(),
+        transitions: Default::default(),
         partial_layout: Default::default(),
         images: InlinePngCache::with_graph(Arc::clone(&shared.graph_png)),
         font: Arc::clone(&shared.graph_font),
@@ -686,7 +692,7 @@ fn worker_loop(
     let mut cache: Option<RuntimeCalculationCacheEntry> = None;
     let mut style_cache: Option<RuntimeStyleCacheEntry> = None;
     loop {
-        let mut request = {
+        let (mut request, sample_time) = {
             let mut state = lock(&shared.state);
             while state.pending.is_none() && !state.closing {
                 state = shared
@@ -697,10 +703,11 @@ fn worker_loop(
             if state.closing {
                 return;
             }
-            state
-                .pending
-                .take()
-                .expect("대기 중인 cascade 요청이 있어야 합니다")
+            let request = state.pending.take();
+            (
+                request.expect("대기 중인 cascade 요청이 있어야 합니다"),
+                state.sample_time.take(),
+            )
         };
         request.invalidation = Some(if request.force_full {
             invalidation::RuntimeStyleInvalidation::Full
@@ -732,17 +739,21 @@ fn worker_loop(
         if request.force_full {
             resources.partial_layout = Default::default();
         }
+        let time = sample_time.unwrap_or_else(|| shared.clock.before(Duration::ZERO));
+        resources.transitions.begin(request.key.generation, time);
         let result = catch_unwind(AssertUnwindSafe(|| compute(&request, &mut resources)));
         match result {
             Ok(computed) => {
-                if !publish_result(
+                let published = publish_result(
                     &shared,
                     &request,
                     computed,
                     false,
                     &mut cache,
                     &mut style_cache,
-                ) {
+                );
+                resources.transitions.finish(published);
+                if !published {
                     resources.images.clear();
                     resources.partial_layout = Default::default();
                 }
@@ -773,6 +784,8 @@ fn publish_result(
     let published = computed.as_ref().is_ok_and(|value| {
         value.cascade_error.is_none() && value.layout.is_ok() && !value.roots.is_empty()
     });
+    let next_change = computed.as_ref().ok().and_then(|value| value.next_change);
+    state.next_change = next_change.filter(|_| published);
     match computed {
         Ok(calculation) => {
             let cascade_error = calculation.cascade_error.clone();

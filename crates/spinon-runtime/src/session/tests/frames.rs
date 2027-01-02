@@ -1,7 +1,10 @@
 use super::{FakeV8Runtime, RuntimeSession, TaskPriority, eval, new_session, wait_until_active};
+use crate::host::{DocumentBatchOperation, HostDocumentBridge};
 use crate::session::{ERR_ARGUMENT, ERR_CLOSED, ERR_QUEUE_FULL, OK, SpinonV8Runtime};
+use spinon_core::HostNodeKind;
 use std::sync::Arc;
 use std::thread;
+use std::time::Duration;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn spinon_v8_runtime_enable_frames(_: *mut SpinonV8Runtime) -> i32 {
@@ -320,4 +323,113 @@ fn weighted_frames_keep_only_the_last_pulse_and_get_a_visible_slot() {
         serde_json::from_str(&session.scheduler.try_report().unwrap()).unwrap();
     assert_eq!(stats["selected"]["frame"], 1);
     assert_eq!(stats["commands"]["external"]["removed"], 1);
+}
+
+const FADE: &str = r#"<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body { margin:0 }
+div { width:100px; height:40px; opacity:0; transition:opacity 1s linear }
+.on { opacity:1 }
+.late { opacity:1; transition-delay:1s }
+</style></head><body><div></div></body></html>"#;
+
+/// 전환만 진행 중인 프레임은 JS를 부르지 않는다. 장면을 그릴 때마다 다음 프레임을 한 번 요청하고 끝나면 멈춘다.
+#[test]
+fn a_transition_recomputes_styles_once_per_submitted_scene() {
+    let (session, _) = RuntimeSession::new_runtime_gpu_app(FADE).unwrap();
+    let cascade = session.ua_cascade.handle();
+    let (frame_sender, frames) = std::sync::mpsc::channel();
+    let (document_sender, documents) = std::sync::mpsc::channel();
+    let wake = Arc::new(move |epoch| frame_sender.send(epoch).unwrap());
+    assert_eq!(session.register_frame_wakeup(wake), OK);
+    let wake = Arc::new(move || document_sender.send(()).unwrap());
+    assert_eq!(session.register_document_wakeup(wake), OK);
+    cascade.fix_clock(0.);
+    session
+        .set_ua_cascade_environment(320., 480., 1., spinon_style::CssMediaEnvironment::MOBILE)
+        .unwrap();
+    assert_eq!(session.set_frame_epoch(1), OK);
+
+    let mut doc = HostDocumentBridge::new_with_root_html(FADE).unwrap();
+    let node = (1..=doc.node_count() as i32)
+        .find(|&id| {
+            let snapshot = doc.snapshot();
+            let kind = snapshot.node(doc.handle(id).unwrap()).unwrap().kind();
+            matches!(kind, HostNodeKind::Element(element) if element.local_name() == "div")
+        })
+        .unwrap();
+    let id = doc.handle(node).unwrap().id();
+    let opacity = || {
+        let layout = session.wait_for_layout_snapshot(Duration::from_secs(8));
+        assert!(layout.error.is_none(), "{:?}", layout.error);
+        let completed = session.ua_cascade_snapshot().completed.unwrap();
+        let styles = &completed.roots[0].styles.elements;
+        let style = styles.iter().find(|style| style.node_id == id).unwrap();
+        style.properties["opacity"].parse::<f64>().unwrap()
+    };
+    let mut set_class = |name: &str| {
+        doc.commit(&[DocumentBatchOperation::SetAttribute {
+            node,
+            name: "class".into(),
+            value: name.encode_utf16().collect(),
+        }])
+        .unwrap();
+        cascade
+            .register_document_snapshot(Arc::new(doc.snapshot()))
+            .unwrap();
+    };
+    set_class("");
+    assert_eq!(opacity(), 0.);
+    session.notify_layout_submitted();
+    assert!(frames.try_recv().is_err());
+
+    set_class("on");
+    assert_eq!(opacity(), 0.);
+    session.notify_layout_submitted();
+    session.notify_layout_submitted();
+    assert_eq!(frames.try_recv(), Ok(1));
+    assert!(frames.try_recv().is_err());
+
+    // 대기열에 머문 시간은 빼고 프레임이 시작한 시각의 값을 쓴다.
+    cascade.fix_clock(0.26);
+    assert_eq!(session.try_submit_frame(1, 1, 10_000), OK);
+    assert_eq!(documents.try_recv(), Ok(()));
+    assert!((opacity() - 0.25).abs() < 1e-6);
+    // 새 장면을 그리기 전에는 다음 프레임을 요청하지 않는다.
+    assert!(frames.try_recv().is_err());
+    session.notify_layout_submitted();
+    assert_eq!(frames.try_recv(), Ok(1));
+
+    // 앱을 멈춘 동안에도 시각은 흐른다.
+    assert_eq!(session.set_frame_epoch(0), OK);
+    cascade.fix_clock(0.75);
+    assert_eq!(session.try_submit_frame(1, 2, 0), ERR_ARGUMENT);
+    assert_eq!(session.set_frame_epoch(2), OK);
+    assert_eq!(frames.try_recv(), Ok(2));
+    assert_eq!(session.try_submit_frame(2, 1, 0), OK);
+    assert_eq!(opacity(), 0.75);
+    session.notify_layout_submitted();
+    assert_eq!(frames.try_recv(), Ok(2));
+    cascade.fix_clock(1.5);
+    assert_eq!(session.try_submit_frame(2, 2, 0), OK);
+    assert_eq!(opacity(), 1.);
+    assert_eq!(documents.try_iter().count(), 2);
+    session.notify_layout_submitted();
+    assert!(frames.try_recv().is_err());
+
+    // 지연이 남은 동안에는 다시 계산하지 않고 다음 프레임만 요청한다.
+    set_class("");
+    opacity();
+    cascade.fix_clock(3.);
+    set_class("late");
+    opacity();
+    let before = session.ua_cascade_snapshot().requested;
+    session.notify_layout_submitted();
+    assert_eq!(frames.try_recv(), Ok(2));
+    cascade.fix_clock(3.5);
+    assert_eq!(session.try_submit_frame(2, 3, 0), OK);
+    assert_eq!(frames.try_recv(), Ok(2));
+    assert!(documents.try_recv().is_err());
+    assert_eq!(session.ua_cascade_snapshot().requested, before);
+    session.shutdown().unwrap();
+    assert!(frames.try_recv().is_err());
 }

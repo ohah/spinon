@@ -312,6 +312,30 @@ walk(step);</code></pre>
 - 지원하지 않는 도형과 다른 기준 상자, 글줄에 걸친 일반 인라인은 `UnsupportedComputedProperty`에서 `clip-path`를 보고한다. 문서 루트의 도형은 그리는 범위를 구할 때 `UnsupportedComputedValue`로 거부한다. 다각형, SVG 경로와 마스크는 이 범위에 포함하지 않는다.
 - 기기 픽셀에 경계를 맞추므로 곡선 가장자리의 색과 입력이 Chrome과 다를 수 있다. [비교한 지점과 두 앱의 화면](evidence/root-html-clip-path/README.md)에 제외 기준을 적었다.
 
+### 값이 바뀌는 동안의 전환
+
+누른 단추의 색을 서서히 바꾸거나 접어 둔 내용을 펼칠 때 `transition`을 쓴다. 아래 카드는 클래스가 바뀌면 0.2초 동안 흐려지고, 내용의 높이가 늘어나는 만큼 다음 카드가 밀려난다.
+
+```html
+<style>
+  .card { transition: opacity .2s, transform .2s ease-out; }
+  .card.done { opacity: .4; transform: translateX(24px); }
+  .more { overflow: hidden; max-height: 0; transition: max-height .3s linear; }
+  .open .more { max-height: 120px; }
+</style>
+```
+
+- 계산값을 보간할 수 있고 이 화면에 그리는 속성이면 배치와 그리기를 가리지 않고 전환한다. `@property`로 등록한 사용자 지정 속성도 형식에 따라 보간한다. `text-align`처럼 중간값이 없는 속성은 `allow-discrete`를 적은 때만 가운데에서 바뀐다. `width:auto`에서 길이로 바꾸는 것처럼 보간할 수 없는 값은 바로 바뀐다.
+- 직전에 게시한 화면의 계산값이 출발점이다. 처음 나타난 요소와 `display:none`이던 요소, 게시하기 전에 다시 바뀐 값에서는 시작하지 않는다. 진행 중에 되돌리면 지나온 만큼만 걸린다.
+- 중간값은 캐스케이드의 전환 단계에 들어가 `!important`보다 앞선다. `em`으로 적은 길이와 상속한 값, 배치를 함께 다시 계산한다. `rgb()` 계열끼리는 sRGB에서, 다른 색이 섞이면 Oklab에서 섞는다.
+- `compute_runtime_root_html_text_paint_cascade_with_transitions`가 직전 화면의 `StyleTransitions`와 시각을 받아 이번 화면의 것을 돌려준다. 화면을 게시하지 않았으면 부른 쪽이 그 결과를 버린다. 시각은 세션을 만든 때부터 흐른 초이고, 프레임에서는 [OS가 알린 프레임의 시작](0122-gpu-frames.md#진행-중인-전환)이다.
+- 시간 함수가 0과 1을 벗어나면 불투명도와 크기, 여백, 글자의 굵기, Grid의 트랙은 쓸 수 있는 범위의 끝에서 멈춘다. 자리와 변환은 더 멀리 갔다가 돌아온다.
+- 부모와 자식이 같은 상속 속성을 각각 전환하면 Chrome처럼 부모의 값이 바뀔 때마다 자식의 전환을 다시 시작한다. 중간값은 프레임의 간격에 따라 달라진다.
+- 문서 전체를 프레임마다 다시 계산한다. 요소가 많은 문서는 한 프레임 안에 끝나지 않을 수 있으며, 그러면 그리는 횟수가 줄고 걸리는 시간은 그대로다.
+- `transitionrun`, `transitionstart`, `transitionend`, `transitioncancel` 이벤트와 `@keyframes`, `animation`, `@starting-style`은 지원하지 않는다.
+
+[Chrome의 사례 77가지와 세 환경의 중간 화면](evidence/c24-transitions-2027-01-02/README.md)을 비교했다.
+
 ### 방향이 섞인 글
 
 `dir`이나 `direction`으로 문단의 방향을 정한다. 방향이 다른 글자와 숫자, 문장 부호가 섞이면 유니코드 양방향 알고리즘의 순서로 놓는다.

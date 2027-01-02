@@ -67,16 +67,25 @@ pub(super) fn with_font_size(
     style
 }
 
-/// 다른 선언보다 앞서 글자 크기를 상속하게 한 규칙입니다. 전환의 자리를 빌립니다.
+/// 진행 중인 전환에 글자 크기를 상속하는 선언을 더합니다. 다른 선언보다 앞서야 해서 전환의 자리를 함께 씁니다.
 pub(super) fn inheriting_font_size(
+    transition: Option<&PropertyDeclarationBlock>,
+) -> PropertyDeclarationBlock {
+    let inherit =
+        PropertyDeclaration::css_wide_keyword(LonghandId::FontSize, CSSWideKeyword::Inherit);
+    let mut block = transition.cloned().unwrap_or_default();
+    block.push(inherit, Importance::Normal);
+    block
+}
+
+/// 전환 단계의 선언을 `block`으로 바꾼 규칙입니다.
+pub(super) fn with_transition_rule(
     stylist: &Stylist,
     rules: &StrongRuleNode,
+    block: PropertyDeclarationBlock,
     lock: &SharedRwLock,
     guards: &StylesheetGuards<'_>,
 ) -> StrongRuleNode {
-    let inherit =
-        PropertyDeclaration::css_wide_keyword(LonghandId::FontSize, CSSWideKeyword::Inherit);
-    let block = PropertyDeclarationBlock::with_one(inherit, Importance::Normal);
     let block = Arc::new(lock.wrap(block));
     let level = CascadeLevel::new(CascadeOrigin::Transitions);
     let updated = stylist.rule_tree().update_rule_at_level(

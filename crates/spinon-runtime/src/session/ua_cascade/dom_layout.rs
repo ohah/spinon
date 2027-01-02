@@ -36,7 +36,7 @@ struct Submission {
 
 impl DomLayoutReader {
     fn submission(&self, generation: u64, document: u64, tree: u64) -> Option<Submission> {
-        // 제출 장면을 잡은 뒤 스타일 잠금을 별도로 시도한다. JS가 같은 작업에서 바꾼 문서도 확인한다.
+        // 제출 장면을 잡은 뒤 스타일 잠금을 별도로 잡는다. JS가 같은 작업에서 바꾼 문서도 확인한다.
         let scene = self.0.scene.get()?()?;
         let key = scene.key();
         if generation != key.generation().get()
@@ -46,18 +46,36 @@ impl DomLayoutReader {
             return None;
         }
         let (layout, cascade) = {
-            let state = self.0.shared.state.try_lock().ok()?;
-            let layout = state.layout_completed.as_ref()?;
-            let cascade = state.completed.as_ref()?;
+            // 프레임 신호는 JS와 전환의 계산을 함께 깨운다. 이 잠금은 계산하는 동안 잡지 않고, JS 스레드가 문서를 등록할 때도
+            // 기다리므로 여기서 물러나지 않는다.
+            let state = super::lock(&self.0.shared.state);
+            // 전환의 새 값을 계산하거나 그리기 전에는 아직 제출한 직전 시각의 결과를 읽는다.
+            let current = state
+                .completed
+                .as_ref()
+                .zip(state.layout_completed.as_ref());
+            let earlier = state
+                .earlier
+                .as_ref()
+                .map(|(cascade, layout)| (cascade, layout));
+            let is_shown = |layout: &RuntimeLayoutCompleted| {
+                layout.render_snapshot.as_ref().is_some_and(|snapshot| {
+                    let shown = snapshot.key();
+                    shown.with_scroll_state_revision(key.scroll_state_revision()) == key
+                })
+            };
+            let (cascade, layout) = [current, earlier]
+                .into_iter()
+                .flatten()
+                .find(|(cascade, layout)| layout.key == cascade.key && is_shown(layout))?;
+            let request = state.requested?;
             if state.closing
-                || state.requested != Some(cascade.key)
-                || layout.key != cascade.key
-                || layout
-                    .render_snapshot
-                    .as_ref()?
-                    .key()
-                    .with_scroll_state_revision(key.scroll_state_revision())
-                    != key
+                || !state.is_current_sample(cascade.key.style_revision)
+                || request
+                    != (super::RuntimeUaCascadeKey {
+                        style_revision: request.style_revision,
+                        ..cascade.key
+                    })
             {
                 return None;
             }

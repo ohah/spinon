@@ -148,6 +148,11 @@ pub(super) const RUNTIME_ROOT_HTML_TEXT_PAINT_AUTHOR_PROPERTIES: &[&str] = &[
     "rotate",
     "scale",
     "will-change",
+    "transition-behavior",
+    "transition-delay",
+    "transition-duration",
+    "transition-property",
+    "transition-timing-function",
     "font-family",
     "font-size",
     "font-weight",
@@ -685,6 +690,41 @@ pub fn compute_runtime_root_html_text_paint_cascade_with_stylesheets(
     viewport: CssViewport,
     style_revision: StyleRevision,
 ) -> Result<super::ComputedStyleSnapshot, CssCascadeError> {
+    root_html_text_paint_cascade(view, author_stylesheets, viewport, style_revision, None)
+}
+
+/// 직전 화면에서 이어지는 전환을 `time`초의 값으로 계산합니다.
+///
+/// 함께 돌려주는 [`StyleTransitions`]는 이 화면을 내보낸 뒤 다음 계산의 `previous`가 됩니다. 내보내지 않았으면 버리고
+/// 이전 것을 다시 넘깁니다. `time`은 `previous`의 시각보다 앞설 수 없어 그보다 작으면 그 시각으로 계산합니다.
+pub fn compute_runtime_root_html_text_paint_cascade_with_transitions(
+    view: &StyloDocumentView,
+    author_stylesheets: &[StylesheetSource],
+    viewport: CssViewport,
+    style_revision: StyleRevision,
+    previous: &super::StyleTransitions,
+    time: f64,
+) -> Result<(super::ComputedStyleSnapshot, super::StyleTransitions), CssCascadeError> {
+    let mut next = super::StyleTransitions::default();
+    let time = time.max(previous.time());
+    let update = super::transitions::TransitionUpdate::new(previous, &mut next, time);
+    let styles = root_html_text_paint_cascade(
+        view,
+        author_stylesheets,
+        viewport,
+        style_revision,
+        Some(update),
+    )?;
+    Ok((styles, next))
+}
+
+fn root_html_text_paint_cascade(
+    view: &StyloDocumentView,
+    author_stylesheets: &[StylesheetSource],
+    viewport: CssViewport,
+    style_revision: StyleRevision,
+    transitions: Option<super::transitions::TransitionUpdate<'_>>,
+) -> Result<super::ComputedStyleSnapshot, CssCascadeError> {
     let properties = runtime_root_html_text_paint_properties();
     // 스타일 엔진은 `color-scheme:normal`을 OS의 설정으로 풀어서 바탕은 희고 글자도 흰 페이지가
     // 생길 수 있다. 문서가 받는 화면을 뿌리에 적어 바탕과 글자가 같은 화면을 따르게 한다.
@@ -702,14 +742,19 @@ pub fn compute_runtime_root_html_text_paint_cascade_with_stylesheets(
         origin: CssOrigin::UserAgent,
         css: format!("{ROOT_HTML_BLOCK_PAINT_UA_STYLESHEET}\n{page_rule}\n{button_rule}"),
     }];
-    super::compute_cascade_with_additional_user_agent_stylesheets(
+    super::compute_cascade_with_options(
         view,
-        &user_agent_stylesheets,
         author_stylesheets,
         viewport,
         style_revision,
         &properties,
         ComputedStyleProfile::RuntimeRootHtmlTextPaintV1,
+        super::CascadeOptions {
+            additional_user_agent_stylesheets: &user_agent_stylesheets,
+            author_properties_override: None,
+            allow_visibility_collapse: false,
+            transitions,
+        },
     )
 }
 

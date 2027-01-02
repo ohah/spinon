@@ -6,7 +6,7 @@ import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mj
 import {digest} from '../../../src/graph-files.mjs';
 import {verifyReplacement} from '../replace/verify.mjs';
 import {sources} from './sources.mjs';
-import {pendingArchive,recordedControls,recordedHost} from '../recorded-host.mjs';
+import {pendingArchive,recordedControls,recordedHost,recordedTapHistory} from '../recorded-host.mjs';
 
 assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
 const root=process.argv[2];
@@ -14,6 +14,7 @@ const reference=process.argv[3]?pendingArchive:root;
 const json=path=>JSON.parse(readFileSync(join(root,path)));
 const live=sources();
 live['controls.rs']=recordedControls(reference,'ios',live['controls.rs']);
+live['tap_history.rs']=recordedTapHistory(reference,'ios',live['tap_history.rs']);
 const host='../../../native/ios.mm';
 const previous='1311faedeeec3dc0fffdf88bde727e820e1fa96dde5275347f22062aaedf9328';
 assert.notEqual(live[host],previous);

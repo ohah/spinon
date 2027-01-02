@@ -1,9 +1,11 @@
+use super::actor::wake_document;
 use super::scheduler::TaskScheduler;
+use super::ua_cascade::TransitionFrame;
 use super::{
     ERR_ARGUMENT, ERR_CLOSED, ERR_QUEUE_FULL, OK, RuntimeCssProfile, RuntimeSession, lock,
 };
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[cfg(test)]
 mod tests;
@@ -45,6 +47,8 @@ pub(super) struct FrameSource {
     requested: bool,
     observing: bool,
     submitted: bool,
+    /// 그린 장면에 진행 중인 전환이 있습니다. JS를 부르지 않고 스타일만 다시 계산합니다.
+    animating: bool,
     notified: bool,
     wake: Option<FrameWake>,
     pending: Option<PendingFrame>,
@@ -54,7 +58,7 @@ impl FrameSource {
     // 알림은 잠금을 놓은 뒤 호출한다. 전달 중 세대가 바뀌면 호스트가 무시한다.
     fn notification(&mut self) -> Option<(FrameWake, u64)> {
         if !self.active
-            || !(self.requested || self.submitted)
+            || !(self.requested || self.submitted || self.animating)
             || self.notified
             || self.pending.is_some()
         {
@@ -107,6 +111,11 @@ impl FrameSource {
         }
         self.signals.accepted = self.signals.accepted.saturating_add(1);
         self.last_id = id;
+        if self.animating && !self.requested && !self.submitted && self.pending.is_none() {
+            // 전환만 기다린 신호는 JS 대기열에 넣지 않는다.
+            self.notified = false;
+            return OK;
+        }
         // 새 신호가 대기 순서를 뒤로 밀지 않도록 첫 접수 시각을 유지한다.
         // 콜백의 경과 시간은 마지막 신호를 받은 뒤부터 더한다.
         let received = Instant::now();
@@ -143,17 +152,22 @@ impl TaskScheduler {
 }
 
 impl RuntimeSession {
-    /// 장면과 렌더러 잠금을 해제한 뒤 호출한다. 관찰 대상이 있을 때만 한 번 요청한다.
+    /// 장면과 렌더러 잠금을 해제한 뒤 호출한다. 관찰 대상이나 진행 중인 전환이 있을 때만 한 번 요청한다.
     pub fn notify_layout_submitted(&self) {
+        let animating = self.ua_cascade.handle().has_transitions();
         let notify = {
             let mut state = lock(&self.scheduler.state);
             if state.stopped {
                 return;
             }
-            let Some(source) = state.frames.as_mut().filter(|s| s.observing) else {
+            let Some(source) = state.frames.as_mut() else {
                 return;
             };
-            source.submitted = true;
+            source.animating = animating;
+            source.submitted |= source.observing;
+            if !source.observing && !animating {
+                return;
+            }
             source.notification()
         };
         if let Some((wake, epoch)) = notify {
@@ -241,10 +255,36 @@ impl RuntimeSession {
         let Some(source) = state.frames.as_mut() else {
             return ERR_ARGUMENT;
         };
+        let animating = source.animating;
         let result = source.submit(epoch, id, age_us);
-        if result == OK {
-            self.scheduler.wake();
+        if result != OK {
+            return result;
         }
-        result
+        self.scheduler.wake();
+        drop(state);
+        drop(control);
+        if animating {
+            self.advance_transitions(Duration::from_micros(age_us));
+        }
+        OK
+    }
+
+    /// 전환의 새 값을 요청하면 화면 갱신을 알린다. 아직 바꿀 값이 없으면 다음 프레임을 다시 요청한다.
+    fn advance_transitions(&self, age: Duration) {
+        let frame = self.ua_cascade.handle().advance_transitions(age);
+        let notify = {
+            let mut state = lock(&self.scheduler.state);
+            let Some(source) = state.frames.as_mut() else {
+                return;
+            };
+            source.animating = frame == TransitionFrame::Waiting;
+            source.notification()
+        };
+        if frame == TransitionFrame::Requested {
+            wake_document(&self.control);
+        }
+        if let Some((wake, epoch)) = notify {
+            wake(epoch);
+        }
     }
 }

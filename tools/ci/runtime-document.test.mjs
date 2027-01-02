@@ -36,7 +36,12 @@ const frames = [
   'session::frames::tests::frame_signal_counts_survive_epoch_changes_and_stop',
   'session::tests::frames::replacing_frame_before_worker_resumes_keeps_its_position',
 ];
-const passed = [focus, position, required, validity, ...touch, ...frames, custom, edited, kind, url, urlState, urlLayout, emailState, emailLayout, emailUnits, emailMultiple, inputMode, inputCost].map(name => '\ntest ' + name + ' ... ok');
+const transitions = [
+  'session::ua_cascade::partial_layout_tests::transitions::transitions_match_chrome_at_the_same_time',
+  'session::ua_cascade::partial_layout_tests::transitions::scenes_of_one_transition_keep_their_document_and_layout',
+  'session::tests::frames::a_transition_recomputes_styles_once_per_submitted_scene',
+];
+const passed = [focus, position, required, validity, ...touch, ...frames, custom, edited, kind, url, urlState, urlLayout, emailState, emailLayout, emailUnits, emailMultiple, inputMode, inputCost, ...transitions].map(name => '\ntest ' + name + ' ... ok');
 const bun = readFileSync(new URL('mise.toml', root), 'utf8').match(/^bun = "([^"]+)"/m)[1];
 
 // 13522eb9b에서 문서 검사 성공 뒤 세 번째 호출을 모형이 거부했다.
@@ -55,7 +60,7 @@ exit 79`);
 }
 case " $* " in
   *' -p spinon-core '*) observe core ;;
-  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${custom} ${edited} ${url} ${urlLayout} ${emailLayout} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
+  *' -p spinon-runtime --lib -- --format pretty host::document:: ${focus} ${position} ${required} ${validity} ${custom} ${edited} ${url} ${urlLayout} ${emailLayout} ${touch.join(" ")} session::frames::tests:: ${frames.at(-1)} ${transitions.join(" ")} '*) observe document; printf '%s\\n' "$REPORT"; exit "$STATUS" ;;
   ' test --locked -p spinon-runtime --lib --features cli-document-style session::modules::styles::tests:: ') observe styles ;;
   ' test --locked -p spinon-ffi --lib --features ota-preview runtime_gpu::ffi::embedded::tests:: ') observe embedded ;;
   *) exit 78 ;;
@@ -156,6 +161,15 @@ test('일반 명령과 프레임의 순서 및 작업자 검사 누락을 각각
     const {status, stdout, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(name)).join(''));
     assert.equal(status, 1);
     assert.ok(stderr.includes('프레임 대기 순서 검사 기록이 없습니다. ' + name));
+    assert.doesNotMatch(stdout, /후속 검사 진입/);
+  }
+});
+
+test('전환의 비교와 장면, 프레임 검사 누락을 각각 거부한다', t => {
+  for (const name of transitions) {
+    const {status, stdout, stderr} = run(t, probe + 'ok' + passed.filter(line => !line.includes(name)).join(''));
+    assert.equal(status, 1);
+    assert.ok(stderr.includes('전환 검사 기록이 없습니다. ' + name));
     assert.doesNotMatch(stdout, /후속 검사 진입/);
   }
 });

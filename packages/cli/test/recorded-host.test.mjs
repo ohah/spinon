@@ -4,7 +4,7 @@ import {recordInputs,verifyMatrix} from '../scripts/html-results.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import test from 'node:test';
-import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,recordedFrameSources,recordedHost,recordedTapProbe} from '../scripts/burst/recorded-host.mjs';
+import {rangeEditor,readOnlyEditor,readOnlyInputs,recordedApp,recordedControls,recordedFrameSources,recordedHost,recordedTapHistory,recordedTapProbe} from '../scripts/burst/recorded-host.mjs';
 
 const base=fileURLToPath(new URL('../../../spec/internal/evidence/',import.meta.url));
 
@@ -101,6 +101,32 @@ test('선택 변경 전의 기각 사유는 당시 호스트와 네 칸 행을 �
     assert.equal(recordedHost(join(reasons,platform,'pan-vite'),platform,live),live);
     assert.equal(recordedHost(join(reasons,'diagnostic/tree'),platform,live),platform==='android'?pin:live);
     assert.equal(recordedFrameSources(capture,platform),null);
+  }
+});
+
+test('전환 중인 버튼을 받기 전의 탭 기록은 지정한 자료와 플랫폼에만 쓴다',()=>{
+  const live='현재';
+  const pins=new Set();
+  for(const [path,platform] of [
+    ['s08-android-batched-motion-2026-12-31','android'],
+    ['s08-android-batched-motion-2026-12-31/vite/pan','android'],
+    ['s08-ios-pending-taps-2026-12-31/rspack/repeat-pan','ios'],
+    ['e05-tap-reasons-2026-12-29/ios/rename-vite','ios'],
+    ['e05-tap-window-2026-12-30/android/moved-rspack','android'],
+  ]){
+    const folder=join(base,path);
+    const pin=recordedTapHistory(folder,platform,live);
+    assert.match(pin,/^[a-f0-9]{64}$/);
+    pins.add(pin);
+    assert.equal(recordedTapHistory(folder,platform==='ios'?'android':'ios',live),live);
+    assert.equal(recordedTapHistory(folder+'-copy',platform,live),live);
+  }
+  assert.equal(pins.size,1);
+  const run=JSON.parse(readFileSync(join(base,'e05-tap-window-2026-12-30/android/moved-rspack/run.json')));
+  assert.ok(pins.has(run.hostSources['tap_history.rs']));
+  // 전환의 근거와 이전 접촉 기록은 이 지문을 빌리지 않는다.
+  for(const path of ['c24-transitions-2027-01-02','e07-moving-content-2026-12-29/gesture/vite']){
+    assert.equal(recordedTapHistory(join(base,path),'android',live),live);
   }
 });
 

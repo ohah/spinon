@@ -68,8 +68,17 @@ impl Animate for Color {
     fn animate(&self, other: &Self, procedure: Procedure) -> Result<Self, ()> {
         let (left_weight, right_weight) = procedure.weights();
 
+        // Spinon: non-legacy colors are interpolated in Oklab, as AbsoluteColor does above.
+        // https://drafts.csswg.org/css-color-4/#interpolation-space
+        let interpolation = match (self, other) {
+            (Self::Absolute(left), Self::Absolute(right)) => {
+                ColorInterpolationMethod::best_interpolation_between(left, right)
+            },
+            _ => ColorInterpolationMethod::srgb(),
+        };
+
         Ok(Self::from_color_mix(ColorMix {
-            interpolation: ColorInterpolationMethod::srgb(),
+            interpolation,
             items: OwnedSlice::from_slice(&[
                 GenericColorMixItem {
                     color: self.clone(),

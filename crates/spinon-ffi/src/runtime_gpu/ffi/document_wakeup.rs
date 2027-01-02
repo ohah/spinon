@@ -7,7 +7,7 @@ use std::sync::Arc;
 ///
 /// # Safety
 /// 유효한 host를 렌더 큐에서만 사용합니다. context와 wake는 host_free 반환까지
-/// 유효하며 V8 소유 스레드에서 호출 가능해야 합니다. 콜백은 재진입하거나 대기하지 않습니다.
+/// 유효하며 V8 소유 스레드와 프레임 신호를 전달하는 스레드에서 호출 가능해야 합니다. 콜백은 재진입하거나 대기하지 않습니다.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn spinon_runtime_gpu_host_watch_document(
     host: *mut SpinonRuntimeGpuHost,
@@ -57,7 +57,7 @@ impl RuntimeGpuHost {
                 .map(|scene| scene.snapshot.key())
         };
         // 다른 입력이 이미 최신 문서를 그렸다면 스크롤과 표시 세대를 유지한다.
-        if key.is_some_and(|key| self.session.document_for_scene(key).is_some()) {
+        if key.is_some_and(|key| self.session.is_latest_scene(key)) {
             return Ok(None);
         }
         let sequence = self.invalidate_scene().map_err(|e| (ERR_STALE, e))?;

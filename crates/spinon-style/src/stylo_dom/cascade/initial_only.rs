@@ -23,9 +23,9 @@ use crate::{
 };
 
 /// 짝이 되는 속성이 초기값이면 어떤 값이든 화면을 바꾸지 않는 속성입니다. 짝이 되는 속성은
-/// `background-image`, `mask-image`, `transform`, `float`, `animation-name`과 `transition`의 두 시간입니다. 이 속성에
-/// 다른 값을 쓰면 그 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다. `quotes`는 따옴표를 넣는 `content`가,
-/// `tab-size`는 그대로 둔 탭이, `caret-color`는 고칠 수 있는 글이 있어야 보이고 모두 거부합니다.
+/// `background-image`, `mask-image`, `transform`, `float`과 `animation-name`입니다. 이 속성에 다른 값을 쓰면 그
+/// 속성을 거부하므로 여기에 적은 속성은 확인하지 않습니다. `quotes`는 따옴표를 넣는 `content`가, `tab-size`는 그대로
+/// 둔 탭이, `caret-color`는 고칠 수 있는 글이 있어야 보이고 모두 거부합니다.
 const NO_EFFECT_ALONE: &[&str] = &[
     "background-attachment",
     "background-origin",
@@ -57,9 +57,6 @@ const NO_EFFECT_ALONE: &[&str] = &[
     "mask-position-y",
     "mask-repeat",
     "mask-size",
-    "transition-behavior",
-    "transition-property",
-    "transition-timing-function",
 ];
 
 /// 초기값이 아니어도 받는 값입니다. 스크롤 막대와 두 번 눌러 확대하기, 스크립트로 스크롤하기, 글을 골라 복사하기가 아직

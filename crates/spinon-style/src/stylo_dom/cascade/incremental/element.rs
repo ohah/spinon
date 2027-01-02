@@ -10,7 +10,10 @@ use style::{
     applicable_declarations::ApplicableDeclarationList,
     context::{CascadeInputs, TreeCountingCaches},
     dom::TElement,
-    properties::{ComputedValues, FirstLineReparenting, LonghandId, PropertyDeclarationId},
+    properties::{
+        ComputedValues, FirstLineReparenting, LonghandId, PropertyDeclarationBlock,
+        PropertyDeclarationId,
+    },
     rule_cache::RuleCacheConditions,
     rule_tree::{RuleCascadeFlags, StrongRuleNode},
     selector_parser::{PseudoElement, SelectorImpl},
@@ -33,7 +36,9 @@ use super::native_button::control_display;
 use super::source_border::{
     CssLengthContext, computed_border_width_values, winning_border_width_sources,
 };
-use super::source_font_size::{inheriting_font_size, unrounded_font_size, with_font_size};
+use super::source_font_size::{
+    inheriting_font_size, unrounded_font_size, with_font_size, with_transition_rule,
+};
 use super::source_math::winning_layout_math_values;
 use super::source_word_break::{WordBreakSource, winning_word_break_source};
 use super::spacing::{computed_layout_insets, computed_layout_spacing};
@@ -632,6 +637,7 @@ pub(super) fn compute_element_style(
         viewport,
         stylesheet_sources,
         false,
+        &mut |_| None,
     );
     (computed, word_break_is_break_word)
 }
@@ -652,7 +658,8 @@ fn length_context(
 }
 
 /// `pseudo`가 있으면 요소 대신 그 가상 요소의 스타일을 계산합니다. 이때 `parent_style`은 요소의 스타일입니다.
-/// `keeps_font_size`이면 스타일 엔진이 반올림한 글자 크기를 적힌 값으로 되돌립니다.
+/// `keeps_font_size`이면 스타일 엔진이 반올림한 글자 크기를 적힌 값으로 되돌립니다. `transition`은 전환을 빼고 계산한
+/// 스타일을 받아 전환 단계에 넣을 선언을 돌려줍니다. 선언이 있으면 그 값으로 다시 계산합니다.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn compute_element_style_with_math(
     stylist: &Stylist,
@@ -664,6 +671,7 @@ pub(super) fn compute_element_style_with_math(
     viewport: CssViewport,
     stylesheet_sources: &HashMap<usize, String>,
     keeps_font_size: bool,
+    transition: &mut dyn FnMut(&ComputedValues) -> Option<PropertyDeclarationBlock>,
 ) -> (
     style::servo_arc::Arc<ComputedValues>,
     BTreeMap<String, ComputedCssMath>,
@@ -695,7 +703,7 @@ pub(super) fn compute_element_style_with_math(
         &mut declarations,
         &mut matching_context,
     );
-    let rules = stylist
+    let mut rules = stylist
         .rule_tree()
         .compute_rule_node(&mut declarations, guards);
     // 가상 요소에는 `style` 속성이 없다.
@@ -740,30 +748,39 @@ pub(super) fn compute_element_style_with_math(
             &mut TreeCountingCaches::default(),
         )
     };
-    let mut computed = cascade(&rules, parent_style);
-    let context = length_context(stylist, &computed, viewport);
-    if keeps_font_size
-        && let Some(size) = unrounded_font_size(
-            &computed,
-            parent_style,
-            guards,
-            context,
-            element.view.quirks_mode(),
-        )
-    {
-        let keyword = computed.get_font().clone_font_size().keyword_info;
-        computed = match parent_style {
-            Some(parent) => {
-                let lock = element.view.shared_lock();
-                let rules = inheriting_font_size(stylist, &rules, lock, guards);
-                cascade(
-                    &rules,
-                    Some(&with_font_size(parent, size, KeywordInfo::none())),
-                )
-            }
-            None => computed.clone(),
-        };
-        computed = with_font_size(&computed, size, keyword);
+    let lock = element.view.shared_lock();
+    let resolve = |rules: &StrongRuleNode, transition: Option<&PropertyDeclarationBlock>| {
+        let mut computed = cascade(rules, parent_style);
+        let context = length_context(stylist, &computed, viewport);
+        if keeps_font_size
+            && let Some(size) = unrounded_font_size(
+                &computed,
+                parent_style,
+                guards,
+                context,
+                element.view.quirks_mode(),
+            )
+        {
+            let keyword = computed.get_font().clone_font_size().keyword_info;
+            computed = match parent_style {
+                Some(parent) => {
+                    let block = inheriting_font_size(transition);
+                    let rules = with_transition_rule(stylist, rules, block, lock, guards);
+                    cascade(
+                        &rules,
+                        Some(&with_font_size(parent, size, KeywordInfo::none())),
+                    )
+                }
+                None => computed.clone(),
+            };
+            computed = with_font_size(&computed, size, keyword);
+        }
+        computed
+    };
+    let mut computed = resolve(&rules, None);
+    if let Some(block) = transition(&computed) {
+        rules = with_transition_rule(stylist, &rules, block.clone(), lock, guards);
+        computed = resolve(&rules, Some(&block));
     }
     let source_math = winning_layout_math_values(&rules, guards, computed.writing_mode);
     let source_border_width_sources = winning_border_width_sources(

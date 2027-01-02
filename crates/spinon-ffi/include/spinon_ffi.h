@@ -401,7 +401,7 @@ SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_network_app(
 SpinonRuntimeGpuHost *spinon_runtime_gpu_host_new_app(
     const uint8_t *source, size_t source_length, char *output,
     size_t output_capacity);
-/* 콜백은 V8 소유 스레드에서 표시 예약만 한다. context는 host_free가 반환할 때까지 유효해야 한다. */
+/* 콜백은 V8 소유 스레드나 submit_frame을 부른 스레드에서 표시 예약만 한다. context는 host_free가 반환할 때까지 유효해야 한다. */
 int32_t spinon_runtime_gpu_host_watch_document(SpinonRuntimeGpuHost *host,
     void (*wake)(void *), void *context);
 int32_t spinon_runtime_gpu_host_pause_timers(SpinonRuntimeGpuHost *host, int32_t paused);

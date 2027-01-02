@@ -39,6 +39,11 @@ pub(super) fn text(
     Ok(Some(text))
 }
 
+/// `content`가 상자를 만드는 값인지 여부입니다.
+pub(super) fn has_box(computed: &ComputedValues) -> bool {
+    matches!(computed.clone_content(), Content::Items(_))
+}
+
 /// 너비가 없는 글자만 담아 띄운 상자인지 여부입니다. sanitize.css는 화면을 읽어 주는 프로그램에 목록임을 알리려고
 /// `content:"\200B"; float:left`를 씁니다. 자리도 그림도 없으므로 만들지 않아도 화면이 같습니다.
 pub(super) fn is_invisible_float(computed: &ComputedValues, text: &str) -> bool {

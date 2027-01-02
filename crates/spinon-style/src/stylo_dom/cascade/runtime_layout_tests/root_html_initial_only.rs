@@ -58,6 +58,7 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
         "transform-origin: 0 0",
         "transform: none; filter: none; mix-blend-mode: normal; float: none; position: static",
         "animation: none; transition: none; will-change: auto",
+        "transition: opacity .2s ease-in .1s, transform 1s steps(3)",
         "vertical-align: baseline; text-shadow: none",
         // 뒤의 선언이 초기값으로 되돌린다.
         "filter: blur(2px); filter: none",
@@ -100,8 +101,6 @@ fn unsupported_properties_are_accepted_only_with_their_initial_values() {
             "background-attachment",
             "화면에 붙은 배경",
         ),
-        ("transition: opacity .2s", "transition-duration", "0.2s"),
-        ("transition: opacity 0s 1s", "transition-delay", "1s"),
         ("animation: spin 1s", "animation-name", "spin"),
         ("outline: 1px auto", "outline-style", "auto"),
         (

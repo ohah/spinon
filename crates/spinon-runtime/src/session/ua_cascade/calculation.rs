@@ -100,6 +100,8 @@ pub(super) struct RuntimeCalculation {
     pub(super) cascade_context_style_elements: u64,
     pub(super) layout: Result<RuntimeLayoutCompleted, RuntimeLayoutFailure>,
     pub(super) layout_diagnostics: Vec<CascadeDiagnostic>,
+    /// 전환의 값이 다음에 바뀌는 시각입니다.
+    pub(super) next_change: Option<f64>,
 }
 
 impl RuntimeCalculation {
@@ -201,6 +203,7 @@ impl RuntimeCalculation {
             cascade_context_style_elements: 0,
             layout,
             layout_diagnostics: self.layout_diagnostics.clone(),
+            next_change: self.next_change,
         })
     }
 }
@@ -454,14 +457,20 @@ where
                     ));
                 }
                 let cascade_started = Instant::now();
-                let (computed_root, view, reuse_stats) =
-                    match compute_root(request, root, profile, &author_stylesheets, sizes) {
-                        Ok(computed) => computed,
-                        Err(RootFailure::Other(message)) => return Err(message),
-                        Err(RootFailure::UnsupportedStyle(message, failure)) => {
-                            return Ok(failed_calculation(message, failure));
-                        }
-                    };
+                let (computed_root, view, reuse_stats) = match compute_root(
+                    request,
+                    root,
+                    profile,
+                    &author_stylesheets,
+                    sizes,
+                    &mut resources.transitions,
+                ) {
+                    Ok(computed) => computed,
+                    Err(RootFailure::Other(message)) => return Err(message),
+                    Err(RootFailure::UnsupportedStyle(message, failure)) => {
+                        return Ok(failed_calculation(message, failure));
+                    }
+                };
                 cascade_duration_us =
                     cascade_duration_us.saturating_add(elapsed_microseconds(cascade_started));
                 cascade_recomputed_style_elements = cascade_recomputed_style_elements
@@ -516,6 +525,7 @@ where
         cascade_context_style_elements,
         layout,
         layout_diagnostics,
+        next_change: resources.transitions.next_change(),
     })
 }
 
@@ -600,6 +610,7 @@ fn failed_calculation(message: String, failure: RuntimeLayoutFailure) -> Runtime
         cascade_context_style_elements: 0,
         layout: Err(failure),
         layout_diagnostics: Vec::new(),
+        next_change: None,
     }
 }
 
@@ -717,6 +728,7 @@ fn compute_root(
     calculation_profile: RuntimeCalculationProfile,
     author_stylesheets: &[spinon_style::StylesheetSource],
     sizes: &flex_containers::Sizes,
+    transitions: &mut super::transitions::TransitionHistory,
 ) -> Result<
     (
         RuntimeUaCascadeRoot,
@@ -913,12 +925,18 @@ fn compute_root(
                 )
             }
             RuntimeCalculationProfile::RootHtmlDefaultRender => {
-                spinon_style::compute_runtime_root_html_text_paint_cascade_with_stylesheets(
+                spinon_style::compute_runtime_root_html_text_paint_cascade_with_transitions(
                     &view,
                     author_stylesheets,
                     request.viewport,
                     request.key.style_revision,
+                    transitions.shown(),
+                    transitions.time,
                 )
+                .map(|(styles, next)| {
+                    transitions.set_next(next);
+                    styles
+                })
             }
             #[cfg(feature = "c04-12-root-html-text-paint-fixture-test")]
             RuntimeCalculationProfile::RootHtmlTextPaint => {

@@ -731,7 +731,7 @@ fn append_task_diagnostics(runtime: *mut SpinonV8Runtime, report: &mut String) {
     }
 }
 
-fn wake_document(control: &Mutex<RuntimeControl>) {
+pub(super) fn wake_document(control: &Mutex<RuntimeControl>) {
     // 종료나 취소와 경합해도 호스트 함수 호출 중에는 세션 잠금을 잡지 않는다.
     let wake = {
         let state = lock(control);

@@ -592,6 +592,7 @@ impl RuntimeGpuHost {
             current.presented = current.sequence == sequence;
             if current.presented {
                 lock(&self.surface_frames).submitted(sequence);
+                self.presentation.set_shown(Some(&current.snapshot));
                 drop(scene);
                 self.session.notify_layout_submitted();
             }
@@ -647,6 +648,7 @@ impl RuntimeGpuHost {
         if let Some(current) = self.presentation.lock_current().1.as_mut() {
             current.presented = false;
         }
+        self.presentation.set_shown(None);
         lock(&self.surface_frames).retire(self.presentation_sequence());
         let renderer = lock(&self.renderer).take();
         let pending = lock(&self.pending_uikit_surface).take();

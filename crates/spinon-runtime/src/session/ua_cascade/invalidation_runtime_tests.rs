@@ -245,6 +245,7 @@ fn pending_requests_keep_the_earliest_contiguous_baseline_and_reject_gaps() {
     tree.set_attribute(tree.left, "style", "--size:46px");
     let middle = Arc::new(tree.snapshot());
     let shared = Shared {
+        clock: Default::default(),
         graph_font: Arc::default(),
         graph_png: Arc::default(),
         state: Mutex::new(State::new()),

@@ -435,6 +435,7 @@ fn compute_runtime_block_flex_grid_track_sizing_cascade_with_author_properties(
                 additional_user_agent_stylesheets: &[],
                 author_properties_override: Some(author_properties),
                 allow_visibility_collapse,
+                transitions: None,
             },
         )
     } else {

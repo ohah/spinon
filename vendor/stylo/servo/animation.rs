@@ -61,20 +61,19 @@ impl PropertyAnimation {
     }
 
     /// The output of the timing function given the progress ration of this animation.
-    fn timing_function_output(&self, progress: f64) -> f64 {
-        let epsilon = 1. / (200. * self.duration);
-        // FIXME: Need to set the before flag correctly.
-        // In order to get the before flag, we have to know the current animation phase
-        // and whether the iteration is reversed. For now, we skip this calculation
-        // by treating as if the flag is unset at all times.
+    fn timing_function_output(&self, progress: f64, before_flag: BeforeFlag) -> f64 {
+        // Spinon: Chromium solves the curve to 1e-7 regardless of the duration.
+        const EPSILON: f64 = 1e-7;
+        // FIXME: Keyframe animations still pass an unset flag. To set it, we have to know
+        // the current animation phase and whether the iteration is reversed.
         // https://drafts.csswg.org/css-easing/#step-timing-function-algo
         self.timing_function
-            .calculate_output(progress, BeforeFlag::Unset, epsilon)
+            .calculate_output(progress, before_flag, EPSILON)
     }
 
     /// Update the given animation at a given point of progress.
-    fn calculate_value(&self, progress: f64) -> AnimationValue {
-        let progress = self.timing_function_output(progress);
+    fn calculate_value(&self, progress: f64, before_flag: BeforeFlag) -> AnimationValue {
+        let progress = self.timing_function_output(progress, before_flag);
         let procedure = Procedure::Interpolate { progress };
         self.from.animate(&self.to, procedure).unwrap_or_else(|()| {
             // Fall back to discrete interpolation
@@ -1007,7 +1006,7 @@ impl Animation {
                 duration: duration_between_keyframes,
             };
 
-            let value = animation.calculate_value(progress_between_keyframes);
+            let value = animation.calculate_value(progress_between_keyframes, BeforeFlag::Unset);
             map.insert(value.id().to_owned(), value);
         }
     }
@@ -1116,7 +1115,8 @@ impl Transition {
             / (replaced_transition.property_animation.duration))
             .min(1.0)
             .max(0.0);
-        let timing_function_output = replaced_animation.timing_function_output(transition_progress);
+        let timing_function_output = replaced_animation
+            .timing_function_output(transition_progress, replaced_transition.before_flag(now));
         let old_reversing_shortening_factor = replaced_transition.reversing_shortening_factor;
         self.reversing_shortening_factor = ((timing_function_output
             * old_reversing_shortening_factor)
@@ -1171,7 +1171,18 @@ impl Transition {
             ((time - self.start_time) / self.property_animation.duration).clamp(0.0, 1.0)
         };
 
-        self.property_animation.calculate_value(progress)
+        self.property_animation
+            .calculate_value(progress, self.before_flag(time))
+    }
+
+    /// Spinon: a transition that is still waiting for its delay is in the before phase, where
+    /// step functions must not take their first step.
+    fn before_flag(&self, time: f64) -> BeforeFlag {
+        if time < self.start_time {
+            BeforeFlag::Set
+        } else {
+            BeforeFlag::Unset
+        }
     }
 }
 
@@ -1380,12 +1391,10 @@ impl ElementAnimationSet {
             style.transition_behavior_mod(index) == TransitionBehavior::AllowDiscrete;
 
         // FIXME(emilio): Handle the case where old_style and new_style's writing mode differ.
-        let Some(from) = AnimationValue::from_computed_values(*property_declaration_id, old_style)
-        else {
+        let Some(from) = transition_value(context, *property_declaration_id, old_style) else {
             return;
         };
-        let Some(to) = AnimationValue::from_computed_values(*property_declaration_id, new_style)
-        else {
+        let Some(to) = transition_value(context, *property_declaration_id, new_style) else {
             return;
         };
 
@@ -1393,8 +1402,12 @@ impl ElementAnimationSet {
         let duration = style.transition_duration_mod(index).seconds() as f64;
         let delay = style.transition_delay_mod(index).seconds() as f64;
         let now = context.current_time_for_animations;
+        // Spinon: a registered custom property interpolates by its type. Values that do not
+        // interpolate are rejected below.
+        let is_discrete = matches!(*property_declaration_id, PropertyDeclarationId::Longhand(_))
+            && property_declaration_id.is_discrete_animatable();
         let transitionable = property_declaration_id.is_animatable()
-            && (allow_discrete || !property_declaration_id.is_discrete_animatable())
+            && (allow_discrete || !is_discrete)
             && (allow_discrete || from.interpolable_with(&to));
 
         let mut existing_transition = self.transitions.iter_mut().find(|transition| {
@@ -1746,6 +1759,27 @@ impl DocumentAnimationSet {
             set.cancel_all_animations();
         }
     }
+}
+
+/// Spinon: the computed map has no entry for a registered custom property that is not declared.
+/// Look up its registered initial value, which is what the property computes to.
+fn transition_value(
+    context: &SharedStyleContext,
+    property: PropertyDeclarationId,
+    style: &ComputedValues,
+) -> Option<AnimationValue> {
+    let mut value = AnimationValue::from_computed_values(property, style)?;
+    if let AnimationValue::Custom(ref mut custom) = value {
+        if custom.value.is_none() {
+            let stylist = context.stylist;
+            let registration = stylist.get_custom_property_registration(&custom.name);
+            custom.value = stylist
+                .get_custom_property_initial_values()
+                .get(registration, &custom.name)
+                .cloned();
+        }
+    }
+    Some(value)
 }
 
 /// Kick off any new transitions for this node and return all of the properties that are

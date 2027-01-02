@@ -333,6 +333,7 @@ fn text_inside_element_fails_layout_without_discarding_computed_style() {
 #[test]
 fn stale_completion_cannot_replace_a_newer_requested_key() {
     let shared = Shared {
+        clock: Default::default(),
         graph_font: Arc::default(),
         graph_png: Arc::default(),
         state: Mutex::new(State::new()),
@@ -393,6 +394,7 @@ fn stale_completion_cannot_replace_a_newer_requested_key() {
                 grid_track_sizing_diagnostics: None,
             }),
             layout_diagnostics: Vec::new(),
+            next_change: None,
         }),
         false,
         &mut cache,

@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {digest} from '../../../src/graph-files.mjs';
 import {decodeRgbaPng} from '../../../../../tools/css-reference/read-png-rgba.mjs';
 import {sources} from './sources.mjs';
-import {motionArchive,recordedControls,recordedHost} from '../recorded-host.mjs';
+import {motionArchive,recordedControls,recordedHost,recordedTapHistory} from '../recorded-host.mjs';
 import {verifyReplacement} from '../replace/verify.mjs';
 
 assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--recorded'));
@@ -20,6 +20,7 @@ const host='../../../native/SpinonActivity.java';
 const original='0c7c726d0ba5b5d7e3ead2d7f8785d299227802e0011ee078e2ed4e4c9e891fb';
 const live=sources();
 live['controls.rs']=recordedControls(reference,'android',live['controls.rs']);
+live['tap_history.rs']=recordedTapHistory(reference,'android',live['tap_history.rs']);
 assert.notEqual(live[host],original);
 const sha=/^[0-9a-f]{64}$/;
 function apk(record,found){

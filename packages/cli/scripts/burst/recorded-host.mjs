@@ -129,6 +129,12 @@ export function recordedControls(folder,platform,live){
   return controls.get(resolve(folder))===platform
     ? '4d33f72fa54d0e2a0e68d0c6bc9298656b187a9bd73ce730bf08ea7d268b6fe3' : live;
 }
+// 2454934bf까지의 탭 기록이다. 전환 중인 버튼을 받기 전에 얻은 자료만 당시 지문으로 대조한다.
+export function recordedTapHistory(folder,platform,live){
+  const path=resolve(folder);
+  return tapControls.get(path)===platform||controls.get(path)===platform
+    ? 'af14c6347e4ec9967930f79f6227004434d996273917bd62d904fecf3afe2098' : live;
+}
 add('android',beforeSelection.android,reasons,'diagnostic','tree');
 for(const platform of ['android','ios']){
   const current=platform==='ios'?ios:android;

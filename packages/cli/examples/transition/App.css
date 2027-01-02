@@ -1,0 +1,21 @@
+body { margin: 0; color: #172a48; background: #ffffff; }
+button { display: block; width: 224px; height: 48px; margin: 0 0 8px; padding: 0; border: 0;
+  background: #203e93; color: #ffffff; font-size: 16px; }
+p { margin: 0 0 8px; height: 20px; font-size: 14px; line-height: 20px; }
+.card { position: relative; width: 320px; height: 48px; margin-bottom: 8px; background: #e3f0fe; }
+.item { width: 80px; height: 48px; background: rgb(200, 40, 40);
+  transition: all .6s cubic-bezier(.4, 0, .2, 1); }
+/* 누른 순간 가운데 값으로 가서 30초 동안 머문다. 중간 화면을 기기의 속도와 관계없이 비교한다. */
+.held .item { transition: all 60s steps(2, start); }
+.on .fade { opacity: .2; }
+.on .tint { background: rgb(40, 40, 200); }
+.on .slide { transform: translateX(160px); }
+.on .grow { width: 240px; }
+.on .turn { transform: rotate(90deg) scale(.5); }
+.on .late { opacity: .2; transition-delay: .6s; }
+.fold { overflow: hidden; width: 320px; max-height: 0; background: #087367;
+  transition: max-height .6s linear; }
+.held .fold { transition: max-height 60s steps(2, start); }
+.on .fold { max-height: 64px; }
+.body { height: 64px; }
+.tail { width: 320px; height: 24px; background: #efd6e4; }

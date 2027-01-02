@@ -897,6 +897,11 @@ impl RuntimeSession {
         self.ua_cascade.handle().document_for_scene(key)
     }
 
+    /// 더 새로 그릴 장면이 없는지 확인합니다. 전환 중에는 같은 문서의 장면도 오래된 것일 수 있습니다.
+    pub fn is_latest_scene(&self, key: spinon_render::RuntimeRenderKey) -> bool {
+        self.ua_cascade.handle().is_latest_scene(key)
+    }
+
     fn dispatch_target(&self, target: DispatchTarget, priority: TaskPriority) -> OperationResponse {
         submit(
             self,

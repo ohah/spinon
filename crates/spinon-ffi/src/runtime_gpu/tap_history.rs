@@ -19,8 +19,24 @@ struct Frame {
     scene: Arc<RuntimeRenderSnapshot>,
 }
 
+struct Button<'a> {
+    id: NodeId,
+    bounds: &'a RuntimeRenderBox,
+    /// 변환한 상자는 자리만으로 같은 버튼인지 알 수 없다.
+    is_transformed: bool,
+}
+
 impl Frame {
-    fn button_at(&self, point: [f32; 2]) -> Option<(NodeId, &RuntimeRenderBox)> {
+    // 전환의 시각만 다르면 문서의 번호는 같고 스타일의 번호만 다르다.
+    fn differs_only_in_style(&self, other: &Self) -> bool {
+        let (key, other) = (self.scene.key(), other.scene.key());
+        key.document_revision() == other.document_revision()
+            && key.render_tree_revision() == other.render_tree_revision()
+            && key.environment_revision() == other.environment_revision()
+            && key.style_revision() != other.style_revision()
+    }
+
+    fn button_at(&self, point: [f32; 2]) -> Option<Button<'_>> {
         let [x, y] = css_point(&self.scene, point);
         let id = self.scene.hit_test_element(x, y)?;
         let handle = self.doc.connected_handle(id)?;
@@ -41,11 +57,14 @@ impl Frame {
                         _ => false,
                     }
             })
-            || self.scene.box_place(id).map().is_some()
         {
             return None;
         }
-        Some((id, self.scene.boxes().iter().find(|b| b.node_id() == id)?))
+        Some(Button {
+            id,
+            bounds: self.scene.boxes().iter().find(|b| b.node_id() == id)?,
+            is_transformed: self.scene.box_place(id).map().is_some(),
+        })
     }
 }
 
@@ -176,7 +195,8 @@ impl TapHistory {
         point: [f32; 2],
         skip: usize,
     ) -> Result<(), TapRefusal> {
-        let (id, bounds) = current.button_at(point).ok_or(TapRefusal::NotButton)?;
+        let button = current.button_at(point).ok_or(TapRefusal::NotButton)?;
+        let id = button.id;
         let node = current
             .doc
             .connected_handle(id)
@@ -191,12 +211,18 @@ impl TapHistory {
             {
                 return Err(TapRefusal::Environment);
             }
-            let (prior, prior_box) = item.button_at(point).ok_or(TapRefusal::NotButton)?;
-            if prior != id {
-                return Err(TapRefusal::Target);
+            let prior = item.button_at(point).ok_or(TapRefusal::NotButton)?;
+            // 전환 중인 버튼은 프레임마다 색과 자리가 다르다. 같은 문서에서 같은 점을 누르면 받는다.
+            if !item.differs_only_in_style(current) {
+                if prior.is_transformed || button.is_transformed {
+                    return Err(TapRefusal::NotButton);
+                }
+                if prior.id == id && prior.bounds != button.bounds {
+                    return Err(TapRefusal::RenderBox);
+                }
             }
-            if prior_box != bounds {
-                return Err(TapRefusal::RenderBox);
+            if prior.id != id {
+                return Err(TapRefusal::Target);
             }
             if item.doc.node(node) != current.doc.node(node) || item.doc.text_content(node) != text
             {

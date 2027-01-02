@@ -1096,27 +1096,39 @@ fn edits_and_taps_share_a_single_presented_frame() {
 }
 
 #[test]
-fn dom_layout_reads_only_the_current_unlocked_submission() {
+fn dom_layout_reads_the_last_submitted_scene_while_the_next_one_is_drawn() {
     let scenes = Arc::new(PresentationScenes::new());
     let weak = Arc::downgrade(&scenes);
     let read = || weak.upgrade()?.current_for_dom();
+    let submit = || {
+        let (_, mut guard) = scenes.lock_current();
+        let current = guard.as_mut().unwrap();
+        current.presented = true;
+        scenes.set_shown(Some(&current.snapshot));
+    };
     assert!(read().is_none());
     let seq = scenes.invalidate().unwrap();
     assert!(scenes.publish(seq, page_scene([341., 900.], [true; 2])));
+    // 한 번도 제출하지 않은 장면은 읽지 않는다.
     assert!(read().is_none());
-    {
-        let (_, mut guard) = scenes.lock_current();
-        guard.as_mut().unwrap().presented = true;
-        assert!(read().is_none());
-    }
+    submit();
     let original = read().unwrap();
+    {
+        // 그리는 동안에는 장면이 잠겨 있다.
+        let _drawing = scenes.lock_current();
+        assert!(Arc::ptr_eq(&read().unwrap(), &original));
+    }
     scenes.scroll_by(0, [0, 30]).unwrap();
-    assert!(read().is_none());
-    scenes.lock_current().1.as_mut().unwrap().presented = true;
-    // 페이지 스크롤은 문서 키를 유지하므로 보관한 두 장면의 위치를 직접 대조한다.
-    assert_eq!(original.page_scroll_px(), [0, 0]);
+    // 페이지 스크롤은 문서 키를 유지한다. 옮긴 자리는 다시 그린 뒤에 읽는다.
+    assert_eq!(read().unwrap().page_scroll_px(), [0, 0]);
+    submit();
     assert_eq!(read().unwrap().page_scroll_px(), [0, 30]);
-    scenes.invalidate().unwrap();
+    assert_eq!(original.page_scroll_px(), [0, 0]);
+    let seq = scenes.invalidate().unwrap();
+    assert!(read().is_some());
+    assert!(scenes.publish(seq, page_scene([341., 400.], [true; 2])));
+    assert_eq!(read().unwrap().page_scroll_px(), [0, 30]);
+    scenes.set_shown(None);
     assert!(read().is_none());
     drop(scenes);
     assert!(weak.upgrade().is_none());

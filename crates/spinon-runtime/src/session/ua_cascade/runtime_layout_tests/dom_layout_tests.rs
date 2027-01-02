@@ -47,11 +47,19 @@ fn dom_layout_requires_the_same_document_and_environment() {
             .read(root, revision, doc.render_tree_revision().get() + 1, false)
             .is_none()
     );
-    {
-        let _state = lock(&handle.shared.state);
-        assert!(read(revision).is_none());
-        assert!(family(revision).is_none());
-    }
+    // 프레임 신호는 JS와 계산 스레드를 함께 깨운다. 잠금이 겹치면 조회가 실패하지 않고 풀릴 때까지 기다린다.
+    std::thread::scope(|scope| {
+        let (locked, ready) = mpsc::channel();
+        let shared = &handle.shared;
+        scope.spawn(move || {
+            let _state = lock(&shared.state);
+            locked.send(()).unwrap();
+            thread::sleep(Duration::from_millis(20));
+        });
+        ready.recv().unwrap();
+        assert!(read(revision).is_some());
+    });
+    assert!(family(revision).is_some());
     environment(&handle, CssMediaEnvironment::DESKTOP);
     assert!(family(revision).is_none());
     assert!(read(revision).is_none());

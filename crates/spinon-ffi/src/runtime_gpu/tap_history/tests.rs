@@ -66,12 +66,23 @@ impl Page {
     }
 
     fn frame(&self, book: &mut TapHistory, n: u64, x: f32, cover: bool) {
+        self.styled_frame(book, n, x, cover, StyleRevision::INITIAL);
+    }
+
+    fn styled_frame(
+        &self,
+        book: &mut TapHistory,
+        n: u64,
+        x: f32,
+        cover: bool,
+        style: StyleRevision,
+    ) {
         let doc = self.doc.snapshot();
         let key = RuntimeRenderKey::new(
             doc.generation(),
             doc.document_revision(),
             doc.render_tree_revision(),
-            StyleRevision::INITIAL,
+            style,
             EnvironmentRevision::INITIAL,
         );
         let make = |node, left, order| {
@@ -236,6 +247,31 @@ fn a_stationary_button_survives_changes_in_other_content_only() {
             covered.is_none()
         );
     }
+}
+
+#[test]
+fn a_button_keeps_receiving_taps_while_a_transition_moves_it() {
+    let mut page = Page::new();
+    let mut book = TapHistory::default();
+    let mut style = StyleRevision::INITIAL;
+    for (revision, x) in [(1, 0.), (2, 6.), (3, 12.), (4, 60.)] {
+        page.styled_frame(&mut book, revision, x, false, style);
+        style = style.checked_next().unwrap();
+    }
+    // 마지막 프레임에서는 버튼이 누른 점을 벗어났다.
+    assert_eq!(book.check(1, 4, 104, P), Err(TapRefusal::NotButton));
+    assert_eq!(book.check(1, 4, 104, [70., 20.]), Ok(()));
+    page.styled_frame(&mut book, 5, 60., true, style);
+    assert_eq!(book.check(4, 5, 105, [70., 20.]), Err(TapRefusal::Target));
+    // 문서가 바뀌면 자리까지 같아야 한다.
+    let style = style.checked_next().unwrap();
+    page.styled_frame(&mut book, 6, 60., false, style);
+    page.attr(page.second, "aria-label", "다른 곳");
+    page.styled_frame(&mut book, 7, 61., false, style.checked_next().unwrap());
+    assert_eq!(
+        book.check(6, 7, 107, [70., 20.]),
+        Err(TapRefusal::RenderBox)
+    );
 }
 
 #[test]
