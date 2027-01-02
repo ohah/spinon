@@ -45,6 +45,7 @@ mod partial_layout_tests;
 #[cfg(test)]
 mod registered_properties_tests;
 mod runtime_layout;
+mod text_engine;
 #[cfg(feature = "c12-4-worker-stack-residency-test")]
 mod worker_stack_probe;
 use cache::RuntimeCalculationCacheEntry;
@@ -222,6 +223,7 @@ impl State {
 
 #[derive(Default)]
 struct RenderResources {
+    text: text_engine::RuntimeTextEngine,
     partial_layout: spinon_layout::PartialLayout,
     images: InlinePngCache,
     font: Arc<std::sync::OnceLock<(String, Vec<u8>)>>,
@@ -676,6 +678,7 @@ fn worker_loop(
     let _ = ready.send(());
     // 세션별 작업 스레드가 픽셀을 소유한다. 문서 잠금은 디코드 중에 잡지 않는다.
     let mut resources = RenderResources {
+        text: Default::default(),
         partial_layout: Default::default(),
         images: InlinePngCache::with_graph(Arc::clone(&shared.graph_png)),
         font: Arc::clone(&shared.graph_font),

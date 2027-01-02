@@ -362,12 +362,10 @@ pub(super) fn prepare(
     // 층을 이룬 요소는 배경이 없어도 줄에서 상자를 만든다.
     boxed_inlines.extend(&inline_layers);
     let device_scale_factor = styles.viewport.device_scale_factor;
-    let mut engine = TextLayoutEngine::new_for_runtime();
-    if let Some((family, bytes)) = resources.font.get() {
-        engine
-            .register_font(family, bytes)
-            .map_err(|error| layout_failure("invalid_graph_font", None, Some(error.to_string())))?;
-    }
+    let mut engine = resources
+        .text
+        .engine(resources.font.get())
+        .map_err(|error| layout_failure("invalid_graph_font", None, Some(error)))?;
     engine
         .set_device_scale_factor(device_scale_factor)
         .map_err(|error| {
